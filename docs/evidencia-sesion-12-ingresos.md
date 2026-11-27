@@ -57,6 +57,7 @@ La prueba se hizo en desarrollo local; no publiqué la aplicación ni la probé 
 
 - La vista de 360 × 800 px se comprobó con emulación de navegador, no en un teléfono físico.
 - A 360 px, el encabezado de la página de ingresos se parte en dos líneas. Se revisa en la sesión 13, con los ingresos completos.
+  - **Nota posterior (27 de noviembre de 2026):** se resolvió en la [sesión 13](evidencia-sesion-13-ingresos-completos.md). El encabezado muestra «Cerrar sesión», como las demás páginas, y para volver al vehículo queda el botón «Volver».
 - Durante el trabajo quedó una carpeta de migración vacía, `1795700000000_ingresos_reglas`, que no se usó ni se versionó. La borré el 27 de noviembre de 2026; el esquema no cambió.
 - Cerré la sesión el 27 de noviembre de 2026, junto con la sesión 11, antes de seguir con las sesiones 13 a 15 de la primera versión.
 

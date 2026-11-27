@@ -30,6 +30,7 @@ El detalle está en la [evidencia de sesión 9](evidencia-sesion-9-acceso.md).
 | `GET /api/vehiculos` y `POST /api/vehiculos` | Quien tiene sesión. Lista y crea solo en su cuenta |
 | `GET`, `PATCH` y `DELETE /api/vehiculos/:id` | Quien tiene sesión, si el vehículo es de su cuenta. Si no, responde 404 |
 | `GET` y `POST /api/vehiculos/:id/ingresos` | Quien tiene sesión, si el vehículo es de su cuenta. Lista y registra sus ingresos |
+| `GET`, `PATCH` y `DELETE /api/ingresos/:id` | Quien tiene sesión, si el ingreso es de un vehículo de su cuenta. Si no, responde 404 |
 
 Las rutas que exigen sesión también exigen que la cuenta siga activa. Los `POST`, `PATCH` y `DELETE` solo se aceptan desde la web-app: desde otro sitio responden 403 `ORIGEN_NO_PERMITIDO`.
 
@@ -82,12 +83,15 @@ Un vehículo, como lo devuelve core-service:
 
 ## Ingresos
 
-Desde la sesión 12, core-service registra y consulta los ingresos de un vehículo de la cuenta con sesión. No recibe el tipo ni la cuota desde el navegador: los toma del vehículo para conservar las reglas acordadas.
+Desde la sesión 12, core-service registra y consulta los ingresos de un vehículo de la cuenta con sesión, y desde la sesión 13 también los lee, edita y elimina uno por uno. No recibe el tipo ni la cuota desde el navegador: los toma del vehículo para conservar las reglas acordadas.
 
 | Método y ruta | Body | Respuesta |
 |---|---|---|
 | `GET /api/vehiculos/:id/ingresos` | — | 200 con los ingresos del vehículo, del más reciente al más antiguo |
 | `POST /api/vehiculos/:id/ingresos` | `fecha` (`AAAA-MM-DD`), `valor` entero en pesos, `motivo` opcional y `nota` opcional | 201 con el ingreso guardado |
+| `GET /api/ingresos/:id` | — | 200 con el ingreso y `"vehiculo": { "id", "placa", "tipo", "activo" }` |
+| `PATCH /api/ingresos/:id` | Los mismos campos que al registrar, todos opcionales. `motivo` y `nota` aceptan `null` o texto vacío para borrarlos | 200 con el ingreso actualizado |
+| `DELETE /api/ingresos/:id` | — | 204, sin cuerpo. La eliminación es definitiva |
 
 **Reglas:**
 
@@ -95,13 +99,16 @@ Desde la sesión 12, core-service registra y consulta los ingresos de un vehícu
 - La fecha no puede ser posterior al día actual.
 - El taxi usa el tipo `TAXI` y copia su cuota vigente como `cuota_referencia`. Si el valor recibido es distinto —incluido cero— el motivo es obligatorio.
 - Un particular solo recibe `INDRIVE` si está habilitado para inDrive. No lleva cuota de referencia.
-- Un vehículo desactivado no recibe ingresos nuevos.
+- Un vehículo desactivado no recibe ingresos nuevos, pero sus ingresos se pueden leer, editar y eliminar (decisión del 27 de noviembre de 2026).
+- Al editar, el tipo y la cuota de referencia no cambian: el valor se compara con la cuota que tenía el taxi ese día, aunque su cuota haya cambiado después. Se revisan las mismas reglas de fecha y motivo que al registrar.
 
 | Estado y código | Cuándo |
 |---|---|
 | 400 `DATOS_INVALIDOS` | Falta un campo, llega un campo no permitido o la fecha/valor no tiene el formato esperado. Trae `campos` |
+| 400 `DATOS_INVALIDOS` sin `campos` | El número del ingreso en la ruta no es válido |
 | 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta |
-| 409 `INGRESO_DUPLICADO` | Ya hay un ingreso para el vehículo en esa fecha |
+| 404 `INGRESO_NO_ENCONTRADO` | El ingreso no existe o es de un vehículo de otra cuenta |
+| 409 `INGRESO_DUPLICADO` | Ya hay un ingreso para el vehículo en esa fecha, al registrar o al cambiar la fecha |
 | 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado |
 | 422 `MOTIVO_REQUERIDO` | El valor de un taxi no coincide con su cuota y no llega motivo |
 | 422 `VEHICULO_SIN_INDRIVE` | Se intenta registrar inDrive en un particular no habilitado |

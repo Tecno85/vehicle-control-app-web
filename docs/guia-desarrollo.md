@@ -125,7 +125,7 @@ Cómo se comporta la sesión, qué permite cada ruta y qué errores responde cor
 
 ## Vehículos en la web
 
-Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-service los guarda en la base a través de Hasura. Las pantallas siguen la [evidencia de sesión 3](evidencia-sesion-3-diseno-pantallas.md) (08 a 12, 27 y 28), por ahora sin los próximos vencimientos ni el registro de ingresos, gastos y documentos.
+Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-service los guarda en la base a través de Hasura. Las pantallas siguen la [evidencia de sesión 3](evidencia-sesion-3-diseno-pantallas.md) (08 a 12, 27 y 28), por ahora sin los próximos vencimientos ni el registro de gastos y documentos. Desde la sesión 12 registra los ingresos de cada vehículo, y desde la sesión 13 los edita, los elimina y los filtra por mes.
 
 | Dirección | Qué muestra |
 |---|---|
@@ -133,12 +133,15 @@ Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-serv
 | `/vehiculos/nuevo` | El formulario para agregar un taxi o un particular |
 | `/vehiculos/:id` | El detalle: sus datos, la cuota en pesos, cuántos registros tiene, «Editar» y «Desactivar» o «Eliminar» |
 | `/vehiculos/:id/editar` | El mismo formulario, con los datos guardados |
+| `/vehiculos/:id/ingresos` | Los ingresos del vehículo: el formulario para registrar uno (si el vehículo está activo y recibe ingresos) y la lista filtrada por mes, con su total. El mes va en la dirección (`?mes=2026-11` o `?mes=todos`); sin él, abre el mes actual |
+| `/ingresos/:id/editar` | El formulario de un ingreso guardado. Al guardar o cancelar, vuelve a la lista en el mes del ingreso |
 
 **Cómo probarlo:**
 
 1. **Sin Neon:** `npm run test:e2e` recorre el CRUD con un Hasura simulado: crear, listar, ver, editar, desactivar y eliminar; campos reservados; la otra cuenta; placa repetida; tipo incoherente; editar con ingresos y eliminar con registros.
 2. **En la web, con Neon:** con core-service conectado (ver «Conectar core-service con Hasura»), ingresa y pulsa «Agregar vehículo». Crea un vehículo de prueba, ábrelo, edítalo y recarga la página: los cambios deben seguir. Al terminar, elimínalo desde su detalle para dejar la base como estaba.
 3. **Con cuidado en Neon:** no desactives XYZ789 ni otro vehículo con registros que quieras conservar activo: por ahora no se puede volver a activar.
+4. **Ingresos en Neon:** para probar editar y eliminar, registra primero un ingreso nuevo y úsalo a él. Así no cambias el ingreso de los datos ficticios.
 
 ## Guía visual (solo en desarrollo)
 
@@ -195,7 +198,7 @@ La publicación no se ejecuta automáticamente al subir cambios. En GitHub, abre
 
 El monorepo se ejecuta con Node 24 LTS. Lo comprobé con Node 24.22.2, npm 12.2.3 y NestJS 12.4.0. Hasta el 19 de noviembre de 2026 usé npm 11.19.1. El 19 de noviembre de 2026, Hasura Cloud estaba en la versión v2.51.8-cloud.2 y Neon usaba PostgreSQL 18.7. Esos dos servicios actualizan sus versiones por su cuenta.
 
-El modelo de datos está cargado en PostgreSQL en Neon, y Hasura Cloud lo expone. core-service se conecta a Hasura con su cliente interno: desde la sesión 9, para el ingreso y la sesión, y desde la sesión 10, para leer y guardar vehículos. Ingresos, gastos, documentos y categorías todavía no tienen servicios. La validación de los datos que llegan a core-service usa class-validator y class-transformer, y `@nestjs/mapped-types` para que editar reutilice las reglas de crear.
+El modelo de datos está cargado en PostgreSQL en Neon, y Hasura Cloud lo expone. core-service se conecta a Hasura con su cliente interno: desde la sesión 9, para el ingreso y la sesión, desde la sesión 10, para leer y guardar vehículos, y desde las sesiones 12 y 13, para los ingresos. Gastos, documentos y categorías todavía no tienen servicios. La validación de los datos que llegan a core-service usa class-validator y class-transformer, y `@nestjs/mapped-types` para que editar reutilice las reglas de crear.
 
 El prototipo de la sesión 3 sigue hecho con React y Vite en JavaScript. Sirve para revisar pantallas y no es el código del producto.
 

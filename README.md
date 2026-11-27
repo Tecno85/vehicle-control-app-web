@@ -20,7 +20,7 @@ Por recomendación del instructor técnico (27 de octubre de 2026), la primera v
 
 ## Estado actual
 
-Es un monorepo con `apps/web-app` (React, TypeScript y Material UI) y `apps/core-service` (NestJS). En desarrollo local, la titular ingresa, gestiona sus vehículos y registra y consulta ingresos por vehículo; probé este flujo manualmente con la cuenta de prueba conectada a Neon y Hasura Cloud. Faltan gastos, documentos y categorías; en ingresos, edición, eliminación y filtro por mes. No está publicado ni probado en producción.
+Es un monorepo con `apps/web-app` (React, TypeScript y Material UI) y `apps/core-service` (NestJS). En desarrollo local, la titular ingresa, gestiona sus vehículos y registra, consulta por mes, edita y elimina los ingresos de cada vehículo; probé este flujo manualmente con la cuenta de prueba conectada a Neon y Hasura Cloud. Faltan gastos, documentos y categorías. No está publicado ni probado en producción.
 
 El avance de cada sesión está en la tabla «Evidencias», y los acuerdos y decisiones pendientes, en el [contexto del proyecto](docs/contexto-proyecto.md). El [prototipo de la sesión 3](https://tecno85.github.io/vehicle-control-app-web/) sigue publicado en GitHub Pages para recorrer las pantallas; sus acciones son simuladas y no guarda nada.
 
@@ -85,5 +85,6 @@ Por indicación del instructor en la sesión 6, el monorepo usa React con TypeSc
 | 10 | [CRUD de vehículos](docs/evidencia-sesion-10-crud-vehiculos.md): paso 0 con siete hallazgos de la revisión del cierre, CRUD de vehículos en core-service con su contrato, pantallas de flota, detalle y formulario, prueba con Neon y Hasura Cloud, y registro de tres prompts | 25 nov 2026 | Cerrada (versión 1.0) |
 | 11 | [Identidad visual y pantalla de ingreso](docs/evidencia-sesion-11-identidad-visual.md): letra Barlow, ícono propio, imágenes del sedán y el taxi generadas con IA, pantalla de ingreso con franja de bienvenida, etiquetas fijas encima de los campos y registro de cuatro prompts | 27 nov 2026 | Cerrada (versión 1.0) |
 | 12 | [Ingresos por vehículo](docs/evidencia-sesion-12-ingresos.md): registro y consulta de ingresos con las reglas del taxi y de inDrive, pruebas, comprobación con Neon y registro de dos prompts ejecutados con Codex | 27 nov 2026 | Cerrada (versión 1.0) |
+| 13 | [Ingresos completos](docs/evidencia-sesion-13-ingresos-completos.md): editar y eliminar un ingreso con confirmación, filtro por mes con su total, errores debajo de cada campo, ingresos de un vehículo desactivado, prueba con Neon y Hasura Cloud, y registro de dos prompts | 27 nov 2026 | Cerrada (versión 1.0) |
 
 Hasta la sesión 7, la columna «Fecha» es la de entrega. Desde el 17 de noviembre de 2026 el instructor no pide entregas: desde la sesión 8 es la fecha en que cierro la sesión, y su estado es «Cerrada». Los cambios de fecha de las sesiones 4 a 6 están en el [contexto del proyecto](docs/contexto-proyecto.md).
