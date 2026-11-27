@@ -4,7 +4,9 @@ import type {
   Registros,
   Vehiculo,
   VehiculoConRegistros,
+  DatosIngreso,
   Ingreso,
+  IngresoConVehiculo,
 } from '../types/vehiculo.ts'
 import { ApiError, requestJson } from './api-client.ts'
 
@@ -112,8 +114,32 @@ export async function listarIngresos(id: number, token: string): Promise<Ingreso
   return data
 }
 
-export async function crearIngreso(id: number, datos: { fecha: string; valor: number; motivo?: string; nota?: string }, token: string): Promise<Ingreso> {
+export async function crearIngreso(id: number, datos: DatosIngreso, token: string): Promise<Ingreso> {
   const data = await requestJson(`/vehiculos/${id}/ingresos`, { method: 'POST', body: datos, token })
   if (!esIngreso(data)) throw formatoInesperado()
   return data
+}
+
+export async function obtenerIngreso(id: string, token: string): Promise<IngresoConVehiculo> {
+  const data = await requestJson(`/ingresos/${encodeURIComponent(id)}`, { token })
+  const vehiculo = esObjeto(data) ? data.vehiculo : null
+  const conVehiculo =
+    esObjeto(vehiculo) &&
+    Number.isInteger(vehiculo.id) &&
+    typeof vehiculo.placa === 'string' &&
+    (vehiculo.tipo === 'TAXI' || vehiculo.tipo === 'PARTICULAR') &&
+    typeof vehiculo.activo === 'boolean'
+  if (!esIngreso(data) || !conVehiculo) throw formatoInesperado()
+  return data as IngresoConVehiculo
+}
+
+export async function actualizarIngreso(id: number, datos: DatosIngreso, token: string): Promise<Ingreso> {
+  const data = await requestJson(`/ingresos/${id}`, { method: 'PATCH', body: datos, token })
+  if (!esIngreso(data)) throw formatoInesperado()
+  return data
+}
+
+// La eliminación es definitiva; core-service responde 204, sin cuerpo.
+export async function eliminarIngreso(id: number, token: string): Promise<void> {
+  await requestJson(`/ingresos/${id}`, { method: 'DELETE', token })
 }

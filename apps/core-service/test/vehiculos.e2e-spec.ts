@@ -69,6 +69,9 @@ describe('vehículos (e2e)', () => {
   const eliminar = (id: number, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().delete(`/api/vehiculos/${id}`), cuenta);
   const ingresos = (id: number, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().get(`/api/vehiculos/${id}/ingresos`), cuenta);
   const registrarIngreso = (id: number, body: object, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().post(`/api/vehiculos/${id}/ingresos`), cuenta).send(body);
+  const verIngreso = (id: number | string, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().get(`/api/ingresos/${id}`), cuenta);
+  const editarIngreso = (id: number | string, body: object, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().patch(`/api/ingresos/${id}`), cuenta).send(body);
+  const eliminarIngreso = (id: number | string, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().delete(`/api/ingresos/${id}`), cuenta);
   const placas = async (cuenta: 1 | 2 = 1) => ((await listar(cuenta)).body.vehiculos as { placa: string }[]).map((v) => v.placa);
 
   it('recorrido completo: crear 201, listar, ver, editar 200, eliminar 204 y después ver 404', async () => {
@@ -118,6 +121,95 @@ describe('vehículos (e2e)', () => {
     await expect(registrarIngreso(1, { fecha: '2099-01-01', valor: 60000 })).resolves.toMatchObject({ status: 422, body: { codigo: 'FECHA_FUTURA' } });
     expect((await editar(1, { activo: false })).status).toBe(200);
     await expect(registrarIngreso(1, { fecha: '2026-11-25', valor: 60000 })).resolves.toMatchObject({ status: 409, body: { codigo: 'VEHICULO_INACTIVO' } });
+  });
+
+  describe('un ingreso guardado (S10)', () => {
+    // XYZ789 (cuota de $60.000) recibe dos ingresos; KLM456 es de la segunda cuenta.
+    beforeEach(async () => {
+      expect((await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 })).status).toBe(201);
+      expect((await registrarIngreso(1, { fecha: '2026-11-25', valor: 40000, motivo: 'Reparación', nota: 'Pagó tarde' })).status).toBe(201);
+    });
+
+    it('lee un ingreso con la placa y el estado de su vehículo', async () => {
+      const visto = await verIngreso(2);
+      expect(visto.status).toBe(200);
+      expect(visto.body).toEqual({
+        id: 2, vehiculo_id: 1, tipo: 'TAXI', fecha: '2026-11-25', valor: 40000, cuota_referencia: 60000,
+        motivo: 'Reparación', nota: 'Pagó tarde', vehiculo: { id: 1, placa: 'XYZ789', tipo: 'TAXI', activo: true },
+      });
+    });
+
+    it('edita la fecha, el valor, el motivo y la nota, y conserva el tipo y la cuota de referencia', async () => {
+      expect((await editar(1, { cuota_diaria: 70000 })).status).toBe(200);
+      const editado = await editarIngreso(2, { fecha: '2026-11-23', valor: 60000, motivo: '', nota: null });
+      expect(editado.status).toBe(200);
+      // Vuelve a la cuota de ese día ($60.000), así que el motivo ya no hace falta; la cuota nueva no cuenta.
+      expect(editado.body).toEqual({ id: 2, vehiculo_id: 1, tipo: 'TAXI', fecha: '2026-11-23', valor: 60000, cuota_referencia: 60000, motivo: null, nota: null });
+      expect((await ingresos(1)).body.map((x: { fecha: string }) => x.fecha)).toEqual(['2026-11-24', '2026-11-23']);
+    });
+
+    it('aplica las reglas del registro: motivo, fecha futura y una fecha por vehículo', async () => {
+      await expect(editarIngreso(1, { valor: 0 })).resolves.toMatchObject({ status: 422, body: { codigo: 'MOTIVO_REQUERIDO', campos: { motivo: expect.any(String) } } });
+      await expect(editarIngreso(2, { motivo: '   ' })).resolves.toMatchObject({ status: 422, body: { codigo: 'MOTIVO_REQUERIDO' } });
+      await expect(editarIngreso(1, { fecha: '2099-01-01' })).resolves.toMatchObject({ status: 422, body: { codigo: 'FECHA_FUTURA', campos: { fecha: expect.any(String) } } });
+      const duplicado = await editarIngreso(1, { fecha: '2026-11-25' });
+      expect(duplicado.status).toBe(409);
+      expect(duplicado.body).toEqual({ codigo: 'INGRESO_DUPLICADO', mensaje: 'Ya existe un ingreso para ese vehículo y esa fecha.' });
+      expect((await verIngreso(1)).body).toMatchObject({ fecha: '2026-11-24', valor: 60000 });
+    });
+
+    it('valida cada campo y no acepta el tipo, la cuota ni el vehículo', async () => {
+      const respuesta = await editarIngreso(1, { fecha: null, valor: -1, tipo: 'INDRIVE', cuota_referencia: 0, vehiculo_id: 3 });
+      expect(respuesta.status).toBe(400);
+      expect(respuesta.body.campos).toEqual({
+        fecha: 'Escribe una fecha válida.',
+        valor: 'El valor no puede ser negativo.',
+        tipo: 'Este campo no está permitido.',
+        cuota_referencia: 'Este campo no está permitido.',
+        vehiculo_id: 'Este campo no está permitido.',
+      });
+      expect(hasura.consultas).not.toContain('ActualizarIngreso');
+    });
+
+    it('un vehículo desactivado no recibe ingresos nuevos, pero los suyos se editan y se eliminan', async () => {
+      expect((await editar(1, { activo: false })).status).toBe(200);
+      await expect(registrarIngreso(1, { fecha: '2026-11-26', valor: 60000 })).resolves.toMatchObject({ status: 409, body: { codigo: 'VEHICULO_INACTIVO' } });
+      expect((await verIngreso(1)).body.vehiculo.activo).toBe(false);
+      await expect(editarIngreso(1, { nota: 'Corregido' })).resolves.toMatchObject({ status: 200, body: { nota: 'Corregido' } });
+      expect((await eliminarIngreso(1)).status).toBe(204);
+    });
+
+    it('eliminar es definitivo, baja el conteo del vehículo y después responde 404', async () => {
+      expect((await ver(1)).body.registros.ingresos).toBe(3);
+      const eliminado = await eliminarIngreso(2);
+      expect(eliminado.status).toBe(204);
+      expect(eliminado.text).toBe('');
+      expect((await ver(1)).body.registros.ingresos).toBe(2);
+      expect((await ingresos(1)).body.map((x: { id: number }) => x.id)).toEqual([1]);
+      for (const respuesta of [await verIngreso(2), await editarIngreso(2, { nota: 'X' }), await eliminarIngreso(2)]) {
+        expect(respuesta.status).toBe(404);
+        expect(respuesta.body).toEqual({ codigo: 'INGRESO_NO_ENCONTRADO', mensaje: 'No encontramos ese ingreso en tu cuenta.' });
+      }
+    });
+
+    it('la otra cuenta recibe 404 al leer, editar o eliminar, y el ingreso no cambia', async () => {
+      for (const respuesta of [await verIngreso(2, 2), await editarIngreso(2, { valor: 1 }, 2), await eliminarIngreso(2, 2)]) {
+        expect(respuesta.status).toBe(404);
+        expect(respuesta.body).toEqual({ codigo: 'INGRESO_NO_ENCONTRADO', mensaje: 'No encontramos ese ingreso en tu cuenta.' });
+      }
+      expect((await verIngreso(2)).body).toMatchObject({ valor: 40000, motivo: 'Reparación' });
+    });
+
+    it('un id mal escrito responde 400 sin consultar Hasura', async () => {
+      const antes = hasura.consultas.length;
+      for (const id of ['abc', '0', '1.5', '99999999999']) {
+        for (const respuesta of [await verIngreso(id), await editarIngreso(id, { nota: 'X' }), await eliminarIngreso(id)]) {
+          expect(respuesta.status).toBe(400);
+          expect(respuesta.body).toEqual({ codigo: 'DATOS_INVALIDOS', mensaje: 'El número del ingreso no es válido.' });
+        }
+      }
+      expect(hasura.consultas).toHaveLength(antes);
+    });
   });
 
   it('un campo reservado en el body responde 400 y el vehículo no cambia', async () => {
@@ -255,6 +347,9 @@ describe('vehículos (e2e)', () => {
       desdeLaWeb(servidor().post('/api/vehiculos'), null).send(TAXI_NUEVO),
       desdeLaWeb(servidor().patch('/api/vehiculos/1'), null).send({ marca: 'X' }),
       desdeLaWeb(servidor().delete('/api/vehiculos/2'), null),
+      desdeLaWeb(servidor().get('/api/ingresos/1'), null),
+      desdeLaWeb(servidor().patch('/api/ingresos/1'), null).send({ nota: 'X' }),
+      desdeLaWeb(servidor().delete('/api/ingresos/1'), null),
     ];
     for (const peticion of sinSesion) {
       const respuesta = await peticion;
@@ -283,6 +378,8 @@ describe('vehículos (e2e)', () => {
       servidor().post('/api/vehiculos').send(TAXI_NUEVO),
       servidor().patch('/api/vehiculos/2').send({ marca: 'Desde otro sitio' }),
       servidor().delete('/api/vehiculos/2'),
+      servidor().patch('/api/ingresos/1').send({ nota: 'Desde otro sitio' }),
+      servidor().delete('/api/ingresos/1'),
     ]) {
       const respuesta = await peticion.set(otroSitio);
       expect(respuesta.status).toBe(403);

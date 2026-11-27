@@ -4,8 +4,9 @@ import { HasuraError } from '../src/hasura/hasura.errors.js';
 // core-service, reconocidas por su nombre, y aplica las mismas reglas de las
 // tablas: en sesiones, token_hash único y vencimiento dentro del límite total;
 // en vehiculos, la placa única por cuenta, las reglas de tipo y las claves
-// foráneas de sus registros. Rechaza los campos que no son de la tabla, como
-// Hasura con vehiculos_insert_input y vehiculos_set_input.
+// foráneas de sus registros; en ingresos, una fecha por vehículo y el motivo
+// del taxi. Rechaza los campos que no son de la tabla, como Hasura con
+// vehiculos_insert_input, vehiculos_set_input e ingresos_set_input.
 export interface UsuarioSimulado {
   id: number;
   nombre: string;
@@ -202,6 +203,27 @@ export class HasuraSimulado {
           ingresos: this.ingresos.filter((x) => x.vehiculo_id === vehiculo.id).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id),
         })) };
       }
+      case 'IngresoDeLaCuenta':
+        return { ingresos: this.ingresosDeLaCuenta(v.id as number, v.usuarioId as number).map((x) => {
+          const vehiculo = this.vehiculos.find((y) => y.id === x.vehiculo_id)!;
+          return { ...x, vehiculo: { id: vehiculo.id, placa: vehiculo.placa, tipo: vehiculo.tipo, activo: vehiculo.activo } };
+        }) };
+      case 'ActualizarIngreso': {
+        camposDesconocidos(v.cambios, ['fecha', 'valor', 'motivo', 'nota']);
+        const afectados = this.ingresosDeLaCuenta(v.id as number, v.usuarioId as number);
+        const cambiados = afectados.map((x) => this.revisarIngreso({ ...x, ...v.cambios }));
+        cambiados.forEach((x) => Object.assign(this.ingresos.find((y) => y.id === x.id)!, x));
+        return { update_ingresos: { returning: cambiados.map((x) => ({ ...x })) } };
+      }
+      case 'EliminarIngreso': {
+        const afectados = this.ingresosDeLaCuenta(v.id as number, v.usuarioId as number);
+        for (const x of afectados) {
+          const r = this.registros[x.vehiculo_id];
+          if (r) this.registros[x.vehiculo_id] = { ...r, ingresos: r.ingresos - 1 };
+        }
+        this.ingresos.splice(0, this.ingresos.length, ...this.ingresos.filter((x) => !afectados.includes(x)));
+        return { delete_ingresos: { affected_rows: afectados.length } };
+      }
       default:
         throw new Error(`Consulta no simulada: ${operacion}`);
     }
@@ -209,6 +231,21 @@ export class HasuraSimulado {
 
   private deLaCuenta(id: number, usuarioId: number): VehiculoSimulado[] {
     return this.vehiculos.filter((x) => x.id === id && x.usuario_id === usuarioId);
+  }
+
+  private ingresosDeLaCuenta(id: number, usuarioId: number): IngresoSimulado[] {
+    return this.ingresos.filter((x) => x.id === id && this.deLaCuenta(x.vehiculo_id, usuarioId).length > 0);
+  }
+
+  // Las restricciones de la tabla ingresos que puede romper un cambio, con sus
+  // nombres reales: una fecha por vehículo y el motivo del taxi.
+  private revisarIngreso(x: IngresoSimulado): IngresoSimulado {
+    if (this.ingresos.some((y) => y.id !== x.id && y.vehiculo_id === x.vehiculo_id && y.fecha === x.fecha)) {
+      throw rechazo('ingresos_vehiculo_id_fecha_key');
+    }
+    if (x.valor < 0) throw rechazo('ingresos_valor_check');
+    if (x.tipo === 'TAXI' && x.valor !== x.cuota_referencia && !x.motivo?.trim()) throw rechazo('ingresos_check1');
+    return x;
   }
 
   // Las restricciones de la tabla vehiculos, con sus nombres reales.

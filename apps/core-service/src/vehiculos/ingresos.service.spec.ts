@@ -1,7 +1,9 @@
 import { HttpException } from '@nestjs/common';
 import type { HasuraService } from '../hasura/hasura.service.js';
+import type { ActualizarIngresoDto } from './dto/actualizar-ingreso.dto.js';
 import type { CrearIngresoDto } from './dto/crear-ingreso.dto.js';
-import { CREAR_INGRESO, VEHICULO_PARA_INGRESO } from './ingresos.graphql.js';
+import { ACTUALIZAR_INGRESO, CREAR_INGRESO, ELIMINAR_INGRESO, INGRESO_DE_LA_CUENTA, VEHICULO_PARA_INGRESO } from './ingresos.graphql.js';
+import { HasuraError } from '../hasura/hasura.errors.js';
 import { IngresosService } from './ingresos.service.js';
 
 const TAXI = { id: 1, activo: true, tipo: 'TAXI' as const, habilitado_indrive: false, cuota_diaria: 60000 };
@@ -18,7 +20,11 @@ describe('ingresos', () => {
   const service = new IngresosService({ request } as unknown as HasuraService);
   const dto = (datos: Partial<CrearIngresoDto>) => datos as CrearIngresoDto;
 
-  beforeEach(() => request.mockReset());
+  // Con llaves: Vitest ejecuta como limpieza la función que devuelva beforeEach, y
+  // mockReset devuelve el mismo simulador.
+  beforeEach(() => {
+    request.mockReset();
+  });
 
   it('toma del taxi el tipo y la cuota de referencia; nunca los acepta del navegador', async () => {
     request.mockImplementation((query: string) => query === VEHICULO_PARA_INGRESO
@@ -49,5 +55,80 @@ describe('ingresos', () => {
       : Promise.resolve({ insert_ingresos_one: { id: 2, vehiculo_id: 2, tipo: 'INDRIVE', fecha: '2026-11-25', valor: 45000, cuota_referencia: null, motivo: null, nota: 'Turno completo' } }));
     await service.crear(2, dto({ fecha: '2026-11-25', valor: 45000, nota: 'Turno completo' }), 7);
     expect(request).toHaveBeenLastCalledWith(CREAR_INGRESO, { ingreso: expect.objectContaining({ tipo: 'INDRIVE', cuota_referencia: null, nota: 'Turno completo' }) });
+  });
+
+  describe('un ingreso guardado (S10)', () => {
+    const GUARDADO = {
+      id: 5, vehiculo_id: 1, tipo: 'TAXI' as const, fecha: '2026-11-20', valor: 40000, cuota_referencia: 50000,
+      motivo: 'Reparación', nota: 'Pagó el lunes', vehiculo: { id: 1, placa: 'XYZ789', tipo: 'TAXI' as const, activo: false },
+    };
+    const cambios = (datos: Partial<Record<keyof ActualizarIngresoDto, unknown>>) => datos as ActualizarIngresoDto;
+    // Hasura devuelve lo que se le pidió guardar.
+    const conGuardado = () => request.mockImplementation((query: string, v: { cambios?: object }) => query === INGRESO_DE_LA_CUENTA
+      ? Promise.resolve({ ingresos: [GUARDADO] })
+      : Promise.resolve({ update_ingresos: { returning: [{ ...GUARDADO, vehiculo: undefined, ...v.cambios }] } }));
+
+    it('lee el ingreso con su vehículo, filtrando por la cuenta', async () => {
+      request.mockResolvedValue({ ingresos: [GUARDADO] });
+      await expect(service.obtener(5, 7)).resolves.toEqual(GUARDADO);
+      expect(request).toHaveBeenCalledWith(INGRESO_DE_LA_CUENTA, { id: 5, usuarioId: 7 });
+    });
+
+    it('un ingreso de otra cuenta o que no existe responde 404', async () => {
+      request.mockResolvedValue({ ingresos: [] });
+      await expect(rechazo(service.obtener(5, 7))).resolves.toMatchObject({ codigo: 'INGRESO_NO_ENCONTRADO' });
+      await expect(rechazo(service.actualizar(5, cambios({ valor: 50000 }), 7))).resolves.toMatchObject({ codigo: 'INGRESO_NO_ENCONTRADO' });
+      expect(request).not.toHaveBeenCalledWith(ACTUALIZAR_INGRESO, expect.anything());
+    });
+
+    it('edita aunque el vehículo esté desactivado, y conserva el tipo y la cuota de referencia', async () => {
+      conGuardado();
+      await expect(service.actualizar(5, cambios({ valor: 45000 }), 7)).resolves.toMatchObject({ valor: 45000, tipo: 'TAXI', cuota_referencia: 50000 });
+      expect(request).toHaveBeenLastCalledWith(ACTUALIZAR_INGRESO, {
+        id: 5, usuarioId: 7, cambios: { fecha: '2026-11-20', valor: 45000, motivo: 'Reparación', nota: 'Pagó el lunes' },
+      });
+    });
+
+    it('compara con la cuota de referencia guardada, no con la cuota actual del taxi', async () => {
+      conGuardado();
+      await service.actualizar(5, cambios({ valor: 50000, motivo: '' }), 7);
+      expect(request).toHaveBeenLastCalledWith(ACTUALIZAR_INGRESO, expect.objectContaining({ cambios: expect.objectContaining({ valor: 50000, motivo: null }) }));
+    });
+
+    it('un motivo o una nota vacíos o en null se borran', async () => {
+      conGuardado();
+      await service.actualizar(5, cambios({ valor: 50000, motivo: null, nota: '' }), 7);
+      expect(request).toHaveBeenLastCalledWith(ACTUALIZAR_INGRESO, expect.objectContaining({ cambios: expect.objectContaining({ motivo: null, nota: null }) }));
+    });
+
+    it.each([
+      ['quitar el motivo con un valor distinto de la cuota', { motivo: '' }, 'MOTIVO_REQUERIDO'],
+      ['cambiar el valor sin motivo', { valor: 0, motivo: null }, 'MOTIVO_REQUERIDO'],
+      ['una fecha futura', { fecha: '2099-01-01' }, 'FECHA_FUTURA'],
+    ] as const)('rechaza %s antes de guardar', async (_, datos, codigo) => {
+      conGuardado();
+      await expect(rechazo(service.actualizar(5, cambios(datos), 7))).resolves.toMatchObject({ codigo });
+      expect(request).not.toHaveBeenCalledWith(ACTUALIZAR_INGRESO, expect.anything());
+    });
+
+    it('mover el ingreso a una fecha con otro ingreso responde 409 INGRESO_DUPLICADO', async () => {
+      request.mockImplementation((query: string) => query === INGRESO_DE_LA_CUENTA
+        ? Promise.resolve({ ingresos: [GUARDADO] })
+        : Promise.reject(new HasuraError('GRAPHQL', 'Hasura rechazó la consulta.', ['constraint-violation'], ['ingresos_vehiculo_id_fecha_key'])));
+      await expect(rechazo(service.actualizar(5, cambios({ fecha: '2026-11-19' }), 7))).resolves.toMatchObject({ codigo: 'INGRESO_DUPLICADO' });
+    });
+
+    it('si se eliminó entre la lectura y el cambio, responde 404', async () => {
+      request.mockImplementation((query: string) => Promise.resolve(query === INGRESO_DE_LA_CUENTA ? { ingresos: [GUARDADO] } : { update_ingresos: { returning: [] } }));
+      await expect(rechazo(service.actualizar(5, cambios({ nota: 'Otra' }), 7))).resolves.toMatchObject({ codigo: 'INGRESO_NO_ENCONTRADO' });
+    });
+
+    it('elimina filtrando por la cuenta; si no borró nada, responde 404', async () => {
+      request.mockResolvedValueOnce({ delete_ingresos: { affected_rows: 1 } });
+      await expect(service.eliminar(5, 7)).resolves.toBeUndefined();
+      expect(request).toHaveBeenCalledWith(ELIMINAR_INGRESO, { id: 5, usuarioId: 7 });
+      request.mockResolvedValueOnce({ delete_ingresos: { affected_rows: 0 } });
+      await expect(rechazo(service.eliminar(5, 7))).resolves.toMatchObject({ codigo: 'INGRESO_NO_ENCONTRADO' });
+    });
   });
 });

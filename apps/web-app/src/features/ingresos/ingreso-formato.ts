@@ -1,0 +1,53 @@
+// Fechas y meses de los ingresos. Las fechas llegan como «2026-11-26», sin
+// hora: se formatean en UTC para que la zona del navegador no cambie el día.
+
+const fechaLarga = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const fechaConDia = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+const fechaConDiaYAno = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const mesLargo = new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+// Valor del filtro que muestra todos los meses.
+export const TODOS_LOS_MESES = 'todos'
+
+function comoFecha(fecha: string): Date {
+  const [ano, mes, dia = 1] = fecha.split('-').map(Number)
+  return new Date(Date.UTC(ano, mes - 1, dia))
+}
+
+function conMayuscula(texto: string): string {
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+// Hoy en Colombia, como lo calcula core-service: «2026-11-27».
+export function fechaHoy(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date())
+}
+
+// «2026-11» de «2026-11-26».
+export function mesDe(fecha: string): string {
+  return fecha.slice(0, 7)
+}
+
+export function mesActual(): string {
+  return mesDe(fechaHoy())
+}
+
+export function esMes(texto: string | null): texto is string {
+  return texto !== null && /^\d{4}-(0[1-9]|1[0-2])$/.test(texto)
+}
+
+// «26 de noviembre de 2026».
+export function formatearFecha(fecha: string): string {
+  return fechaLarga.format(comoFecha(fecha))
+}
+
+// «Jueves, 26 de noviembre»; con el año cuando la lista muestra todos los meses.
+export function formatearFechaConDia(fecha: string, conAno: boolean): string {
+  return conMayuscula((conAno ? fechaConDiaYAno : fechaConDia).format(comoFecha(fecha)))
+}
+
+// «noviembre de 2026»; con mayúscula al empezar una frase.
+export function nombreMes(mes: string, mayuscula = false): string {
+  const nombre = mesLargo.format(comoFecha(mes))
+  return mayuscula ? conMayuscula(nombre) : nombre
+}

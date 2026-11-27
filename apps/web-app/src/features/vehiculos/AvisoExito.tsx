@@ -10,7 +10,7 @@ import { avisoDe } from './vehiculo-formato.ts'
 // página, y el texto llega un momento después: si llegaran juntos, el lector
 // de pantalla podría no anunciarlo.
 export function AvisoExito() {
-  const { pathname, state } = useLocation()
+  const { pathname, search, state } = useLocation()
   const navigate = useNavigate()
   const avisoNuevo = avisoDe(state)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -20,10 +20,11 @@ export function AvisoExito() {
     const espera = setTimeout(() => {
       setAviso(avisoNuevo)
       // Se borra de la navegación para que no se repita al recargar la página.
-      navigate(pathname, { replace: true, state: null })
+      // La dirección se conserva, con su ?mes= si lo tiene.
+      navigate({ pathname, search }, { replace: true, state: null })
     }, 100)
     return () => clearTimeout(espera)
-  }, [avisoNuevo, navigate, pathname])
+  }, [avisoNuevo, navigate, pathname, search])
 
   return (
     <Box role="status">

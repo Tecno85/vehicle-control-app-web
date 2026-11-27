@@ -1,0 +1,73 @@
+import { useCallback, useId } from 'react'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Card from '@mui/material/Card'
+import Typography from '@mui/material/Typography'
+import { Link, useNavigate, useParams } from 'react-router'
+import { BackButton } from '../../components/BackButton.tsx'
+import { AppShell } from '../../components/layout/AppShell.tsx'
+import { actualizarIngreso, obtenerIngreso } from '../../api/vehiculos.api.ts'
+import type { DatosIngreso } from '../../types/vehiculo.ts'
+import { useAcceso } from '../auth/acceso-context.ts'
+import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
+import { EstadoDeCarga } from '../vehiculos/EstadoDeCarga.tsx'
+import { useDatosRemotos } from '../vehiculos/useDatosRemotos.ts'
+import type { EstadoConAviso } from '../vehiculos/vehiculo-formato.ts'
+import { FormularioIngreso } from './FormularioIngreso.tsx'
+import { mesDe } from './ingreso-formato.ts'
+
+// /ingresos/:id/editar (pantalla 31 de la evidencia de sesión 3). Se puede
+// abrir o recargar sola: carga el ingreso con la placa de su vehículo. Al
+// guardar o cancelar, vuelve a la lista del vehículo en el mes del ingreso.
+export function PaginaEditarIngreso() {
+  const { id = '' } = useParams()
+  const navigate = useNavigate()
+  const { conSesion } = useAcceso()
+  const cargar = useCallback((token: string) => obtenerIngreso(id, token), [id])
+  const carga = useDatosRemotos(cargar)
+  const ingreso = carga.datos
+  const idTitulo = useId()
+
+  const lista = ingreso ? `/vehiculos/${ingreso.vehiculo_id}/ingresos?mes=${mesDe(ingreso.fecha)}` : '/vehiculos'
+
+  async function guardar(datos: DatosIngreso) {
+    if (!ingreso) return
+    const guardado = await conSesion((token) => actualizarIngreso(ingreso.id, datos, token))
+    // Con replace, «Atrás» no vuelve al formulario que ya se guardó.
+    navigate(`/vehiculos/${guardado.vehiculo_id}/ingresos?mes=${mesDe(guardado.fecha)}`, {
+      replace: true,
+      state: { aviso: 'Ingreso actualizado.' } satisfies EstadoConAviso,
+    })
+  }
+
+  return (
+    <AppShell acciones={<BotonCerrarSesion />}>
+      <title>{ingreso ? `Editar ingreso de ${ingreso.vehiculo.placa} · Control Vehicular` : 'Editar ingreso · Control Vehicular'}</title>
+      <Box sx={{ mb: 2, ml: -1 }}>
+        <BackButton onClick={() => navigate(lista)} />
+      </Box>
+      <Typography variant="h1" id={idTitulo} sx={{ mb: 3, overflowWrap: 'anywhere' }}>
+        {ingreso ? `Editar ingreso de ${ingreso.vehiculo.placa}` : 'Editar ingreso'}
+      </Typography>
+      <EstadoDeCarga carga={carga} textoCargando="Cargando el ingreso…">
+        {ingreso && (
+          <Card sx={{ p: { xs: 2, sm: 3 }, maxWidth: 560 }}>
+            <FormularioIngreso
+              key={ingreso.id}
+              reglas={{ tipo: ingreso.tipo, cuotaReferencia: ingreso.cuota_referencia }}
+              ingreso={ingreso}
+              idTitulo={idTitulo}
+              textoGuardar="Guardar cambios"
+              onGuardar={guardar}
+              cancelar={
+                <Button component={Link} to={lista} variant="outlined">
+                  Cancelar
+                </Button>
+              }
+            />
+          </Card>
+        )}
+      </EstadoDeCarga>
+    </AppShell>
+  )
+}

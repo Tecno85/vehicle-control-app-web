@@ -106,7 +106,10 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
       </Stack>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-        <Button component={Link} to={`/vehiculos/${vehiculo.id}/ingresos`} variant="contained">Registrar ingreso</Button>
+        {/* Un vehículo desactivado no recibe ingresos nuevos, pero los suyos se pueden consultar. */}
+        <Button component={Link} to={`/vehiculos/${vehiculo.id}/ingresos`} variant="contained">
+          {vehiculo.activo ? 'Registrar ingreso' : 'Ver ingresos'}
+        </Button>
         <Button
           component={Link}
           to={`/vehiculos/${vehiculo.id}/editar`}

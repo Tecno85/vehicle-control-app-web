@@ -33,7 +33,8 @@ const CAMPO_DEL_SERVIDOR: Record<string, CampoVehiculo> = {
   habilitado_indrive: 'indrive',
 }
 
-const ENTERO_MAXIMO = 2_147_483_647
+// Mayor valor de una columna integer de PostgreSQL, como la cuota o el valor de un ingreso.
+export const ENTERO_MAXIMO = 2_147_483_647
 
 export function valoresIniciales(vehiculo?: Vehiculo): ValoresVehiculo {
   if (!vehiculo) {
@@ -56,7 +57,7 @@ export function limpiarPlaca(texto: string): string {
 }
 
 // Acepta «70000», «70.000» o «$ 70.000».
-function sinSeparadores(cuota: string): string {
+export function sinSeparadores(cuota: string): string {
   return cuota.replace(/[.\s$]/g, '')
 }
 

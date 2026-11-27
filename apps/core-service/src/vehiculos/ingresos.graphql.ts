@@ -17,3 +17,24 @@ export const INGRESOS_DEL_VEHICULO = `query IngresosDelVehiculo($id: Int!, $usua
     }
   }
 }`;
+
+// Las tres operaciones de un ingreso filtran por la cuenta a través de su
+// vehículo: un ingreso de otra cuenta no aparece, no cambia ni se elimina.
+export const INGRESO_DE_LA_CUENTA = `query IngresoDeLaCuenta($id: Int!, $usuarioId: Int!) {
+  ingresos(where: { id: { _eq: $id }, vehiculo: { usuario_id: { _eq: $usuarioId } } }) {
+    id vehiculo_id tipo fecha valor cuota_referencia motivo nota
+    vehiculo { id placa tipo activo }
+  }
+}`;
+
+export const ACTUALIZAR_INGRESO = `mutation ActualizarIngreso($id: Int!, $usuarioId: Int!, $cambios: ingresos_set_input!) {
+  update_ingresos(where: { id: { _eq: $id }, vehiculo: { usuario_id: { _eq: $usuarioId } } }, _set: $cambios) {
+    returning { id vehiculo_id tipo fecha valor cuota_referencia motivo nota }
+  }
+}`;
+
+export const ELIMINAR_INGRESO = `mutation EliminarIngreso($id: Int!, $usuarioId: Int!) {
+  delete_ingresos(where: { id: { _eq: $id }, vehiculo: { usuario_id: { _eq: $usuarioId } } }) {
+    affected_rows
+  }
+}`;

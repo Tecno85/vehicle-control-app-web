@@ -46,3 +46,17 @@ export interface Ingreso {
   motivo: string | null
   nota: string | null
 }
+
+// Un ingreso con la placa y el estado de su vehículo, para la página de edición.
+export interface IngresoConVehiculo extends Ingreso {
+  vehiculo: { id: number; placa: string; tipo: TipoVehiculo; activo: boolean }
+}
+
+// Lo que se envía al registrar o editar un ingreso. El tipo y la cuota de
+// referencia los pone core-service. Un motivo o una nota vacíos se borran.
+export interface DatosIngreso {
+  fecha: string
+  valor: number
+  motivo?: string
+  nota: string
+}
