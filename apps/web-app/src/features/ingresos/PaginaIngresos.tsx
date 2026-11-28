@@ -10,6 +10,8 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { BackButton } from '../../components/BackButton.tsx'
+import { Asiento, Bitacora } from '../../components/Bitacora.tsx'
+import { Placa } from '../../components/Placa.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { crearIngreso, listarIngresos } from '../../api/vehiculos.api.ts'
 import type { DatosIngreso, Ingreso, VehiculoConRegistros } from '../../types/vehiculo.ts'
@@ -115,92 +117,168 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
     .sort()
     .reverse()
   const etiquetaMes = todos ? 'Todos los meses' : nombreMes(mes, true)
-  const resumen = visibles.length > 0
-    ? `${etiquetaMes}: ${contar(visibles.length, 'ingreso', 'ingresos')} · ${formatearPesos(total)}`
-    : todos
-      ? 'Aún no hay ingresos para este vehículo.'
-      : `No hay ingresos en ${nombreMes(mes)}.`
+  const sinIngresos = todos ? 'Aún no hay ingresos para este vehículo.' : `No hay ingresos en ${nombreMes(mes)}.`
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h1" sx={{ overflowWrap: 'anywhere' }}>
-        Ingresos de {vehiculo.placa}
+      <Typography variant="h1" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1.75, rowGap: 1 }}>
+        Ingresos de <Placa placa={vehiculo.placa} tipo={vehiculo.tipo} grande />
       </Typography>
 
-      {!vehiculo.activo ? (
-        <Alert severity="info">
-          Este vehículo está desactivado: puedes consultar, editar y eliminar sus ingresos, pero no registrar nuevos.
-        </Alert>
-      ) : !recibeIngresos ? (
-        <Alert severity="info">
-          Este particular no está habilitado para inDrive, así que no registra ingresos.
-        </Alert>
-      ) : (
-        <Card component="section" aria-labelledby={ids.registrar} sx={{ p: { xs: 2, sm: 3 }, maxWidth: 560 }}>
-          <Typography component="h2" variant="h6" id={ids.registrar} sx={{ fontWeight: 700, mb: 1.5 }}>
-            Registrar ingreso
-          </Typography>
-          <FormularioIngreso
-            key={formulario}
-            reglas={reglas}
-            idTitulo={ids.registrar}
-            textoGuardar="Guardar ingreso"
-            onGuardar={registrar}
-          />
-        </Card>
-      )}
+      {/* Desde unos 900 px, el formulario a la izquierda y la bitácora a la derecha. */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 380px) minmax(0, 1fr)' },
+          gap: 3,
+          alignItems: 'start',
+        }}
+      >
+        {!vehiculo.activo ? (
+          <Alert severity="info">
+            Este vehículo está desactivado: puedes consultar, editar y eliminar sus ingresos, pero no registrar nuevos.
+          </Alert>
+        ) : !recibeIngresos ? (
+          <Alert severity="info">
+            Este particular no está habilitado para inDrive, así que no registra ingresos.
+          </Alert>
+        ) : (
+          <Card component="section" aria-labelledby={ids.registrar} sx={{ p: { xs: 2, sm: 2.5 } }}>
+            <Typography component="h2" variant="h3" id={ids.registrar} sx={{ mb: 2 }}>
+              Registrar ingreso
+            </Typography>
+            <FormularioIngreso
+              key={formulario}
+              reglas={reglas}
+              idTitulo={ids.registrar}
+              textoGuardar="Guardar ingreso"
+              onGuardar={registrar}
+            />
+          </Card>
+        )}
 
-      <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 } }}>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          sx={{ justifyContent: 'space-between', alignItems: { sm: 'flex-end' }, gap: 1.5, mb: 1.5 }}
-        >
-          <Typography component="h2" variant="h6" id={ids.lista} ref={tituloLista} tabIndex={-1} sx={{ fontWeight: 700 }}>
-            Ingresos registrados
-          </Typography>
-          <Box component="search" sx={{ width: { xs: '100%', sm: 240 } }}>
-            <TextField
-              select
-              id={ids.mes}
-              label="Mes"
-              value={mes}
-              onChange={(e) => setParametros({ mes: e.target.value }, { replace: true })}
-              fullWidth
-              slotProps={{ select: { native: true } }}
-            >
-              <option value={TODOS_LOS_MESES}>Todos los meses</option>
-              {meses.map((opcion) => (
-                <option key={opcion} value={opcion}>
-                  {nombreMes(opcion, true)}
-                </option>
-              ))}
-            </TextField>
-          </Box>
-        </Stack>
-
-        <EstadoDeCarga carga={carga} textoCargando="Cargando los ingresos…">
-          {carga.datos && (
-            <>
-              {/* Al cambiar de mes, el lector de pantalla lee el resumen nuevo. */}
-              <Typography role="status" color="text.secondary" sx={{ mb: 1 }}>
-                {resumen}
+        <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 } }}>
+          {/* El medidor: el título, el resumen del mes con el total en grande y el filtro. */}
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            sx={{
+              justifyContent: 'space-between',
+              alignItems: { sm: 'flex-end' },
+              gap: 2,
+              pb: 2,
+              borderBottom: 1,
+              borderColor: 'divider',
+            }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                component="h2"
+                variant="overline"
+                id={ids.lista}
+                ref={tituloLista}
+                tabIndex={-1}
+                sx={{ display: 'block', color: 'text.secondary' }}
+              >
+                Ingresos registrados
               </Typography>
-              {visibles.length > 0 && (
-                <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
-                  {visibles.map((ingreso) => (
-                    <FilaIngreso key={ingreso.id} ingreso={ingreso} conAno={todos} onEliminar={() => setAEliminar(ingreso)} />
-                  ))}
-                </Box>
-              )}
-            </>
-          )}
-        </EstadoDeCarga>
-      </Card>
+              {carga.datos && <Resumen etiquetaMes={etiquetaMes} cantidad={visibles.length} total={total} vacio={sinIngresos} />}
+            </Box>
+            <Box component="search" sx={{ width: { xs: '100%', sm: 240 }, flexShrink: 0 }}>
+              <TextField
+                select
+                id={ids.mes}
+                label="Mes"
+                value={mes}
+                onChange={(e) => setParametros({ mes: e.target.value }, { replace: true })}
+                fullWidth
+                slotProps={{ select: { native: true } }}
+              >
+                <option value={TODOS_LOS_MESES}>Todos los meses</option>
+                {meses.map((opcion) => (
+                  <option key={opcion} value={opcion}>
+                    {nombreMes(opcion, true)}
+                  </option>
+                ))}
+              </TextField>
+            </Box>
+          </Stack>
+
+          {/* Con los datos cargados, el contenido nunca está vacío: un mes sin ingresos no debe volver a
+              mostrar «Cargando los ingresos…». El resumen ya dice que no hay ingresos. */}
+          <EstadoDeCarga carga={carga} textoCargando="Cargando los ingresos…">
+            {carga.datos && (
+              <>
+                {visibles.length > 0 && (
+                  <Bitacora>
+                    {visibles.map((ingreso) => (
+                      <FilaIngreso key={ingreso.id} ingreso={ingreso} conAno={todos} onEliminar={() => setAEliminar(ingreso)} />
+                    ))}
+                  </Bitacora>
+                )}
+              </>
+            )}
+          </EstadoDeCarga>
+        </Card>
+      </Box>
 
       <DialogoEliminarIngreso ingreso={aEliminar} onCerrar={alCerrarDialogo} onHecho={alEliminar} />
     </Stack>
   )
 }
+
+interface ResumenProps {
+  etiquetaMes: string
+  cantidad: number
+  total: number
+  vacio: string
+}
+
+// El resumen del mes en una sola región de estado: al cambiar de mes, el lector de pantalla lee la
+// frase completa («Noviembre de 2026: 2 ingresos · $ 100.000»). A la vista, el total va en grande en
+// su propia línea; el separador «·» solo lo oye el lector.
+function Resumen({ etiquetaMes, cantidad, total, vacio }: ResumenProps) {
+  return (
+    <Typography role="status" component="div" color="text.secondary" sx={{ position: 'relative', mt: 0.5 }}>
+      {cantidad === 0 ? (
+        vacio
+      ) : (
+        <>
+          {etiquetaMes}: {contar(cantidad, 'ingreso', 'ingresos')}
+          <Box component="span" sx={visualmenteOculto}>
+            {' · '}
+          </Box>
+          <Box
+            component="span"
+            sx={{
+              display: 'block',
+              color: 'text.primary',
+              fontWeight: 700,
+              fontSize: { xs: '1.875rem', sm: '2.25rem' },
+              lineHeight: { xs: '2.25rem', sm: '2.75rem' },
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {formatearPesos(total)}
+          </Box>
+        </>
+      )}
+    </Typography>
+  )
+}
+
+// Oculto a la vista, pero lo lee el lector de pantalla.
+// Texto que solo oye el lector de pantalla. En `sx`, `width: 1` sería el 100 %: van en píxeles.
+const visualmenteOculto = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  p: 0,
+  m: '-1px',
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+  border: 0,
+} as const
 
 interface FilaIngresoProps {
   ingreso: Ingreso
@@ -219,22 +297,26 @@ function FilaIngreso({ ingreso, conAno, onEliminar }: FilaIngresoProps) {
       : `Taxi · Cuota de ese día: ${formatearPesos(ingreso.cuota_referencia)}`
 
   return (
-    <Box component="li" sx={{ py: 1.5, borderTop: 1, borderColor: 'divider' }}>
+    <Asiento>
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline', gap: 2 }}>
-        <Typography sx={{ fontWeight: 600 }}>{formatearFechaConDia(ingreso.fecha, conAno)}</Typography>
-        <Typography sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{formatearPesos(ingreso.valor)}</Typography>
+        <Typography sx={{ fontWeight: 700, fontSize: '1.125rem', lineHeight: '1.5rem' }}>
+          {formatearFechaConDia(ingreso.fecha, conAno)}
+        </Typography>
+        <Typography sx={{ fontWeight: 700, fontSize: '1.25rem', lineHeight: '1.5rem', whiteSpace: 'nowrap' }}>
+          {formatearPesos(ingreso.valor)}
+        </Typography>
       </Stack>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
         {detalle}
       </Typography>
       {ingreso.motivo && (
         <Typography variant="body2" sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>
-          Motivo: {ingreso.motivo}
+          <strong>Motivo:</strong> {ingreso.motivo}
         </Typography>
       )}
       {ingreso.nota && (
         <Typography variant="body2" sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>
-          Nota: {ingreso.nota}
+          <strong>Nota:</strong> {ingreso.nota}
         </Typography>
       )}
       {/* Cada botón nombra su ingreso para el lector de pantalla; el nombre empieza con el texto visible. */}
@@ -260,6 +342,6 @@ function FilaIngreso({ ingreso, conAno, onEliminar }: FilaIngresoProps) {
           Eliminar
         </Button>
       </Stack>
-    </Box>
+    </Asiento>
   )
 }

@@ -10,7 +10,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { Navigate } from 'react-router'
 import { ApiError } from '../../api/api-client.ts'
-import { PantallaBienvenida } from '../../components/layout/PantallaBienvenida.tsx'
+import { CorteTiquete, PantallaBienvenida } from '../../components/layout/PantallaBienvenida.tsx'
 import { useAcceso } from './acceso-context.ts'
 import { CargandoSesion } from './CargandoSesion.tsx'
 
@@ -76,9 +76,10 @@ export function PaginaIngreso() {
   return (
     <PantallaBienvenida>
       <title>Ingresar · Control Vehicular</title>
-      <Typography variant="h2" component="h1" sx={{ mb: 3, textWrap: 'balance' }}>
+      <Typography variant="h2" component="h1" sx={{ textWrap: 'balance' }}>
         Ingresa a tu cuenta
       </Typography>
+      <CorteTiquete />
       <Stack component="form" spacing={2.5} onSubmit={enviar} noValidate>
         {error && <Alert severity="error">{error}</Alert>}
         {aviso && !intentoIngresar && <Alert severity="info">{aviso}</Alert>}

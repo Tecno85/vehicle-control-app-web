@@ -11,19 +11,22 @@ import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { useColorScheme, useTheme } from '@mui/material/styles'
+import { useTheme } from '@mui/material/styles'
 import { imagenBienvenida } from '../assets/marca/imagenes.ts'
 import icono from '../assets/marca/icono.svg'
 import { BackButton } from '../components/BackButton.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { SectionCard } from '../components/SectionCard.tsx'
+import { Bahia } from '../components/Bahia.tsx'
+import { Asiento, Bitacora } from '../components/Bitacora.tsx'
+import { Cifra } from '../components/Cifra.tsx'
+import { Placa } from '../components/Placa.tsx'
 import { StatusChip } from '../components/StatusChip.tsx'
 import { AppShell } from '../components/layout/AppShell.tsx'
-import { IconoVehiculo } from '../features/vehiculos/IconoVehiculo.tsx'
-import { darkColors, lightColors } from '../theme/colors.ts'
+import { darkColors, lightColors, type ColorSet } from '../theme/colors.ts'
 import type { Vehiculo } from '../types/vehiculo.ts'
 
-// Catálogo de los componentes con el estilo de Android, solo para desarrollo.
+// Catálogo de los componentes con el estilo «Bitácora de ruta» (sesión 14), solo para desarrollo.
 // Los datos son ficticios: el taxi XYZ789 es el de los datos de prueba de infra/hasura.
 export function GuiaVisual() {
   return (
@@ -32,8 +35,8 @@ export function GuiaVisual() {
         Guía visual
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Los componentes de la web-app con el estilo de la app Android. Usa el botón del encabezado
-        para verlos en el otro modo.
+        Los colores y las piezas de la web-app con el estilo «Bitácora de ruta»: tinta, papel y
+        amarillo de ruta. Usa el botón del encabezado para verlos en el otro modo.
       </Typography>
       <Alert severity="info" sx={{ mb: 5 }}>
         <strong>Datos ficticios.</strong> Esta página solo existe en desarrollo y no es una pantalla
@@ -43,6 +46,7 @@ export function GuiaVisual() {
         <BrandSection />
         <ColorsSection />
         <TypographySection />
+        <PiecesSection />
         <GuideSection title="Botones">
           <Stack direction="row" useFlexGap spacing={1.5} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
             <Button variant="contained">Guardar</Button>
@@ -59,10 +63,10 @@ export function GuiaVisual() {
         </GuideSection>
         <GuideSection title="Etiquetas">
           <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap' }}>
-            <StatusChip label="Taxi" tone="orange" />
-            <StatusChip label="Particular" tone="green" />
-            <StatusChip label="Activo" tone="green" />
-            <StatusChip label="Inactivo" tone="neutral" />
+            <StatusChip label="Taxi" punto="TAXI" />
+            <StatusChip label="Particular" punto="PARTICULAR" />
+            <StatusChip label="inDrive" />
+            <StatusChip label="Inactivo" apagado />
           </Stack>
         </GuideSection>
         <GuideSection title="Tarjeta con título">
@@ -137,24 +141,64 @@ function GuideSection({ title, children }: { title: string; children: ReactNode 
   )
 }
 
-// La imagen de bienvenida va sobre el azul suave de la franja del ingreso.
+// El ícono se ve sobre el papel de los dos modos, sin importar el modo elegido, para comparar
+// cómo se lee en la pestaña clara y en la oscura. La pareja de carros va sobre la vía del ingreso.
 function BrandSection() {
   return (
     <GuideSection title="Marca">
       <Typography color="text.secondary" sx={{ mb: 2 }}>
         Imágenes generadas con IA (el sedán con ChatGPT y el taxi con Gemini), sin el logo ni el nombre
-        de ningún fabricante. El ícono es un dibujo original, hecho para tamaños pequeños.
+        de ningún fabricante. El ícono es un dibujo plano en tinta y amarillo, hecho para tamaños
+        pequeños; es también el de la pestaña.
       </Typography>
       <Stack spacing={3}>
-        <Box sx={{ p: 3, borderRadius: 1, bgcolor: 'tones.blue.soft', maxWidth: 420 }}>
-          <Box component="img" {...imagenBienvenida} alt="" sx={{ display: 'block', width: 300, maxWidth: '100%', height: 'auto' }} />
+        <Box sx={{ maxWidth: 420 }}>
+          <Box
+            component="img"
+            {...imagenBienvenida}
+            alt=""
+            sx={{ position: 'relative', zIndex: 1, display: 'block', width: 260, maxWidth: '100%', height: 'auto', mx: 'auto', mb: '-26px' }}
+          />
+          <Box
+            sx={(theme) => ({
+              position: 'relative',
+              height: 56,
+              borderRadius: 1,
+              bgcolor: (theme.vars || theme).palette.road,
+              '&::after': {
+                content: '""',
+                position: 'absolute',
+                insetInline: 0,
+                top: '50%',
+                height: 4,
+                mt: '2px',
+                backgroundImage: `repeating-linear-gradient(90deg, ${(theme.vars || theme).palette.primary.main} 0 40px, transparent 40px 68px)`,
+              },
+            })}
+          />
         </Box>
-        <Stack direction="row" spacing={3} sx={{ alignItems: 'flex-end' }}>
-          {[16, 32, 48].map((size) => (
-            <Box key={size} sx={{ textAlign: 'center' }}>
-              <Box component="img" src={icono} alt="" sx={{ display: 'block', width: size, height: size, mx: 'auto', mb: 0.5 }} />
+        <Stack direction="row" useFlexGap sx={{ gap: 2, flexWrap: 'wrap' }}>
+          {[
+            ['Papel claro', lightColors],
+            ['Papel oscuro', darkColors],
+          ].map(([nombre, colors]) => (
+            <Box key={nombre as string}>
+              <Stack
+                direction="row"
+                spacing={3}
+                sx={{ alignItems: 'flex-end', p: 2, borderRadius: 1, border: 1, borderColor: 'divider', bgcolor: (colors as ColorSet).paper }}
+              >
+                {[16, 32, 48].map((size) => (
+                  <Box key={size} sx={{ textAlign: 'center' }}>
+                    <Box component="img" src={icono} alt="" sx={{ display: 'block', width: size, height: size, mx: 'auto', mb: 0.5 }} />
+                    <Typography variant="caption" sx={{ color: (colors as ColorSet).inkSecondary }}>
+                      {size} px
+                    </Typography>
+                  </Box>
+                ))}
+              </Stack>
               <Typography variant="caption" color="text.secondary">
-                {size} px
+                {nombre as string}
               </Typography>
             </Box>
           ))}
@@ -163,14 +207,6 @@ function BrandSection() {
     </GuideSection>
   )
 }
-
-const toneNames = [
-  ['blue', 'Azul'],
-  ['green', 'Verde'],
-  ['orange', 'Naranja'],
-  ['red', 'Rojo'],
-  ['purple', 'Morado'],
-] as const
 
 // Fórmula de contraste de WCAG con colores #RRGGBB. No uso getContrastRatio de Material UI
 // porque redondea la luminancia y puede dar unas centésimas distintas a la medición de la evidencia.
@@ -187,70 +223,107 @@ function ratio(foreground: string, background: string) {
   return `${((light + 0.05) / (dark + 0.05)).toFixed(2).replace('.', ',')}:1`
 }
 
-function ColorsSection() {
-  const { mode, systemMode } = useColorScheme()
-  const resolvedMode = mode === 'system' ? systemMode : mode
-  // Material UI no conoce el modo en el primer render.
-  if (!resolvedMode) return null
-  const colors = resolvedMode === 'dark' ? darkColors : lightColors
+type NombreColor = keyof ColorSet
 
+// Cada color con su uso y contra qué fondo se mide. El amarillo y los fondos de las piezas no
+// llevan texto: su contraste se muestra solo como referencia.
+const filasPaleta: { color: NombreColor; uso: string; fondo: NombreColor; minimo?: string }[] = [
+  { color: 'ink', uso: 'Texto, foco y bordes de las piezas', fondo: 'paper', minimo: '4,5' },
+  { color: 'inkSecondary', uso: 'Texto secundario y rótulos', fondo: 'paper', minimo: '4,5' },
+  { color: 'inputBorder', uso: 'Borde de los campos', fondo: 'paper', minimo: '3' },
+  { color: 'route', uso: 'Solo relleno: botón principal, línea de ruta y marcadores', fondo: 'paper' },
+  { color: 'onRoute', uso: 'Texto sobre el amarillo', fondo: 'route', minimo: '4,5' },
+  { color: 'success', uso: 'Éxito', fondo: 'successSoft', minimo: '4,5' },
+  { color: 'error', uso: 'Error y botones para eliminar', fondo: 'errorSoft', minimo: '4,5' },
+  { color: 'info', uso: 'Enlaces e información', fondo: 'infoSoft', minimo: '4,5' },
+  { color: 'warning', uso: 'Advertencia', fondo: 'warningSoft', minimo: '4,5' },
+  { color: 'surface', uso: 'Tarjetas', fondo: 'paper' },
+  { color: 'border', uso: 'Borde de las tarjetas y separadores', fondo: 'paper' },
+  { color: 'bay', uso: 'Bahía de cada carro', fondo: 'paper' },
+  { color: 'chip', uso: 'Fondo de las etiquetas', fondo: 'paper' },
+  { color: 'road', uso: 'Vía de la pantalla para ingresar', fondo: 'paper' },
+]
+
+function ColorsSection() {
   return (
     <GuideSection title="Colores">
       <Typography color="text.secondary" sx={{ mb: 2 }}>
-        Contraste en modo {resolvedMode === 'dark' ? 'oscuro' : 'claro'}. El texto necesita al
-        menos 4,5:1, y el borde de los campos, 3:1.
+        Los dos modos, con el contraste de cada color sobre su fondo. El texto necesita al menos
+        4,5:1, y el borde de los campos, 3:1. El amarillo no se usa como texto ni como borde.
       </Typography>
+      {/* En pantallas angostas la tabla se desplaza a lo ancho: el contenedor se puede enfocar para
+          moverla con el teclado, y por eso lleva nombre y el foco de tinta. */}
       <Box
-        sx={{
-          display: 'grid',
-          gap: 2,
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
-        }}
-      >
-        {toneNames.map(([key, name]) => {
-          const tone = colors[key]
-          return (
-            <Card key={key}>
-              <Box sx={{ height: 40, bgcolor: tone.fill }} />
-              <Box sx={{ p: 2 }}>
-                <Typography variant="h6" component="h3">
-                  {name}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Relleno {tone.fill} · texto {tone.text}
-                </Typography>
-                <Typography
-                  variant="body2"
-                  sx={{ mt: 1.5, p: 1, borderRadius: '10px', bgcolor: tone.soft, color: tone.text, fontWeight: 600 }}
-                >
-                  Sobre su fondo suave: {ratio(tone.text, tone.soft)}
-                </Typography>
-                <Typography variant="body2" sx={{ mt: 1, color: tone.text, fontWeight: 600 }}>
-                  Sobre la tarjeta: {ratio(tone.text, colors.surface)}
-                </Typography>
-              </Box>
-            </Card>
-          )
+        role="region"
+        aria-label="Tabla de colores"
+        tabIndex={0}
+        sx={(theme) => ({
+          overflowX: 'auto',
+          borderRadius: '8px',
+          '&:focus-visible': { outline: `2px solid ${(theme.vars || theme).palette.text.primary}`, outlineOffset: 2 },
         })}
-        <Card sx={{ p: 2 }}>
-          <Typography variant="h6" component="h3">
-            Textos y bordes
-          </Typography>
-          <Typography variant="body2" sx={{ mt: 1 }}>
-            Texto principal: {ratio(colors.text, colors.surface)}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            Texto secundario: {ratio(colors.textSecondary, colors.surface)}
-          </Typography>
-          <Typography
-            variant="body2"
-            sx={{ mt: 1, p: 1, borderRadius: '10px', border: 1, borderColor: colors.inputBorder }}
-          >
-            Borde de campo: {ratio(colors.inputBorder, colors.surface)}
-          </Typography>
-        </Card>
+      >
+        <Box
+          component="table"
+          sx={{
+            borderCollapse: 'collapse',
+            minWidth: 640,
+            width: '100%',
+            '& th, & td': { textAlign: 'left', verticalAlign: 'top', p: 1.25, borderBottom: 1, borderColor: 'divider' },
+            '& th': { typography: 'overline', color: 'text.secondary' },
+          }}
+        >
+          <thead>
+            <tr>
+              <th scope="col">Color</th>
+              <th scope="col">Uso</th>
+              <th scope="col">Claro</th>
+              <th scope="col">Oscuro</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filasPaleta.map((fila) => (
+              <tr key={fila.color}>
+                <Typography component="th" scope="row" variant="body2" sx={{ fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>
+                  {fila.color}
+                </Typography>
+                <Typography component="td" variant="body2">
+                  {fila.uso}
+                </Typography>
+                <CeldaColor colors={lightColors} fila={fila} />
+                <CeldaColor colors={darkColors} fila={fila} />
+              </tr>
+            ))}
+          </tbody>
+        </Box>
       </Box>
     </GuideSection>
+  )
+}
+
+function CeldaColor({ colors, fila }: { colors: ColorSet; fila: (typeof filasPaleta)[number] }) {
+  const color = colors[fila.color]
+  return (
+    <Typography component="td" variant="body2">
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        {/* La muestra va sobre su fondo, con borde de tinta para que se vea aunque se parezcan. */}
+        <Box
+          aria-hidden
+          sx={{ display: 'grid', placeItems: 'center', width: 36, height: 28, flexShrink: 0, borderRadius: '6px', bgcolor: colors[fila.fondo], border: 1, borderColor: 'text.secondary' }}
+        >
+          <Box sx={{ width: 20, height: 14, borderRadius: '3px', bgcolor: color }} />
+        </Box>
+        <Box>
+          <Box component="span" sx={{ display: 'block', fontWeight: 600 }}>
+            {color}
+          </Box>
+          <Box component="span" sx={{ color: 'text.secondary' }}>
+            {ratio(color, colors[fila.fondo])} sobre {fila.fondo}
+            {fila.minimo && ` (mínimo ${fila.minimo}:1)`}
+          </Box>
+        </Box>
+      </Stack>
+    </Typography>
   )
 }
 
@@ -258,12 +331,13 @@ const typeSamples = [
   ['h1', 'Título de la página'],
   ['h2', 'Nombre en el encabezado'],
   ['h3', 'Título de sección'],
-  ['h4', 'Placa del vehículo'],
+  ['h4', 'Subtítulo grande'],
   ['h5', 'Subtítulo'],
   ['h6', 'Título de tarjeta'],
   ['body1', 'Texto normal, para leer con calma.'],
   ['body2', 'Texto secundario y de detalles.'],
   ['caption', 'Notas pequeñas'],
+  ['overline', 'Rótulo de un dato'],
   ['button', 'Texto de botón'],
 ] as const
 
@@ -299,6 +373,57 @@ function TypographySection() {
   )
 }
 
+// Las piezas de la sesión 14: placa, cifras y la bitácora de ingresos.
+function PiecesSection() {
+  return (
+    <GuideSection title="Piezas">
+      <Stack spacing={3}>
+        <Box>
+          <Typography variant="overline" component="h3" sx={{ color: 'text.secondary', mb: 1 }}>
+            Placa normal y grande
+          </Typography>
+          <Stack direction="row" useFlexGap sx={{ gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+            <Placa placa="XYZ789" tipo="TAXI" />
+            <Placa placa="ABC123" tipo="PARTICULAR" />
+            <Placa placa="XYZ789" tipo="TAXI" grande />
+          </Stack>
+        </Box>
+        <Box>
+          <Typography variant="overline" component="h3" sx={{ color: 'text.secondary', mb: 1 }}>
+            Cifras alineadas
+          </Typography>
+          <Box sx={{ display: 'inline-grid', justifyItems: 'end', gap: 0.5, fontSize: '1.25rem' }}>
+            <Cifra valor={111111} />
+            <Cifra valor={60000} />
+            <Cifra valor={5000} />
+          </Box>
+        </Box>
+        <Box sx={{ maxWidth: 520 }}>
+          <Typography variant="overline" component="h3" sx={{ color: 'text.secondary', mb: 1 }}>
+            Bitácora
+          </Typography>
+          <Card sx={{ px: 2.5, py: 1 }}>
+            <Bitacora>
+              <Asiento>
+                <Typography sx={{ fontWeight: 700 }}>Jueves, 26 de noviembre</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Cuota diaria · <Cifra valor={60000} />
+                </Typography>
+              </Asiento>
+              <Asiento>
+                <Typography sx={{ fontWeight: 700 }}>Miércoles, 25 de noviembre</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Cuota diaria · <Cifra valor={40000} />
+                </Typography>
+              </Asiento>
+            </Bitacora>
+          </Card>
+        </Box>
+      </Stack>
+    </GuideSection>
+  )
+}
+
 const taxiDeEjemplo: Vehiculo = {
   id: 1,
   placa: 'XYZ789',
@@ -313,42 +438,35 @@ const taxiDeEjemplo: Vehiculo = {
 
 function VehicleCardExample() {
   return (
-    <Card sx={{ p: 2, maxWidth: 520 }}>
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-        <IconoVehiculo vehiculo={taxiDeEjemplo} />
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="h4" component="h3">
-                XYZ789
-              </Typography>
-              <Typography color="text.secondary" noWrap>
-                Vehículo de ejemplo
-              </Typography>
-            </Box>
-            <StatusChip label="Activo" tone="green" />
-          </Stack>
-          <Box sx={{ mt: 1 }}>
-            <StatusChip label="Taxi" tone="orange" />
-          </Box>
-          <Divider sx={{ my: 1.5 }} />
-          <Stack component="dl" direction="row" spacing={2} sx={{ m: 0 }}>
-            <InfoItem label="Conductor" value="Conductor de ejemplo" />
-            <InfoItem label="Cuota diaria" value="$60.000" />
-          </Stack>
-        </Box>
-      </Stack>
+    <Card sx={{ maxWidth: 360 }}>
+      <Bahia vehiculo={taxiDeEjemplo} />
+      <Box sx={{ p: 2 }}>
+        <Typography variant="h4" component="h3" sx={{ m: 0 }}>
+          <Placa placa={taxiDeEjemplo.placa} tipo={taxiDeEjemplo.tipo} />
+        </Typography>
+        <Typography color="text.secondary" sx={{ mt: 1 }}>
+          Vehículo de ejemplo · Taxi
+        </Typography>
+        <Stack direction="row" useFlexGap sx={{ gap: 1, mt: 1, flexWrap: 'wrap' }}>
+          <StatusChip label="Taxi" punto="TAXI" />
+        </Stack>
+        <Divider sx={{ my: 1.5 }} />
+        <Stack component="dl" direction="row" spacing={2} sx={{ m: 0 }}>
+          <InfoItem label="Conductor" value="Conductor de ejemplo" />
+          <InfoItem label="Cuota diaria" value={<Cifra valor={60000} />} />
+        </Stack>
+      </Box>
     </Card>
   )
 }
 
-function InfoItem({ label, value }: { label: string; value: string }) {
+function InfoItem({ label, value }: { label: string; value: ReactNode }) {
   return (
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Typography component="dt" variant="body2" sx={{ color: 'primary.main', fontWeight: 700 }}>
+      <Typography component="dt" variant="overline" sx={{ display: 'block', color: 'text.secondary' }}>
         {label}
       </Typography>
-      <Typography component="dd" variant="body2" color="text.secondary" sx={{ m: 0 }}>
+      <Typography component="dd" sx={{ m: 0, fontWeight: 600 }}>
         {value}
       </Typography>
     </Box>

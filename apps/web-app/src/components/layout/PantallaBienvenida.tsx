@@ -5,68 +5,102 @@ import Typography from '@mui/material/Typography'
 import { imagenBienvenida } from '../../assets/marca/imagenes.ts'
 import { ColorModeToggle } from './ColorModeToggle.tsx'
 
-// Estructura del ingreso y de la comprobación de sesión (propuesta C de la sesión 11): una franja
-// de bienvenida con la marca y, montada sobre ella, la tarjeta con el contenido. Las medidas son
-// las de la maqueta, en el celular y desde 600 px.
+// Estructura del ingreso y de la comprobación de sesión, con el estilo «Bitácora de ruta»: arriba
+// el nombre y los carros, que se apoyan en una vía oscura con la línea amarilla discontinua, y
+// montada sobre la vía, la tarjeta como un tiquete. Las medidas son las de la maqueta, en el
+// celular y desde 600 px.
 export function PantallaBienvenida({ children }: { children: ReactNode }) {
   return (
     <>
       <Box
         component="header"
-        sx={(theme) => {
-          // La línea de vía, con el azul principal al 30 %. Es solo un fondo: no tiene texto que leer.
-          const via = theme.alpha((theme.vars || theme).palette.primary.main, 0.3)
-          return {
-            position: 'relative',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: { xs: 0.75, sm: 1 },
-            pt: { xs: 3, sm: 7 },
-            px: { xs: 2, sm: 3 },
-            pb: { xs: 7, sm: 12 },
-            bgcolor: 'tones.blue.soft',
-            textAlign: 'center',
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              insetInline: 0,
-              bottom: { xs: 42, sm: 26 },
-              height: { xs: 3, sm: 4 },
-              backgroundImage: {
-                xs: `repeating-linear-gradient(90deg, ${via} 0 22px, transparent 22px 38px)`,
-                sm: `repeating-linear-gradient(90deg, ${via} 0 36px, transparent 36px 60px)`,
-              },
-            },
-          }
-        }}
+        sx={{ position: 'relative', textAlign: 'center', pt: { xs: 3.5, sm: 5 }, px: { xs: 2.5, sm: 3 } }}
       >
-        {/* Decorativo: el nombre de la app está escrito debajo. Es lo más grande de la pantalla al
-            abrirla, por eso se pide primero. */}
-        <Box
-          component="img"
-          {...imagenBienvenida}
-          alt=""
-          fetchPriority="high"
-          sx={{ display: 'block', width: { xs: 220, sm: 300 }, height: 'auto' }}
-        />
+        <Box sx={{ position: 'absolute', top: { xs: 12, sm: 20 }, right: { xs: 12, sm: 24 } }}>
+          <ColorModeToggle />
+        </Box>
         <Typography
           component="p"
           sx={{ fontSize: { xs: '1.5rem', sm: '1.875rem' }, lineHeight: { xs: '1.875rem', sm: '2.25rem' }, fontWeight: 700 }}
         >
           Control Vehicular
         </Typography>
-        <Typography color="text.secondary" sx={{ maxWidth: '28em', typography: { xs: 'body2', sm: 'body1' } }}>
+        <Typography color="text.secondary" sx={{ mt: 0.5, mx: 'auto', maxWidth: '28em', typography: { xs: 'body2', sm: 'body1' } }}>
           Organiza la información de tus vehículos en un solo lugar.
         </Typography>
-        <Box sx={{ position: 'absolute', top: { xs: 16, sm: 24 }, right: { xs: 16, sm: 24 } }}>
-          <ColorModeToggle />
-        </Box>
+        {/* Decorativo: el nombre de la app está escrito arriba. Es lo más grande de la pantalla al
+            abrirla, por eso se pide primero. Con position: relative queda por encima de la vía. */}
+        <Box
+          component="img"
+          {...imagenBienvenida}
+          alt=""
+          fetchPriority="high"
+          sx={{
+            position: 'relative',
+            zIndex: 1,
+            display: 'block',
+            width: { xs: 220, sm: 300 },
+            height: 'auto',
+            mx: 'auto',
+            mt: { xs: 2, sm: 2.5 },
+            mb: { xs: '-22px', sm: '-30px' },
+            filter: 'drop-shadow(0 10px 6px rgba(0, 0, 0, 0.25))',
+          }}
+        />
       </Box>
-      {/* Con position: relative, la tarjeta queda por encima de la línea de vía. */}
-      <Box component="main" sx={{ position: 'relative', mt: { xs: -4, sm: -7 }, px: { xs: 2, sm: 3 }, pb: { xs: 3, sm: 6 } }}>
-        <Card sx={{ maxWidth: 440, mx: 'auto', p: { xs: 2.5, sm: 4 } }}>{children}</Card>
+      {/* La vía: solo decoración. */}
+      <Box
+        aria-hidden
+        sx={(theme) => ({
+          position: 'relative',
+          height: { xs: 56, sm: 72 },
+          bgcolor: (theme.vars || theme).palette.road,
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            insetInline: 0,
+            top: '50%',
+            height: 4,
+            mt: '2px',
+            backgroundImage: `repeating-linear-gradient(90deg, ${(theme.vars || theme).palette.primary.main} 0 40px, transparent 40px 68px)`,
+          },
+        })}
+      />
+      {/* Con position: relative, la tarjeta queda por encima de la vía. */}
+      <Box component="main" sx={{ position: 'relative', zIndex: 2, mt: '-20px', px: { xs: 2, sm: 3 }, pb: { xs: 4, sm: 6 } }}>
+        <Card sx={{ maxWidth: 440, mx: 'auto', pt: { xs: 2.5, sm: 3.5 }, px: { xs: 2.5, sm: 4 }, pb: { xs: 3, sm: 4 } }}>
+          {children}
+        </Card>
       </Box>
     </>
+  )
+}
+
+// El corte del tiquete: una línea discontinua de borde a borde de la tarjeta, con una muesca del
+// color del papel en cada lado. Es decorativo.
+export function CorteTiquete() {
+  return (
+    <Box
+      aria-hidden
+      sx={(theme) => ({
+        position: 'relative',
+        borderTop: '2px dashed',
+        borderColor: 'divider',
+        mt: { xs: 2, sm: 2.5 },
+        mb: { xs: 2.5, sm: 3 },
+        mx: { xs: -2.5, sm: -4 },
+        '&::before, &::after': {
+          content: '""',
+          position: 'absolute',
+          top: -12,
+          width: 22,
+          height: 22,
+          borderRadius: '50%',
+          bgcolor: (theme.vars || theme).palette.background.default,
+        },
+        '&::before': { left: -12 },
+        '&::after': { right: -12 },
+      })}
+    />
   )
 }

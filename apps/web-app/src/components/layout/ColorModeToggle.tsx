@@ -18,9 +18,9 @@ export function ColorModeToggle() {
       title={label}
       onClick={() => setMode(isDark ? 'light' : 'dark')}
       sx={{
-        width: 42,
-        height: 42,
-        color: 'primary.main',
+        width: 44,
+        height: 44,
+        color: 'text.primary',
         bgcolor: 'background.paper',
         border: 1,
         borderColor: 'divider',

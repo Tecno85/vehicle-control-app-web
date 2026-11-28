@@ -3,12 +3,14 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardActionArea from '@mui/material/CardActionArea'
-import Divider from '@mui/material/Divider'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Link } from 'react-router'
 import { listarVehiculos } from '../../api/vehiculos.api.ts'
+import { Bahia } from '../../components/Bahia.tsx'
+import { Cifra } from '../../components/Cifra.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
+import { Placa } from '../../components/Placa.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import type { Flota, Vehiculo } from '../../types/vehiculo.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
@@ -17,9 +19,7 @@ import { AvisoExito } from './AvisoExito.tsx'
 import { Dato } from './Dato.tsx'
 import { EstadoDeCarga } from './EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
-import { IconoVehiculo } from './IconoVehiculo.tsx'
 import { useDatosRemotos } from './useDatosRemotos.ts'
-import { formatearPesos } from './vehiculo-formato.ts'
 
 // Pantalla 08 de la evidencia de sesión 3, sin los próximos vencimientos, que
 // llegan con los documentos.
@@ -67,18 +67,12 @@ function ContenidoFlota({ flota }: { flota: Flota }) {
   return (
     <Stack spacing={3}>
       <div>
-        <Box
-          component="dl"
-          sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1.5, m: 0 }}
-        >
-          <Conteo tono="blue" etiqueta={conteos.vehiculos === 1 ? 'Vehículo' : 'Vehículos'} valor={conteos.vehiculos} />
-          <Conteo tono="orange" etiqueta={conteos.taxis === 1 ? 'Taxi' : 'Taxis'} valor={conteos.taxis} />
-          <Conteo
-            tono="green"
-            etiqueta={conteos.particulares === 1 ? 'Particular' : 'Particulares'}
-            valor={conteos.particulares}
-          />
-        </Box>
+        {/* La franja de conteos: una sola tarjeta, con una línea entre cada conteo. */}
+        <Card component="dl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', m: 0 }}>
+          <Conteo etiqueta={conteos.vehiculos === 1 ? 'Vehículo' : 'Vehículos'} valor={conteos.vehiculos} />
+          <Conteo etiqueta={conteos.taxis === 1 ? 'Taxi' : 'Taxis'} valor={conteos.taxis} />
+          <Conteo etiqueta={conteos.particulares === 1 ? 'Particular' : 'Particulares'} valor={conteos.particulares} />
+        </Card>
         {vehiculos.some((vehiculo) => !vehiculo.activo) && (
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
             Los conteos no incluyen los vehículos desactivados.
@@ -95,7 +89,11 @@ function ContenidoFlota({ flota }: { flota: Flota }) {
           gap: 2,
           // minmax(0, …): sin él, una línea larga que no se parte ensancha la
           // columna y la página se desplaza a lo ancho en el celular.
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            sm: 'repeat(2, minmax(0, 1fr))',
+            md: 'repeat(3, minmax(0, 1fr))',
+          },
         }}
       >
         {vehiculos.map((vehiculo) => (
@@ -108,59 +106,82 @@ function ContenidoFlota({ flota }: { flota: Flota }) {
   )
 }
 
-interface ConteoProps {
-  tono: 'blue' | 'orange' | 'green'
-  etiqueta: string
-  valor: number
-}
-
-function Conteo({ tono, etiqueta, valor }: ConteoProps) {
+function Conteo({ etiqueta, valor }: { etiqueta: string; valor: number }) {
   return (
-    <Box sx={{ bgcolor: `tones.${tono}.soft`, color: `tones.${tono}.text`, borderRadius: '10px', p: 1.5, minWidth: 0 }}>
-      <Typography component="dt" variant="body2" sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
+    <Box
+      sx={{
+        minWidth: 0,
+        py: { xs: 1.5, sm: 1.75 },
+        px: { xs: 1.75, sm: 2.5 },
+        borderLeft: 1,
+        borderColor: 'divider',
+        '&:first-of-type': { borderLeft: 0 },
+      }}
+    >
+      {/* En el celular, la etiqueta va en letra normal: en mayúscula, «PARTICULARES» no cabe a 360 px
+          (decisión de Ivan del 27/11/2026). */}
+      <Typography
+        component="dt"
+        variant="overline"
+        sx={{
+          display: 'block',
+          color: 'text.secondary',
+          overflowWrap: 'anywhere',
+          textTransform: { xs: 'none', sm: 'uppercase' },
+          letterSpacing: { xs: 0, sm: '0.12em' },
+          fontSize: { xs: '0.75rem', sm: '0.6875rem' },
+        }}
+      >
         {etiqueta}
       </Typography>
-      <Typography component="dd" variant="h3" sx={{ m: 0 }}>
+      <Typography
+        component="dd"
+        sx={{ m: 0, fontWeight: 700, fontSize: { xs: '1.5rem', sm: '1.875rem' }, lineHeight: { xs: '2rem', sm: '2.25rem' } }}
+      >
         {valor}
       </Typography>
     </Box>
   )
 }
 
-// Toda la tarjeta es un enlace al detalle.
+// Toda la tarjeta es un enlace al detalle: arriba el carro en su bahía y abajo sus datos.
 function TarjetaVehiculo({ vehiculo }: { vehiculo: Vehiculo }) {
   return (
     <Card sx={{ height: '100%' }}>
       <CardActionArea
         component={Link}
         to={`/vehiculos/${vehiculo.id}`}
-        sx={{ p: 2, height: '100%', display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-start' }}
+        sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start' }}
       >
-        <Stack direction="row" spacing={2} sx={{ width: '100%', minWidth: 0 }}>
-          <IconoVehiculo vehiculo={vehiculo} />
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="h4" component="h2" sx={{ overflowWrap: 'anywhere' }}>
-              {vehiculo.placa}
-            </Typography>
-            <Typography color="text.secondary" noWrap sx={{ mb: 1 }}>
-              {vehiculo.marca} · {vehiculo.modelo}
-            </Typography>
-            <EtiquetasVehiculo vehiculo={vehiculo} />
-            {vehiculo.tipo === 'TAXI' && (
-              <>
-                <Divider sx={{ my: 1.5 }} />
-                <Box
-                  component="dl"
-                  sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 2, m: 0 }}
-                >
-                  <Dato nombre="Conductor">{vehiculo.conductor ?? 'Sin conductor'}</Dato>
-                  <Dato nombre="Cuota diaria">
-                    {vehiculo.cuota_diaria === null ? '—' : formatearPesos(vehiculo.cuota_diaria)}
-                  </Dato>
-                </Box>
-              </>
-            )}
-          </Box>
+        <Bahia vehiculo={vehiculo} />
+        <Stack spacing={1.25} sx={{ p: 2, flex: 1, minWidth: 0 }}>
+          <Typography component="h2" sx={{ m: 0 }}>
+            <Placa placa={vehiculo.placa} tipo={vehiculo.tipo} />
+          </Typography>
+          <Typography color="text.secondary" noWrap>
+            {vehiculo.marca} · {vehiculo.modelo}
+          </Typography>
+          <EtiquetasVehiculo vehiculo={vehiculo} />
+          {vehiculo.tipo === 'TAXI' && (
+            <Box
+              component="dl"
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                columnGap: 2,
+                rowGap: 1.5,
+                m: 0,
+                pt: 1.5,
+                borderTop: 1,
+                borderColor: 'divider',
+              }}
+            >
+              <Dato nombre="Conductor">{vehiculo.conductor ?? 'Sin conductor'}</Dato>
+              <Dato nombre="Cuota diaria">
+                {vehiculo.cuota_diaria === null ? '—' : <Cifra valor={vehiculo.cuota_diaria} />}
+              </Dato>
+            </Box>
+          )}
         </Stack>
       </CardActionArea>
     </Card>

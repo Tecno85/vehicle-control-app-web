@@ -1,57 +1,75 @@
-// Colores de la app Android de VehicleControlApp (ui/theme/Color.kt y Theme.kt).
-// Cada tono tiene tres usos: relleno (fill), texto (text) y fondo suave (soft).
-// En modo claro, el verde, el naranja y el rojo de Android no llegaban a 4,5:1 como texto
-// sobre sus fondos, así que su tono de texto es un poco más oscuro. El relleno no cambia.
-// En modo oscuro todos cumplen tal como están.
-
-export interface Tone {
-  fill: string
-  text: string
-  soft: string
-}
+// Colores del estilo «Bitácora de ruta» (sesión 14): tinta, papel y amarillo de ruta.
+// El amarillo solo rellena: en modo claro, sobre el papel, da 1,6:1 y no sirve como texto ni
+// como borde. Encima del amarillo siempre va la tinta oscura (9,8:1 en claro y 11,6:1 en oscuro).
+// Los contrastes de cada color están en la sección 3 de la evidencia de sesión 14.
 
 export interface ColorSet {
-  blue: Tone
-  green: Tone
-  orange: Tone
-  red: Tone
-  purple: Tone
-  onBlue: string
-  background: string
+  paper: string
   surface: string
-  text: string
-  textSecondary: string
+  ink: string
+  inkSecondary: string
   border: string
-  // El borde de Android (#E4E7EC) no llega a 3:1 sobre el fondo; los campos usan uno más visible.
+  // El borde de los campos, más visible que el de las tarjetas: llega a 3:1 sobre el papel.
   inputBorder: string
+  route: string
+  // El texto sobre el amarillo: la tinta oscura en los dos modos.
+  onRoute: string
+  success: string
+  error: string
+  info: string
+  warning: string
+  // Fondos suaves de los avisos. Cada color de aviso llega a 4,5:1 sobre el suyo.
+  successSoft: string
+  errorSoft: string
+  infoSoft: string
+  warningSoft: string
+  // Fondos de las piezas, decorativos: la «bahía» de cada carro, las etiquetas y la vía oscura de
+  // la pantalla para ingresar.
+  bay: string
+  chip: string
+  road: string
 }
 
 export const lightColors: ColorSet = {
-  blue: { fill: '#2C5EF5', text: '#2C5EF5', soft: '#E8F1FF' },
-  green: { fill: '#188038', text: '#187E37', soft: '#E8F5E9' },
-  orange: { fill: '#E8710A', text: '#B25708', soft: '#FFF7DB' },
-  red: { fill: '#D93025', text: '#D02E24', soft: '#FFECEC' },
-  purple: { fill: '#6F35D4', text: '#6F35D4', soft: '#F0E7FF' },
-  onBlue: '#FFFFFF',
-  background: '#F4F5F7',
-  surface: '#FFFFFF',
-  text: '#1A1D23',
-  textSecondary: '#5F6570',
-  border: '#E4E7EC',
-  inputBorder: '#878D99',
+  paper: '#F6F3EC',
+  surface: '#FFFDF8',
+  ink: '#14181F',
+  inkSecondary: '#5A5F6A',
+  border: '#E3DED2',
+  inputBorder: '#8B8578',
+  route: '#F2B705',
+  onRoute: '#14181F',
+  success: '#0E7A4A',
+  error: '#B42318',
+  info: '#1D4ED8',
+  warning: '#B54708',
+  successSoft: '#E3F1E8',
+  errorSoft: '#FBE9E6',
+  infoSoft: '#E8EDFB',
+  warningSoft: '#FCEFDF',
+  bay: '#EEE9DE',
+  chip: '#EFEADF',
+  road: '#2B3039',
 }
 
 export const darkColors: ColorSet = {
-  blue: { fill: '#8AA7FF', text: '#8AA7FF', soft: '#1E2440' },
-  green: { fill: '#34D399', text: '#34D399', soft: '#0F2E24' },
-  orange: { fill: '#FBBF24', text: '#FBBF24', soft: '#2E2410' },
-  red: { fill: '#F87171', text: '#F87171', soft: '#2E1515' },
-  purple: { fill: '#C4B5FD', text: '#C4B5FD', soft: '#2A2340' },
-  onBlue: '#081A4A',
-  background: '#0F1117',
-  surface: '#1A1D27',
-  text: '#E9ECF2',
-  textSecondary: '#B0B5C2',
-  border: '#2A2D3A',
+  paper: '#0E1116',
+  surface: '#171B22',
+  ink: '#ECEBE6',
+  inkSecondary: '#A8ADB8',
+  border: '#2A2F38',
   inputBorder: '#6B7080',
+  route: '#FFC94D',
+  onRoute: '#14181F',
+  success: '#3DDC97',
+  error: '#FF8A80',
+  info: '#8AA7FF',
+  warning: '#FFB547',
+  successSoft: '#132A21',
+  errorSoft: '#2E1A1A',
+  infoSoft: '#1A2133',
+  warningSoft: '#2B2113',
+  bay: '#12161C',
+  chip: '#222731',
+  road: '#262B34',
 }

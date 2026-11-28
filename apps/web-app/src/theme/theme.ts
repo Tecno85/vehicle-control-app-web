@@ -1,68 +1,69 @@
 import { createTheme } from '@mui/material/styles'
 import type { ColorSystemOptions } from '@mui/material/styles'
 import { darkColors, lightColors } from './colors.ts'
-import type { ColorSet, Tone } from './colors.ts'
-
-// Tonos propios de la app, como los VehicleColors de Android, para etiquetas y fondos suaves.
-interface Tones {
-  blue: Tone
-  green: Tone
-  orange: Tone
-  red: Tone
-  purple: Tone
-}
+import type { ColorSet } from './colors.ts'
 
 declare module '@mui/material/styles' {
   interface Palette {
-    tones: Tones
     inputBorder: string
+    bay: string
+    chip: string
+    road: string
   }
   interface PaletteOptions {
-    tones?: Tones
     inputBorder?: string
+    bay?: string
+    chip?: string
+    road?: string
   }
 }
 
 function paletteFrom(colors: ColorSet): ColorSystemOptions['palette'] {
-  const { blue, green, orange, red, purple } = colors
   return {
     // Con 4,5 Material UI elige texto blanco u oscuro sobre cada relleno con contraste suficiente.
     contrastThreshold: 4.5,
-    primary: { main: blue.fill, contrastText: colors.onBlue },
-    secondary: { main: purple.fill },
-    info: { main: blue.fill },
-    success: { main: green.fill },
-    warning: { main: orange.fill },
-    error: { main: red.fill },
-    background: { default: colors.background, paper: colors.surface },
-    text: { primary: colors.text, secondary: colors.textSecondary },
+    // El amarillo de ruta es el color principal, pero solo como relleno: encima lleva tinta.
+    primary: { main: colors.route, contrastText: colors.onRoute },
+    secondary: { main: colors.ink, contrastText: colors.surface },
+    info: { main: colors.info },
+    success: { main: colors.success },
+    warning: { main: colors.warning },
+    error: { main: colors.error },
+    background: { default: colors.paper, paper: colors.surface },
+    text: { primary: colors.ink, secondary: colors.inkSecondary },
     divider: colors.border,
-    tones: { blue, green, orange, red, purple },
     inputBorder: colors.inputBorder,
-    // Los mensajes usan los fondos suaves de Android. El texto y el icono llevan el tono de texto,
-    // porque el naranja de relleno sobre su fondo suave no llega ni a 3:1.
+    bay: colors.bay,
+    chip: colors.chip,
+    road: colors.road,
     Alert: {
-      infoColor: blue.text,
-      infoStandardBg: blue.soft,
-      infoIconColor: blue.text,
-      successColor: green.text,
-      successStandardBg: green.soft,
-      successIconColor: green.text,
-      warningColor: orange.text,
-      warningStandardBg: orange.soft,
-      warningIconColor: orange.text,
-      errorColor: red.text,
-      errorStandardBg: red.soft,
-      errorIconColor: red.text,
+      infoColor: colors.info,
+      infoStandardBg: colors.infoSoft,
+      infoIconColor: colors.info,
+      successColor: colors.success,
+      successStandardBg: colors.successSoft,
+      successIconColor: colors.success,
+      warningColor: colors.warning,
+      warningStandardBg: colors.warningSoft,
+      warningIconColor: colors.warning,
+      errorColor: colors.error,
+      errorStandardBg: colors.errorSoft,
+      errorIconColor: colors.error,
     },
   }
 }
 
-// Letra Barlow, elegida en la sesión 11. Los tamaños siguen la escala de Type.kt de Android:
-// headline → h1 a h3, title → h4 a h6 y subtitle, body y label → button y overline.
+// Letra Barlow, elegida en la sesión 11, con la escala de la maqueta «Bitácora de ruta».
+// h3 es el título de sección (22/28) y overline, el rótulo en mayúscula (11/16).
 const typography = {
   fontFamily: '"Barlow", system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
-  h1: { fontSize: '1.875rem', lineHeight: '2.25rem', fontWeight: 700, letterSpacing: 0 },
+  h1: {
+    fontSize: '1.875rem',
+    lineHeight: '2.25rem',
+    fontWeight: 700,
+    letterSpacing: 0,
+    '@media (max-width: 599.95px)': { fontSize: '1.625rem', lineHeight: '2rem' },
+  },
   h2: { fontSize: '1.625rem', lineHeight: '2rem', fontWeight: 700, letterSpacing: 0 },
   h3: { fontSize: '1.375rem', lineHeight: '1.75rem', fontWeight: 700, letterSpacing: 0 },
   h4: { fontSize: '1.25rem', lineHeight: '1.625rem', fontWeight: 700, letterSpacing: 0 },
@@ -74,17 +75,20 @@ const typography = {
   body2: { fontSize: '0.875rem', lineHeight: '1.25rem', letterSpacing: 0 },
   caption: { fontSize: '0.75rem', lineHeight: '1rem', letterSpacing: 0 },
   button: {
-    fontSize: '0.875rem',
+    fontSize: '0.9375rem',
     lineHeight: '1.25rem',
     fontWeight: 600,
     letterSpacing: 0,
     textTransform: 'none' as const,
   },
-  overline: { fontSize: '0.6875rem', lineHeight: '1rem', fontWeight: 500, letterSpacing: 0 },
+  overline: {
+    fontSize: '0.6875rem',
+    lineHeight: '1rem',
+    fontWeight: 600,
+    letterSpacing: '0.12em',
+    textTransform: 'uppercase' as const,
+  },
 }
-
-// Colores de Material UI cuyo relleno no sirve como texto en modo claro, y su tono de texto.
-const textTones = { success: 'green', warning: 'orange', error: 'red' } as const
 
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
@@ -93,19 +97,25 @@ export const theme = createTheme({
     dark: { palette: paletteFrom(darkColors) },
   },
   typography,
-  shape: { borderRadius: 14 },
+  shape: { borderRadius: 12 },
   components: {
     MuiCssBaseline: {
-      // Ajusta la letra de respaldo a la altura de Barlow, para que el texto no cambie de tamaño
-      // si Barlow tarda en cargar. Donde el navegador no lo soporta, no cambia nada.
-      styleOverrides: { body: { fontSizeAdjust: 'from-font' } },
+      styleOverrides: {
+        body: {
+          // Ajusta la letra de respaldo a la altura de Barlow, para que el texto no cambie de
+          // tamaño si Barlow tarda en cargar. Donde el navegador no lo soporta, no cambia nada.
+          fontSizeAdjust: 'from-font',
+          // Todos los números con el mismo ancho, para que los valores en pesos queden alineados.
+          fontVariantNumeric: 'tabular-nums lining-nums',
+        },
+      },
     },
     MuiButtonBase: {
       styleOverrides: {
-        // Foco de teclado bien visible, en lugar del brillo discreto del tema por defecto.
+        // Foco de teclado de tinta, que se ve sobre el papel, la tarjeta y el amarillo.
         root: ({ theme }) => ({
           '&.Mui-focusVisible': {
-            outline: `2px solid ${(theme.vars || theme).palette.primary.main}`,
+            outline: `2px solid ${(theme.vars || theme).palette.text.primary}`,
             outlineOffset: 2,
           },
         }),
@@ -116,15 +126,34 @@ export const theme = createTheme({
       defaultProps: { disableElevation: true, disableFocusRipple: true },
       styleOverrides: {
         root: ({ theme }) => ({
-          minHeight: 48,
-          paddingInline: 20,
-          // Los botones de texto y de contorno muestran el color como texto: usan su tono de texto.
-          variants: Object.entries(textTones).flatMap(([color, tone]) =>
-            (['text', 'outlined'] as const).map((variant) => ({
-              props: { color: color as keyof typeof textTones, variant },
-              style: { color: (theme.vars || theme).palette.tones[tone].text },
-            })),
-          ),
+          minHeight: 44,
+          paddingInline: 18,
+          borderRadius: 8,
+          variants: [
+            // El amarillo no se lee como texto ni como borde: los botones de texto y de contorno
+            // del color principal usan la tinta.
+            {
+              props: { color: 'primary', variant: 'text' },
+              style: { color: (theme.vars || theme).palette.text.primary },
+            },
+            {
+              props: { color: 'primary', variant: 'outlined' },
+              style: { color: (theme.vars || theme).palette.text.primary },
+            },
+            {
+              props: { color: 'primary' },
+              style: {
+                '&:not(.MuiButton-contained):hover': {
+                  backgroundColor: theme.alpha((theme.vars || theme).palette.text.primary, 0.06),
+                },
+              },
+            },
+            // El borde del contorno lleva el mismo color del texto, también al pasar el mouse.
+            {
+              props: { variant: 'outlined' },
+              style: { borderWidth: 1.5, borderColor: 'currentColor', '&:hover': { borderColor: 'currentColor' } },
+            },
+          ],
         }),
         sizeSmall: { minHeight: 36, paddingInline: 12 },
       },
@@ -132,12 +161,18 @@ export const theme = createTheme({
     MuiIconButton: {
       defaultProps: { disableFocusRipple: true },
     },
+    // La tarjeta recorta lo que sale de su borde: el foco del enlace va por dentro para verse entero.
+    MuiCardActionArea: {
+      styleOverrides: {
+        root: { '&.Mui-focusVisible': { outlineOffset: -3 } },
+      },
+    },
     MuiCard: {
       defaultProps: { elevation: 0 },
       styleOverrides: {
         root: ({ theme }) => ({
           border: `1px solid ${(theme.vars || theme).palette.divider}`,
-          boxShadow: '0 1px 3px rgba(16, 24, 40, 0.06)',
+          boxShadow: '0 1px 2px rgba(20, 24, 31, 0.06)',
           ...theme.applyStyles('dark', { boxShadow: 'none' }),
         }),
       },
@@ -147,26 +182,31 @@ export const theme = createTheme({
         root: { fontWeight: 600, borderRadius: 999 },
       },
     },
-    // En modo claro, el rojo de relleno sobre el fondo gris da 4,38:1: el texto de error de los
-    // campos (etiqueta, asterisco y ayuda) usa el tono de texto. El borde con error no cambia.
+    // Los indicadores de carga toman el color del texto que los rodea, no el amarillo.
+    MuiCircularProgress: {
+      defaultProps: { color: 'inherit' },
+    },
+    // La marca de las casillas y opciones elegidas va en tinta: el amarillo no llega a 3:1.
+    MuiCheckbox: {
+      styleOverrides: {
+        root: ({ theme }) => ({ '&.Mui-checked': { color: (theme.vars || theme).palette.text.primary } }),
+      },
+    },
+    MuiRadio: {
+      styleOverrides: {
+        root: ({ theme }) => ({ '&.Mui-checked': { color: (theme.vars || theme).palette.text.primary } }),
+      },
+    },
     // Las etiquetas de las casillas y los títulos de grupo, como «Tipo», comparten tamaño y peso.
+    // Con foco no cambian a amarillo; con error van en rojo.
     MuiFormLabel: {
       styleOverrides: {
         root: ({ theme }) => ({
           ...theme.typography.body2,
-          fontWeight: 500,
+          fontWeight: 600,
           color: (theme.vars || theme).palette.text.primary,
-          '&.Mui-error': { color: (theme.vars || theme).palette.tones.red.text },
-        }),
-        asterisk: ({ theme }) => ({
-          '&.Mui-error': { color: (theme.vars || theme).palette.tones.red.text },
-        }),
-      },
-    },
-    MuiFormHelperText: {
-      styleOverrides: {
-        root: ({ theme }) => ({
-          '&.Mui-error': { color: (theme.vars || theme).palette.tones.red.text },
+          '&.Mui-focused': { color: (theme.vars || theme).palette.text.primary },
+          '&.Mui-error': { color: (theme.vars || theme).palette.error.main },
         }),
       },
     },
@@ -189,8 +229,20 @@ export const theme = createTheme({
       // Sin el hueco en el borde que dejaba espacio a la etiqueta flotante.
       defaultProps: { notched: false },
       styleOverrides: {
-        root: { borderRadius: 10 },
-        // Solo el borde en reposo: al pasar el mouse, con foco o con error manda Material UI.
+        // Con foco, el campo conserva su borde y suma un contorno de tinta, como los botones.
+        root: ({ theme }) => ({
+          borderRadius: 8,
+          '&.Mui-focused': {
+            outline: `2px solid ${(theme.vars || theme).palette.text.primary}`,
+            outlineOffset: 2,
+          },
+          '&.Mui-focused:not(.Mui-error) .MuiOutlinedInput-notchedOutline': {
+            borderWidth: 1,
+            borderColor: (theme.vars || theme).palette.inputBorder,
+          },
+          '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderWidth: 2 },
+        }),
+        // El borde en reposo. Al pasar el mouse, Material UI lo oscurece a tinta.
         notchedOutline: ({ theme }) => ({
           borderColor: (theme.vars || theme).palette.inputBorder,
         }),

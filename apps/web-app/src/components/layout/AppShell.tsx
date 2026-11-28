@@ -6,7 +6,8 @@ import Typography from '@mui/material/Typography'
 import icono from '../../assets/marca/icono.svg'
 import { ColorModeToggle } from './ColorModeToggle.tsx'
 
-const pagePadding = { px: { xs: 2, sm: 3 } }
+// Ancho del contenido y del encabezado en pantallas grandes, como en la maqueta «Bitácora de ruta».
+const columna = { maxWidth: 1120, px: { xs: 2, sm: 3 } }
 
 interface AppShellProps {
   children: ReactNode
@@ -15,36 +16,60 @@ interface AppShellProps {
 }
 
 // Estructura común de las páginas: el encabezado con el nombre y sus botones, y el contenido.
-// Como en Android, el encabezado va sobre el fondo de la página, sin barra de color.
+// El encabezado ocupa todo el ancho, con un borde abajo y la línea de ruta discontinua.
 export function AppShell({ children, acciones }: AppShellProps) {
   return (
     <>
-      <Container
+      <Box
         component="header"
-        maxWidth="md"
-        sx={{
-          ...pagePadding,
-          pt: { xs: 2, sm: 3 },
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 2,
-        }}
+        sx={(theme) => ({
+          position: 'relative',
+          borderBottom: 1,
+          borderColor: 'divider',
+          // Solo decoración: el amarillo sobre el papel no llega a 3:1 y no informa nada.
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            insetInline: 0,
+            bottom: -2,
+            height: 3,
+            backgroundImage: `repeating-linear-gradient(90deg, ${(theme.vars || theme).palette.primary.main} 0 28px, transparent 28px 44px)`,
+          },
+        })}
       >
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', minWidth: 0 }}>
-          {/* Decorativo: el nombre ya está escrito al lado. */}
-          <Box component="img" src={icono} alt="" sx={{ width: { xs: 28, sm: 32 }, height: { xs: 28, sm: 32 }, flexShrink: 0 }} />
-          {/* En el celular, el nombre usa el tamaño de h3 para caber en una línea junto al ícono y los botones. */}
-          <Typography component="p" variant="h2" sx={{ typography: { xs: 'h3', sm: 'h2' } }}>
-            Control Vehicular
-          </Typography>
-        </Stack>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
-          {acciones}
-          <ColorModeToggle />
-        </Stack>
-      </Container>
-      <Container component="main" maxWidth="md" sx={{ ...pagePadding, py: { xs: 2, sm: 3 } }}>
+        <Container
+          maxWidth={false}
+          sx={{
+            ...columna,
+            py: { xs: 1.5, sm: 1.75 },
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 1.5,
+          }}
+        >
+          <Stack direction="row" sx={{ alignItems: 'center', gap: { xs: 1, sm: 1.25 }, minWidth: 0 }}>
+            {/* Decorativo: el nombre ya está escrito al lado. */}
+            <Box component="img" src={icono} alt="" sx={{ width: { xs: 32, sm: 36 }, height: { xs: 32, sm: 36 }, flexShrink: 0 }} />
+            {/* En el celular el nombre se achica para caber en una línea junto al ícono y los botones. */}
+            <Typography
+              component="p"
+              sx={{
+                fontWeight: 700,
+                fontSize: { xs: '1.125rem', sm: '1.375rem' },
+                lineHeight: { xs: '1.5rem', sm: '1.75rem' },
+              }}
+            >
+              Control Vehicular
+            </Typography>
+          </Stack>
+          <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexShrink: 0 }}>
+            {acciones}
+            <ColorModeToggle />
+          </Stack>
+        </Container>
+      </Box>
+      <Container component="main" maxWidth={false} sx={{ ...columna, py: { xs: 2, sm: 3 } }}>
         {children}
       </Container>
     </>

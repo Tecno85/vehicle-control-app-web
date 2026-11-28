@@ -7,11 +7,11 @@ interface SectionCardProps {
   children: ReactNode
 }
 
-// Tarjeta con título, como las de Android («Documentos y vencimientos», «Gastos recientes»).
+// Tarjeta con su título de sección, como «Datos del vehículo» y «Registros».
 export function SectionCard({ title, children }: SectionCardProps) {
   return (
     <Card component="section" sx={{ p: { xs: 2, sm: 2.5 } }}>
-      <Typography component="h2" variant="h6" sx={{ fontWeight: 700, mb: 1.5 }}>
+      <Typography component="h2" variant="h3" sx={{ mb: 2 }}>
         {title}
       </Typography>
       {children}

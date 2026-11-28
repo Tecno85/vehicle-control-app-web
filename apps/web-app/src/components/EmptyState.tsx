@@ -6,10 +6,10 @@ interface EmptyStateProps {
   description: string
 }
 
-// Mensaje para una sección sin datos, en un recuadro suave como en Android.
+// Mensaje para una sección sin datos, en un recuadro del color de la «bahía».
 export function EmptyState({ title, description }: EmptyStateProps) {
   return (
-    <Box sx={{ bgcolor: 'background.default', borderRadius: '10px', p: 2 }}>
+    <Box sx={(theme) => ({ bgcolor: (theme.vars || theme).palette.bay, borderRadius: '10px', p: 2 })}>
       <Typography component="p" variant="subtitle2" sx={{ fontWeight: 700 }}>
         {title}
       </Typography>

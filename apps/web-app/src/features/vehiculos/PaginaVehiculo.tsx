@@ -5,10 +5,14 @@ import EditOutlined from '@mui/icons-material/EditOutlined'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Card from '@mui/material/Card'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Link, useNavigate, useParams } from 'react-router'
 import { BackButton } from '../../components/BackButton.tsx'
+import { Bahia } from '../../components/Bahia.tsx'
+import { Cifra } from '../../components/Cifra.tsx'
+import { Placa } from '../../components/Placa.tsx'
 import { SectionCard } from '../../components/SectionCard.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
@@ -18,9 +22,8 @@ import { Dato } from './Dato.tsx'
 import { DialogoQuitarVehiculo, type AccionQuitar } from './DialogoQuitarVehiculo.tsx'
 import { EstadoDeCarga } from './EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
-import { IconoVehiculo } from './IconoVehiculo.tsx'
 import { useVehiculo } from './useDatosRemotos.ts'
-import { contar, formatearPesos, nombreTipo, type EstadoConAviso } from './vehiculo-formato.ts'
+import { contar, nombreTipo, type EstadoConAviso } from './vehiculo-formato.ts'
 
 // Pantallas 11 y 12 de la evidencia de sesión 3, por ahora con los datos del
 // vehículo y cuántos registros tiene; registrar ingresos, gastos y documentos
@@ -92,20 +95,29 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
 
   return (
     <Stack spacing={3}>
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-        <IconoVehiculo vehiculo={vehiculo} />
-        <Box sx={{ minWidth: 0 }}>
-          <Typography variant="h1" ref={titulo} tabIndex={-1} sx={{ overflowWrap: 'anywhere' }}>
-            {vehiculo.placa}
+      {/* La ficha: el carro en su bahía, la placa como título y las etiquetas. */}
+      <Card
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { xs: 'flex-start', sm: 'center' },
+          gap: { xs: 2, sm: 3 },
+          p: { xs: 2, sm: 2.5 },
+        }}
+      >
+        <Bahia vehiculo={vehiculo} ficha />
+        <Stack spacing={1} sx={{ minWidth: 0, maxWidth: '100%' }}>
+          <Typography variant="h1" ref={titulo} tabIndex={-1} sx={{ m: 0 }}>
+            <Placa placa={vehiculo.placa} tipo={vehiculo.tipo} grande />
           </Typography>
-          <Typography color="text.secondary" sx={{ mb: 1, overflowWrap: 'anywhere' }}>
+          <Typography color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
             {vehiculo.marca} · {vehiculo.modelo}
           </Typography>
           <EtiquetasVehiculo vehiculo={vehiculo} />
-        </Box>
-      </Stack>
+        </Stack>
+      </Card>
 
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} useFlexGap sx={{ gap: 1.5, flexWrap: 'wrap' }}>
         {/* Un vehículo desactivado no recibe ingresos nuevos, pero los suyos se pueden consultar. */}
         <Button component={Link} to={`/vehiculos/${vehiculo.id}/ingresos`} variant="contained">
           {vehiculo.activo ? 'Registrar ingreso' : 'Ver ingresos'}
@@ -136,45 +148,52 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         </Alert>
       )}
 
-      <SectionCard title="Datos del vehículo">
-        <Box
-          component="dl"
-          sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2, m: 0 }}
-        >
-          <Dato nombre="Tipo">{nombreTipo(vehiculo.tipo)}</Dato>
-          <Dato nombre="Estado">{vehiculo.activo ? 'Activo' : 'Desactivado'}</Dato>
-          <Dato nombre="Marca">{vehiculo.marca}</Dato>
-          <Dato nombre="Modelo">{vehiculo.modelo}</Dato>
-          {vehiculo.tipo === 'TAXI' ? (
-            <>
-              <Dato nombre="Conductor">{vehiculo.conductor ?? 'Sin conductor'}</Dato>
-              <Dato nombre="Cuota diaria">
-                {vehiculo.cuota_diaria === null ? '—' : formatearPesos(vehiculo.cuota_diaria)}
-              </Dato>
-            </>
-          ) : (
-            <Dato nombre="inDrive">{vehiculo.habilitado_indrive ? 'Habilitado' : 'No habilitado'}</Dato>
-          )}
-        </Box>
-      </SectionCard>
+      {/* Desde la tableta, los datos y los registros van en dos columnas. */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
+          gap: 2,
+          alignItems: 'start',
+        }}
+      >
+        <SectionCard title="Datos del vehículo">
+          <Box
+            component="dl"
+            sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 2, rowGap: 2.25, m: 0 }}
+          >
+            <Dato nombre="Tipo">{nombreTipo(vehiculo.tipo)}</Dato>
+            <Dato nombre="Estado">{vehiculo.activo ? 'Activo' : 'Desactivado'}</Dato>
+            <Dato nombre="Marca">{vehiculo.marca}</Dato>
+            <Dato nombre="Modelo">{vehiculo.modelo}</Dato>
+            {vehiculo.tipo === 'TAXI' ? (
+              <>
+                <Dato nombre="Conductor">{vehiculo.conductor ?? 'Sin conductor'}</Dato>
+                <Dato nombre="Cuota diaria">
+                  {vehiculo.cuota_diaria === null ? '—' : <Cifra valor={vehiculo.cuota_diaria} />}
+                </Dato>
+              </>
+            ) : (
+              <Dato nombre="inDrive">{vehiculo.habilitado_indrive ? 'Habilitado' : 'No habilitado'}</Dato>
+            )}
+          </Box>
+        </SectionCard>
 
-      <SectionCard title="Registros">
-        <Box
-          component="dl"
-          sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 2, m: 0 }}
-        >
-          <Dato nombre="Ingresos">{ingresos}</Dato>
-          <Dato nombre="Gastos">{gastos}</Dato>
-          <Dato nombre="Documentos">{documentos}</Dato>
-        </Box>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-          {!tieneRegistros
-            ? 'Aún no tiene ingresos, gastos ni documentos: se puede eliminar.'
-            : vehiculo.activo
-              ? `Tiene ${contar(ingresos + gastos + documentos, 'registro', 'registros')}: se puede desactivar para conservarlos, pero no eliminar.`
-              : `Tiene ${contar(ingresos + gastos + documentos, 'registro', 'registros')}: por eso no se puede eliminar.`}
-        </Typography>
-      </SectionCard>
+        <SectionCard title="Registros">
+          <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', m: 0 }}>
+            <Registro nombre="Ingresos" cantidad={ingresos} />
+            <Registro nombre="Gastos" cantidad={gastos} />
+            <Registro nombre="Documentos" cantidad={documentos} />
+          </Box>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+            {!tieneRegistros
+              ? 'Aún no tiene ingresos, gastos ni documentos: se puede eliminar.'
+              : vehiculo.activo
+                ? `Tiene ${contar(ingresos + gastos + documentos, 'registro', 'registros')}: se puede desactivar para conservarlos, pero no eliminar.`
+                : `Tiene ${contar(ingresos + gastos + documentos, 'registro', 'registros')}: por eso no se puede eliminar.`}
+          </Typography>
+        </SectionCard>
+      </Box>
 
       {accion && (
         <DialogoQuitarVehiculo
@@ -186,5 +205,19 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         />
       )}
     </Stack>
+  )
+}
+
+// Cuántos registros de un tipo tiene el vehículo, con una línea entre cada uno.
+function Registro({ nombre, cantidad }: { nombre: string; cantidad: number }) {
+  return (
+    <Box sx={{ minWidth: 0, pl: 2, borderLeft: 1, borderColor: 'divider', '&:first-of-type': { pl: 0, borderLeft: 0 } }}>
+      <Typography component="dt" variant="overline" sx={{ display: 'block', color: 'text.secondary', overflowWrap: 'anywhere' }}>
+        {nombre}
+      </Typography>
+      <Typography component="dd" sx={{ m: 0, fontWeight: 700, fontSize: '1.875rem', lineHeight: '2.25rem' }}>
+        {cantidad}
+      </Typography>
+    </Box>
   )
 }
