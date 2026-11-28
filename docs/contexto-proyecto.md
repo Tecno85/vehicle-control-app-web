@@ -1,7 +1,7 @@
 # Contexto del proyecto VehicleControlApp Web
 
 **Estado del contexto:** 27 de noviembre de 2026
-**Actividad actual:** el 27 de noviembre de 2026 cerré, en su versión 1.0, la sesión 11, identidad visual y pantalla de ingreso; la sesión 12, registro y consulta de ingresos por vehículo, y la sesión 13, ingresos completos. Ese día decidí completar la primera versión antes de la semana 8 de la cartilla. Después de ver con Katerin la maqueta del estilo «Bitácora de ruta», decidí implementarlo en la sesión 14; la 15 trae las categorías y los gastos, y la 16, los documentos. La sesión 10, el CRUD de vehículos según la semana 7 de la cartilla, la cerré el 25 de noviembre de 2026 en su versión 1.0. La sesión 9, el ingreso con correo y contraseña según la semana 6, la cerré el 23 de noviembre de 2026 en su versión 1.0. La sesión 8, base visual de la web-app con la identidad de Android, la cerré el 22 de noviembre de 2026 en su versión 1.0. Desde el 17 de noviembre de 2026 el instructor no pide entregas: el avance se revisa en las asesorías de clase, y decidí seguir documentando cada sesión igual.
+**Actividad actual:** el 27 de noviembre de 2026 cerré, en su versión 1.0, la sesión 11, identidad visual y pantalla de ingreso; la sesión 12, registro y consulta de ingresos por vehículo; la sesión 13, ingresos completos, y la sesión 14, el estilo «Bitácora de ruta». Ese día decidí completar la primera versión antes de la semana 8 de la cartilla. Después de ver con Katerin la maqueta del estilo «Bitácora de ruta», lo implementé en la sesión 14; la 15 trae las categorías y los gastos, y la 16, los documentos. La sesión 10, el CRUD de vehículos según la semana 7 de la cartilla, la cerré el 25 de noviembre de 2026 en su versión 1.0. La sesión 9, el ingreso con correo y contraseña según la semana 6, la cerré el 23 de noviembre de 2026 en su versión 1.0. La sesión 8, base visual de la web-app con la identidad de Android, la cerré el 22 de noviembre de 2026 en su versión 1.0. Desde el 17 de noviembre de 2026 el instructor no pide entregas: el avance se revisa en las asesorías de clase, y decidí seguir documentando cada sesión igual.
 **Modalidad de trabajo:** individual.
 
 ## 1. Ficha del proyecto
@@ -61,6 +61,7 @@
 | 27 nov 2026 | Cierre de las sesiones 11 y 12, decidido por Ivan | Probé en Edge, con Neon y Hasura Cloud, el ingreso, la flota con las imágenes nuevas y los formularios, en claro y oscuro, y todo salió bien. Cerré las dos sesiones con la fecha del 27 de noviembre, en su versión 1.0 y con su PDF. La evidencia de sesión 12 ahora indica que Codex ejecutó sus prompts. | Es un cierre sin entrega. Si el instructor las revisa en una asesoría, anoto esa fecha. |
 | 27 nov 2026 | Ingresos completos (sesión 13) | Agregué la edición y la eliminación de ingresos, con confirmación, y el filtro por mes con su total. Probé en mi navegador, con Neon y Hasura Cloud, registrar, filtrar, editar y eliminar un ingreso nuevo, y todo salió bien. Cerré la sesión en su versión 1.0. | Los resultados se detallan en la [evidencia de sesión 13](evidencia-sesion-13-ingresos-completos.md). Falta una prueba completa con el teclado y una en un celular real. |
 | 27 nov 2026 | Estilo visual «Bitácora de ruta» | Claude Code me hizo una maqueta con tinta, papel y amarillo de ruta. Katerin y yo la vimos y nos pareció que tiene mucho más estilo. Decidí implementarla en la sesión 14, con un ícono nuevo que Katerin verá antes en una maqueta, y «Cerrar sesión» solo con ícono en el celular. Categorías y gastos pasan a la sesión 15, y documentos a la 16. | Deja la identidad basada en la de Android del 20 de noviembre. No es el diseño definitivo: lo seguiremos mejorando. Katerin vio la maqueta, no la app. |
+| 27 nov 2026 | Estilo «Bitácora de ruta» implementado (sesión 14) | Claude Code aplicó el estilo a todas las pantallas en tres prompts. Al enviar el tercero cambié el ícono: elegí la opción B (el carro de lado sobre la línea de ruta) en lugar de la C. Probé la app en mi navegador: vi cosas visuales que mejorar y decidí dejarlas para más adelante y seguir con las funciones que faltan. Cerré la sesión en su versión 1.0. | No anoté cuáles son esas mejoras. En modo oscuro, el cuadro del ícono casi no se distingue del fondo. No sé si Katerin vio las opciones del ícono, y aún no ha visto la app. |
 | Sin fecha especificada | Observación previa de Katerin sobre Android | El término “Registro de documentos” le resultó confuso; también sugirió adjuntar imágenes de facturas. | Mantener como observación distinta de la retroalimentación del 2 de octubre. La propuesta de facturas no se incorpora automáticamente al alcance inicial. |
 | Fechas y condiciones distintas, no detalladas aquí | Antecedente de pruebas Android | Katerin y Jean Carlos probaron el MVP Android en momentos y condiciones distintos. | No combinar sus pruebas ni atribuir resultados específicos sin evidencia separada. |
 
@@ -158,6 +159,7 @@ Tras la retroalimentación del 27 de octubre de 2026, HU-04 se implementa primer
 - La [evidencia de sesión 11](evidencia-sesion-11-identidad-visual.md) documenta la identidad visual (letra Barlow, imágenes de los vehículos y etiquetas de los campos), la pantalla de ingreso, las revisiones de Katerin del 26 y 27 de noviembre y el registro de cuatro prompts. La cerré el 27 de noviembre de 2026, en su versión 1.0.
 - La [evidencia de sesión 12](evidencia-sesion-12-ingresos.md) documenta el registro y la consulta de ingresos, sus comprobaciones automatizadas y manuales y el registro de dos prompts, ejecutados con Codex. La cerré el 27 de noviembre de 2026, en su versión 1.0.
 - La [evidencia de sesión 13](evidencia-sesion-13-ingresos-completos.md) documenta la edición, la eliminación y el filtro por mes de los ingresos, sus comprobaciones, mi prueba con Neon y Hasura Cloud y el registro de dos prompts. La cerré el 27 de noviembre de 2026, en su versión 1.0.
+- La [evidencia de sesión 14](evidencia-sesion-14-bitacora-de-ruta.md) documenta el estilo «Bitácora de ruta»: la maqueta y lo que Katerin vio, la paleta con sus contrastes, el ícono B, las comprobaciones en Chrome y el registro de tres prompts. La cerré el 27 de noviembre de 2026, en su versión 1.0.
 - Desde el 25 de noviembre de 2026, el README presenta el proyecto, su estado, cómo ejecutarlo y la tabla «Evidencias». Cómo trabajar en el proyecto está en la [guía de desarrollo](guia-desarrollo.md), y las rutas y contratos de core-service, en la [API de core-service](api-core-service.md).
 - Katerin revisó inicialmente el flujo web el 28 de septiembre, pidió adjuntar soportes el 2 de octubre, validó el proceso y el avance Android el 8 de octubre, respondió preguntas breves el 12 de octubre y probó el prototipo web el 20 de octubre; en esa prueba revisó la identidad visual y le pareció adecuada. Estos contactos no se deben combinar.
 
@@ -195,6 +197,13 @@ Del 23 al 25 de noviembre de 2026, en la sesión 10, se agregó el CRUD de vehí
 - en la web-app, «Mis vehículos», el detalle y el formulario para agregar o editar, con confirmación para desactivar o eliminar;
 - se retiraron el panel de verificación, la tarjeta «Tu cuenta» y `GET /api/health/hasura`.
 
+El 27 de noviembre de 2026, en la sesión 14, apliqué el estilo «Bitácora de ruta»:
+- tinta, papel y amarillo de ruta en el tema; el amarillo solo rellena el botón principal, la línea de ruta y los marcadores, y nunca es texto;
+- las piezas nuevas: la placa, las cifras alineadas, la bahía de cada carro y las etiquetas con punto;
+- la flota en tres columnas, el detalle en dos, los ingresos con el formulario al lado de la bitácora y la pantalla para ingresar con la vía y la tarjeta como tiquete;
+- el ícono B y la guía visual con la paleta y sus contrastes;
+- sin cambios en los textos, las rutas, las reglas ni core-service.
+
 El 27 de noviembre de 2026, en la sesión 13, completé los ingresos:
 - core-service lee, edita y elimina un ingreso de la cuenta con sesión, con las mismas reglas del registro y la cuota de referencia que tenía ese día;
 - la web-app filtra la lista de cada vehículo por mes, con su total; edita en una página aparte y elimina después de confirmar;
@@ -214,7 +223,7 @@ Del 25 al 27 de noviembre de 2026, en la sesión 11, renové la identidad visual
 
 **Versiones.** Decidí usar las versiones estables recomendadas: NestJS 12 con Node 24 LTS y, desde el 20 de noviembre de 2026, npm 12.
 
-**Lo pendiente.** El estilo «Bitácora de ruta» (sesión 14), y gastos, categorías y documentos (sesiones 15 y 16). También quedan los próximos vencimientos y los totales del mes. La app no está publicada ni probada en producción.
+**Lo pendiente.** Gastos y categorías (sesión 15) y documentos (sesión 16), y las mejoras visuales que vi al probar el estilo «Bitácora de ruta». También quedan los próximos vencimientos y los totales del mes. La app no está publicada ni probada en producción.
 
 ## 8. Decisiones abiertas antes de implementar
 

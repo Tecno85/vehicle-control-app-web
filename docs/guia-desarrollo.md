@@ -145,21 +145,22 @@ Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-serv
 
 ## Guía visual (solo en desarrollo)
 
-La web-app toma su aspecto de la app Android: colores, tarjetas, etiquetas y modo claro u oscuro. Desde la sesión 11 usa la letra Barlow y las imágenes de la sección «Marca e imágenes». La guía visual reúne esos componentes en una página, para revisarlos y mejorarlos antes de construir las pantallas.
+Desde la sesión 14, la web-app usa el estilo «Bitácora de ruta»: tinta, papel y amarillo de ruta, en modo claro u oscuro, con la letra Barlow y las imágenes de la sección «Marca e imágenes». El amarillo solo rellena: el botón principal, la línea de ruta y los marcadores. Nunca va como texto ni como borde, porque sobre el papel claro no se lee. La guía visual reúne los colores y las piezas en una página, para revisarlos y mejorarlos antes de construir las pantallas.
 
 1. Arranca la web: `npm run dev:web`. La guía no necesita core-service.
 2. Abre http://localhost:5173/guia-visual.html.
 3. Para ver el otro modo, usa el botón del sol o la luna en el encabezado.
 
 - **Qué muestra:**
-  - los colores con su contraste y la tipografía;
-  - botones, etiquetas, una tarjeta con título y el estado vacío;
-  - mensajes, campos de formulario y una tarjeta de vehículo de ejemplo.
+  - la marca: los carros sobre la vía y el ícono a 16, 32 y 48 px sobre el papel claro y el oscuro;
+  - una tabla con cada color en los dos modos y su contraste, y la tipografía;
+  - las piezas: la placa, las cifras alineadas y la bitácora;
+  - botones, etiquetas, una tarjeta con título, el estado vacío, mensajes, campos de formulario y una tarjeta de vehículo de ejemplo.
 - **Datos ficticios.** El taxi XYZ789 es el de los datos de prueba de `infra/hasura`. La guía no es una pantalla de la aplicación.
 - **Solo en desarrollo.** `npm run build` compila solo `index.html`, así que la guía no queda en `apps/web-app/dist`.
 - **Dónde está el código:**
   - el tema, en `apps/web-app/src/theme/`;
-  - los componentes, en `src/components/`;
+  - los componentes, en `src/components/`: entre ellos `Placa`, `Cifra`, `Bahia` y `Bitacora`;
   - la guía, en `guia-visual.html` y `src/guia/`.
 
 ### Marca e imágenes
@@ -167,10 +168,10 @@ La web-app toma su aspecto de la app Android: colores, tarjetas, etiquetas y mod
 Están en `apps/web-app/src/assets/marca/`:
 - **`imagenes.ts`** reúne las imágenes con su tamaño y su proporción. Úsalo en lugar de importar los archivos sueltos.
 - **`bienvenida-600.webp` y `bienvenida-900.webp`:** el sedán y el taxi juntos, para la franja del ingreso. El navegador elige el tamaño con `srcSet` y `sizes`.
-- **`taxi-138.webp` y `particular-138.webp`:** un carro por tipo, para las tarjetas y el detalle, donde se ven a 46 px.
-- **`icono.svg`:** el ícono de la pestaña y del encabezado. Es un dibujo hecho para tamaños pequeños.
+- **`taxi-138.webp` y `particular-138.webp`, con `taxi-276.webp` y `particular-276.webp`:** un carro por tipo, para la bahía de las tarjetas y del detalle, donde se ve a 138 px. En pantallas de alta densidad el navegador elige la versión de 276 px.
+- **`icono.svg`:** el ícono de la pestaña y del encabezado desde la sesión 14 (la opción B de la maqueta): el carro de lado sobre la línea de ruta, en un cuadro de tinta. A 16 px pierde las ventanas, y en modo oscuro el cuadro casi no se distingue del fondo.
 
-Las imágenes del sedán y el taxi las generé con IA (ChatGPT y Gemini) y no llevan logos ni nombres de fabricantes. Los originales y el script que prepara las WebP (`procesar-imagenes.py`) están fuera del repositorio, en `Asesor_Técnico/Sesión_11/imagenes-ia/`. El ícono lo genera `marca.py`, en `Asesor_Técnico/Sesión_11/maquetas-ingreso/carros/`. La [evidencia de sesión 11](evidencia-sesion-11-identidad-visual.md) explica cómo se hicieron.
+Las imágenes del sedán y el taxi las generé con IA (ChatGPT y Gemini) y no llevan logos ni nombres de fabricantes. Los originales y el script que prepara las WebP (`procesar-imagenes.py`) están fuera del repositorio, en `Asesor_Técnico/Sesión_11/imagenes-ia/`. Las versiones de 276 px las prepara `procesar-276.py`, en `Asesor_Técnico/Sesión_14/imagenes-bahia/`. El ícono sale de la maqueta «Bitácora de ruta», en `Asesor_Técnico/Sesión_14/maqueta-bitacora-de-ruta/project/img/icono-b.svg`. Las evidencias de las sesiones [11](evidencia-sesion-11-identidad-visual.md) y [14](evidencia-sesion-14-bitacora-de-ruta.md) explican cómo se hicieron.
 
 **Etiquetas de los campos.** El tema deja la etiqueta de cada campo fija encima de su casilla. No pases `slotProps.inputLabel.shrink` en un `TextField`: volvería a abrir el hueco del borde, aunque la etiqueta no esté allí.
 
