@@ -12,6 +12,7 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
+import { MemoryRouter } from 'react-router'
 import { imagenBienvenida } from '../assets/marca/imagenes.ts'
 import icono from '../assets/marca/icono.svg'
 import { BackButton } from '../components/BackButton.tsx'
@@ -24,10 +25,14 @@ import { Placa } from '../components/Placa.tsx'
 import { StatusChip } from '../components/StatusChip.tsx'
 import { AppShell } from '../components/layout/AppShell.tsx'
 import { darkColors, lightColors, type ColorSet } from '../theme/colors.ts'
+import type { Documento, Vencimiento } from '../types/documento.ts'
 import type { Gasto } from '../types/gasto.ts'
 import type { Vehiculo } from '../types/vehiculo.ts'
 import { AsientoGasto } from '../features/gastos/AsientoGasto.tsx'
 import { TotalesDelMes } from '../features/vehiculos/TotalesDelMes.tsx'
+import { EstadoConIcono } from '../features/documentos/EstadoConIcono.tsx'
+import { ProximosVencimientos } from '../features/documentos/ProximosVencimientos.tsx'
+import { TarjetaDocumentos } from '../features/documentos/TarjetaDocumentos.tsx'
 
 // Catálogo de los componentes con el estilo «Bitácora de ruta» (sesión 14), solo para desarrollo.
 // Los datos son ficticios: el taxi XYZ789 es el de los datos de prueba de infra/hasura.
@@ -71,7 +76,14 @@ export function GuiaVisual() {
             <StatusChip label="inDrive" />
             <StatusChip label="Inactivo" apagado />
           </Stack>
+          <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap', mt: 1.5 }}>
+            <StatusChip label="Vigente" />
+            <StatusChip label="Por vencer" />
+            <StatusChip label="Vencido" />
+            <StatusChip label="Renovado" apagado />
+          </Stack>
         </GuideSection>
+        <DocumentsSection />
         <GuideSection title="Tarjeta con título">
           <SectionCard title="Documentos y vencimientos">
             <Typography sx={{ fontWeight: 600 }}>SOAT de ejemplo</Typography>
@@ -446,6 +458,48 @@ function PiecesSection() {
     </GuideSection>
   )
 }
+
+// Sesión 16: la tarjeta de documentos del detalle, las frases de estado y los
+// próximos vencimientos de la flota, con y sin avisos. Los avisos son enlaces:
+// van dentro de un enrutador en memoria, porque la guía no tiene direcciones.
+function DocumentsSection() {
+  return (
+    <GuideSection title="Documentos">
+      <Stack spacing={3}>
+        <Box>
+          <Typography variant="overline" component="h3" sx={{ color: 'text.secondary', mb: 1 }}>
+            Estado en una frase
+          </Typography>
+          <Stack spacing={1}>
+            <EstadoConIcono estado="VIGENTE">Vigente hasta el 15 de enero de 2027</EstadoConIcono>
+            <EstadoConIcono estado="POR_VENCER">Vence en 9 días</EstadoConIcono>
+            <EstadoConIcono estado="POR_VENCER">Vence hoy</EstadoConIcono>
+            <EstadoConIcono estado="VENCIDO">Venció hace 3 días</EstadoConIcono>
+            <EstadoConIcono estado={null}>Sin registrar</EstadoConIcono>
+          </Stack>
+        </Box>
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, maxWidth: 840 }}>
+          <TarjetaDocumentos documentos={{ SOAT: soatDeEjemplo, TECNOMECANICA: null }} />
+          <TarjetaDocumentos documentos={{ SOAT: soatVencido, TECNOMECANICA: tecnomecanicaPorVencer }} />
+        </Box>
+        <MemoryRouter>
+          <Stack spacing={2} sx={{ maxWidth: 560 }}>
+            <ProximosVencimientos vencimientos={vencimientosDeEjemplo} tipos={{ 1: 'TAXI', 3: 'PARTICULAR' }} />
+            <ProximosVencimientos vencimientos={[]} tipos={{}} />
+          </Stack>
+        </MemoryRouter>
+      </Stack>
+    </GuideSection>
+  )
+}
+
+const soatDeEjemplo: Documento = { id: 1, vehiculo_id: 1, tipo: 'SOAT', nombre: 'SOAT de ejemplo', vencimiento: '2027-01-15', estado: 'VIGENTE', dias: 48 }
+const soatVencido: Documento = { id: 4, vehiculo_id: 3, tipo: 'SOAT', nombre: 'SOAT 2026', vencimiento: '2026-11-25', estado: 'VENCIDO', dias: -3 }
+const tecnomecanicaPorVencer: Documento = { id: 3, vehiculo_id: 1, tipo: 'TECNOMECANICA', nombre: 'Tecnomecánica 2026', vencimiento: '2026-12-07', estado: 'POR_VENCER', dias: 9 }
+const vencimientosDeEjemplo: Vencimiento[] = [
+  { ...soatVencido, vehiculo: { id: 3, placa: 'QWE456' } },
+  { ...tecnomecanicaPorVencer, vehiculo: { id: 1, placa: 'XYZ789' } },
+]
 
 // Un gasto de una categoría activa y uno de una categoría desactivada.
 const gastosDeEjemplo: Gasto[] = [

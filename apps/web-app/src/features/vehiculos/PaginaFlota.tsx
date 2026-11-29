@@ -14,6 +14,7 @@ import { Placa } from '../../components/Placa.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import type { Flota, Vehiculo } from '../../types/vehiculo.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
+import { ProximosVencimientos } from '../documentos/ProximosVencimientos.tsx'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { AvisoExito } from './AvisoExito.tsx'
 import { Dato } from './Dato.tsx'
@@ -21,8 +22,8 @@ import { EstadoDeCarga } from './EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
 import { useDatosRemotos } from './useDatosRemotos.ts'
 
-// Pantalla 08 de la evidencia de sesión 3, sin los próximos vencimientos, que
-// llegan con los documentos.
+// Pantalla 08 de la evidencia de sesión 3: los conteos, los próximos vencimientos
+// de los documentos y una tarjeta por vehículo.
 export function PaginaFlota() {
   const { titular } = useAcceso()
   const carga = useDatosRemotos(listarVehiculos)
@@ -54,7 +55,7 @@ export function PaginaFlota() {
 }
 
 function ContenidoFlota({ flota }: { flota: Flota }) {
-  const { vehiculos, conteos } = flota
+  const { vehiculos, conteos, vencimientos } = flota
   if (vehiculos.length === 0) {
     return (
       <EmptyState
@@ -79,6 +80,10 @@ function ContenidoFlota({ flota }: { flota: Flota }) {
           </Typography>
         )}
       </div>
+      <ProximosVencimientos
+        vencimientos={vencimientos}
+        tipos={Object.fromEntries(vehiculos.map((vehiculo) => [vehiculo.id, vehiculo.tipo]))}
+      />
       <Box
         component="ul"
         sx={{

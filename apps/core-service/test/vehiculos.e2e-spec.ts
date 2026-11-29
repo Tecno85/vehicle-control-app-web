@@ -53,6 +53,7 @@ describe('vehículos (e2e)', () => {
     // XYZ789 tiene un ingreso, un gasto y un documento; ABC123 y KLM456, ninguno.
     hasura = new HasuraSimulado(usuarios(), vehiculos(), { 1: { ingresos: 1, gastos: 1, documentos: 1 } });
     hasura.categorias = categorias();
+    hasura.documentos = [{ id: 1, vehiculo_id: 1, tipo: 'SOAT', nombre: 'SOAT de ejemplo', vencimiento: '2027-01-15' }];
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(HasuraService)
       .useValue(hasura)
@@ -91,6 +92,11 @@ describe('vehículos (e2e)', () => {
   const verGasto = (id: number | string, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().get(`/api/gastos/${id}`), cuenta);
   const editarGasto = (id: number | string, body: object, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().patch(`/api/gastos/${id}`), cuenta).send(body);
   const eliminarGasto = (id: number | string, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().delete(`/api/gastos/${id}`), cuenta);
+  const documentos = (id: number, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().get(`/api/vehiculos/${id}/documentos`), cuenta);
+  const registrarDocumento = (id: number, body: object, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().post(`/api/vehiculos/${id}/documentos`), cuenta).send(body);
+  const verDocumento = (id: number | string, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().get(`/api/documentos/${id}`), cuenta);
+  const editarDocumento = (id: number | string, body: object, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().patch(`/api/documentos/${id}`), cuenta).send(body);
+  const eliminarDocumento = (id: number | string, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().delete(`/api/documentos/${id}`), cuenta);
   const totales = async (id: number, mes: string) => (await desdeLaWeb(servidor().get(`/api/vehiculos/${id}?mes=${mes}`))).body.totales;
   const placas = async (cuenta: 1 | 2 = 1) => ((await listar(cuenta)).body.vehiculos as { placa: string }[]).map((v) => v.placa);
 
@@ -113,6 +119,7 @@ describe('vehículos (e2e)', () => {
       ...creado.body,
       registros: { ingresos: 0, gastos: 0, documentos: 0 },
       totales: { mes: mesActual(), ingresos: 0, gastos: 0, neto: 0 },
+      documentos: { SOAT: null, TECNOMECANICA: null },
     });
 
     const editado = await editar(4, { cuota_diaria: 75000, conductor: '' });
@@ -660,6 +667,126 @@ describe('vehículos (e2e)', () => {
     });
   });
 
+  describe('documentos (S05, S06 y S12)', () => {
+    // «Hoy» queda fijo en el 28 de noviembre de 2026 en Bogotá, para que los
+    // estados no dependan del día en que se corren las pruebas.
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-11-28T15:00:00Z'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const vencimientos = async () => ((await listar()).body.vencimientos as { vehiculo: { placa: string }; tipo: string; estado: string; dias: number }[])
+      .map((d) => [d.vehiculo.placa, d.tipo, d.estado, d.dias]);
+
+    it('registra, lista, ve, edita y elimina; el detalle y la flota siguen cada cambio', async () => {
+      const creado = await registrarDocumento(1, { tipo: 'TECNOMECANICA', nombre: '  Revisión 2026  ', vencimiento: '2026-12-05' });
+      expect(creado.status).toBe(201);
+      expect(creado.body).toEqual({ id: 2, vehiculo_id: 1, tipo: 'TECNOMECANICA', nombre: 'Revisión 2026', vencimiento: '2026-12-05', estado: 'POR_VENCER', dias: 7 });
+
+      const lista = await documentos(1);
+      expect(lista.status).toBe(200);
+      expect(lista.body.map((d: { id: number; estado: string }) => [d.id, d.estado])).toEqual([[1, 'VIGENTE'], [2, 'POR_VENCER']]);
+
+      const detalle = (await ver(1)).body;
+      expect(detalle.registros.documentos).toBe(2);
+      expect(detalle.documentos).toEqual({
+        SOAT: { id: 1, vehiculo_id: 1, tipo: 'SOAT', nombre: 'SOAT de ejemplo', vencimiento: '2027-01-15', estado: 'VIGENTE', dias: 48 },
+        TECNOMECANICA: creado.body,
+      });
+      expect(await vencimientos()).toEqual([['XYZ789', 'TECNOMECANICA', 'POR_VENCER', 7]]);
+      expect((await listar()).body.vencimientos[0].vehiculo).toEqual({ id: 1, placa: 'XYZ789' });
+
+      const visto = await verDocumento(2);
+      expect(visto.body).toEqual({ ...creado.body, vehiculo: { id: 1, placa: 'XYZ789', tipo: 'TAXI', activo: true } });
+
+      const editado = await editarDocumento(2, { vencimiento: '2027-12-05' });
+      expect(editado.status).toBe(200);
+      expect(editado.body).toMatchObject({ nombre: 'Revisión 2026', vencimiento: '2027-12-05', estado: 'VIGENTE', dias: 372 });
+      expect(await vencimientos()).toEqual([]);
+
+      expect((await eliminarDocumento(2)).status).toBe(204);
+      expect((await ver(1)).body.registros.documentos).toBe(1);
+      expect((await ver(1)).body.documentos.TECNOMECANICA).toBeNull();
+      for (const respuesta of [await verDocumento(2), await editarDocumento(2, { nombre: 'X' }), await eliminarDocumento(2)]) {
+        expect(respuesta.status).toBe(404);
+        expect(respuesta.body).toEqual({ codigo: 'DOCUMENTO_NO_ENCONTRADO', mensaje: 'No encontramos ese documento en tu cuenta.' });
+      }
+    });
+
+    it('acepta un vencimiento pasado; uno renovado no avisa, y la flota pone primero el más atrasado', async () => {
+      const viejo = await registrarDocumento(1, { tipo: 'SOAT', nombre: 'SOAT 2025', vencimiento: '2025-01-15' });
+      expect(viejo.status).toBe(201);
+      expect(viejo.body).toMatchObject({ estado: 'RENOVADO', dias: -682 });
+      await registrarDocumento(2, { tipo: 'TECNOMECANICA', nombre: 'Revisión', vencimiento: '2026-12-13' });
+      await registrarDocumento(2, { tipo: 'SOAT', nombre: 'SOAT vencido', vencimiento: '2026-11-25' });
+      await registrarDocumento(1, { tipo: 'TECNOMECANICA', nombre: 'Revisión lejana', vencimiento: '2026-12-14' });
+      expect(await vencimientos()).toEqual([
+        ['ABC123', 'SOAT', 'VENCIDO', -3],
+        ['ABC123', 'TECNOMECANICA', 'POR_VENCER', 15],
+      ]);
+      expect((await ver(1)).body.documentos.SOAT).toMatchObject({ id: 1, estado: 'VIGENTE' });
+    });
+
+    it('un vehículo desactivado no recibe documentos nuevos ni avisa en la flota, pero los suyos se editan y se eliminan', async () => {
+      const creado = await registrarDocumento(2, { tipo: 'SOAT', nombre: 'SOAT vencido', vencimiento: '2026-11-25' });
+      expect(await vencimientos()).toEqual([['ABC123', 'SOAT', 'VENCIDO', -3]]);
+      expect((await editar(2, { activo: false })).status).toBe(200);
+      expect(await vencimientos()).toEqual([]);
+      await expect(registrarDocumento(2, { tipo: 'TECNOMECANICA', nombre: 'Revisión', vencimiento: '2027-01-01' })).resolves.toMatchObject({
+        status: 409, body: { codigo: 'VEHICULO_INACTIVO', mensaje: 'Este vehículo está desactivado y no recibe nuevos documentos.' },
+      });
+      expect((await documentos(2)).body).toHaveLength(1);
+      expect((await verDocumento(creado.body.id)).body.vehiculo).toMatchObject({ activo: false });
+      expect((await editarDocumento(creado.body.id, { nombre: 'SOAT renovado', vencimiento: '2027-11-25' })).body).toMatchObject({ estado: 'VIGENTE' });
+      expect((await eliminarDocumento(creado.body.id)).status).toBe(204);
+    });
+
+    it('valida cada campo con un mensaje claro y no acepta el vehículo en el body', async () => {
+      const casos: Array<[object, Record<string, string>]> = [
+        [{ tipo: 'PASE', nombre: 'X', vencimiento: '2027-01-15' }, { tipo: 'Elige SOAT o tecnomecánica.' }],
+        [{ tipo: 'SOAT', nombre: '   ', vencimiento: '2027-01-15' }, { nombre: 'Escribe el nombre del documento.' }],
+        [{ tipo: 'SOAT', nombre: 'x'.repeat(81), vencimiento: '2027-01-15' }, { nombre: 'El nombre tiene hasta 80 caracteres.' }],
+        [{ tipo: 'SOAT', nombre: 'X', vencimiento: '2027-02-30' }, { vencimiento: 'Escribe una fecha válida.' }],
+        [{ tipo: 'SOAT', nombre: 'X', vencimiento: '15/01/2027' }, { vencimiento: 'Escribe una fecha válida.' }],
+        [{ tipo: 'SOAT', nombre: 'X', vencimiento: '2027-01-15T10:00:00Z' }, { vencimiento: 'Escribe una fecha válida.' }],
+        [{ tipo: 'SOAT', nombre: 'X', vencimiento: '2027-01-15', vehiculo_id: 3 }, { vehiculo_id: 'Este campo no está permitido.' }],
+      ];
+      for (const [body, campos] of casos) {
+        const respuesta = await registrarDocumento(1, body);
+        expect(respuesta.status).toBe(400);
+        expect(respuesta.body).toEqual({ codigo: 'DATOS_INVALIDOS', mensaje: 'Revisa los datos marcados.', campos });
+      }
+      const nulo = await editarDocumento(1, { nombre: null });
+      expect(nulo.status).toBe(400);
+      expect(nulo.body.campos).toEqual({ nombre: 'Escribe el nombre del documento.' });
+      expect(hasura.documentos).toHaveLength(1);
+    });
+
+    it('la otra cuenta recibe 404 y el documento no cambia; un id mal escrito responde 400 sin consultar Hasura', async () => {
+      for (const respuesta of [await verDocumento(1, 2), await editarDocumento(1, { nombre: 'Ajeno' }, 2), await eliminarDocumento(1, 2)]) {
+        expect(respuesta.status).toBe(404);
+        expect(respuesta.body.codigo).toBe('DOCUMENTO_NO_ENCONTRADO');
+      }
+      await expect(documentos(1, 2)).resolves.toMatchObject({ status: 404, body: { codigo: 'VEHICULO_NO_ENCONTRADO' } });
+      await expect(registrarDocumento(1, { tipo: 'SOAT', nombre: 'Ajeno', vencimiento: '2027-01-15' }, 2)).resolves.toMatchObject({ status: 404 });
+      expect((await listar(2)).body.vencimientos).toEqual([]);
+      expect(hasura.documentos).toEqual([{ id: 1, vehiculo_id: 1, tipo: 'SOAT', nombre: 'SOAT de ejemplo', vencimiento: '2027-01-15' }]);
+      // La cuenta 1 ya pasó la revisión de cuenta activa, que se recuerda un minuto.
+      expect((await documentos(1)).body).toHaveLength(1);
+
+      const antes = hasura.consultas.length;
+      for (const respuesta of [await verDocumento('abc'), await editarDocumento('0', { nombre: 'X' }), await eliminarDocumento('1.5')]) {
+        expect(respuesta.status).toBe(400);
+        expect(respuesta.body).toEqual({ codigo: 'DATOS_INVALIDOS', mensaje: 'El número del documento no es válido.' });
+      }
+      expect(hasura.consultas).toHaveLength(antes);
+    });
+  });
+
   it('sin sesión responde 401 en todas las rutas', async () => {
     const sinSesion = [
       desdeLaWeb(servidor().get('/api/vehiculos'), null),
@@ -678,6 +805,11 @@ describe('vehículos (e2e)', () => {
       desdeLaWeb(servidor().get('/api/categorias'), null),
       desdeLaWeb(servidor().post('/api/categorias'), null).send({ nombre: 'X' }),
       desdeLaWeb(servidor().patch('/api/categorias/1'), null).send({ activo: false }),
+      desdeLaWeb(servidor().get('/api/vehiculos/1/documentos'), null),
+      desdeLaWeb(servidor().post('/api/vehiculos/1/documentos'), null).send({ tipo: 'SOAT', nombre: 'X', vencimiento: '2027-01-15' }),
+      desdeLaWeb(servidor().get('/api/documentos/1'), null),
+      desdeLaWeb(servidor().patch('/api/documentos/1'), null).send({ nombre: 'X' }),
+      desdeLaWeb(servidor().delete('/api/documentos/1'), null),
     ];
     for (const peticion of sinSesion) {
       const respuesta = await peticion;
@@ -687,6 +819,7 @@ describe('vehículos (e2e)', () => {
     expect(await placas()).toEqual(['ABC123', 'XYZ789']);
     expect(hasura.gastos).toEqual([]);
     expect(hasura.categorias).toEqual(categorias());
+    expect(hasura.documentos).toHaveLength(1);
   });
 
   it('la web-app puede enviar PATCH y DELETE: la verificación previa del navegador los permite', async () => {
@@ -715,6 +848,9 @@ describe('vehículos (e2e)', () => {
       servidor().delete('/api/gastos/1'),
       servidor().post('/api/categorias').send({ nombre: 'Desde otro sitio' }),
       servidor().patch('/api/categorias/1').send({ activo: false }),
+      servidor().post('/api/vehiculos/1/documentos').send({ tipo: 'SOAT', nombre: 'X', vencimiento: '2027-01-15' }),
+      servidor().patch('/api/documentos/1').send({ nombre: 'Desde otro sitio' }),
+      servidor().delete('/api/documentos/1'),
     ]) {
       const respuesta = await peticion.set(otroSitio);
       expect(respuesta.status).toBe(403);
@@ -724,5 +860,6 @@ describe('vehículos (e2e)', () => {
     expect(await placas()).toEqual(['ABC123', 'XYZ789']);
     expect(hasura.gastos).toEqual([]);
     expect(hasura.categorias).toEqual(categorias());
+    expect(hasura.documentos).toEqual([{ id: 1, vehiculo_id: 1, tipo: 'SOAT', nombre: 'SOAT de ejemplo', vencimiento: '2027-01-15' }]);
   });
 });

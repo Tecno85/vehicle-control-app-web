@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 import { errorApi } from './errores.js';
 
-// Fechas de los registros (ingresos y gastos). «Hoy» y «este mes» son los de
+// Fechas de los registros (ingresos, gastos y documentos). «Hoy» y «este mes» son los de
 // Bogotá, donde trabaja la titular, no los del servidor.
 
 export function fechaHoy(): string {
@@ -37,4 +37,10 @@ export function leerMes(texto: unknown): RangoDelMes | null {
   const [ano, mes] = texto.split('-').map(Number);
   const siguiente = mes === 12 ? `${ano + 1}-01` : `${ano}-${String(mes + 1).padStart(2, '0')}`;
   return { mes: texto, desde: `${texto}-01`, hasta: `${siguiente}-01` };
+}
+
+// Días de una fecha AAAA-MM-DD a otra: negativo si la segunda es anterior. Se
+// cuenta en UTC para que ningún cambio de hora mueva el resultado.
+export function diasEntre(desde: string, hasta: string): number {
+  return Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / 86_400_000);
 }

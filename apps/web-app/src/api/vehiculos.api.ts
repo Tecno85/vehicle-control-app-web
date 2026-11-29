@@ -10,6 +10,7 @@ import type {
   IngresoConVehiculo,
 } from '../types/vehiculo.ts'
 import { esObjeto, formatoInesperado, requestJson } from './api-client.ts'
+import { esDocumento } from './documentos.api.ts'
 
 // Todas las rutas exigen sesión: cada función recibe el token de acceso, y las
 // páginas las llaman a través de conSesion.
@@ -51,11 +52,27 @@ function esTotales(data: unknown): data is TotalesMes {
   )
 }
 
+// El SOAT y la tecnomecánica actuales del detalle: un documento o null cada uno.
+function esDocumentosActuales(data: unknown): boolean {
+  return (
+    esObjeto(data) &&
+    (data.SOAT === null || esDocumento(data.SOAT)) &&
+    (data.TECNOMECANICA === null || esDocumento(data.TECNOMECANICA))
+  )
+}
+
+function esVencimiento(data: unknown): boolean {
+  const vehiculo = esObjeto(data) ? data.vehiculo : null
+  return esDocumento(data) && esObjeto(vehiculo) && Number.isInteger(vehiculo.id) && typeof vehiculo.placa === 'string'
+}
+
 function esFlota(data: unknown): data is Flota {
   if (!esObjeto(data) || !Array.isArray(data.vehiculos) || !esObjeto(data.conteos)) return false
   const { conteos } = data
   return (
     data.vehiculos.every(esVehiculo) &&
+    Array.isArray(data.vencimientos) &&
+    data.vencimientos.every(esVencimiento) &&
     Number.isInteger(conteos.vehiculos) &&
     Number.isInteger(conteos.taxis) &&
     Number.isInteger(conteos.particulares)
@@ -76,7 +93,12 @@ export async function listarVehiculos(token: string): Promise<Flota> {
 export async function obtenerVehiculo(id: string, token: string): Promise<VehiculoConRegistros> {
   const data = await requestJson(`/vehiculos/${encodeURIComponent(id)}`, { token })
   const detalle = data as Partial<VehiculoConRegistros>
-  if (!esVehiculo(data) || !esRegistros(detalle.registros) || !esTotales(detalle.totales)) {
+  if (
+    !esVehiculo(data) ||
+    !esRegistros(detalle.registros) ||
+    !esTotales(detalle.totales) ||
+    !esDocumentosActuales(detalle.documentos)
+  ) {
     throw formatoInesperado()
   }
   return data as VehiculoConRegistros

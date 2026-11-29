@@ -16,8 +16,10 @@ import { leerMes, mesActual } from '../common/fechas.js';
 import { leerId } from '../common/ids.js';
 import { ActualizarVehiculoDto } from './dto/actualizar-vehiculo.dto.js';
 import { CrearVehiculoDto } from './dto/crear-vehiculo.dto.js';
+import { CrearDocumentoDto } from './dto/crear-documento.dto.js';
 import { CrearGastoDto } from './dto/crear-gasto.dto.js';
 import { CrearIngresoDto } from './dto/crear-ingreso.dto.js';
+import { DocumentosService, type Documento } from './documentos.service.js';
 import { GastosService, type Gasto } from './gastos.service.js';
 import { IngresosService, type Ingreso } from './ingresos.service.js';
 import {
@@ -35,6 +37,7 @@ export class VehiculosController {
     private readonly vehiculos: VehiculosService,
     private readonly ingresos: IngresosService,
     private readonly gastos: GastosService,
+    private readonly documentos: DocumentosService,
   ) {}
 
   @Get(':id/ingresos')
@@ -55,6 +58,16 @@ export class VehiculosController {
   @Post(':id/gastos')
   crearGasto(@Param('id') idTexto: string, @Body() dto: CrearGastoDto, @CuentaActual() cuentaId: number): Promise<Gasto> {
     return this.gastos.crear(idDeVehiculo(idTexto), dto, cuentaId);
+  }
+
+  @Get(':id/documentos')
+  listarDocumentos(@Param('id') idTexto: string, @CuentaActual() cuentaId: number): Promise<Documento[]> {
+    return this.documentos.listar(idDeVehiculo(idTexto), cuentaId);
+  }
+
+  @Post(':id/documentos')
+  crearDocumento(@Param('id') idTexto: string, @Body() dto: CrearDocumentoDto, @CuentaActual() cuentaId: number): Promise<Documento> {
+    return this.documentos.crear(idDeVehiculo(idTexto), dto, cuentaId);
   }
 
   @Get()

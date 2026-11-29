@@ -1,4 +1,4 @@
-import { leerMes } from './fechas.js';
+import { diasEntre, leerMes } from './fechas.js';
 
 describe('leerMes', () => {
   it('devuelve el primer día del mes y el primero del mes siguiente', () => {
@@ -13,4 +13,14 @@ describe('leerMes', () => {
       expect(leerMes(texto)).toBeNull();
     },
   );
+});
+
+describe('diasEntre', () => {
+  it('cuenta días completos, negativos hacia atrás, y cruza meses, años y febrero', () => {
+    expect(diasEntre('2026-11-28', '2026-11-28')).toBe(0);
+    expect(diasEntre('2026-11-28', '2026-12-13')).toBe(15);
+    expect(diasEntre('2026-11-28', '2026-11-25')).toBe(-3);
+    expect(diasEntre('2026-12-31', '2027-01-01')).toBe(1);
+    expect(diasEntre('2028-02-28', '2028-03-01')).toBe(2);
+  });
 });

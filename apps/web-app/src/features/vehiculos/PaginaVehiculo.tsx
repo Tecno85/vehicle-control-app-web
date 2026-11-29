@@ -17,6 +17,7 @@ import { SectionCard } from '../../components/SectionCard.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
+import { TarjetaDocumentos } from '../documentos/TarjetaDocumentos.tsx'
 import { AvisoExito } from './AvisoExito.tsx'
 import { Dato } from './Dato.tsx'
 import { DialogoQuitarVehiculo, type AccionQuitar } from './DialogoQuitarVehiculo.tsx'
@@ -27,8 +28,8 @@ import { useVehiculo } from './useDatosRemotos.ts'
 import { contar, nombreTipo, type EstadoConAviso } from './vehiculo-formato.ts'
 
 // Pantallas 11 y 12 de la evidencia de sesión 3: los datos del vehículo, cuántos
-// registros tiene, los totales del mes actual y los caminos a sus ingresos y gastos. Los documentos llegan
-// en la sesión 16.
+// registros tiene, los totales del mes actual, cómo están su SOAT y su tecnomecánica,
+// y los caminos a sus ingresos, gastos y documentos.
 export function PaginaVehiculo() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
@@ -120,12 +121,15 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
       </Card>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} useFlexGap sx={{ gap: 1.5, flexWrap: 'wrap' }}>
-        {/* Un vehículo desactivado no recibe ingresos ni gastos nuevos, pero los suyos se pueden consultar. */}
+        {/* Un vehículo desactivado no recibe registros nuevos, pero los suyos se pueden consultar. */}
         <Button component={Link} to={`/vehiculos/${vehiculo.id}/ingresos`} variant="contained">
           {vehiculo.activo ? 'Registrar ingreso' : 'Ver ingresos'}
         </Button>
         <Button component={Link} to={`/vehiculos/${vehiculo.id}/gastos`} variant="outlined">
           {vehiculo.activo ? 'Registrar gasto' : 'Ver gastos'}
+        </Button>
+        <Button component={Link} to={`/vehiculos/${vehiculo.id}/documentos`} variant="outlined">
+          {vehiculo.activo ? 'Registrar documento' : 'Ver documentos'}
         </Button>
         <Button
           component={Link}
@@ -153,7 +157,7 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         </Alert>
       )}
 
-      {/* Desde la tableta, los datos y los registros van en dos columnas. */}
+      {/* Desde la tableta, dos columnas: a la izquierda los datos y los documentos; a la derecha, los registros. */}
       <Box
         sx={{
           display: 'grid',
@@ -162,27 +166,30 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
           alignItems: 'start',
         }}
       >
-        <SectionCard title="Datos del vehículo">
-          <Box
-            component="dl"
-            sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 2, rowGap: 2.25, m: 0 }}
-          >
-            <Dato nombre="Tipo">{nombreTipo(vehiculo.tipo)}</Dato>
-            <Dato nombre="Estado">{vehiculo.activo ? 'Activo' : 'Desactivado'}</Dato>
-            <Dato nombre="Marca">{vehiculo.marca}</Dato>
-            <Dato nombre="Modelo">{vehiculo.modelo}</Dato>
-            {vehiculo.tipo === 'TAXI' ? (
-              <>
-                <Dato nombre="Conductor">{vehiculo.conductor ?? 'Sin conductor'}</Dato>
-                <Dato nombre="Cuota diaria">
-                  {vehiculo.cuota_diaria === null ? '—' : <Cifra valor={vehiculo.cuota_diaria} />}
-                </Dato>
-              </>
-            ) : (
-              <Dato nombre="inDrive">{vehiculo.habilitado_indrive ? 'Habilitado' : 'No habilitado'}</Dato>
-            )}
-          </Box>
-        </SectionCard>
+        <Stack spacing={2}>
+          <SectionCard title="Datos del vehículo">
+            <Box
+              component="dl"
+              sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 2, rowGap: 2.25, m: 0 }}
+            >
+              <Dato nombre="Tipo">{nombreTipo(vehiculo.tipo)}</Dato>
+              <Dato nombre="Estado">{vehiculo.activo ? 'Activo' : 'Desactivado'}</Dato>
+              <Dato nombre="Marca">{vehiculo.marca}</Dato>
+              <Dato nombre="Modelo">{vehiculo.modelo}</Dato>
+              {vehiculo.tipo === 'TAXI' ? (
+                <>
+                  <Dato nombre="Conductor">{vehiculo.conductor ?? 'Sin conductor'}</Dato>
+                  <Dato nombre="Cuota diaria">
+                    {vehiculo.cuota_diaria === null ? '—' : <Cifra valor={vehiculo.cuota_diaria} />}
+                  </Dato>
+                </>
+              ) : (
+                <Dato nombre="inDrive">{vehiculo.habilitado_indrive ? 'Habilitado' : 'No habilitado'}</Dato>
+              )}
+            </Box>
+          </SectionCard>
+          <TarjetaDocumentos documentos={vehiculo.documentos} />
+        </Stack>
 
         <SectionCard title="Registros">
           <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', m: 0 }}>

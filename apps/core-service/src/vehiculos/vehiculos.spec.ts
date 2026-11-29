@@ -12,6 +12,8 @@ import {
   VEHICULO_DE_LA_CUENTA,
 } from './graphql/vehiculos.graphql.js';
 import { mesActual } from '../common/fechas.js';
+import { DOCUMENTOS_DE_LA_FLOTA, DOCUMENTOS_DEL_VEHICULO } from './documentos.graphql.js';
+import { DocumentosService } from './documentos.service.js';
 import type { GastosService } from './gastos.service.js';
 import type { IngresosService } from './ingresos.service.js';
 import { VehiculosController } from './vehiculos.controller.js';
@@ -49,6 +51,9 @@ function sumas(ingresos: unknown, gastos: unknown) {
   }] };
 }
 
+// Como responde Hasura a DocumentosDelVehiculo de un vehículo sin documentos.
+const SIN_DOCUMENTOS = { vehiculos: [{ documentos: [] }] };
+
 // Como responde Hasura a VehiculoDeLaCuenta: el vehículo con sus conteos.
 function guardado(vehiculo: Vehiculo, ingresos = 0, gastos = 0, documentos = 0) {
   const conteo = (count: number) => ({ aggregate: { count } });
@@ -84,12 +89,18 @@ const NO_ENCONTRADO = {
 
 describe('vehículos', () => {
   const request = vi.fn();
-  const service = new VehiculosService({ request } as unknown as HasuraService);
-  const controller = new VehiculosController(service, {} as IngresosService, {} as GastosService);
+  const hasura = { request } as unknown as HasuraService;
+  const service = new VehiculosService(hasura, new DocumentosService(hasura));
+  const controller = new VehiculosController(service, {} as IngresosService, {} as GastosService, {} as DocumentosService);
 
   beforeEach(() => {
     request.mockReset();
   });
+
+  // El detalle hace tres consultas: el vehículo, los totales y los documentos.
+  const responderDetalle = (totales: unknown, vehiculo: unknown) =>
+    request.mockImplementation((query: string) =>
+      Promise.resolve(query === TOTALES_DEL_MES ? totales : query === DOCUMENTOS_DEL_VEHICULO ? SIN_DOCUMENTOS : vehiculo));
 
   // El DTO ya llega validado y limpio: aquí se arma como lo entrega el ValidationPipe.
   const nuevo = (datos: Partial<CrearVehiculoDto>) => datos as CrearVehiculoDto;
@@ -98,12 +109,15 @@ describe('vehículos', () => {
   describe('listar', () => {
     it('pide la flota de la cuenta de la sesión y cuenta solo los activos', async () => {
       const inactivo = { ...TAXI, id: 3, placa: 'OLD001', activo: false };
-      request.mockResolvedValue({ vehiculos: [PARTICULAR, TAXI, inactivo] });
+      request.mockImplementation((query: string) =>
+        Promise.resolve(query === DOCUMENTOS_DE_LA_FLOTA ? { vehiculos: [] } : { vehiculos: [PARTICULAR, TAXI, inactivo] }));
 
       await expect(controller.listar(7)).resolves.toEqual({
         vehiculos: [PARTICULAR, TAXI, inactivo],
         conteos: { vehiculos: 2, taxis: 1, particulares: 1 },
+        vencimientos: [],
       });
+      expect(request).toHaveBeenCalledWith(DOCUMENTOS_DE_LA_FLOTA, { usuarioId: 7 });
       expect(request).toHaveBeenCalledWith(FLOTA_DE_LA_CUENTA, { usuarioId: 7 });
       expect(FLOTA_DE_LA_CUENTA).toContain('usuario_id: { _eq: $usuarioId }');
     });
@@ -116,13 +130,15 @@ describe('vehículos', () => {
 
   describe('obtener', () => {
     it('busca el vehículo con el id y la cuenta de la sesión, con sus registros', async () => {
-      request.mockImplementation((query: string) => Promise.resolve(query === TOTALES_DEL_MES ? sumas(null, null) : guardado(TAXI, 3, 2, 1)));
+      responderDetalle(sumas(null, null), guardado(TAXI, 3, 2, 1));
 
       await expect(controller.obtener('1', undefined, 7)).resolves.toEqual({
         ...TAXI,
         registros: { ingresos: 3, gastos: 2, documentos: 1 },
         totales: { mes: mesActual(), ingresos: 0, gastos: 0, neto: 0 },
+        documentos: { SOAT: null, TECNOMECANICA: null },
       });
+      expect(request).toHaveBeenCalledWith(DOCUMENTOS_DEL_VEHICULO, { id: 1, usuarioId: 7 });
       expect(request).toHaveBeenCalledWith(VEHICULO_DE_LA_CUENTA, { id: 1, usuarioId: 7 });
       expect(VEHICULO_DE_LA_CUENTA).toContain('usuario_id: { _eq: $usuarioId }');
     });
@@ -161,8 +177,7 @@ describe('vehículos', () => {
   });
 
   describe('totales del mes (S06)', () => {
-    const conSumas = (ingresos: unknown, gastos: unknown) =>
-      request.mockImplementation((query: string) => Promise.resolve(query === TOTALES_DEL_MES ? sumas(ingresos, gastos) : guardado(TAXI)));
+    const conSumas = (ingresos: unknown, gastos: unknown) => responderDetalle(sumas(ingresos, gastos), guardado(TAXI));
 
     it('pide las sumas del mes, de su primer día al primero del mes siguiente, y calcula el neto', async () => {
       conSumas(60000, 155000);
@@ -181,9 +196,10 @@ describe('vehículos', () => {
     });
 
     it.each([['-5'], ['1.5'], [{}], [undefined]])('una suma con otro formato (%s) responde con un HasuraError (503)', async (valor) => {
-      request.mockImplementation((query: string) => Promise.resolve(query === TOTALES_DEL_MES
-        ? { vehiculos: [{ ingresos_aggregate: { aggregate: { sum: valor === undefined ? {} : { valor } } }, gastos_aggregate: { aggregate: { sum: { valor: null } } } }] }
-        : guardado(TAXI)));
+      responderDetalle(
+        { vehiculos: [{ ingresos_aggregate: { aggregate: { sum: valor === undefined ? {} : { valor } } }, gastos_aggregate: { aggregate: { sum: { valor: null } } } }] },
+        guardado(TAXI),
+      );
       await expect(controller.obtener('1', '2026-11', 7)).rejects.toBeInstanceOf(HasuraError);
     });
 

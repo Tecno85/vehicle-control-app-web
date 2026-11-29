@@ -1,3 +1,5 @@
+import type { DocumentosActuales, Vencimiento } from './documento.ts'
+
 // Espejo del contrato de vehículos de core-service (evidencia de sesión 10,
 // apartado 3): si el contrato cambia allá, se cambia aquí.
 
@@ -34,12 +36,16 @@ export interface VehiculoConRegistros extends Vehiculo {
   registros: Registros
   // Los del mes actual en Colombia.
   totales: TotalesMes
+  // Desde la sesión 16: el SOAT y la tecnomecánica más recientes.
+  documentos: DocumentosActuales
 }
 
 export interface Flota {
   vehiculos: Vehiculo[]
   // Cuentan solo los vehículos activos.
   conteos: { vehiculos: number; taxis: number; particulares: number }
+  // Desde la sesión 16: los documentos vencidos o que vencen en 15 días, el más atrasado primero.
+  vencimientos: Vencimiento[]
 }
 
 // Lo que el formulario envía al crear o editar. La cuenta, el id y el estado no

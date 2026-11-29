@@ -8,10 +8,12 @@ import { GastosController } from './gastos.controller.js';
 import { GastosService } from './gastos.service.js';
 import { CategoriasController } from './categorias.controller.js';
 import { CategoriasService } from './categorias.service.js';
+import { DocumentosController } from './documentos.controller.js';
+import { DocumentosService } from './documentos.service.js';
 
 @Module({
   imports: [HasuraModule],
-  controllers: [VehiculosController, IngresosController, GastosController, CategoriasController],
-  providers: [VehiculosService, IngresosService, GastosService, CategoriasService],
+  controllers: [VehiculosController, IngresosController, GastosController, CategoriasController, DocumentosController],
+  providers: [VehiculosService, IngresosService, GastosService, CategoriasService, DocumentosService],
 })
 export class VehiculosModule {}

@@ -12,6 +12,8 @@ import { PaginaIngresos } from '../../features/ingresos/PaginaIngresos.tsx'
 import { PaginaCategorias } from '../../features/gastos/PaginaCategorias.tsx'
 import { PaginaEditarGasto } from '../../features/gastos/PaginaEditarGasto.tsx'
 import { PaginaGastos } from '../../features/gastos/PaginaGastos.tsx'
+import { PaginaDocumentos } from '../../features/documentos/PaginaDocumentos.tsx'
+import { PaginaEditarDocumento } from '../../features/documentos/PaginaEditarDocumento.tsx'
 
 // /ingresar es pública; las páginas dentro de RutaProtegida exigen sesión.
 // Las rutas de vehículos son las que propuso la evidencia de sesión 3. La flota
@@ -26,10 +28,12 @@ export function AppRoutes() {
         <Route path="/vehiculos/:id" element={<PaginaVehiculo />} />
         <Route path="/vehiculos/:id/ingresos" element={<PaginaIngresos />} />
         <Route path="/vehiculos/:id/gastos" element={<PaginaGastos />} />
+        <Route path="/vehiculos/:id/documentos" element={<PaginaDocumentos />} />
         <Route path="/vehiculos/:id/editar" element={<PaginaEditarVehiculo />} />
         <Route path="/ingresos/:id/editar" element={<PaginaEditarIngreso />} />
         <Route path="/gastos/categorias" element={<PaginaCategorias />} />
         <Route path="/gastos/:id/editar" element={<PaginaEditarGasto />} />
+        <Route path="/documentos/:id/editar" element={<PaginaEditarDocumento />} />
       </Route>
       <Route path="*" element={<Navigate to="/vehiculos" replace />} />
     </Routes>

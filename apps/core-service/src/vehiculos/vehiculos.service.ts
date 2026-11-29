@@ -5,6 +5,7 @@ import { esRechazoPor, formatoInesperado } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
 import type { ActualizarVehiculoDto } from './dto/actualizar-vehiculo.dto.js';
 import type { CrearVehiculoDto, TipoVehiculo } from './dto/crear-vehiculo.dto.js';
+import { DocumentosService, type DocumentosActuales, type Vencimiento } from './documentos.service.js';
 import {
   ACTUALIZAR_VEHICULO,
   CREAR_VEHICULO,
@@ -46,11 +47,13 @@ export interface TotalesDelMes {
 
 export interface DetalleDelVehiculo extends VehiculoConRegistros {
   totales: TotalesDelMes;
+  documentos: DocumentosActuales;
 }
 
 export interface Flota {
   vehiculos: Vehiculo[];
   conteos: { vehiculos: number; taxis: number; particulares: number };
+  vencimientos: Vencimiento[];
 }
 
 // Los datos que la titular puede elegir; el id, la cuenta, el estado y la
@@ -76,13 +79,16 @@ const REGISTROS_DEL_VEHICULO = [
 // S02, S06 (flota y detalle), S07 y S08. La cuenta siempre sale de la sesión.
 @Injectable()
 export class VehiculosService {
-  constructor(private readonly hasura: HasuraService) {}
+  constructor(
+    private readonly hasura: HasuraService,
+    private readonly documentos: DocumentosService,
+  ) {}
 
   async listar(cuentaId: number): Promise<Flota> {
-    const { vehiculos } = await this.hasura.request<{ vehiculos?: Vehiculo[] }>(
-      FLOTA_DE_LA_CUENTA,
-      { usuarioId: cuentaId },
-    );
+    const [{ vehiculos }, vencimientos] = await Promise.all([
+      this.hasura.request<{ vehiculos?: Vehiculo[] }>(FLOTA_DE_LA_CUENTA, { usuarioId: cuentaId }),
+      this.documentos.vencimientos(cuentaId),
+    ]);
     if (!Array.isArray(vehiculos)) {
       throw formatoInesperado();
     }
@@ -95,6 +101,7 @@ export class VehiculosService {
         taxis: activos.filter((v) => v.tipo === 'TAXI').length,
         particulares: activos.filter((v) => v.tipo === 'PARTICULAR').length,
       },
+      vencimientos,
     };
   }
 
@@ -121,14 +128,15 @@ export class VehiculosService {
     };
   }
 
-  // El detalle de la pantalla del vehículo: sus datos, sus registros y los
-  // totales del mes pedido.
+  // El detalle de la pantalla del vehículo: sus datos, sus registros, los
+  // totales del mes pedido y su documento más reciente de cada tipo.
   async detalle(id: number, cuentaId: number, rango: RangoDelMes): Promise<DetalleDelVehiculo> {
-    const [vehiculo, totales] = await Promise.all([
+    const [vehiculo, totales, documentos] = await Promise.all([
       this.obtener(id, cuentaId),
       this.totalesDelMes(id, cuentaId, rango),
+      this.documentos.actuales(id, cuentaId),
     ]);
-    return { ...vehiculo, totales };
+    return { ...vehiculo, totales, documentos };
   }
 
   private async totalesDelMes(id: number, cuentaId: number, rango: RangoDelMes): Promise<TotalesDelMes> {

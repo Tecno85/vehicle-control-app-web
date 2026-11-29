@@ -1,0 +1,46 @@
+import type { Documento, EstadoDocumento, TipoDocumento } from '../../types/documento.ts'
+import { formatearFecha } from '../../utils/fechas.ts'
+
+export const NOMBRE_TIPO: Record<TipoDocumento, string> = {
+  SOAT: 'SOAT',
+  TECNOMECANICA: 'Tecnomecánica',
+}
+
+// El texto de la etiqueta de estado. Se lee siempre: el color no es lo único
+// que distingue un estado de otro.
+export const NOMBRE_ESTADO: Record<EstadoDocumento, string> = {
+  VIGENTE: 'Vigente',
+  POR_VENCER: 'Por vencer',
+  VENCIDO: 'Vencido',
+  RENOVADO: 'Renovado',
+}
+
+// Cómo se nombra un documento en los botones y en el diálogo: «el SOAT «SOAT
+// 2027»», «la tecnomecánica «Revisión 2026»».
+export function nombreDelDocumento(documento: Pick<Documento, 'tipo' | 'nombre'>): string {
+  return documento.tipo === 'SOAT' ? `el SOAT «${documento.nombre}»` : `la tecnomecánica «${documento.nombre}»`
+}
+
+// Cuánto falta o cuánto pasó, con los días que calcula core-service: «Vence hoy»,
+// «Vence mañana», «Vence en 9 días», «Venció ayer», «Venció hace 3 días».
+// No usa Intl.RelativeTimeFormat porque en español dice «dentro de 9 días» y
+// «pasado mañana», que se leen menos directos en un aviso.
+export function textoPlazo(dias: number): string {
+  if (dias === 0) return 'Vence hoy'
+  if (dias === 1) return 'Vence mañana'
+  if (dias === -1) return 'Venció ayer'
+  return dias > 0 ? `Vence en ${dias} días` : `Venció hace ${-dias} días`
+}
+
+// Lo que dice el detalle del vehículo para cada tipo: hasta cuándo está
+// vigente, cuánto falta o cuánto pasó, o que no se ha registrado.
+export function textoEstadoActual(documento: Documento | null): string {
+  if (!documento) return 'Sin registrar'
+  if (documento.estado === 'VIGENTE') return `Vigente hasta el ${formatearFecha(documento.vencimiento)}`
+  return textoPlazo(documento.dias)
+}
+
+// «Vence el 15 de enero de 2027» o, si ya pasó, «Venció el 25 de noviembre de 2026».
+export function textoVencimiento(documento: Pick<Documento, 'vencimiento' | 'dias'>): string {
+  return `${documento.dias < 0 ? 'Venció' : 'Vence'} el ${formatearFecha(documento.vencimiento)}`
+}

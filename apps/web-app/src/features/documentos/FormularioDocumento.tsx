@@ -1,0 +1,185 @@
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import Alert from '@mui/material/Alert'
+import Button from '@mui/material/Button'
+import Stack from '@mui/material/Stack'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
+import type { DatosDocumento, Documento } from '../../types/documento.ts'
+import { comoApiError } from '../vehiculos/useDatosRemotos.ts'
+import { NOMBRE_TIPO } from './documento-formato.ts'
+import {
+  LARGO_NOMBRE_DOCUMENTO,
+  datosParaEnviar,
+  erroresDelServidor,
+  primerCampoConError,
+  validar,
+  validarCampo,
+  valoresIniciales,
+  type CampoDocumento,
+  type ErroresDocumento,
+} from './documento-formulario.ts'
+
+interface FormularioDocumentoProps {
+  // Sin `documento` registra uno nuevo; con él, lo edita.
+  documento?: Documento
+  // Nombre del formulario para el lector de pantalla: el id de su título.
+  idTitulo: string
+  textoGuardar: string
+  // Guarda y sigue. Si core-service rechaza los datos, lanza el error y el
+  // formulario lo muestra.
+  onGuardar: (datos: DatosDocumento) => Promise<void>
+  cancelar?: ReactNode
+}
+
+// Pantallas 13 y 29 de la evidencia de sesión 3, sin archivo: registrar y
+// editar un documento. Funciona como los formularios de ingreso y gasto: revisa
+// cada campo al salir de él y, si algo falla al guardar, lleva el foco al primer
+// campo con error.
+export function FormularioDocumento({ documento, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioDocumentoProps) {
+  const [valores, setValores] = useState(() => valoresIniciales(documento))
+  const [errores, setErrores] = useState<ErroresDocumento>({})
+  const [editados, setEditados] = useState<ReadonlySet<CampoDocumento>>(new Set())
+  const [enviando, setEnviando] = useState(false)
+  const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
+  const [pedidosDeFoco, setPedidosDeFoco] = useState(0)
+  const destinoFoco = useRef<CampoDocumento | 'aviso' | null>(null)
+  const campos = useRef<Partial<Record<CampoDocumento, HTMLInputElement | HTMLSelectElement | null>>>({})
+  const aviso = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const destino = destinoFoco.current
+    destinoFoco.current = null
+    if (destino === 'aviso') aviso.current?.focus()
+    else if (destino) campos.current[destino]?.focus()
+  }, [pedidosDeFoco])
+
+  // El foco se mueve después de pintar, cuando el campo o el aviso ya existen.
+  function enfocar(destino: CampoDocumento | 'aviso') {
+    destinoFoco.current = destino
+    setPedidosDeFoco((anterior) => anterior + 1)
+  }
+
+  function cambiar(campo: CampoDocumento, valor: string) {
+    setValores((anteriores) => ({ ...anteriores, [campo]: valor }))
+    setEditados((anteriores) => (anteriores.has(campo) ? anteriores : new Set(anteriores).add(campo)))
+    // El mensaje se borra mientras se corrige y vuelve a revisarse al salir del campo.
+    setErrores((anteriores) => {
+      const siguientes = { ...anteriores }
+      delete siguientes[campo]
+      return siguientes
+    })
+  }
+
+  // Solo se revisa un campo que se editó: no se marca un error en un campo que
+  // la usuaria apenas recorrió con el tabulador.
+  function alSalir(campo: CampoDocumento) {
+    if (!editados.has(campo)) return
+    const mensaje = validarCampo(campo, valores)
+    if (mensaje) setErrores((anteriores) => ({ ...anteriores, [campo]: mensaje }))
+  }
+
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    if (enviando) return
+    setErrorGeneral(null)
+    const encontrados = validar(valores)
+    const primero = primerCampoConError(encontrados)
+    setErrores(encontrados)
+    if (primero) {
+      enfocar(primero)
+      return
+    }
+
+    setEnviando(true)
+    try {
+      await onGuardar(datosParaEnviar(valores))
+    } catch (e) {
+      setEnviando(false)
+      const error = comoApiError(e)
+      // Los errores de datos traen un mensaje por campo; el vehículo
+      // desactivado y los demás van en el aviso de arriba.
+      const { errores: delServidor, sinCampo } = erroresDelServidor(error.campos)
+      const campoConError = primerCampoConError(delServidor)
+      setErrores(delServidor)
+      if (sinCampo || !campoConError) setErrorGeneral(error.message)
+      enfocar(campoConError ?? 'aviso')
+    }
+  }
+
+  // Muestra el mensaje de error o, si no hay, la ayuda del campo.
+  function ayuda(campo: CampoDocumento, texto?: string) {
+    return { error: Boolean(errores[campo]), helperText: errores[campo] ?? texto }
+  }
+
+  function guardarCampo(campo: CampoDocumento) {
+    return (elemento: HTMLInputElement | HTMLSelectElement | null) => {
+      campos.current[campo] = elemento
+    }
+  }
+
+  return (
+    <Stack component="form" spacing={2.5} onSubmit={enviar} noValidate aria-labelledby={idTitulo}>
+      {errorGeneral && (
+        <Alert severity="error" ref={aviso} tabIndex={-1}>
+          {errorGeneral}
+        </Alert>
+      )}
+      <Typography variant="body2" color="text.secondary">
+        Los campos con * son obligatorios.
+      </Typography>
+
+      {/* Una lista nativa: el celular la abre con su propio selector. La primera opción no se
+          puede elegir: solo dice qué hacer mientras no se ha elegido un tipo. */}
+      <TextField
+        select
+        name="tipo"
+        label="Tipo"
+        value={valores.tipo}
+        onChange={(e) => cambiar('tipo', e.target.value)}
+        onBlur={() => alSalir('tipo')}
+        inputRef={guardarCampo('tipo')}
+        required
+        fullWidth
+        {...ayuda('tipo')}
+        slotProps={{ select: { native: true } }}
+      >
+        <option value="" disabled>
+          Elige el tipo
+        </option>
+        <option value="SOAT">{NOMBRE_TIPO.SOAT}</option>
+        <option value="TECNOMECANICA">{NOMBRE_TIPO.TECNOMECANICA}</option>
+      </TextField>
+      <TextField
+        name="nombre"
+        label="Nombre"
+        value={valores.nombre}
+        onChange={(e) => cambiar('nombre', e.target.value)}
+        onBlur={() => alSalir('nombre')}
+        inputRef={guardarCampo('nombre')}
+        required
+        fullWidth
+        {...ayuda('nombre', `Hasta ${LARGO_NOMBRE_DOCUMENTO} caracteres. Por ejemplo, «SOAT 2027».`)}
+        slotProps={{ htmlInput: { maxLength: LARGO_NOMBRE_DOCUMENTO, autoComplete: 'off' } }}
+      />
+      <TextField
+        name="vencimiento"
+        label="Vencimiento"
+        type="date"
+        value={valores.vencimiento}
+        onChange={(e) => cambiar('vencimiento', e.target.value)}
+        onBlur={() => alSalir('vencimiento')}
+        inputRef={guardarCampo('vencimiento')}
+        required
+        fullWidth
+        {...ayuda('vencimiento', 'El último día en que el documento está vigente.')}
+      />
+
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ pt: 1 }}>
+        <Button type="submit" variant="contained" disabled={enviando}>
+          {enviando ? 'Guardando…' : textoGuardar}
+        </Button>
+        {cancelar}
+      </Stack>
+    </Stack>
+  )
+}

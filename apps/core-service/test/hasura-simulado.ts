@@ -7,9 +7,9 @@ import { HasuraError } from '../src/hasura/hasura.errors.js';
 // foráneas de sus registros; en ingresos, una fecha por vehículo y el motivo
 // del taxi; en categorias_gasto, el nombre único por cuenta sin distinguir
 // mayúsculas; en gastos, el valor mayor que cero y la clave foránea de su
-// categoría. Rechaza los campos que no son de la tabla, como Hasura con
-// vehiculos_insert_input, vehiculos_set_input, ingresos_set_input y los de
-// gastos y categorías.
+// categoría; en documentos, el tipo SOAT o TECNOMECANICA. Rechaza los campos
+// que no son de la tabla, como Hasura con vehiculos_insert_input,
+// vehiculos_set_input, ingresos_set_input y los de gastos, categorías y documentos.
 export interface UsuarioSimulado {
   id: number;
   nombre: string;
@@ -68,6 +68,14 @@ export interface GastoSimulado {
   descripcion: string;
 }
 
+export interface DocumentoSimulado {
+  id: number;
+  vehiculo_id: number;
+  tipo: 'SOAT' | 'TECNOMECANICA';
+  nombre: string;
+  vencimiento: string;
+}
+
 // Cuántos ingresos, gastos y documentos tiene cada vehículo, por su id.
 export type RegistrosSimulados = Record<number, { ingresos: number; gastos: number; documentos: number }>;
 
@@ -104,6 +112,7 @@ export class HasuraSimulado {
   ingresos: IngresoSimulado[] = [];
   categorias: CategoriaSimulada[] = [];
   gastos: GastoSimulado[] = [];
+  documentos: DocumentoSimulado[] = [];
 
   constructor(
     readonly usuarios: UsuarioSimulado[],
@@ -300,6 +309,49 @@ export class HasuraSimulado {
         this.gastos.splice(0, this.gastos.length, ...this.gastos.filter((x) => !afectados.includes(x)));
         return { delete_gastos: { affected_rows: afectados.length } };
       }
+      case 'VehiculoParaDocumento':
+        return { vehiculos: this.deLaCuenta(v.id as number, v.usuarioId as number).map((x) => ({
+          id: x.id, activo: x.activo, documentos: this.documentosDelVehiculo(x.id).map(({ id, tipo, vencimiento }) => ({ id, tipo, vencimiento })),
+        })) };
+      case 'CrearDocumento': {
+        camposDesconocidos(v.documento, ['vehiculo_id', 'tipo', 'nombre', 'vencimiento']);
+        const nuevo = revisarDocumento({ ...v.documento, id: Math.max(0, ...this.documentos.map((x) => x.id)) + 1 });
+        this.documentos.push(nuevo);
+        const registros = this.registros[nuevo.vehiculo_id] ?? { ingresos: 0, gastos: 0, documentos: 0 };
+        this.registros[nuevo.vehiculo_id] = { ...registros, documentos: registros.documentos + 1 };
+        return { insert_documentos_one: { ...nuevo } };
+      }
+      case 'DocumentosDelVehiculo':
+        return { vehiculos: this.deLaCuenta(v.id as number, v.usuarioId as number).map((vehiculo) => ({
+          documentos: this.documentosDelVehiculo(vehiculo.id).sort((a, b) => b.vencimiento.localeCompare(a.vencimiento) || b.id - a.id),
+        })) };
+      case 'DocumentoDeLaCuenta':
+        return { documentos: this.documentosDeLaCuenta(v.id as number, v.usuarioId as number).map((x) => {
+          const vehiculo = this.vehiculos.find((y) => y.id === x.vehiculo_id)!;
+          return { ...x, vehiculo: {
+            id: vehiculo.id, placa: vehiculo.placa, tipo: vehiculo.tipo, activo: vehiculo.activo,
+            documentos: this.documentosDelVehiculo(vehiculo.id).map(({ id, tipo, vencimiento }) => ({ id, tipo, vencimiento })),
+          } };
+        }) };
+      case 'ActualizarDocumento': {
+        camposDesconocidos(v.cambios, ['tipo', 'nombre', 'vencimiento']);
+        const cambiados = this.documentosDeLaCuenta(v.id as number, v.usuarioId as number).map((x) => revisarDocumento({ ...x, ...v.cambios }));
+        cambiados.forEach((x) => Object.assign(this.documentos.find((y) => y.id === x.id)!, x));
+        return { update_documentos: { returning: cambiados.map((x) => ({ ...x })) } };
+      }
+      case 'EliminarDocumento': {
+        const afectados = this.documentosDeLaCuenta(v.id as number, v.usuarioId as number);
+        for (const x of afectados) {
+          const r = this.registros[x.vehiculo_id];
+          if (r) this.registros[x.vehiculo_id] = { ...r, documentos: r.documentos - 1 };
+        }
+        this.documentos.splice(0, this.documentos.length, ...this.documentos.filter((x) => !afectados.includes(x)));
+        return { delete_documentos: { affected_rows: afectados.length } };
+      }
+      case 'DocumentosDeLaFlota':
+        return { vehiculos: this.vehiculos
+          .filter((x) => x.usuario_id === v.usuarioId && x.activo)
+          .map((x) => ({ id: x.id, placa: x.placa, documentos: this.documentosDelVehiculo(x.id) })) };
       case 'TotalesDelMes': {
         // Como PostgreSQL: la suma de ninguna fila es null, no 0.
         const delMes = (x: { vehiculo_id: number; fecha: string }) => x.fecha >= v.desde && x.fecha < v.hasta;
@@ -328,6 +380,14 @@ export class HasuraSimulado {
 
   private gastosDeLaCuenta(id: number, usuarioId: number): GastoSimulado[] {
     return this.gastos.filter((x) => x.id === id && this.deLaCuenta(x.vehiculo_id, usuarioId).length > 0);
+  }
+
+  private documentosDelVehiculo(vehiculoId: number): DocumentoSimulado[] {
+    return this.documentos.filter((x) => x.vehiculo_id === vehiculoId).map((x) => ({ ...x }));
+  }
+
+  private documentosDeLaCuenta(id: number, usuarioId: number): DocumentoSimulado[] {
+    return this.documentos.filter((x) => x.id === id && this.deLaCuenta(x.vehiculo_id, usuarioId).length > 0);
   }
 
   // El gasto con su categoría, como la relación gastos.categoria de la metadata.
@@ -385,6 +445,12 @@ export class HasuraSimulado {
 
 function sinCuenta({ usuario_id: _cuenta, ...vehiculo }: VehiculoSimulado) {
   return vehiculo;
+}
+
+// La restricción de la columna tipo de documentos, con su nombre real.
+function revisarDocumento(x: DocumentoSimulado): DocumentoSimulado {
+  if (x.tipo !== 'SOAT' && x.tipo !== 'TECNOMECANICA') throw rechazo('documentos_tipo_check');
+  return x;
 }
 
 function categoriaSinCuenta({ usuario_id: _cuenta, ...categoria }: CategoriaSimulada) {
