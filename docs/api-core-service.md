@@ -35,6 +35,8 @@ El detalle está en la [evidencia de sesión 9](evidencia-sesion-9-acceso.md).
 | `GET`, `PATCH` y `DELETE /api/gastos/:id` | Quien tiene sesión, si el gasto es de un vehículo de su cuenta. Si no, responde 404 |
 | `GET` y `POST /api/categorias` | Quien tiene sesión. Lista y crea solo en su cuenta |
 | `PATCH /api/categorias/:id` | Quien tiene sesión, si la categoría es de su cuenta. Si no, responde 404 |
+| `GET` y `POST /api/vehiculos/:id/documentos` | Quien tiene sesión, si el vehículo es de su cuenta. Lista y registra sus documentos |
+| `GET`, `PATCH` y `DELETE /api/documentos/:id` | Quien tiene sesión, si el documento es de un vehículo de su cuenta. Si no, responde 404 |
 
 Las rutas que exigen sesión también exigen que la cuenta siga activa. Los `POST`, `PATCH` y `DELETE` solo se aceptan desde la web-app: desde otro sitio responden 403 `ORIGEN_NO_PERMITIDO`.
 
@@ -52,8 +54,8 @@ Desde la sesión 10, core-service guarda en la base, a través de Hasura, los ve
 
 | Método y ruta | Body | Respuesta |
 |---|---|---|
-| `GET /api/vehiculos` | — | 200 `{ "vehiculos": [...], "conteos": { "vehiculos", "taxis", "particulares" } }`. Primero los activos, por placa. Los conteos solo cuentan los activos |
-| `GET /api/vehiculos/:id` | — | 200 con el vehículo, `"registros": { "ingresos", "gastos", "documentos" }` y, desde la sesión 15, `"totales": { "mes", "ingresos", "gastos", "neto" }`. Los totales son los del mes que pide `?mes=AAAA-MM`; sin él, los del mes actual en Bogotá |
+| `GET /api/vehiculos` | — | 200 `{ "vehiculos": [...], "conteos": { "vehiculos", "taxis", "particulares" }, "vencimientos": [...] }`. Primero los activos, por placa. Los conteos solo cuentan los activos. Los vencimientos, desde la sesión 16, se explican en «Documentos» |
+| `GET /api/vehiculos/:id` | — | 200 con el vehículo, `"registros": { "ingresos", "gastos", "documentos" }` y, desde la sesión 15, `"totales": { "mes", "ingresos", "gastos", "neto" }`. Los totales son los del mes que pide `?mes=AAAA-MM`; sin él, los del mes actual en Bogotá. Desde la sesión 16 suma `"documentos": { "SOAT", "TECNOMECANICA" }`, con el más reciente de cada tipo o `null` |
 | `POST /api/vehiculos` | `placa`, `marca`, `modelo`, `tipo` (`TAXI` o `PARTICULAR`), `habilitado_indrive`, `conductor` y `cuota_diaria` | 201 con el vehículo |
 | `PATCH /api/vehiculos/:id` | Los mismos campos, todos opcionales, o `"activo": false` para desactivarlo | 200 con el vehículo |
 | `DELETE /api/vehiculos/:id` | — | 204, sin cuerpo |
@@ -188,3 +190,48 @@ Una categoría, como la devuelve core-service:
 | 400 `DATOS_INVALIDOS` sin `campos` | El número de la categoría en la ruta no es válido |
 | 404 `CATEGORIA_NO_ENCONTRADA` | La categoría no existe o es de otra cuenta |
 | 409 `CATEGORIA_REPETIDA` | Ya hay una categoría con ese nombre en la cuenta. Trae `campos.nombre`: «Ya tienes una categoría con ese nombre.» |
+
+## Documentos
+
+Desde la sesión 16, core-service registra, consulta, edita y elimina el SOAT y la tecnomecánica de un vehículo de la cuenta con sesión. En la primera versión no hay archivos: solo el tipo, el nombre y el vencimiento.
+
+| Método y ruta | Body | Respuesta |
+|---|---|---|
+| `GET /api/vehiculos/:id/documentos` | — | 200 con todos los documentos del vehículo, del vencimiento más lejano al más cercano |
+| `POST /api/vehiculos/:id/documentos` | `tipo` (`SOAT` o `TECNOMECANICA`), `nombre` y `vencimiento` (`AAAA-MM-DD`) | 201 con el documento guardado |
+| `GET /api/documentos/:id` | — | 200 con el documento y `"vehiculo": { "id", "placa", "tipo", "activo" }` |
+| `PATCH /api/documentos/:id` | Los mismos campos que al registrar, todos opcionales. Ninguno acepta `null` | 200 con el documento actualizado |
+| `DELETE /api/documentos/:id` | — | 204, sin cuerpo. La eliminación es definitiva |
+
+Un documento, como lo devuelve core-service:
+
+```json
+{ "id": 1, "vehiculo_id": 1, "tipo": "SOAT", "nombre": "SOAT de ejemplo", "vencimiento": "2027-01-15", "estado": "VIGENTE", "dias": 48 }
+```
+
+**Estado.** No se guarda: core-service lo calcula al consultar, con la fecha de hoy en Bogotá. `dias` son los días que faltan para el vencimiento, negativo si ya pasó.
+
+| `estado` | Cuándo |
+|---|---|
+| `VENCIDO` | El vencimiento es anterior a hoy |
+| `POR_VENCER` | Vence hoy o dentro de 15 días como máximo |
+| `VIGENTE` | Vence en 16 días o más |
+| `RENOVADO` | El vehículo tiene otro documento del mismo tipo que vence más tarde (si vencen el mismo día, el último registrado). Queda como historial y no avisa |
+
+**Próximos vencimientos.** `GET /api/vehiculos` trae `"vencimientos"`: el documento más reciente de cada tipo de los vehículos activos, si está `VENCIDO` o `POR_VENCER`. Van por vencimiento, el más atrasado primero, y cada uno trae `"vehiculo": { "id", "placa" }`. Los documentos de un vehículo desactivado no aparecen, igual que el vehículo no cuenta en los conteos.
+
+**Reglas:**
+
+- **Nombre:** obligatorio, hasta 80 caracteres, sin espacios sobrantes.
+- **Vencimiento:** una fecha válida, sin hora. Se acepta una fecha ya pasada, para anotar un documento que ya venció.
+- **Renovar:** se registra un documento nuevo; el anterior queda como historial con estado `RENOVADO` (decisión del 28 de noviembre de 2026).
+- **Vehículo desactivado:** no recibe documentos nuevos, pero sus documentos se pueden leer, editar y eliminar (decisión del 27 de noviembre de 2026).
+- **Campos reservados:** `vehiculo_id`, `usuario_id` o cualquier campo que no sea del documento responden 400.
+
+| Estado y código | Cuándo |
+|---|---|
+| 400 `DATOS_INVALIDOS` | Falta un campo, llega uno no permitido o un dato no tiene el formato esperado. Trae `campos` |
+| 400 `DATOS_INVALIDOS` sin `campos` | El número del documento en la ruta no es válido |
+| 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta, al registrar o al listar |
+| 404 `DOCUMENTO_NO_ENCONTRADO` | El documento no existe o es de un vehículo de otra cuenta |
+| 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado |

@@ -25,8 +25,8 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | Comando | Qué hace |
 |---|---|
 | `npm run build` | Compila las dos apps |
-| `npm test` | Pruebas unitarias de core-service: acceso, vehículos e ingresos |
-| `npm run test:e2e` | Pruebas de core-service con un Hasura simulado: salud, ingreso, renovación, cierre, vehículos e ingresos con sus reglas |
+| `npm test` | Pruebas unitarias de core-service: acceso, vehículos, ingresos, gastos, categorías y documentos |
+| `npm run test:e2e` | Pruebas de core-service con un Hasura simulado: salud, ingreso, renovación, cierre, vehículos, ingresos, gastos, categorías y documentos con sus reglas |
 | `npm run lint` | Revisión de estilo con oxlint en las dos apps |
 
 **Notas:**
@@ -125,19 +125,21 @@ Cómo se comporta la sesión, qué permite cada ruta y qué errores responde cor
 
 ## Vehículos en la web
 
-Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-service los guarda en la base a través de Hasura. Las pantallas siguen la [evidencia de sesión 3](evidencia-sesion-3-diseno-pantallas.md) (08 a 12, 27 y 28), por ahora sin los próximos vencimientos ni el registro de documentos. Desde la sesión 12 registra los ingresos de cada vehículo, y desde la sesión 13 los edita, los elimina y los filtra por mes. Desde la sesión 15 hace lo mismo con los gastos, administra sus categorías y ve los totales del mes en el detalle.
+Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-service los guarda en la base a través de Hasura. Las pantallas siguen la [evidencia de sesión 3](evidencia-sesion-3-diseno-pantallas.md) (08 a 12, 27 y 28). Desde la sesión 12 registra los ingresos de cada vehículo, y desde la sesión 13 los edita, los elimina y los filtra por mes. Desde la sesión 15 hace lo mismo con los gastos, administra sus categorías y ve los totales del mes en el detalle. Desde la sesión 16 registra, edita y elimina el SOAT y la tecnomecánica de cada vehículo, sin archivo, ve cómo están en el detalle y ve en «Mis vehículos» los documentos vencidos o que vencen en los próximos 15 días.
 
 | Dirección | Qué muestra |
 |---|---|
-| `/vehiculos` | «Mis vehículos»: el saludo, los conteos de vehículos activos, una tarjeta por vehículo y «Agregar vehículo». Es el inicio: `/` y cualquier dirección desconocida llevan aquí |
+| `/vehiculos` | «Mis vehículos»: el saludo, los conteos de vehículos activos, los próximos vencimientos de los documentos (cada aviso lleva a los documentos de su vehículo), una tarjeta por vehículo y «Agregar vehículo». Es el inicio: `/` y cualquier dirección desconocida llevan aquí |
 | `/vehiculos/nuevo` | El formulario para agregar un taxi o un particular |
-| `/vehiculos/:id` | El detalle: sus datos, la cuota en pesos, cuántos registros tiene, los totales del mes actual (ingresos, gastos y neto), «Editar» y «Desactivar» o «Eliminar» |
+| `/vehiculos/:id` | El detalle: sus datos, la cuota en pesos, cómo están su SOAT y su tecnomecánica, cuántos registros tiene, los totales del mes actual (ingresos, gastos y neto), «Editar» y «Desactivar» o «Eliminar» |
 | `/vehiculos/:id/editar` | El mismo formulario, con los datos guardados |
 | `/vehiculos/:id/ingresos` | Los ingresos del vehículo: el formulario para registrar uno (si el vehículo está activo y recibe ingresos) y la lista filtrada por mes, con su total. El mes va en la dirección (`?mes=2026-11` o `?mes=todos`); sin él, abre el mes actual |
 | `/ingresos/:id/editar` | El formulario de un ingreso guardado. Al guardar o cancelar, vuelve a la lista en el mes del ingreso |
 | `/vehiculos/:id/gastos` | Los gastos del vehículo: el formulario para registrar uno (si el vehículo está activo), con las categorías activas, y la lista filtrada por mes, con su total. El mes va en la dirección, como en los ingresos |
 | `/gastos/:id/editar` | El formulario de un gasto guardado. Ofrece su categoría aunque esté desactivada. Al guardar o cancelar, vuelve a la lista en el mes del gasto |
 | `/gastos/categorias` | Las categorías de gasto: agregar, renombrar, desactivar y volver a activar. Se abre desde «Administrar categorías» en el formulario del gasto, y «Volver» regresa allí. En el formulario, «Nueva categoría» crea una sin salir del gasto |
+| `/vehiculos/:id/documentos` | Los documentos del vehículo: el formulario para registrar un SOAT o una tecnomecánica (si el vehículo está activo) y todos sus documentos, del que vence más tarde al que vence primero, con su estado: «Vigente», «Por vencer», «Vencido» o «Renovado». Sin filtro por mes |
+| `/documentos/:id/editar` | El formulario de un documento guardado. Al guardar o cancelar, vuelve a los documentos de su vehículo |
 
 **Cómo probarlo:**
 
@@ -146,6 +148,7 @@ Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-serv
 3. **Con cuidado en Neon:** no desactives XYZ789 ni otro vehículo con registros que quieras conservar activo: por ahora no se puede volver a activar.
 4. **Ingresos en Neon:** para probar editar y eliminar, registra primero un ingreso nuevo y úsalo a él. Así no cambias el ingreso de los datos ficticios.
 5. **Gastos en Neon:** igual que con los ingresos, registra un gasto nuevo y úsalo para editar y eliminar. Una categoría creada no se puede borrar, solo desactivar: decide su nombre antes de crearla.
+6. **Documentos en Neon:** registra un documento nuevo (por ejemplo, una tecnomecánica de XYZ789 que venza en pocos días) y úsalo para editar y eliminar, sin tocar el «SOAT de ejemplo». Si vence en 15 días o menos, debe salir en «Próximos vencimientos» de «Mis vehículos», y su estado, en la tarjeta «Documentos» del detalle. Un SOAT nuevo con un vencimiento posterior deja al anterior como «Renovado»: si lo pruebas, elimina después el nuevo.
 
 ## Guía visual (solo en desarrollo)
 
@@ -203,7 +206,7 @@ La publicación no se ejecuta automáticamente al subir cambios. En GitHub, abre
 
 El monorepo se ejecuta con Node 24 LTS. Lo comprobé con Node 24.22.2, npm 12.2.3 y NestJS 12.4.0. Hasta el 19 de noviembre de 2026 usé npm 11.19.1. El 19 de noviembre de 2026, Hasura Cloud estaba en la versión v2.51.8-cloud.2 y Neon usaba PostgreSQL 18.7. Esos dos servicios actualizan sus versiones por su cuenta.
 
-El modelo de datos está cargado en PostgreSQL en Neon, y Hasura Cloud lo expone. core-service se conecta a Hasura con su cliente interno: desde la sesión 9, para el ingreso y la sesión, desde la sesión 10, para leer y guardar vehículos, desde las sesiones 12 y 13, para los ingresos, y desde la sesión 15, para los gastos y las categorías. Los documentos todavía no tienen servicios. La validación de los datos que llegan a core-service usa class-validator y class-transformer, y `@nestjs/mapped-types` para que editar reutilice las reglas de crear.
+El modelo de datos está cargado en PostgreSQL en Neon, y Hasura Cloud lo expone. core-service se conecta a Hasura con su cliente interno: desde la sesión 9, para el ingreso y la sesión, desde la sesión 10, para leer y guardar vehículos, desde las sesiones 12 y 13, para los ingresos, desde la sesión 15, para los gastos y las categorías, y desde la sesión 16, para los documentos. La validación de los datos que llegan a core-service usa class-validator y class-transformer, y `@nestjs/mapped-types` para que editar reutilice las reglas de crear.
 
 El prototipo de la sesión 3 sigue hecho con React y Vite en JavaScript. Sirve para revisar pantallas y no es el código del producto.
 

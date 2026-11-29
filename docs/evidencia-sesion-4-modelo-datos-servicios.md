@@ -358,6 +358,8 @@ S10 a S12 no exigen un vehículo activo mientras siga pendiente si se pueden edi
 
 **Nota posterior (27 de noviembre de 2026).** S03, el registro del ingreso, y la consulta de ingresos de un vehículo se programaron en la [sesión 12](evidencia-sesion-12-ingresos.md). Ese día decidí que S10 a S12 sí permitan editar y eliminar los registros de un vehículo inactivo, como el prototipo; así se programarán en las sesiones 13 a 15. También decidí, de forma tentativa, que los próximos vencimientos de la flota sean los documentos que vencen dentro de 15 días.
 
+**Nota posterior (29 de noviembre de 2026).** El 28 de noviembre resolví el «Por definir» de los próximos vencimientos (apartado 2): la flota muestra los documentos ya vencidos y los que vencen en 15 días o menos, solo el más reciente de cada tipo y solo de vehículos activos, del más atrasado al más cercano. S05, S12, la consulta de documentos de un vehículo y los próximos vencimientos de S06 se programaron en la [sesión 16](evidencia-sesion-16-documentos.md), sin archivo. Cada documento lleva su estado calculado al consultar (vigente, por vencer, vencido o renovado). En la [sesión 15](evidencia-sesion-15-categorias-gastos.md) se programaron S04, S09 y S11, y la reactivación de una categoría.
+
 ## 4. Revisión del diseño y compromisos
 
 Relaciono las historias con las tablas y los servicios, y compruebo el recorrido con los datos ficticios del taxi XYZ789 antes de programarlo. Salvo lo que indico como probado en Hasura, los resultados describen lo que el diseño debe producir; no son pruebas de una aplicación.
