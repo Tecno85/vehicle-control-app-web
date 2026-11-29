@@ -10,7 +10,7 @@ import { eliminarIngreso } from '../../api/vehiculos.api.ts'
 import type { Ingreso } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../vehiculos/useDatosRemotos.ts'
-import { formatearFecha } from './ingreso-formato.ts'
+import { formatearFecha } from '../../utils/fechas.ts'
 
 interface DialogoEliminarIngresoProps {
   // null cuando está cerrado.

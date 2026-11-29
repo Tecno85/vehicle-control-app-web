@@ -1,0 +1,91 @@
+import { useCallback, useId } from 'react'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Card from '@mui/material/Card'
+import Typography from '@mui/material/Typography'
+import { Link, useNavigate, useParams } from 'react-router'
+import { BackButton } from '../../components/BackButton.tsx'
+import { AppShell } from '../../components/layout/AppShell.tsx'
+import { actualizarGasto, listarCategorias, obtenerGasto } from '../../api/gastos.api.ts'
+import type { DatosGasto } from '../../types/gasto.ts'
+import { mesDe } from '../../utils/fechas.ts'
+import { useAcceso } from '../auth/acceso-context.ts'
+import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
+import { EstadoDeCarga } from '../vehiculos/EstadoDeCarga.tsx'
+import { comoApiError, useDatosRemotos } from '../vehiculos/useDatosRemotos.ts'
+import type { EstadoConAviso } from '../vehiculos/vehiculo-formato.ts'
+import { FormularioGasto } from './FormularioGasto.tsx'
+
+// /gastos/:id/editar (pantalla 21 de la evidencia de sesión 3). Se puede abrir
+// o recargar sola: carga el gasto con la placa de su vehículo y las categorías
+// de la cuenta. Al guardar o cancelar, vuelve a la lista del vehículo en el mes
+// del gasto.
+export function PaginaEditarGasto() {
+  const { id = '' } = useParams()
+  const navigate = useNavigate()
+  const { conSesion } = useAcceso()
+  const cargar = useCallback((token: string) => obtenerGasto(id, token), [id])
+  const carga = useDatosRemotos(cargar)
+  const categorias = useDatosRemotos(listarCategorias)
+  const gasto = carga.datos
+  const idTitulo = useId()
+
+  const lista = gasto ? `/vehiculos/${gasto.vehiculo_id}/gastos?mes=${mesDe(gasto.fecha)}` : '/vehiculos'
+
+  async function guardar(datos: DatosGasto) {
+    if (!gasto) return
+    try {
+      const guardado = await conSesion((token) => actualizarGasto(gasto.id, datos, token))
+      // Con replace, «Atrás» no vuelve al formulario que ya se guardó.
+      navigate(`/vehiculos/${guardado.vehiculo_id}/gastos?mes=${mesDe(guardado.fecha)}`, {
+        replace: true,
+        state: { aviso: 'Gasto actualizado.' } satisfies EstadoConAviso,
+      })
+    } catch (e) {
+      // La categoría elegida pudo desactivarse en otra pestaña: se recarga la lista.
+      if (comoApiError(e).codigo === 'CATEGORIA_NO_VALIDA') categorias.recargar()
+      throw e
+    }
+  }
+
+  return (
+    <AppShell acciones={<BotonCerrarSesion />}>
+      <title>{gasto ? `Editar gasto de ${gasto.vehiculo.placa} · Control Vehicular` : 'Editar gasto · Control Vehicular'}</title>
+      <Box sx={{ mb: 2, ml: -1 }}>
+        <BackButton onClick={() => navigate(lista)} />
+      </Box>
+      <Typography variant="h1" id={idTitulo} sx={{ mb: 3, overflowWrap: 'anywhere' }}>
+        {gasto ? `Editar gasto de ${gasto.vehiculo.placa}` : 'Editar gasto'}
+      </Typography>
+      <EstadoDeCarga carga={carga} textoCargando="Cargando el gasto…">
+        {gasto && (
+          <Card sx={{ p: { xs: 2, sm: 3 }, maxWidth: 560 }}>
+            {!gasto.categoria.activo && (
+              <Alert severity="info" sx={{ mb: 2.5 }}>
+                La categoría «{gasto.categoria.nombre}» está desactivada. Puedes conservarla en este gasto, pero no elegirla en otros.
+              </Alert>
+            )}
+            <EstadoDeCarga carga={categorias} textoCargando="Cargando las categorías…">
+              {categorias.datos && (
+                <FormularioGasto
+                  key={gasto.id}
+                  categorias={categorias.datos}
+                  gasto={gasto}
+                  idTitulo={idTitulo}
+                  textoGuardar="Guardar cambios"
+                  onGuardar={guardar}
+                  cancelar={
+                    <Button component={Link} to={lista} variant="outlined">
+                      Cancelar
+                    </Button>
+                  }
+                />
+              )}
+            </EstadoDeCarga>
+          </Card>
+        )}
+      </EstadoDeCarga>
+    </AppShell>
+  )
+}

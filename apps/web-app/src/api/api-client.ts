@@ -89,3 +89,12 @@ function camposDe({ campos }: { campos?: unknown }): Record<string, string> | un
   )
   return mensajes.length > 0 ? Object.fromEntries(mensajes) : undefined
 }
+
+// Para revisar la forma de cada respuesta en los archivos de src/api.
+export function esObjeto(data: unknown): data is Record<string, unknown> {
+  return typeof data === 'object' && data !== null
+}
+
+export function formatoInesperado(): ApiError {
+  return new ApiError('core-service respondió, pero con un formato inesperado.')
+}

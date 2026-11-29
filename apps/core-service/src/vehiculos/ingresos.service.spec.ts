@@ -49,6 +49,11 @@ describe('ingresos', () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  it('la lista de un vehículo de otra cuenta responde 404, no 503 (problema corregido en la sesión 15)', async () => {
+    request.mockResolvedValue({ vehiculos: [] });
+    await expect(rechazo(service.listar(3, 7))).resolves.toMatchObject({ codigo: 'VEHICULO_NO_ENCONTRADO' });
+  });
+
   it('crea inDrive sin cuota y permite una nota', async () => {
     request.mockImplementation((query: string) => query === VEHICULO_PARA_INGRESO
       ? Promise.resolve({ vehiculos: [INDRIVE] })

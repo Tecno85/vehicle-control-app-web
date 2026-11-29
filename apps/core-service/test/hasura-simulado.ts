@@ -5,8 +5,11 @@ import { HasuraError } from '../src/hasura/hasura.errors.js';
 // tablas: en sesiones, token_hash único y vencimiento dentro del límite total;
 // en vehiculos, la placa única por cuenta, las reglas de tipo y las claves
 // foráneas de sus registros; en ingresos, una fecha por vehículo y el motivo
-// del taxi. Rechaza los campos que no son de la tabla, como Hasura con
-// vehiculos_insert_input, vehiculos_set_input e ingresos_set_input.
+// del taxi; en categorias_gasto, el nombre único por cuenta sin distinguir
+// mayúsculas; en gastos, el valor mayor que cero y la clave foránea de su
+// categoría. Rechaza los campos que no son de la tabla, como Hasura con
+// vehiculos_insert_input, vehiculos_set_input, ingresos_set_input y los de
+// gastos y categorías.
 export interface UsuarioSimulado {
   id: number;
   nombre: string;
@@ -49,6 +52,22 @@ export interface IngresoSimulado {
   nota: string | null;
 }
 
+export interface CategoriaSimulada {
+  id: number;
+  usuario_id: number;
+  nombre: string;
+  activo: boolean;
+}
+
+export interface GastoSimulado {
+  id: number;
+  vehiculo_id: number;
+  categoria_id: number;
+  fecha: string;
+  valor: number;
+  descripcion: string;
+}
+
 // Cuántos ingresos, gastos y documentos tiene cada vehículo, por su id.
 export type RegistrosSimulados = Record<number, { ingresos: number; gastos: number; documentos: number }>;
 
@@ -83,6 +102,8 @@ export class HasuraSimulado {
   sesiones: SesionSimulada[] = [];
   consultas: string[] = [];
   ingresos: IngresoSimulado[] = [];
+  categorias: CategoriaSimulada[] = [];
+  gastos: GastoSimulado[] = [];
 
   constructor(
     readonly usuarios: UsuarioSimulado[],
@@ -224,6 +245,70 @@ export class HasuraSimulado {
         this.ingresos.splice(0, this.ingresos.length, ...this.ingresos.filter((x) => !afectados.includes(x)));
         return { delete_ingresos: { affected_rows: afectados.length } };
       }
+      case 'CategoriasDeLaCuenta':
+        return { categorias_gasto: this.categorias
+          .filter((x) => x.usuario_id === v.usuarioId)
+          .sort((a, b) => a.nombre.localeCompare(b.nombre) || a.id - b.id)
+          .map(categoriaSinCuenta) };
+      case 'CategoriaDeLaCuenta':
+        return { categorias_gasto: this.categoriasDeLaCuenta(v.id as number, v.usuarioId as number).map(categoriaSinCuenta) };
+      case 'CrearCategoria': {
+        camposDesconocidos(v.categoria, ['usuario_id', 'nombre']);
+        const nueva = this.revisarCategoria({ ...v.categoria, id: Math.max(0, ...this.categorias.map((x) => x.id)) + 1, activo: true });
+        this.categorias.push(nueva);
+        return { insert_categorias_gasto_one: categoriaSinCuenta(nueva) };
+      }
+      case 'ActualizarCategoria': {
+        camposDesconocidos(v.cambios, ['nombre', 'activo']);
+        const cambiadas = this.categoriasDeLaCuenta(v.id as number, v.usuarioId as number).map((x) => this.revisarCategoria({ ...x, ...v.cambios }));
+        cambiadas.forEach((x) => Object.assign(this.categorias.find((y) => y.id === x.id)!, x));
+        return { update_categorias_gasto: { returning: cambiadas.map(categoriaSinCuenta) } };
+      }
+      case 'VehiculoParaGasto':
+        return { vehiculos: this.deLaCuenta(v.id as number, v.usuarioId as number).map((x) => ({ id: x.id, activo: x.activo })) };
+      case 'CrearGasto': {
+        camposDesconocidos(v.gasto, ['vehiculo_id', 'categoria_id', 'fecha', 'valor', 'descripcion']);
+        const nuevo = this.revisarGasto({ ...v.gasto, id: Math.max(0, ...this.gastos.map((x) => x.id)) + 1 });
+        this.gastos.push(nuevo);
+        const registros = this.registros[nuevo.vehiculo_id] ?? { ingresos: 0, gastos: 0, documentos: 0 };
+        this.registros[nuevo.vehiculo_id] = { ...registros, gastos: registros.gastos + 1 };
+        return { insert_gastos_one: this.conCategoria(nuevo) };
+      }
+      case 'GastosDelVehiculo':
+        return { vehiculos: this.deLaCuenta(v.id as number, v.usuarioId as number).map((vehiculo) => ({
+          gastos: this.gastos.filter((x) => x.vehiculo_id === vehiculo.id)
+            .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id)
+            .map((x) => this.conCategoria(x)),
+        })) };
+      case 'GastoDeLaCuenta':
+        return { gastos: this.gastosDeLaCuenta(v.id as number, v.usuarioId as number).map((x) => {
+          const vehiculo = this.vehiculos.find((y) => y.id === x.vehiculo_id)!;
+          return { ...this.conCategoria(x), vehiculo: { id: vehiculo.id, placa: vehiculo.placa, tipo: vehiculo.tipo, activo: vehiculo.activo } };
+        }) };
+      case 'ActualizarGasto': {
+        camposDesconocidos(v.cambios, ['categoria_id', 'fecha', 'valor', 'descripcion']);
+        const cambiados = this.gastosDeLaCuenta(v.id as number, v.usuarioId as number).map((x) => this.revisarGasto({ ...x, ...v.cambios }));
+        cambiados.forEach((x) => Object.assign(this.gastos.find((y) => y.id === x.id)!, x));
+        return { update_gastos: { returning: cambiados.map((x) => this.conCategoria(x)) } };
+      }
+      case 'EliminarGasto': {
+        const afectados = this.gastosDeLaCuenta(v.id as number, v.usuarioId as number);
+        for (const x of afectados) {
+          const r = this.registros[x.vehiculo_id];
+          if (r) this.registros[x.vehiculo_id] = { ...r, gastos: r.gastos - 1 };
+        }
+        this.gastos.splice(0, this.gastos.length, ...this.gastos.filter((x) => !afectados.includes(x)));
+        return { delete_gastos: { affected_rows: afectados.length } };
+      }
+      case 'TotalesDelMes': {
+        // Como PostgreSQL: la suma de ninguna fila es null, no 0.
+        const delMes = (x: { vehiculo_id: number; fecha: string }) => x.fecha >= v.desde && x.fecha < v.hasta;
+        const sumar = (filas: { valor: number }[]) => ({ aggregate: { sum: { valor: filas.length ? filas.reduce((t, x) => t + x.valor, 0) : null } } });
+        return { vehiculos: this.deLaCuenta(v.id as number, v.usuarioId as number).map((vehiculo) => ({
+          ingresos_aggregate: sumar(this.ingresos.filter((x) => x.vehiculo_id === vehiculo.id && delMes(x))),
+          gastos_aggregate: sumar(this.gastos.filter((x) => x.vehiculo_id === vehiculo.id && delMes(x))),
+        })) };
+      }
       default:
         throw new Error(`Consulta no simulada: ${operacion}`);
     }
@@ -235,6 +320,34 @@ export class HasuraSimulado {
 
   private ingresosDeLaCuenta(id: number, usuarioId: number): IngresoSimulado[] {
     return this.ingresos.filter((x) => x.id === id && this.deLaCuenta(x.vehiculo_id, usuarioId).length > 0);
+  }
+
+  private categoriasDeLaCuenta(id: number, usuarioId: number): CategoriaSimulada[] {
+    return this.categorias.filter((x) => x.id === id && x.usuario_id === usuarioId);
+  }
+
+  private gastosDeLaCuenta(id: number, usuarioId: number): GastoSimulado[] {
+    return this.gastos.filter((x) => x.id === id && this.deLaCuenta(x.vehiculo_id, usuarioId).length > 0);
+  }
+
+  // El gasto con su categoría, como la relación gastos.categoria de la metadata.
+  private conCategoria(x: GastoSimulado) {
+    return { ...x, categoria: categoriaSinCuenta(this.categorias.find((y) => y.id === x.categoria_id)!) };
+  }
+
+  // El índice único categorias_gasto_usuario_nombre_key: (usuario_id, lower(nombre)).
+  private revisarCategoria(x: CategoriaSimulada): CategoriaSimulada {
+    if (this.categorias.some((y) => y.id !== x.id && y.usuario_id === x.usuario_id && y.nombre.toLowerCase() === x.nombre.toLowerCase())) {
+      throw rechazo('categorias_gasto_usuario_nombre_key');
+    }
+    return x;
+  }
+
+  // Las restricciones de la tabla gastos, con sus nombres reales.
+  private revisarGasto(x: GastoSimulado): GastoSimulado {
+    if (!(x.valor > 0)) throw rechazo('gastos_valor_check');
+    if (!this.categorias.some((y) => y.id === x.categoria_id)) throw rechazo('gastos_categoria_id_fkey');
+    return x;
   }
 
   // Las restricciones de la tabla ingresos que puede romper un cambio, con sus
@@ -272,4 +385,8 @@ export class HasuraSimulado {
 
 function sinCuenta({ usuario_id: _cuenta, ...vehiculo }: VehiculoSimulado) {
   return vehiculo;
+}
+
+function categoriaSinCuenta({ usuario_id: _cuenta, ...categoria }: CategoriaSimulada) {
+  return categoria;
 }

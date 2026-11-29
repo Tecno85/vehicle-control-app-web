@@ -1,0 +1,50 @@
+import type { ReactNode } from 'react'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+import { Cifra } from '../../components/Cifra.tsx'
+import type { TotalesMes } from '../../types/vehiculo.ts'
+import { nombreMes } from '../../utils/fechas.ts'
+
+// Lo que el vehículo recibió y gastó en el mes, y la diferencia (el neto), con
+// los montos alineados a la derecha. Lo calcula core-service al consultar.
+export function TotalesDelMes({ totales }: { totales: TotalesMes }) {
+  return (
+    <Box>
+      <Typography component="h3" variant="overline" sx={{ display: 'block', color: 'text.secondary' }}>
+        Totales de {nombreMes(totales.mes)}
+      </Typography>
+      <Box component="dl" sx={{ m: 0 }}>
+        <Fila nombre="Ingresos">
+          <Cifra valor={totales.ingresos} />
+        </Fila>
+        <Fila nombre="Gastos">
+          <Cifra valor={totales.gastos} />
+        </Fila>
+        <Fila nombre="Neto" destacado>
+          <Cifra valor={totales.neto} />
+        </Fila>
+      </Box>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+        El neto son los ingresos menos los gastos.
+      </Typography>
+    </Box>
+  )
+}
+
+// Cada fila agrupa el nombre y el monto (un <div> dentro de <dl> es válido), para
+// que la línea del neto cruce la fila completa.
+function Fila({ nombre, destacado = false, children }: { nombre: string; destacado?: boolean; children: ReactNode }) {
+  // El neto va separado por una línea y en letra más grande, como el total de una cuenta.
+  const separador = destacado ? { borderTop: 1, borderColor: 'divider', pt: 1, mt: 0.5 } : {}
+  const tamano = destacado ? { fontSize: '1.375rem', lineHeight: '2rem' } : { fontSize: '1.125rem', lineHeight: '1.75rem' }
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, py: 0.25, ...separador }}>
+      <Typography component="dt" sx={{ ...tamano, fontWeight: destacado ? 700 : 400 }}>
+        {nombre}
+      </Typography>
+      <Typography component="dd" sx={{ ...tamano, m: 0, textAlign: 'right' }}>
+        {children}
+      </Typography>
+    </Box>
+  )
+}

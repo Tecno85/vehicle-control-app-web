@@ -24,7 +24,10 @@ import { Placa } from '../components/Placa.tsx'
 import { StatusChip } from '../components/StatusChip.tsx'
 import { AppShell } from '../components/layout/AppShell.tsx'
 import { darkColors, lightColors, type ColorSet } from '../theme/colors.ts'
+import type { Gasto } from '../types/gasto.ts'
 import type { Vehiculo } from '../types/vehiculo.ts'
+import { AsientoGasto } from '../features/gastos/AsientoGasto.tsx'
+import { TotalesDelMes } from '../features/vehiculos/TotalesDelMes.tsx'
 
 // Catálogo de los componentes con el estilo «Bitácora de ruta» (sesión 14), solo para desarrollo.
 // Los datos son ficticios: el taxi XYZ789 es el de los datos de prueba de infra/hasura.
@@ -419,10 +422,52 @@ function PiecesSection() {
             </Bitacora>
           </Card>
         </Box>
+        <Box sx={{ maxWidth: 520 }}>
+          <Typography variant="overline" component="h3" sx={{ color: 'text.secondary', mb: 1 }}>
+            Asiento de un gasto
+          </Typography>
+          <Card sx={{ px: 2.5, py: 1 }}>
+            <Bitacora>
+              {gastosDeEjemplo.map((gasto) => (
+                <AsientoGasto key={gasto.id} gasto={gasto} conAno={false} />
+              ))}
+            </Bitacora>
+          </Card>
+        </Box>
+        <Box sx={{ maxWidth: 420 }}>
+          <Typography variant="overline" component="h3" sx={{ color: 'text.secondary', mb: 1 }}>
+            Totales del mes, con el neto negativo
+          </Typography>
+          <Card sx={{ p: 2.5 }}>
+            <TotalesDelMes totales={{ mes: '2026-11', ingresos: 60000, gastos: 155000, neto: -95000 }} />
+          </Card>
+        </Box>
       </Stack>
     </GuideSection>
   )
 }
+
+// Un gasto de una categoría activa y uno de una categoría desactivada.
+const gastosDeEjemplo: Gasto[] = [
+  {
+    id: 1,
+    vehiculo_id: 1,
+    categoria_id: 1,
+    fecha: '2026-11-24',
+    valor: 5000,
+    descripcion: 'Ahorro del día para la prima',
+    categoria: { id: 1, nombre: 'Ahorro prima conductor', activo: true },
+  },
+  {
+    id: 2,
+    vehiculo_id: 1,
+    categoria_id: 6,
+    fecha: '2026-11-20',
+    valor: 30000,
+    descripcion: 'Parqueadero del mes',
+    categoria: { id: 6, nombre: 'Parqueadero', activo: false },
+  },
+]
 
 const taxiDeEjemplo: Vehiculo = {
   id: 1,

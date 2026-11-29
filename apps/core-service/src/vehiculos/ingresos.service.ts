@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { errorApi } from '../common/errores.js';
+import { revisarFechaNoFutura } from '../common/fechas.js';
 import { esRechazoPor, formatoInesperado } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
 import type { ActualizarIngresoDto } from './dto/actualizar-ingreso.dto.js';
@@ -27,14 +28,17 @@ export class IngresosService {
 
   async listar(vehiculoId: number, cuentaId: number): Promise<Ingreso[]> {
     const { vehiculos } = await this.hasura.request<{ vehiculos?: Array<{ ingresos?: Ingreso[] }> }>(INGRESOS_DEL_VEHICULO, { id: vehiculoId, usuarioId: cuentaId });
-    if (!Array.isArray(vehiculos) || !vehiculos[0] || !Array.isArray(vehiculos[0].ingresos)) throw formatoInesperado();
+    if (!Array.isArray(vehiculos)) throw formatoInesperado();
+    // Un vehículo de otra cuenta o inexistente: 404, como al registrar.
+    if (!vehiculos[0]) throw vehiculoNoEncontrado();
+    if (!Array.isArray(vehiculos[0].ingresos)) throw formatoInesperado();
     return vehiculos[0].ingresos;
   }
 
   async crear(vehiculoId: number, dto: CrearIngresoDto, cuentaId: number): Promise<Ingreso> {
     const { vehiculos } = await this.hasura.request<{ vehiculos?: VehiculoIngreso[] }>(VEHICULO_PARA_INGRESO, { id: vehiculoId, usuarioId: cuentaId });
     const vehiculo = vehiculos?.[0];
-    if (!vehiculo) throw errorApi(HttpStatus.NOT_FOUND, 'VEHICULO_NO_ENCONTRADO', 'No encontramos ese vehículo en tu cuenta.');
+    if (!vehiculo) throw vehiculoNoEncontrado();
     if (!vehiculo.activo) throw errorApi(HttpStatus.CONFLICT, 'VEHICULO_INACTIVO', 'Este vehículo está desactivado y no recibe nuevos ingresos.');
     const taxi = vehiculo.tipo === 'TAXI';
     if (!taxi && !vehiculo.habilitado_indrive) throw errorApi(HttpStatus.UNPROCESSABLE_ENTITY, 'VEHICULO_SIN_INDRIVE', 'Este particular no está habilitado para inDrive.');
@@ -91,7 +95,7 @@ export class IngresosService {
 // Reglas de S03 que también aplican al editar (S10). La base las repite, pero
 // aquí se revisan antes para responder con un mensaje claro por campo.
 function revisarReglas(datos: { fecha: string; valor: number; motivo: string | null }, cuotaReferencia: number | null): void {
-  if (datos.fecha > fechaHoy()) throw errorApi(HttpStatus.UNPROCESSABLE_ENTITY, 'FECHA_FUTURA', 'La fecha no puede ser posterior a hoy.', { fecha: 'La fecha no puede ser posterior a hoy.' });
+  revisarFechaNoFutura(datos.fecha);
   if (cuotaReferencia !== null && datos.valor !== cuotaReferencia && !datos.motivo) throw errorApi(HttpStatus.UNPROCESSABLE_ENTITY, 'MOTIVO_REQUERIDO', 'Escribe el motivo porque el valor recibido es distinto de la cuota.', { motivo: 'Escribe el motivo porque el valor recibido es distinto de la cuota.' });
 }
 
@@ -101,5 +105,5 @@ function fechaRepetidaOError(error: unknown): unknown {
     : error;
 }
 
-function fechaHoy(): string { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date()); }
+function vehiculoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'VEHICULO_NO_ENCONTRADO', 'No encontramos ese vehículo en tu cuenta.'); }
 function ingresoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'INGRESO_NO_ENCONTRADO', 'No encontramos ese ingreso en tu cuenta.'); }

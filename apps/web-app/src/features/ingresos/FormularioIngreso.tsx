@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography'
 import type { DatosIngreso, Ingreso } from '../../types/vehiculo.ts'
 import { comoApiError } from '../vehiculos/useDatosRemotos.ts'
 import { formatearPesos } from '../vehiculos/vehiculo-formato.ts'
-import { fechaHoy } from './ingreso-formato.ts'
+import { fechaHoy } from '../../utils/fechas.ts'
 import {
   datosParaEnviar,
   erroresDelServidor,

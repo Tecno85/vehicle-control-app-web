@@ -1,0 +1,275 @@
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
+import EditOutlined from '@mui/icons-material/EditOutlined'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Card from '@mui/material/Card'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { BackButton } from '../../components/BackButton.tsx'
+import { Bitacora } from '../../components/Bitacora.tsx'
+import { FiltroMes } from '../../components/FiltroMes.tsx'
+import { Placa } from '../../components/Placa.tsx'
+import { ResumenDelMes } from '../../components/ResumenDelMes.tsx'
+import { AppShell } from '../../components/layout/AppShell.tsx'
+import { crearGasto, listarCategorias, listarGastos } from '../../api/gastos.api.ts'
+import type { DatosGasto, Gasto } from '../../types/gasto.ts'
+import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
+import { TODOS_LOS_MESES, mesDe, mesDelFiltro, mesesDelFiltro, nombreMes } from '../../utils/fechas.ts'
+import { useAcceso } from '../auth/acceso-context.ts'
+import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
+import { AvisoExito } from '../vehiculos/AvisoExito.tsx'
+import { EstadoDeCarga } from '../vehiculos/EstadoDeCarga.tsx'
+import { comoApiError, useDatosRemotos, useVehiculo } from '../vehiculos/useDatosRemotos.ts'
+import type { EstadoConAviso } from '../vehiculos/vehiculo-formato.ts'
+import { AsientoGasto } from './AsientoGasto.tsx'
+import { DialogoEliminarGasto } from './DialogoEliminarGasto.tsx'
+import { FormularioGasto } from './FormularioGasto.tsx'
+import { nombreDelGasto } from './gasto-formato.ts'
+
+// /vehiculos/:id/gastos: registrar un gasto y consultar los del vehículo por
+// mes (pantallas 19, 22 y 23 de la evidencia de sesión 3). Tiene la misma forma
+// que la página de ingresos.
+export function PaginaGastos() {
+  const { id = '' } = useParams()
+  const navigate = useNavigate()
+  const carga = useVehiculo(id)
+  const vehiculo = carga.datos
+
+  return (
+    <AppShell acciones={<BotonCerrarSesion />}>
+      <title>{vehiculo ? `Gastos de ${vehiculo.placa} · Control Vehicular` : 'Gastos · Control Vehicular'}</title>
+      <Box sx={{ mb: 2, ml: -1 }}>
+        <BackButton onClick={() => navigate(`/vehiculos/${encodeURIComponent(id)}`)} />
+      </Box>
+      <AvisoExito />
+      <EstadoDeCarga carga={carga} textoCargando="Cargando el vehículo…">
+        {vehiculo && <GastosDelVehiculo key={vehiculo.id} vehiculo={vehiculo} />}
+      </EstadoDeCarga>
+    </AppShell>
+  )
+}
+
+function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const [parametros, setParametros] = useSearchParams()
+  const cargar = useCallback((token: string) => listarGastos(vehiculo.id, token), [vehiculo.id])
+  const carga = useDatosRemotos(cargar)
+  const [aEliminar, setAEliminar] = useState<Gasto | null>(null)
+  const tituloLista = useRef<HTMLHeadingElement>(null)
+  const enfocarLista = useRef(false)
+  const ids = { registrar: useId(), lista: useId() }
+
+  // El mes va en la dirección: se conserva al recargar y al volver de editar.
+  const mes = mesDelFiltro(parametros.get('mes'))
+  const todos = mes === TODOS_LOS_MESES
+
+  // Al eliminar desaparece el botón que tenía el foco: el foco pasa al título
+  // de la lista cuando llega la lista actualizada.
+  useEffect(() => {
+    if (enfocarLista.current && carga.estado === 'listo') {
+      enfocarLista.current = false
+      tituloLista.current?.focus()
+    }
+  }, [carga.estado, carga.datos])
+
+  function mostrarMes(nuevo: string, aviso?: string) {
+    navigate(
+      { pathname, search: `?mes=${nuevo}` },
+      { replace: true, state: aviso ? ({ aviso } satisfies EstadoConAviso) : null },
+    )
+  }
+
+  function alGuardar(guardado: Gasto) {
+    // La lista pasa al mes del gasto guardado, para que se vea.
+    mostrarMes(mesDe(guardado.fecha), 'Gasto guardado.')
+    carga.recargar()
+  }
+
+  function alEliminar(gasto: Gasto) {
+    setAEliminar(null)
+    enfocarLista.current = true
+    mostrarMes(mes, `Eliminaste ${nombreDelGasto(gasto)}.`)
+    carga.recargar()
+  }
+
+  function alCerrarDialogo(huboError: boolean) {
+    setAEliminar(null)
+    if (huboError) carga.recargar()
+  }
+
+  const gastos = carga.datos ?? []
+  const visibles = todos ? gastos : gastos.filter((gasto) => mesDe(gasto.fecha) === mes)
+  const total = visibles.reduce((suma, gasto) => suma + gasto.valor, 0)
+  const meses = mesesDelFiltro(gastos.map((gasto) => gasto.fecha), mes)
+  const etiquetaMes = todos ? 'Todos los meses' : nombreMes(mes, true)
+  const sinGastos = todos ? 'Aún no hay gastos para este vehículo.' : `No hay gastos en ${nombreMes(mes)}.`
+
+  return (
+    <Stack spacing={3}>
+      <Typography variant="h1" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1.75, rowGap: 1 }}>
+        Gastos de <Placa placa={vehiculo.placa} tipo={vehiculo.tipo} grande />
+      </Typography>
+
+      {/* Desde unos 900 px, el formulario a la izquierda y la bitácora a la derecha. */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 380px) minmax(0, 1fr)' },
+          gap: 3,
+          alignItems: 'start',
+        }}
+      >
+        {vehiculo.activo ? (
+          <Card component="section" aria-labelledby={ids.registrar} sx={{ p: { xs: 2, sm: 2.5 } }}>
+            <Typography component="h2" variant="h3" id={ids.registrar} sx={{ mb: 2 }}>
+              Registrar gasto
+            </Typography>
+            <RegistrarGasto vehiculoId={vehiculo.id} idTitulo={ids.registrar} onGuardado={alGuardar} />
+          </Card>
+        ) : (
+          <Alert severity="info">
+            Este vehículo está desactivado: puedes consultar, editar y eliminar sus gastos, pero no registrar nuevos.
+          </Alert>
+        )}
+
+        <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 } }}>
+          {/* El medidor: el título, el resumen del mes con el total en grande y el filtro. */}
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            sx={{
+              justifyContent: 'space-between',
+              alignItems: { sm: 'flex-end' },
+              gap: 2,
+              pb: 2,
+              borderBottom: 1,
+              borderColor: 'divider',
+            }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                component="h2"
+                variant="overline"
+                id={ids.lista}
+                ref={tituloLista}
+                tabIndex={-1}
+                sx={{ display: 'block', color: 'text.secondary' }}
+              >
+                Gastos registrados
+              </Typography>
+              {carga.datos && (
+                <ResumenDelMes
+                  etiquetaMes={etiquetaMes}
+                  cantidad={visibles.length}
+                  singular="gasto"
+                  plural="gastos"
+                  total={total}
+                  vacio={sinGastos}
+                />
+              )}
+            </Box>
+            <FiltroMes mes={mes} meses={meses} onCambiar={(nuevo) => setParametros({ mes: nuevo }, { replace: true })} />
+          </Stack>
+
+          {/* Con los datos cargados, el contenido nunca está vacío: un mes sin gastos no debe volver a
+              mostrar «Cargando los gastos…». El resumen ya dice que no hay gastos. */}
+          <EstadoDeCarga carga={carga} textoCargando="Cargando los gastos…">
+            {carga.datos && (
+              <>
+                {visibles.length > 0 && (
+                  <Bitacora>
+                    {visibles.map((gasto) => (
+                      <FilaGasto key={gasto.id} gasto={gasto} conAno={todos} onEliminar={() => setAEliminar(gasto)} />
+                    ))}
+                  </Bitacora>
+                )}
+              </>
+            )}
+          </EstadoDeCarga>
+        </Card>
+      </Box>
+
+      <DialogoEliminarGasto gasto={aEliminar} onCerrar={alCerrarDialogo} onHecho={alEliminar} />
+    </Stack>
+  )
+}
+
+interface RegistrarGastoProps {
+  vehiculoId: number
+  idTitulo: string
+  onGuardado: (gasto: Gasto) => void
+}
+
+// El formulario de registro con las categorías de la cuenta, que se cargan aparte.
+function RegistrarGasto({ vehiculoId, idTitulo, onGuardado }: RegistrarGastoProps) {
+  const { conSesion } = useAcceso()
+  const categorias = useDatosRemotos(listarCategorias)
+  // Cambia después de guardar, para que el formulario vuelva a empezar vacío.
+  const [formulario, setFormulario] = useState(0)
+
+  async function registrar(datos: DatosGasto) {
+    try {
+      const guardado = await conSesion((token) => crearGasto(vehiculoId, datos, token))
+      setFormulario((anterior) => anterior + 1)
+      onGuardado(guardado)
+    } catch (e) {
+      // La categoría pudo desactivarse en otra pestaña: se recarga la lista.
+      if (comoApiError(e).codigo === 'CATEGORIA_NO_VALIDA') categorias.recargar()
+      throw e
+    }
+  }
+
+  return (
+    <EstadoDeCarga carga={categorias} textoCargando="Cargando las categorías…">
+      {categorias.datos && (
+        <FormularioGasto
+          key={formulario}
+          categorias={categorias.datos}
+          idTitulo={idTitulo}
+          textoGuardar="Guardar gasto"
+          onGuardar={registrar}
+        />
+      )}
+    </EstadoDeCarga>
+  )
+}
+
+interface FilaGastoProps {
+  gasto: Gasto
+  conAno: boolean
+  onEliminar: () => void
+}
+
+function FilaGasto({ gasto, conAno, onEliminar }: FilaGastoProps) {
+  const nombre = nombreDelGasto(gasto)
+  return (
+    <AsientoGasto gasto={gasto} conAno={conAno}>
+      {/* Cada botón nombra su gasto para el lector de pantalla; el nombre empieza con el texto visible. */}
+      <Stack direction="row" sx={{ gap: 1, mt: 1, flexWrap: 'wrap' }}>
+        <Button
+          component={Link}
+          to={`/gastos/${gasto.id}/editar`}
+          size="small"
+          variant="outlined"
+          startIcon={<EditOutlined />}
+          aria-label={`Editar ${nombre}`}
+        >
+          Editar
+        </Button>
+        <Button
+          onClick={onEliminar}
+          size="small"
+          variant="outlined"
+          color="error"
+          startIcon={<DeleteOutlined />}
+          aria-label={`Eliminar ${nombre}`}
+        >
+          Eliminar
+        </Button>
+      </Stack>
+    </AsientoGasto>
+  )
+}

@@ -1,0 +1,135 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import Add from '@mui/icons-material/Add'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Stack from '@mui/material/Stack'
+import TextField from '@mui/material/TextField'
+import { Link, useLocation } from 'react-router'
+import { crearCategoria } from '../../api/gastos.api.ts'
+import type { Categoria } from '../../types/gasto.ts'
+import { useAcceso } from '../auth/acceso-context.ts'
+import {
+  LARGO_NOMBRE_CATEGORIA,
+  mensajeDelNombre,
+  validarNombreCategoria,
+  type EstadoCategorias,
+} from './categoria-formulario.ts'
+
+interface NuevaCategoriaProps {
+  // El formulario elige la categoría creada y lleva el foco a la lista.
+  onCreada: (categoria: Categoria) => void
+}
+
+// «+ Nueva categoría» dentro del formulario del gasto, como pidió Katerin en la
+// prueba del prototipo: crear una categoría («Seguros») sin salir del gasto.
+// Está dentro del <form> del gasto, que no puede tener otro <form>: el campo no
+// envía nada por sí solo, y Enter agrega la categoría en lugar de guardar el gasto.
+export function NuevaCategoria({ onCreada }: NuevaCategoriaProps) {
+  const { conSesion } = useAcceso()
+  const { pathname, search } = useLocation()
+  const [abierta, setAbierta] = useState(false)
+  const [nombre, setNombre] = useState('')
+  const [error, setError] = useState<string | undefined>()
+  const [enviando, setEnviando] = useState(false)
+  const botonAbrir = useRef<HTMLButtonElement>(null)
+  const campo = useRef<HTMLInputElement>(null)
+  const volverAlBoton = useRef(false)
+  const idPanel = useId()
+
+  // Al abrir, el foco pasa al campo; al cancelar, vuelve al botón que lo abrió.
+  useEffect(() => {
+    if (abierta) campo.current?.focus()
+    else if (volverAlBoton.current) {
+      volverAlBoton.current = false
+      botonAbrir.current?.focus()
+    }
+  }, [abierta])
+
+  function cerrar(devolverFoco: boolean) {
+    volverAlBoton.current = devolverFoco
+    setAbierta(false)
+    setNombre('')
+    setError(undefined)
+  }
+
+  async function agregar() {
+    if (enviando) return
+    const mensaje = validarNombreCategoria(nombre)
+    if (mensaje) {
+      setError(mensaje)
+      campo.current?.focus()
+      return
+    }
+    setEnviando(true)
+    try {
+      const creada = await conSesion((token) => crearCategoria(nombre.trim(), token))
+      setEnviando(false)
+      cerrar(false)
+      onCreada(creada)
+    } catch (e) {
+      setEnviando(false)
+      setError(mensajeDelNombre(e))
+      campo.current?.focus()
+    }
+  }
+
+  function alTeclear(evento: KeyboardEvent<HTMLInputElement>) {
+    if (evento.key === 'Enter') {
+      evento.preventDefault()
+      void agregar()
+    } else if (evento.key === 'Escape') {
+      evento.preventDefault()
+      cerrar(true)
+    }
+  }
+
+  return (
+    <Box>
+      <Stack direction="row" useFlexGap sx={{ gap: 1, flexWrap: 'wrap', ml: -1 }}>
+        <Button
+          ref={botonAbrir}
+          startIcon={<Add />}
+          aria-expanded={abierta}
+          aria-controls={idPanel}
+          onClick={() => (abierta ? cerrar(true) : setAbierta(true))}
+        >
+          Nueva categoría
+        </Button>
+        {/* Para renombrar o desactivar; «Volver» en esa página regresa aquí. */}
+        <Button component={Link} to="/gastos/categorias" state={{ volverA: pathname + search } satisfies EstadoCategorias}>
+          Administrar categorías
+        </Button>
+      </Stack>
+      {/* La línea de la izquierda muestra que el campo es de «Nueva categoría», no del gasto. */}
+      <Box id={idPanel} hidden={!abierta} sx={{ mt: 1, pl: 2, borderLeft: 2, borderColor: 'divider' }}>
+        {abierta && (
+          <Stack spacing={1.5}>
+            <TextField
+              name="nombre-categoria"
+              label="Nombre de la categoría nueva"
+              value={nombre}
+              onChange={(e) => {
+                setNombre(e.target.value)
+                setError(undefined)
+              }}
+              onKeyDown={alTeclear}
+              inputRef={campo}
+              fullWidth
+              error={Boolean(error)}
+              helperText={error ?? `Hasta ${LARGO_NOMBRE_CATEGORIA} caracteres.`}
+              slotProps={{ htmlInput: { maxLength: LARGO_NOMBRE_CATEGORIA, autoComplete: 'off' } }}
+            />
+            <Stack direction="row" useFlexGap sx={{ gap: 1, flexWrap: 'wrap' }}>
+              <Button variant="outlined" onClick={() => void agregar()} disabled={enviando}>
+                {enviando ? 'Agregando…' : 'Agregar categoría'}
+              </Button>
+              <Button onClick={() => cerrar(true)} disabled={enviando}>
+                Cancelar
+              </Button>
+            </Stack>
+          </Stack>
+        )}
+      </Box>
+    </Box>
+  )
+}

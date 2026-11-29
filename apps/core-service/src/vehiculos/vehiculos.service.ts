@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { errorApi } from '../common/errores.js';
+import type { RangoDelMes } from '../common/fechas.js';
 import { esRechazoPor, formatoInesperado } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
 import type { ActualizarVehiculoDto } from './dto/actualizar-vehiculo.dto.js';
@@ -9,6 +10,7 @@ import {
   CREAR_VEHICULO,
   ELIMINAR_VEHICULO,
   FLOTA_DE_LA_CUENTA,
+  TOTALES_DEL_MES,
   VEHICULO_DE_LA_CUENTA,
 } from './graphql/vehiculos.graphql.js';
 
@@ -34,6 +36,18 @@ export interface VehiculoConRegistros extends Vehiculo {
   registros: Registros;
 }
 
+// El neto es ingresos menos gastos: puede ser negativo.
+export interface TotalesDelMes {
+  mes: string;
+  ingresos: number;
+  gastos: number;
+  neto: number;
+}
+
+export interface DetalleDelVehiculo extends VehiculoConRegistros {
+  totales: TotalesDelMes;
+}
+
 export interface Flota {
   vehiculos: Vehiculo[];
   conteos: { vehiculos: number; taxis: number; particulares: number };
@@ -44,6 +58,7 @@ export interface Flota {
 type DatosVehiculo = Omit<Vehiculo, 'id' | 'activo'>;
 
 type Conteo = { aggregate?: { count?: unknown } } | undefined;
+type Suma = { aggregate?: { sum?: { valor?: unknown } | null } } | undefined;
 interface VehiculoGuardado extends Vehiculo {
   ingresos_aggregate?: Conteo;
   gastos_aggregate?: Conteo;
@@ -104,6 +119,33 @@ export class VehiculosService {
         documentos: contar(documentos_aggregate),
       },
     };
+  }
+
+  // El detalle de la pantalla del vehículo: sus datos, sus registros y los
+  // totales del mes pedido.
+  async detalle(id: number, cuentaId: number, rango: RangoDelMes): Promise<DetalleDelVehiculo> {
+    const [vehiculo, totales] = await Promise.all([
+      this.obtener(id, cuentaId),
+      this.totalesDelMes(id, cuentaId, rango),
+    ]);
+    return { ...vehiculo, totales };
+  }
+
+  private async totalesDelMes(id: number, cuentaId: number, rango: RangoDelMes): Promise<TotalesDelMes> {
+    const { vehiculos } = await this.hasura.request<{
+      vehiculos?: Array<{ ingresos_aggregate?: Suma; gastos_aggregate?: Suma }>;
+    }>(TOTALES_DEL_MES, { id, usuarioId: cuentaId, desde: rango.desde, hasta: rango.hasta });
+    if (!Array.isArray(vehiculos)) {
+      throw formatoInesperado();
+    }
+    const fila = vehiculos[0];
+    // Sin vehículo, obtener ya responde 404 VEHICULO_NO_ENCONTRADO.
+    if (!fila) {
+      return { mes: rango.mes, ingresos: 0, gastos: 0, neto: 0 };
+    }
+    const ingresos = sumar(fila.ingresos_aggregate);
+    const gastos = sumar(fila.gastos_aggregate);
+    return { mes: rango.mes, ingresos, gastos, neto: ingresos - gastos };
   }
 
   async crear(dto: CrearVehiculoDto, cuentaId: number): Promise<Vehiculo> {
@@ -242,6 +284,26 @@ function contar(conteo: Conteo): number {
     throw formatoInesperado();
   }
   return total;
+}
+
+// Un mes sin registros suma null. Según la configuración de Hasura, una suma
+// grande puede llegar como texto: se acepta si son solo dígitos.
+function sumar(suma: Suma): number {
+  const totales = suma?.aggregate?.sum;
+  if (!totales || !('valor' in totales)) {
+    throw formatoInesperado();
+  }
+  const valor = totales.valor;
+  if (valor === null) {
+    return 0;
+  }
+  if (typeof valor === 'number' && Number.isSafeInteger(valor)) {
+    return valor;
+  }
+  if (typeof valor === 'string' && /^\d+$/.test(valor) && Number.isSafeInteger(Number(valor))) {
+    return Number(valor);
+  }
+  throw formatoInesperado();
 }
 
 function traducirPlacaRepetida(error: unknown): unknown {

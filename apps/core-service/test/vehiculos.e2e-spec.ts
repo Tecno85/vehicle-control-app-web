@@ -4,9 +4,10 @@ import { Test } from '@nestjs/testing';
 import request, { type Test as Peticion } from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { mesActual } from './../src/common/fechas.js';
 import { configureApp, WEB_APP_ORIGIN } from './../src/configure-app.js';
 import { HasuraService } from './../src/hasura/hasura.service.js';
-import { HasuraSimulado, type UsuarioSimulado, type VehiculoSimulado } from './hasura-simulado.js';
+import { HasuraSimulado, type CategoriaSimulada, type UsuarioSimulado, type VehiculoSimulado } from './hasura-simulado.js';
 
 // El acceso tiene su propia e2e (acceso.e2e-spec.ts): aquí cada cuenta usa un
 // token de acceso firmado con el secreto de la prueba.
@@ -28,6 +29,15 @@ function vehiculos(): VehiculoSimulado[] {
   ];
 }
 
+// Las cinco categorías iniciales en la primera cuenta y una en la segunda.
+function categorias(): CategoriaSimulada[] {
+  const nombres = ['Combustible', 'Lavado', 'Mantenimiento', 'Repuestos', 'Ahorro prima conductor'];
+  return [
+    ...nombres.map((nombre, i) => ({ id: i + 1, usuario_id: 1, nombre, activo: true })),
+    { id: 6, usuario_id: 2, nombre: 'Combustible', activo: true },
+  ];
+}
+
 const TAXI_NUEVO = { placa: ' tlv 144 ', marca: 'Marca de ejemplo', modelo: '2014', tipo: 'TAXI', cuota_diaria: 70000, conductor: 'Conductor de prueba' };
 
 describe('vehículos (e2e)', () => {
@@ -42,6 +52,7 @@ describe('vehículos (e2e)', () => {
     vi.stubEnv('HASURA_ADMIN_SECRET', '');
     // XYZ789 tiene un ingreso, un gasto y un documento; ABC123 y KLM456, ninguno.
     hasura = new HasuraSimulado(usuarios(), vehiculos(), { 1: { ingresos: 1, gastos: 1, documentos: 1 } });
+    hasura.categorias = categorias();
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(HasuraService)
       .useValue(hasura)
@@ -72,6 +83,15 @@ describe('vehículos (e2e)', () => {
   const verIngreso = (id: number | string, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().get(`/api/ingresos/${id}`), cuenta);
   const editarIngreso = (id: number | string, body: object, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().patch(`/api/ingresos/${id}`), cuenta).send(body);
   const eliminarIngreso = (id: number | string, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().delete(`/api/ingresos/${id}`), cuenta);
+  const verCategorias = (cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().get('/api/categorias'), cuenta);
+  const crearCategoria = (body: object, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().post('/api/categorias'), cuenta).send(body);
+  const editarCategoria = (id: number | string, body: object, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().patch(`/api/categorias/${id}`), cuenta).send(body);
+  const gastos = (id: number, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().get(`/api/vehiculos/${id}/gastos`), cuenta);
+  const registrarGasto = (id: number, body: object, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().post(`/api/vehiculos/${id}/gastos`), cuenta).send(body);
+  const verGasto = (id: number | string, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().get(`/api/gastos/${id}`), cuenta);
+  const editarGasto = (id: number | string, body: object, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().patch(`/api/gastos/${id}`), cuenta).send(body);
+  const eliminarGasto = (id: number | string, cuenta: 1 | 2 = 1) => desdeLaWeb(servidor().delete(`/api/gastos/${id}`), cuenta);
+  const totales = async (id: number, mes: string) => (await desdeLaWeb(servidor().get(`/api/vehiculos/${id}?mes=${mes}`))).body.totales;
   const placas = async (cuenta: 1 | 2 = 1) => ((await listar(cuenta)).body.vehiculos as { placa: string }[]).map((v) => v.placa);
 
   it('recorrido completo: crear 201, listar, ver, editar 200, eliminar 204 y después ver 404', async () => {
@@ -89,7 +109,11 @@ describe('vehículos (e2e)', () => {
 
     const visto = await ver(4);
     expect(visto.status).toBe(200);
-    expect(visto.body).toEqual({ ...creado.body, registros: { ingresos: 0, gastos: 0, documentos: 0 } });
+    expect(visto.body).toEqual({
+      ...creado.body,
+      registros: { ingresos: 0, gastos: 0, documentos: 0 },
+      totales: { mes: mesActual(), ingresos: 0, gastos: 0, neto: 0 },
+    });
 
     const editado = await editar(4, { cuota_diaria: 75000, conductor: '' });
     expect(editado.status).toBe(200);
@@ -118,6 +142,9 @@ describe('vehículos (e2e)', () => {
     await expect(registrarIngreso(1, { fecha: '2026-11-25', valor: 0 })).resolves.toMatchObject({ status: 422, body: { codigo: 'MOTIVO_REQUERIDO' } });
     await expect(registrarIngreso(2, { fecha: '2026-11-25', valor: 10000 })).resolves.toMatchObject({ status: 422, body: { codigo: 'VEHICULO_SIN_INDRIVE' } });
     await expect(registrarIngreso(3, { fecha: '2026-11-25', valor: 10000 }, 1)).resolves.toMatchObject({ status: 404, body: { codigo: 'VEHICULO_NO_ENCONTRADO' } });
+    // Antes de la sesión 15, la lista respondía 503 con un vehículo de otra cuenta.
+    await expect(ingresos(3, 1)).resolves.toMatchObject({ status: 404, body: { codigo: 'VEHICULO_NO_ENCONTRADO' } });
+    await expect(ingresos(999, 1)).resolves.toMatchObject({ status: 404, body: { codigo: 'VEHICULO_NO_ENCONTRADO' } });
     await expect(registrarIngreso(1, { fecha: '2099-01-01', valor: 60000 })).resolves.toMatchObject({ status: 422, body: { codigo: 'FECHA_FUTURA' } });
     expect((await editar(1, { activo: false })).status).toBe(200);
     await expect(registrarIngreso(1, { fecha: '2026-11-25', valor: 60000 })).resolves.toMatchObject({ status: 409, body: { codigo: 'VEHICULO_INACTIVO' } });
@@ -340,6 +367,299 @@ describe('vehículos (e2e)', () => {
     expect((await ver(1)).body.activo).toBe(false);
   });
 
+  describe('categorías de gasto (S09)', () => {
+    it('lista las de la cuenta por nombre, activas e inactivas; la otra cuenta ve solo las suyas', async () => {
+      expect((await editarCategoria(2, { activo: false })).status).toBe(204);
+      const lista = await verCategorias();
+      expect(lista.status).toBe(200);
+      expect(lista.body).toEqual([
+        { id: 5, nombre: 'Ahorro prima conductor', activo: true },
+        { id: 1, nombre: 'Combustible', activo: true },
+        { id: 2, nombre: 'Lavado', activo: false },
+        { id: 3, nombre: 'Mantenimiento', activo: true },
+        { id: 4, nombre: 'Repuestos', activo: true },
+      ]);
+      expect((await verCategorias(2)).body).toEqual([{ id: 6, nombre: 'Combustible', activo: true }]);
+    });
+
+    it('crea una categoría activa y sin espacios sobrantes; un nombre repetido con otras mayúsculas responde 409', async () => {
+      const creada = await crearCategoria({ nombre: '  Seguros  ' });
+      expect(creada.status).toBe(201);
+      expect(creada.body).toEqual({ id: 7, nombre: 'Seguros', activo: true });
+
+      const repetida = await crearCategoria({ nombre: 'COMBUSTIBLE' });
+      expect(repetida.status).toBe(409);
+      expect(repetida.body).toEqual({
+        codigo: 'CATEGORIA_REPETIDA',
+        mensaje: 'Ya tienes una categoría con ese nombre.',
+        campos: { nombre: 'Ya tienes una categoría con ese nombre.' },
+      });
+      // En la otra cuenta el nombre está libre.
+      expect((await crearCategoria({ nombre: 'Seguros' }, 2)).status).toBe(201);
+      expect((await verCategorias()).body).toHaveLength(6);
+    });
+
+    it('valida el nombre y no acepta la cuenta ni el estado al crear', async () => {
+      for (const [body, campos] of [
+        [{ nombre: '   ' }, { nombre: 'Escribe el nombre de la categoría.' }],
+        [{ nombre: null }, { nombre: 'Escribe el nombre de la categoría.' }],
+        [{ nombre: 'x'.repeat(41) }, { nombre: 'El nombre tiene hasta 40 caracteres.' }],
+        [{ nombre: 'Peajes', usuario_id: 2, activo: false }, { usuario_id: 'Este campo no está permitido.', activo: 'Este campo no está permitido.' }],
+      ] as const) {
+        const respuesta = await crearCategoria(body);
+        expect(respuesta.status).toBe(400);
+        expect(respuesta.body.campos).toEqual(campos);
+      }
+      expect(hasura.consultas).not.toContain('CrearCategoria');
+    });
+
+    it('renombrar responde 200 y los gastos anteriores muestran el nombre nuevo', async () => {
+      expect((await registrarGasto(1, { fecha: '2026-11-20', valor: 20000, descripcion: 'Lavado completo', categoria_id: 2 })).status).toBe(201);
+      const renombrada = await editarCategoria(2, { nombre: ' Lavado y aspirado ' });
+      expect(renombrada.status).toBe(200);
+      expect(renombrada.body).toEqual({ id: 2, nombre: 'Lavado y aspirado', activo: true });
+      expect((await gastos(1)).body[0].categoria).toEqual({ id: 2, nombre: 'Lavado y aspirado', activo: true });
+
+      const repetida = await editarCategoria(2, { nombre: 'repuestos' });
+      expect(repetida.status).toBe(409);
+      expect(repetida.body.codigo).toBe('CATEGORIA_REPETIDA');
+      // Cambiar solo las mayúsculas de su propio nombre sí se puede.
+      expect((await editarCategoria(4, { nombre: 'REPUESTOS' })).body).toEqual({ id: 4, nombre: 'REPUESTOS', activo: true });
+    });
+
+    it('desactivar responde 204 sin cuerpo y activar responde 200; no se reciben las dos cosas a la vez', async () => {
+      const desactivada = await editarCategoria(3, { activo: false });
+      expect(desactivada.status).toBe(204);
+      expect(desactivada.text).toBe('');
+      expect((await verCategorias()).body).toContainEqual({ id: 3, nombre: 'Mantenimiento', activo: false });
+
+      const activada = await editarCategoria(3, { activo: true });
+      expect(activada.status).toBe(200);
+      expect(activada.body).toEqual({ id: 3, nombre: 'Mantenimiento', activo: true });
+
+      for (const body of [{}, { nombre: 'Otra', activo: false }]) {
+        const respuesta = await editarCategoria(3, body);
+        expect(respuesta.status).toBe(400);
+        expect(respuesta.body).toEqual({ codigo: 'DATOS_INVALIDOS', mensaje: 'Envía el nombre nuevo o el estado de la categoría, uno a la vez.' });
+      }
+      const conTexto = await editarCategoria(3, { activo: 'no' });
+      expect(conTexto.status).toBe(400);
+      expect(conTexto.body.campos).toEqual({ activo: 'Indica si la categoría queda activa.' });
+    });
+
+    it('la otra cuenta recibe 404 y la categoría no cambia; un id mal escrito responde 400 sin consultar Hasura', async () => {
+      for (const body of [{ nombre: 'Ajena' }, { activo: false }]) {
+        const respuesta = await editarCategoria(1, body, 2);
+        expect(respuesta.status).toBe(404);
+        expect(respuesta.body).toEqual({ codigo: 'CATEGORIA_NO_ENCONTRADA', mensaje: 'No encontramos esa categoría en tu cuenta.' });
+      }
+      expect((await verCategorias()).body).toContainEqual({ id: 1, nombre: 'Combustible', activo: true });
+
+      const antes = hasura.consultas.length;
+      for (const id of ['abc', '0', '1.5', '99999999999']) {
+        const respuesta = await editarCategoria(id, { nombre: 'X' });
+        expect(respuesta.status).toBe(400);
+        expect(respuesta.body).toEqual({ codigo: 'DATOS_INVALIDOS', mensaje: 'El número de la categoría no es válido.' });
+      }
+      expect(hasura.consultas).toHaveLength(antes);
+    });
+  });
+
+  describe('gastos (S04 y S11)', () => {
+    const COMBUSTIBLE = { id: 1, nombre: 'Combustible', activo: true };
+
+    it('registra gastos, varios el mismo día, y los lista del más reciente al más antiguo con su categoría', async () => {
+      const creado = await registrarGasto(1, { fecha: '2026-11-20', valor: 85000, descripcion: '  Tanqueada  ', categoria_id: 1 });
+      expect(creado.status).toBe(201);
+      expect(creado.body).toEqual({ id: 1, vehiculo_id: 1, categoria_id: 1, fecha: '2026-11-20', valor: 85000, descripcion: 'Tanqueada', categoria: COMBUSTIBLE });
+      expect((await registrarGasto(1, { fecha: '2026-11-20', valor: 5000, descripcion: 'Ahorro del día', categoria_id: 5 })).status).toBe(201);
+      expect((await registrarGasto(1, { fecha: '2026-11-18', valor: 20000, descripcion: 'Lavado', categoria_id: 2 })).status).toBe(201);
+
+      const lista = await gastos(1);
+      expect(lista.status).toBe(200);
+      expect(lista.body.map((x: { id: number }) => x.id)).toEqual([2, 1, 3]);
+      expect((await ver(1)).body.registros.gastos).toBe(4);
+      expect((await gastos(2)).body).toEqual([]);
+    });
+
+    it('aplica las reglas: fecha futura, categoría no válida, vehículo de otra cuenta y vehículo desactivado', async () => {
+      const gasto = { fecha: '2026-11-20', valor: 10000, descripcion: 'Aceite' };
+      const futura = await registrarGasto(1, { ...gasto, fecha: '2099-01-01', categoria_id: 1 });
+      expect(futura.status).toBe(422);
+      expect(futura.body).toEqual({ codigo: 'FECHA_FUTURA', mensaje: 'La fecha no puede ser posterior a hoy.', campos: { fecha: 'La fecha no puede ser posterior a hoy.' } });
+
+      expect((await editarCategoria(3, { activo: false })).status).toBe(204);
+      // Desactivada, de la otra cuenta o inexistente.
+      for (const categoria_id of [3, 6, 999]) {
+        const respuesta = await registrarGasto(1, { ...gasto, categoria_id });
+        expect(respuesta.status).toBe(422);
+        expect(respuesta.body).toEqual({
+          codigo: 'CATEGORIA_NO_VALIDA',
+          mensaje: 'Elige una categoría activa de tu cuenta.',
+          campos: { categoria_id: 'Elige una categoría activa de tu cuenta.' },
+        });
+      }
+
+      for (const respuesta of [await registrarGasto(3, { ...gasto, categoria_id: 1 }), await gastos(3), await gastos(999)]) {
+        expect(respuesta.status).toBe(404);
+        expect(respuesta.body).toEqual({ codigo: 'VEHICULO_NO_ENCONTRADO', mensaje: 'No encontramos ese vehículo en tu cuenta.' });
+      }
+
+      expect((await editar(1, { activo: false })).status).toBe(200);
+      const inactivo = await registrarGasto(1, { ...gasto, categoria_id: 1 });
+      expect(inactivo.status).toBe(409);
+      expect(inactivo.body).toEqual({ codigo: 'VEHICULO_INACTIVO', mensaje: 'Este vehículo está desactivado y no recibe nuevos gastos.' });
+      expect(hasura.consultas).not.toContain('CrearGasto');
+      expect(hasura.gastos).toEqual([]);
+    });
+
+    it('valida cada campo y no acepta el vehículo ni la cuenta en el body', async () => {
+      const respuesta = await registrarGasto(1, { fecha: '25/11/2026', valor: 1500.5, descripcion: '   ', vehiculo_id: 3, usuario_id: 2 });
+      expect(respuesta.status).toBe(400);
+      expect(respuesta.body.campos).toEqual({
+        fecha: 'Escribe una fecha válida.',
+        valor: 'Escribe el valor en pesos, sin decimales.',
+        descripcion: 'Escribe la descripción del gasto.',
+        categoria_id: 'Elige una categoría.',
+        vehiculo_id: 'Este campo no está permitido.',
+        usuario_id: 'Este campo no está permitido.',
+      });
+      const otros = await registrarGasto(1, { fecha: '2026-11-20', valor: 0, descripcion: 'x'.repeat(121), categoria_id: '1' });
+      expect(otros.body.campos).toEqual({
+        valor: 'El valor debe ser mayor que cero.',
+        descripcion: 'La descripción tiene hasta 120 caracteres.',
+        categoria_id: 'Elige una categoría.',
+      });
+      expect(hasura.consultas).not.toContain('VehiculoParaGasto');
+    });
+
+    describe('un gasto guardado', () => {
+      // XYZ789 tiene un gasto de Mantenimiento (id 1) y otro de Combustible (id 2).
+      beforeEach(async () => {
+        expect((await registrarGasto(1, { fecha: '2026-11-19', valor: 120000, descripcion: 'Cambio de frenos', categoria_id: 3 })).status).toBe(201);
+        expect((await registrarGasto(1, { fecha: '2026-11-21', valor: 85000, descripcion: 'Tanqueada', categoria_id: 1 })).status).toBe(201);
+      });
+
+      it('lee un gasto con su categoría y la placa y el estado de su vehículo', async () => {
+        const visto = await verGasto(1);
+        expect(visto.status).toBe(200);
+        expect(visto.body).toEqual({
+          id: 1, vehiculo_id: 1, categoria_id: 3, fecha: '2026-11-19', valor: 120000, descripcion: 'Cambio de frenos',
+          categoria: { id: 3, nombre: 'Mantenimiento', activo: true }, vehiculo: { id: 1, placa: 'XYZ789', tipo: 'TAXI', activo: true },
+        });
+      });
+
+      it('edita la fecha, el valor, la descripción y la categoría', async () => {
+        const editado = await editarGasto(2, { fecha: '2026-11-22', valor: 90000, descripcion: ' Tanqueada completa ', categoria_id: 4 });
+        expect(editado.status).toBe(200);
+        expect(editado.body).toEqual({
+          id: 2, vehiculo_id: 1, categoria_id: 4, fecha: '2026-11-22', valor: 90000, descripcion: 'Tanqueada completa',
+          categoria: { id: 4, nombre: 'Repuestos', activo: true },
+        });
+        await expect(editarGasto(2, { fecha: '2099-01-01' })).resolves.toMatchObject({ status: 422, body: { codigo: 'FECHA_FUTURA' } });
+        await expect(editarGasto(2, { valor: null, categoria_id: null })).resolves.toMatchObject({ status: 400, body: { campos: { valor: expect.any(String), categoria_id: 'Elige una categoría.' } } });
+        await expect(editarGasto(2, { vehiculo_id: 2 })).resolves.toMatchObject({ status: 400, body: { campos: { vehiculo_id: 'Este campo no está permitido.' } } });
+        expect((await verGasto(2)).body).toMatchObject({ fecha: '2026-11-22', valor: 90000 });
+      });
+
+      it('conserva su categoría desactivada, pero no cambia a una desactivada ni a una de otra cuenta', async () => {
+        expect((await editarCategoria(3, { activo: false })).status).toBe(204);
+        const conserva = await editarGasto(1, { valor: 125000, categoria_id: 3 });
+        expect(conserva.status).toBe(200);
+        expect(conserva.body).toMatchObject({ valor: 125000, categoria: { id: 3, nombre: 'Mantenimiento', activo: false } });
+        await expect(editarGasto(1, { descripcion: 'Frenos y pastillas' })).resolves.toMatchObject({ status: 200, body: { categoria_id: 3 } });
+
+        for (const categoria_id of [3, 6]) {
+          const otro = categoria_id === 3 ? 2 : 1;
+          const respuesta = await editarGasto(otro, { categoria_id });
+          expect(respuesta.status).toBe(422);
+          expect(respuesta.body.codigo).toBe('CATEGORIA_NO_VALIDA');
+        }
+        expect((await verGasto(2)).body.categoria_id).toBe(1);
+        // Vuelta a activar, se puede elegir otra vez.
+        expect((await editarCategoria(3, { activo: true })).status).toBe(200);
+        await expect(editarGasto(2, { categoria_id: 3 })).resolves.toMatchObject({ status: 200, body: { categoria_id: 3 } });
+      });
+
+      it('los gastos de un vehículo desactivado se ven, se editan y se eliminan', async () => {
+        expect((await editar(1, { activo: false })).status).toBe(200);
+        expect((await verGasto(1)).body.vehiculo.activo).toBe(false);
+        expect((await gastos(1)).body).toHaveLength(2);
+        await expect(editarGasto(1, { descripcion: 'Corregido' })).resolves.toMatchObject({ status: 200, body: { descripcion: 'Corregido' } });
+        expect((await eliminarGasto(1)).status).toBe(204);
+      });
+
+      it('eliminar es definitivo, baja el conteo del vehículo y después responde 404', async () => {
+        expect((await ver(1)).body.registros.gastos).toBe(3);
+        const eliminado = await eliminarGasto(2);
+        expect(eliminado.status).toBe(204);
+        expect(eliminado.text).toBe('');
+        expect((await ver(1)).body.registros.gastos).toBe(2);
+        expect((await gastos(1)).body.map((x: { id: number }) => x.id)).toEqual([1]);
+        for (const respuesta of [await verGasto(2), await editarGasto(2, { valor: 1 }), await eliminarGasto(2)]) {
+          expect(respuesta.status).toBe(404);
+          expect(respuesta.body).toEqual({ codigo: 'GASTO_NO_ENCONTRADO', mensaje: 'No encontramos ese gasto en tu cuenta.' });
+        }
+      });
+
+      it('la otra cuenta recibe 404 al leer, editar o eliminar, y el gasto no cambia', async () => {
+        for (const respuesta of [await verGasto(1, 2), await editarGasto(1, { valor: 1, categoria_id: 6 }, 2), await eliminarGasto(1, 2), await gastos(1, 2)]) {
+          expect(respuesta.status).toBe(404);
+        }
+        expect((await verGasto(1)).body).toMatchObject({ valor: 120000, categoria_id: 3 });
+        expect(hasura.gastos).toHaveLength(2);
+      });
+
+      it('un id mal escrito responde 400 sin consultar Hasura', async () => {
+        const antes = hasura.consultas.length;
+        for (const id of ['abc', '0', '1.5', '99999999999']) {
+          for (const respuesta of [await verGasto(id), await editarGasto(id, { valor: 1 }), await eliminarGasto(id)]) {
+            expect(respuesta.status).toBe(400);
+            expect(respuesta.body).toEqual({ codigo: 'DATOS_INVALIDOS', mensaje: 'El número del gasto no es válido.' });
+          }
+        }
+        expect(hasura.consultas).toHaveLength(antes);
+      });
+    });
+  });
+
+  describe('totales del mes en el detalle del vehículo (S06)', () => {
+    beforeEach(async () => {
+      expect((await registrarIngreso(1, { fecha: '2026-10-31', valor: 60000 })).status).toBe(201);
+      expect((await registrarIngreso(1, { fecha: '2026-11-01', valor: 60000 })).status).toBe(201);
+      expect((await registrarGasto(1, { fecha: '2026-10-15', valor: 20000, descripcion: 'Lavado', categoria_id: 2 })).status).toBe(201);
+      expect((await registrarGasto(1, { fecha: '2026-11-20', valor: 5000, descripcion: 'Ahorro del día', categoria_id: 5 })).status).toBe(201);
+      expect((await registrarGasto(1, { fecha: '2026-11-24', valor: 150000, descripcion: 'Llantas', categoria_id: 4 })).status).toBe(201);
+    });
+
+    it('suma solo los registros del mes pedido; el neto puede ser negativo', async () => {
+      expect(await totales(1, '2026-11')).toEqual({ mes: '2026-11', ingresos: 60000, gastos: 155000, neto: -95000 });
+      expect(await totales(1, '2026-10')).toEqual({ mes: '2026-10', ingresos: 60000, gastos: 20000, neto: 40000 });
+      // Los cambios se ven al consultar otra vez: no se guardan totales.
+      expect((await eliminarGasto(3)).status).toBe(204);
+      expect(await totales(1, '2026-11')).toEqual({ mes: '2026-11', ingresos: 60000, gastos: 5000, neto: 55000 });
+    });
+
+    it('un mes sin registros suma cero, y sin mes son los del mes actual', async () => {
+      expect(await totales(1, '2026-09')).toEqual({ mes: '2026-09', ingresos: 0, gastos: 0, neto: 0 });
+      expect(await totales(2, '2026-11')).toEqual({ mes: '2026-11', ingresos: 0, gastos: 0, neto: 0 });
+      expect((await ver(1)).body.totales.mes).toBe(mesActual());
+    });
+
+    it('un mes mal escrito responde 400 sin consultar Hasura, y la otra cuenta recibe 404', async () => {
+      const antes = hasura.consultas.length;
+      for (const mes of ['2026-13', '2026-1', 'noviembre', '', '2026-11&mes=2026-10']) {
+        const respuesta = await desdeLaWeb(servidor().get(`/api/vehiculos/1?mes=${mes}`));
+        expect(respuesta.status).toBe(400);
+        expect(respuesta.body).toEqual({ codigo: 'DATOS_INVALIDOS', mensaje: 'Escribe el mes como AAAA-MM.', campos: { mes: 'Escribe el mes como AAAA-MM.' } });
+      }
+      expect(hasura.consultas).toHaveLength(antes);
+      const ajeno = await desdeLaWeb(servidor().get('/api/vehiculos/1?mes=2026-11'), 2);
+      expect(ajeno.status).toBe(404);
+      expect(ajeno.body.codigo).toBe('VEHICULO_NO_ENCONTRADO');
+    });
+  });
+
   it('sin sesión responde 401 en todas las rutas', async () => {
     const sinSesion = [
       desdeLaWeb(servidor().get('/api/vehiculos'), null),
@@ -350,6 +670,14 @@ describe('vehículos (e2e)', () => {
       desdeLaWeb(servidor().get('/api/ingresos/1'), null),
       desdeLaWeb(servidor().patch('/api/ingresos/1'), null).send({ nota: 'X' }),
       desdeLaWeb(servidor().delete('/api/ingresos/1'), null),
+      desdeLaWeb(servidor().get('/api/vehiculos/1/gastos'), null),
+      desdeLaWeb(servidor().post('/api/vehiculos/1/gastos'), null).send({ fecha: '2026-11-20', valor: 1, descripcion: 'X', categoria_id: 1 }),
+      desdeLaWeb(servidor().get('/api/gastos/1'), null),
+      desdeLaWeb(servidor().patch('/api/gastos/1'), null).send({ valor: 1 }),
+      desdeLaWeb(servidor().delete('/api/gastos/1'), null),
+      desdeLaWeb(servidor().get('/api/categorias'), null),
+      desdeLaWeb(servidor().post('/api/categorias'), null).send({ nombre: 'X' }),
+      desdeLaWeb(servidor().patch('/api/categorias/1'), null).send({ activo: false }),
     ];
     for (const peticion of sinSesion) {
       const respuesta = await peticion;
@@ -357,6 +685,8 @@ describe('vehículos (e2e)', () => {
       expect(respuesta.body.codigo).toBe('SESION_REQUERIDA');
     }
     expect(await placas()).toEqual(['ABC123', 'XYZ789']);
+    expect(hasura.gastos).toEqual([]);
+    expect(hasura.categorias).toEqual(categorias());
   });
 
   it('la web-app puede enviar PATCH y DELETE: la verificación previa del navegador los permite', async () => {
@@ -380,6 +710,11 @@ describe('vehículos (e2e)', () => {
       servidor().delete('/api/vehiculos/2'),
       servidor().patch('/api/ingresos/1').send({ nota: 'Desde otro sitio' }),
       servidor().delete('/api/ingresos/1'),
+      servidor().post('/api/vehiculos/1/gastos').send({ fecha: '2026-11-20', valor: 1, descripcion: 'X', categoria_id: 1 }),
+      servidor().patch('/api/gastos/1').send({ valor: 1 }),
+      servidor().delete('/api/gastos/1'),
+      servidor().post('/api/categorias').send({ nombre: 'Desde otro sitio' }),
+      servidor().patch('/api/categorias/1').send({ activo: false }),
     ]) {
       const respuesta = await peticion.set(otroSitio);
       expect(respuesta.status).toBe(403);
@@ -387,5 +722,7 @@ describe('vehículos (e2e)', () => {
     }
     expect((await ver(2)).body).toMatchObject({ marca: 'Vehículo de ejemplo' });
     expect(await placas()).toEqual(['ABC123', 'XYZ789']);
+    expect(hasura.gastos).toEqual([]);
+    expect(hasura.categorias).toEqual(categorias());
   });
 });

@@ -1,7 +1,7 @@
 import type { DatosIngreso, Ingreso, TipoIngreso } from '../../types/vehiculo.ts'
 import { formatearMiles } from '../vehiculos/vehiculo-formato.ts'
 import { ENTERO_MAXIMO, sinSeparadores } from '../vehiculos/vehiculo-formulario.ts'
-import { fechaHoy } from './ingreso-formato.ts'
+import { fechaHoy } from '../../utils/fechas.ts'
 
 // Estado del formulario de ingreso y sus reglas. Son las mismas de
 // core-service, con sus mensajes, para avisar antes de enviar; core-service

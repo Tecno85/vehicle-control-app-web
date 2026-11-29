@@ -6,11 +6,12 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { BackButton } from '../../components/BackButton.tsx'
 import { Asiento, Bitacora } from '../../components/Bitacora.tsx'
+import { FiltroMes } from '../../components/FiltroMes.tsx'
+import { ResumenDelMes } from '../../components/ResumenDelMes.tsx'
 import { Placa } from '../../components/Placa.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { crearIngreso, listarIngresos } from '../../api/vehiculos.api.ts'
@@ -20,10 +21,10 @@ import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { AvisoExito } from '../vehiculos/AvisoExito.tsx'
 import { EstadoDeCarga } from '../vehiculos/EstadoDeCarga.tsx'
 import { useDatosRemotos, useVehiculo } from '../vehiculos/useDatosRemotos.ts'
-import { contar, formatearPesos, type EstadoConAviso } from '../vehiculos/vehiculo-formato.ts'
+import { formatearPesos, type EstadoConAviso } from '../vehiculos/vehiculo-formato.ts'
 import { DialogoEliminarIngreso } from './DialogoEliminarIngreso.tsx'
 import { FormularioIngreso } from './FormularioIngreso.tsx'
-import { TODOS_LOS_MESES, esMes, formatearFecha, formatearFechaConDia, mesActual, mesDe, nombreMes } from './ingreso-formato.ts'
+import { TODOS_LOS_MESES, formatearFecha, formatearFechaConDia, mesDe, mesDelFiltro, mesesDelFiltro, nombreMes } from '../../utils/fechas.ts'
 import type { ReglasIngreso } from './ingreso-formulario.ts'
 
 // /vehiculos/:id/ingresos: registrar un ingreso y consultar los del vehículo
@@ -60,12 +61,11 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
   const [aEliminar, setAEliminar] = useState<Ingreso | null>(null)
   const tituloLista = useRef<HTMLHeadingElement>(null)
   const enfocarLista = useRef(false)
-  const ids = { registrar: useId(), lista: useId(), mes: useId() }
+  const ids = { registrar: useId(), lista: useId() }
 
   // El mes va en la dirección: se conserva al recargar y al volver de editar.
   // Sin mes, o con uno mal escrito, se abre el mes actual.
-  const pedido = parametros.get('mes')
-  const mes = pedido === TODOS_LOS_MESES || esMes(pedido) ? pedido : mesActual()
+  const mes = mesDelFiltro(parametros.get('mes'))
   const todos = mes === TODOS_LOS_MESES
 
   const recibeIngresos = vehiculo.tipo === 'TAXI' || vehiculo.habilitado_indrive
@@ -112,10 +112,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
   const ingresos = carga.datos ?? []
   const visibles = todos ? ingresos : ingresos.filter((ingreso) => mesDe(ingreso.fecha) === mes)
   const total = visibles.reduce((suma, ingreso) => suma + ingreso.valor, 0)
-  // El mes actual, los meses con ingresos y el que esté en la dirección, del más reciente al más antiguo.
-  const meses = [...new Set([mesActual(), ...(todos ? [] : [mes]), ...ingresos.map((ingreso) => mesDe(ingreso.fecha))])]
-    .sort()
-    .reverse()
+  const meses = mesesDelFiltro(ingresos.map((ingreso) => ingreso.fecha), mes)
   const etiquetaMes = todos ? 'Todos los meses' : nombreMes(mes, true)
   const sinIngresos = todos ? 'Aún no hay ingresos para este vehículo.' : `No hay ingresos en ${nombreMes(mes)}.`
 
@@ -181,26 +178,18 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
               >
                 Ingresos registrados
               </Typography>
-              {carga.datos && <Resumen etiquetaMes={etiquetaMes} cantidad={visibles.length} total={total} vacio={sinIngresos} />}
+              {carga.datos && (
+                <ResumenDelMes
+                  etiquetaMes={etiquetaMes}
+                  cantidad={visibles.length}
+                  singular="ingreso"
+                  plural="ingresos"
+                  total={total}
+                  vacio={sinIngresos}
+                />
+              )}
             </Box>
-            <Box component="search" sx={{ width: { xs: '100%', sm: 240 }, flexShrink: 0 }}>
-              <TextField
-                select
-                id={ids.mes}
-                label="Mes"
-                value={mes}
-                onChange={(e) => setParametros({ mes: e.target.value }, { replace: true })}
-                fullWidth
-                slotProps={{ select: { native: true } }}
-              >
-                <option value={TODOS_LOS_MESES}>Todos los meses</option>
-                {meses.map((opcion) => (
-                  <option key={opcion} value={opcion}>
-                    {nombreMes(opcion, true)}
-                  </option>
-                ))}
-              </TextField>
-            </Box>
+            <FiltroMes mes={mes} meses={meses} onCambiar={(nuevo) => setParametros({ mes: nuevo }, { replace: true })} />
           </Stack>
 
           {/* Con los datos cargados, el contenido nunca está vacío: un mes sin ingresos no debe volver a
@@ -225,60 +214,6 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
     </Stack>
   )
 }
-
-interface ResumenProps {
-  etiquetaMes: string
-  cantidad: number
-  total: number
-  vacio: string
-}
-
-// El resumen del mes en una sola región de estado: al cambiar de mes, el lector de pantalla lee la
-// frase completa («Noviembre de 2026: 2 ingresos · $ 100.000»). A la vista, el total va en grande en
-// su propia línea; el separador «·» solo lo oye el lector.
-function Resumen({ etiquetaMes, cantidad, total, vacio }: ResumenProps) {
-  return (
-    <Typography role="status" component="div" color="text.secondary" sx={{ position: 'relative', mt: 0.5 }}>
-      {cantidad === 0 ? (
-        vacio
-      ) : (
-        <>
-          {etiquetaMes}: {contar(cantidad, 'ingreso', 'ingresos')}
-          <Box component="span" sx={visualmenteOculto}>
-            {' · '}
-          </Box>
-          <Box
-            component="span"
-            sx={{
-              display: 'block',
-              color: 'text.primary',
-              fontWeight: 700,
-              fontSize: { xs: '1.875rem', sm: '2.25rem' },
-              lineHeight: { xs: '2.25rem', sm: '2.75rem' },
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {formatearPesos(total)}
-          </Box>
-        </>
-      )}
-    </Typography>
-  )
-}
-
-// Oculto a la vista, pero lo lee el lector de pantalla.
-// Texto que solo oye el lector de pantalla. En `sx`, `width: 1` sería el 100 %: van en píxeles.
-const visualmenteOculto = {
-  position: 'absolute',
-  width: '1px',
-  height: '1px',
-  p: 0,
-  m: '-1px',
-  overflow: 'hidden',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap',
-  border: 0,
-} as const
 
 interface FilaIngresoProps {
   ingreso: Ingreso

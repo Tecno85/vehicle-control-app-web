@@ -22,12 +22,13 @@ import { Dato } from './Dato.tsx'
 import { DialogoQuitarVehiculo, type AccionQuitar } from './DialogoQuitarVehiculo.tsx'
 import { EstadoDeCarga } from './EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
+import { TotalesDelMes } from './TotalesDelMes.tsx'
 import { useVehiculo } from './useDatosRemotos.ts'
 import { contar, nombreTipo, type EstadoConAviso } from './vehiculo-formato.ts'
 
-// Pantallas 11 y 12 de la evidencia de sesión 3, por ahora con los datos del
-// vehículo y cuántos registros tiene; registrar ingresos, gastos y documentos
-// llega en las próximas sesiones.
+// Pantallas 11 y 12 de la evidencia de sesión 3: los datos del vehículo, cuántos
+// registros tiene, los totales del mes actual y los caminos a sus ingresos y gastos. Los documentos llegan
+// en la sesión 16.
 export function PaginaVehiculo() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
@@ -60,7 +61,8 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
   const enfocarTitulo = useRef(false)
 
   const { ingresos, gastos, documentos } = vehiculo.registros
-  const tieneRegistros = ingresos + gastos + documentos > 0
+  const totalRegistros = ingresos + gastos + documentos
+  const tieneRegistros = totalRegistros > 0
   // Con registros se desactiva para conservarlos; sin registros se puede eliminar.
   const accion: AccionQuitar | null = tieneRegistros ? (vehiculo.activo ? 'desactivar' : null) : 'eliminar'
 
@@ -118,9 +120,12 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
       </Card>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} useFlexGap sx={{ gap: 1.5, flexWrap: 'wrap' }}>
-        {/* Un vehículo desactivado no recibe ingresos nuevos, pero los suyos se pueden consultar. */}
+        {/* Un vehículo desactivado no recibe ingresos ni gastos nuevos, pero los suyos se pueden consultar. */}
         <Button component={Link} to={`/vehiculos/${vehiculo.id}/ingresos`} variant="contained">
           {vehiculo.activo ? 'Registrar ingreso' : 'Ver ingresos'}
+        </Button>
+        <Button component={Link} to={`/vehiculos/${vehiculo.id}/gastos`} variant="outlined">
+          {vehiculo.activo ? 'Registrar gasto' : 'Ver gastos'}
         </Button>
         <Button
           component={Link}
@@ -189,9 +194,12 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
             {!tieneRegistros
               ? 'Aún no tiene ingresos, gastos ni documentos: se puede eliminar.'
               : vehiculo.activo
-                ? `Tiene ${contar(ingresos + gastos + documentos, 'registro', 'registros')}: se puede desactivar para conservarlos, pero no eliminar.`
-                : `Tiene ${contar(ingresos + gastos + documentos, 'registro', 'registros')}: por eso no se puede eliminar.`}
+                ? `Tiene ${contar(totalRegistros, 'registro', 'registros')}: se puede desactivar para ${totalRegistros === 1 ? 'conservarlo' : 'conservarlos'}, pero no eliminar.`
+                : `Tiene ${contar(totalRegistros, 'registro', 'registros')}: por eso no se puede eliminar.`}
           </Typography>
+          <Box sx={{ mt: 2.5, pt: 2, borderTop: 1, borderColor: 'divider' }}>
+            <TotalesDelMes totales={vehiculo.totales} />
+          </Box>
         </SectionCard>
       </Box>
 

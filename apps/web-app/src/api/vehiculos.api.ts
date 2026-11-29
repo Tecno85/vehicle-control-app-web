@@ -2,20 +2,17 @@ import type {
   DatosVehiculo,
   Flota,
   Registros,
+  TotalesMes,
   Vehiculo,
   VehiculoConRegistros,
   DatosIngreso,
   Ingreso,
   IngresoConVehiculo,
 } from '../types/vehiculo.ts'
-import { ApiError, requestJson } from './api-client.ts'
+import { esObjeto, formatoInesperado, requestJson } from './api-client.ts'
 
 // Todas las rutas exigen sesión: cada función recibe el token de acceso, y las
 // páginas las llaman a través de conSesion.
-
-function esObjeto(data: unknown): data is Record<string, unknown> {
-  return typeof data === 'object' && data !== null
-}
 
 const esTextoONulo = (valor: unknown) => typeof valor === 'string' || valor === null
 
@@ -43,6 +40,17 @@ function esRegistros(data: unknown): data is Registros {
   )
 }
 
+function esTotales(data: unknown): data is TotalesMes {
+  return (
+    esObjeto(data) &&
+    typeof data.mes === 'string' &&
+    /^\d{4}-\d{2}$/.test(data.mes) &&
+    Number.isInteger(data.ingresos) &&
+    Number.isInteger(data.gastos) &&
+    Number.isInteger(data.neto)
+  )
+}
+
 function esFlota(data: unknown): data is Flota {
   if (!esObjeto(data) || !Array.isArray(data.vehiculos) || !esObjeto(data.conteos)) return false
   const { conteos } = data
@@ -52,10 +60,6 @@ function esFlota(data: unknown): data is Flota {
     Number.isInteger(conteos.taxis) &&
     Number.isInteger(conteos.particulares)
   )
-}
-
-function formatoInesperado(): ApiError {
-  return new ApiError('core-service respondió, pero con un formato inesperado.')
 }
 
 function comoVehiculo(data: unknown): Vehiculo {
@@ -71,7 +75,8 @@ export async function listarVehiculos(token: string): Promise<Flota> {
 
 export async function obtenerVehiculo(id: string, token: string): Promise<VehiculoConRegistros> {
   const data = await requestJson(`/vehiculos/${encodeURIComponent(id)}`, { token })
-  if (!esVehiculo(data) || !esRegistros((data as Partial<VehiculoConRegistros>).registros)) {
+  const detalle = data as Partial<VehiculoConRegistros>
+  if (!esVehiculo(data) || !esRegistros(detalle.registros) || !esTotales(detalle.totales)) {
     throw formatoInesperado()
   }
   return data as VehiculoConRegistros

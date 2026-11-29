@@ -8,26 +8,34 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { CuentaActual } from '../auth/cuenta-actual.decorator.js';
 import { errorApi } from '../common/errores.js';
+import { leerMes, mesActual } from '../common/fechas.js';
 import { leerId } from '../common/ids.js';
 import { ActualizarVehiculoDto } from './dto/actualizar-vehiculo.dto.js';
 import { CrearVehiculoDto } from './dto/crear-vehiculo.dto.js';
+import { CrearGastoDto } from './dto/crear-gasto.dto.js';
 import { CrearIngresoDto } from './dto/crear-ingreso.dto.js';
+import { GastosService, type Gasto } from './gastos.service.js';
 import { IngresosService, type Ingreso } from './ingresos.service.js';
 import {
   VehiculosService,
+  type DetalleDelVehiculo,
   type Flota,
   type Vehiculo,
-  type VehiculoConRegistros,
 } from './vehiculos.service.js';
 
 // Recibe la ruta, el body ya validado por su DTO y la cuenta de la sesión, y se
 // los pasa al servicio, que aplica las reglas. Todas las rutas exigen sesión.
 @Controller('vehiculos')
 export class VehiculosController {
-  constructor(private readonly vehiculos: VehiculosService, private readonly ingresos: IngresosService) {}
+  constructor(
+    private readonly vehiculos: VehiculosService,
+    private readonly ingresos: IngresosService,
+    private readonly gastos: GastosService,
+  ) {}
 
   @Get(':id/ingresos')
   listarIngresos(@Param('id') idTexto: string, @CuentaActual() cuentaId: number): Promise<Ingreso[]> {
@@ -39,17 +47,35 @@ export class VehiculosController {
     return this.ingresos.crear(idDeVehiculo(idTexto), dto, cuentaId);
   }
 
+  @Get(':id/gastos')
+  listarGastos(@Param('id') idTexto: string, @CuentaActual() cuentaId: number): Promise<Gasto[]> {
+    return this.gastos.listar(idDeVehiculo(idTexto), cuentaId);
+  }
+
+  @Post(':id/gastos')
+  crearGasto(@Param('id') idTexto: string, @Body() dto: CrearGastoDto, @CuentaActual() cuentaId: number): Promise<Gasto> {
+    return this.gastos.crear(idDeVehiculo(idTexto), dto, cuentaId);
+  }
+
   @Get()
   listar(@CuentaActual() cuentaId: number): Promise<Flota> {
     return this.vehiculos.listar(cuentaId);
   }
 
+  // Sin ?mes=, los totales son los del mes actual en Bogotá.
   @Get(':id')
   obtener(
     @Param('id') idTexto: string,
+    @Query('mes') mesTexto: unknown,
     @CuentaActual() cuentaId: number,
-  ): Promise<VehiculoConRegistros> {
-    return this.vehiculos.obtener(idDeVehiculo(idTexto), cuentaId);
+  ): Promise<DetalleDelVehiculo> {
+    const id = idDeVehiculo(idTexto);
+    const rango = leerMes(mesTexto ?? mesActual());
+    if (rango === null) {
+      const mensaje = 'Escribe el mes como AAAA-MM.';
+      throw errorApi(HttpStatus.BAD_REQUEST, 'DATOS_INVALIDOS', mensaje, { mes: mensaje });
+    }
+    return this.vehiculos.detalle(id, cuentaId, rango);
   }
 
   @Post()

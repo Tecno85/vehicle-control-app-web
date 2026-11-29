@@ -21,8 +21,19 @@ export interface Registros {
   documentos: number
 }
 
+// Lo que el vehículo recibió y gastó en un mes («2026-11»). El neto es
+// ingresos menos gastos, y puede ser negativo.
+export interface TotalesMes {
+  mes: string
+  ingresos: number
+  gastos: number
+  neto: number
+}
+
 export interface VehiculoConRegistros extends Vehiculo {
   registros: Registros
+  // Los del mes actual en Colombia.
+  totales: TotalesMes
 }
 
 export interface Flota {

@@ -39,3 +39,12 @@ export const ELIMINAR_VEHICULO = `mutation EliminarVehiculo($id: Int!, $usuarioI
     affected_rows
   }
 }`;
+
+// S06: lo que entró y lo que salió en un mes, sumado por la base. La fecha va
+// de $desde (incluido) a $hasta (sin incluir).
+export const TOTALES_DEL_MES = `query TotalesDelMes($id: Int!, $usuarioId: Int!, $desde: date!, $hasta: date!) {
+  vehiculos(where: { id: { _eq: $id }, usuario_id: { _eq: $usuarioId } }) {
+    ingresos_aggregate(where: { fecha: { _gte: $desde, _lt: $hasta } }) { aggregate { sum { valor } } }
+    gastos_aggregate(where: { fecha: { _gte: $desde, _lt: $hasta } }) { aggregate { sum { valor } } }
+  }
+}`;

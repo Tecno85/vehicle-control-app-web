@@ -14,7 +14,7 @@ import { EstadoDeCarga } from '../vehiculos/EstadoDeCarga.tsx'
 import { useDatosRemotos } from '../vehiculos/useDatosRemotos.ts'
 import type { EstadoConAviso } from '../vehiculos/vehiculo-formato.ts'
 import { FormularioIngreso } from './FormularioIngreso.tsx'
-import { mesDe } from './ingreso-formato.ts'
+import { mesDe } from '../../utils/fechas.ts'
 
 // /ingresos/:id/editar (pantalla 31 de la evidencia de sesión 3). Se puede
 // abrir o recargar sola: carga el ingreso con la placa de su vehículo. Al

@@ -1,5 +1,6 @@
-// Fechas y meses de los ingresos. Las fechas llegan como «2026-11-26», sin
-// hora: se formatean en UTC para que la zona del navegador no cambie el día.
+// Fechas y meses de los registros (ingresos y gastos). Las fechas llegan como
+// «2026-11-26», sin hora: se formatean en UTC para que la zona del navegador no
+// cambie el día.
 
 const fechaLarga = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const fechaConDia = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
@@ -50,4 +51,17 @@ export function formatearFechaConDia(fecha: string, conAno: boolean): string {
 export function nombreMes(mes: string, mayuscula = false): string {
   const nombre = mesLargo.format(comoFecha(mes))
   return mayuscula ? conMayuscula(nombre) : nombre
+}
+
+// El mes que muestra una lista: el de la dirección (?mes=) si está bien escrito,
+// «todos», o si no, el mes actual.
+export function mesDelFiltro(pedido: string | null): string {
+  return pedido === TODOS_LOS_MESES || esMes(pedido) ? pedido : mesActual()
+}
+
+// Las opciones del filtro: el mes actual, el que está elegido y los meses con
+// registros, del más reciente al más antiguo.
+export function mesesDelFiltro(fechas: string[], elegido: string): string[] {
+  const elegidos = elegido === TODOS_LOS_MESES ? [] : [elegido]
+  return [...new Set([mesActual(), ...elegidos, ...fechas.map(mesDe)])].sort().reverse()
 }

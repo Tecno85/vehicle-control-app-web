@@ -8,8 +8,12 @@ import {
   CREAR_VEHICULO,
   ELIMINAR_VEHICULO,
   FLOTA_DE_LA_CUENTA,
+  TOTALES_DEL_MES,
   VEHICULO_DE_LA_CUENTA,
 } from './graphql/vehiculos.graphql.js';
+import { mesActual } from '../common/fechas.js';
+import type { GastosService } from './gastos.service.js';
+import type { IngresosService } from './ingresos.service.js';
 import { VehiculosController } from './vehiculos.controller.js';
 import { VehiculosService, type Vehiculo } from './vehiculos.service.js';
 
@@ -36,6 +40,14 @@ const PARTICULAR: Vehiculo = {
   cuota_diaria: null,
   activo: true,
 };
+
+// Como responde Hasura a TotalesDelMes: un mes sin registros suma null.
+function sumas(ingresos: unknown, gastos: unknown) {
+  return { vehiculos: [{
+    ingresos_aggregate: { aggregate: { sum: { valor: ingresos } } },
+    gastos_aggregate: { aggregate: { sum: { valor: gastos } } },
+  }] };
+}
 
 // Como responde Hasura a VehiculoDeLaCuenta: el vehículo con sus conteos.
 function guardado(vehiculo: Vehiculo, ingresos = 0, gastos = 0, documentos = 0) {
@@ -73,7 +85,7 @@ const NO_ENCONTRADO = {
 describe('vehículos', () => {
   const request = vi.fn();
   const service = new VehiculosService({ request } as unknown as HasuraService);
-  const controller = new VehiculosController(service);
+  const controller = new VehiculosController(service, {} as IngresosService, {} as GastosService);
 
   beforeEach(() => {
     request.mockReset();
@@ -104,11 +116,12 @@ describe('vehículos', () => {
 
   describe('obtener', () => {
     it('busca el vehículo con el id y la cuenta de la sesión, con sus registros', async () => {
-      request.mockResolvedValue(guardado(TAXI, 3, 2, 1));
+      request.mockImplementation((query: string) => Promise.resolve(query === TOTALES_DEL_MES ? sumas(null, null) : guardado(TAXI, 3, 2, 1)));
 
-      await expect(controller.obtener('1', 7)).resolves.toEqual({
+      await expect(controller.obtener('1', undefined, 7)).resolves.toEqual({
         ...TAXI,
         registros: { ingresos: 3, gastos: 2, documentos: 1 },
+        totales: { mes: mesActual(), ingresos: 0, gastos: 0, neto: 0 },
       });
       expect(request).toHaveBeenCalledWith(VEHICULO_DE_LA_CUENTA, { id: 1, usuarioId: 7 });
       expect(VEHICULO_DE_LA_CUENTA).toContain('usuario_id: { _eq: $usuarioId }');
@@ -116,7 +129,7 @@ describe('vehículos', () => {
 
     it('responde 404 VEHICULO_NO_ENCONTRADO si no es de la cuenta', async () => {
       request.mockResolvedValue({ vehiculos: [] });
-      await expect(rechazo(controller.obtener('1', 8))).resolves.toEqual(NO_ENCONTRADO);
+      await expect(rechazo(controller.obtener('1', '2026-11', 8))).resolves.toEqual(NO_ENCONTRADO);
     });
 
     it('si falta un conteo responde con un HasuraError (503), no con un vehículo sin registros', async () => {
@@ -128,7 +141,7 @@ describe('vehículos', () => {
       'responde 400 DATOS_INVALIDOS con el id «%s», sin consultar Hasura',
       async (id) => {
         for (const llamada of [
-          () => controller.obtener(id, 7),
+          () => controller.obtener(id, undefined, 7),
           () => controller.actualizar(id, cambios({ marca: 'Otra' }), 7),
           () => controller.eliminar(id, 7),
         ]) {
@@ -142,8 +155,43 @@ describe('vehículos', () => {
 
     it('acepta el id más alto de la base', async () => {
       request.mockResolvedValue({ vehiculos: [] });
-      await rechazo(controller.obtener('2147483647', 7));
+      await rechazo(controller.obtener('2147483647', undefined, 7));
       expect(request).toHaveBeenCalledWith(VEHICULO_DE_LA_CUENTA, { id: 2147483647, usuarioId: 7 });
+    });
+  });
+
+  describe('totales del mes (S06)', () => {
+    const conSumas = (ingresos: unknown, gastos: unknown) =>
+      request.mockImplementation((query: string) => Promise.resolve(query === TOTALES_DEL_MES ? sumas(ingresos, gastos) : guardado(TAXI)));
+
+    it('pide las sumas del mes, de su primer día al primero del mes siguiente, y calcula el neto', async () => {
+      conSumas(60000, 155000);
+      await expect(controller.obtener('1', '2026-12', 7)).resolves.toMatchObject({
+        totales: { mes: '2026-12', ingresos: 60000, gastos: 155000, neto: -95000 },
+      });
+      expect(request).toHaveBeenCalledWith(TOTALES_DEL_MES, { id: 1, usuarioId: 7, desde: '2026-12-01', hasta: '2027-01-01' });
+      expect(TOTALES_DEL_MES).toContain('usuario_id: { _eq: $usuarioId }');
+    });
+
+    it('acepta una suma que llega como texto de dígitos, y null como cero', async () => {
+      conSumas('1800000', null);
+      await expect(controller.obtener('1', '2026-11', 7)).resolves.toMatchObject({
+        totales: { mes: '2026-11', ingresos: 1800000, gastos: 0, neto: 1800000 },
+      });
+    });
+
+    it.each([['-5'], ['1.5'], [{}], [undefined]])('una suma con otro formato (%s) responde con un HasuraError (503)', async (valor) => {
+      request.mockImplementation((query: string) => Promise.resolve(query === TOTALES_DEL_MES
+        ? { vehiculos: [{ ingresos_aggregate: { aggregate: { sum: valor === undefined ? {} : { valor } } }, gastos_aggregate: { aggregate: { sum: { valor: null } } } }] }
+        : guardado(TAXI)));
+      await expect(controller.obtener('1', '2026-11', 7)).rejects.toBeInstanceOf(HasuraError);
+    });
+
+    it.each(['2026-13', '2026-1', '', 'noviembre'])('un mes «%s» responde 400 sin consultar Hasura', async (mes) => {
+      const { estado, cuerpo } = await rechazo(Promise.resolve().then(() => controller.obtener('1', mes, 7)));
+      expect(estado).toBe(400);
+      expect(cuerpo).toEqual({ codigo: 'DATOS_INVALIDOS', mensaje: 'Escribe el mes como AAAA-MM.', campos: { mes: 'Escribe el mes como AAAA-MM.' } });
+      expect(request).not.toHaveBeenCalled();
     });
   });
 
