@@ -31,6 +31,10 @@ El detalle está en la [evidencia de sesión 9](evidencia-sesion-9-acceso.md).
 | `GET`, `PATCH` y `DELETE /api/vehiculos/:id` | Quien tiene sesión, si el vehículo es de su cuenta. Si no, responde 404 |
 | `GET` y `POST /api/vehiculos/:id/ingresos` | Quien tiene sesión, si el vehículo es de su cuenta. Lista y registra sus ingresos |
 | `GET`, `PATCH` y `DELETE /api/ingresos/:id` | Quien tiene sesión, si el ingreso es de un vehículo de su cuenta. Si no, responde 404 |
+| `GET` y `POST /api/vehiculos/:id/gastos` | Quien tiene sesión, si el vehículo es de su cuenta. Lista y registra sus gastos |
+| `GET`, `PATCH` y `DELETE /api/gastos/:id` | Quien tiene sesión, si el gasto es de un vehículo de su cuenta. Si no, responde 404 |
+| `GET` y `POST /api/categorias` | Quien tiene sesión. Lista y crea solo en su cuenta |
+| `PATCH /api/categorias/:id` | Quien tiene sesión, si la categoría es de su cuenta. Si no, responde 404 |
 
 Las rutas que exigen sesión también exigen que la cuenta siga activa. Los `POST`, `PATCH` y `DELETE` solo se aceptan desde la web-app: desde otro sitio responden 403 `ORIGEN_NO_PERMITIDO`.
 
@@ -49,7 +53,7 @@ Desde la sesión 10, core-service guarda en la base, a través de Hasura, los ve
 | Método y ruta | Body | Respuesta |
 |---|---|---|
 | `GET /api/vehiculos` | — | 200 `{ "vehiculos": [...], "conteos": { "vehiculos", "taxis", "particulares" } }`. Primero los activos, por placa. Los conteos solo cuentan los activos |
-| `GET /api/vehiculos/:id` | — | 200 con el vehículo y `"registros": { "ingresos", "gastos", "documentos" }` |
+| `GET /api/vehiculos/:id` | — | 200 con el vehículo, `"registros": { "ingresos", "gastos", "documentos" }` y, desde la sesión 15, `"totales": { "mes", "ingresos", "gastos", "neto" }`. Los totales son los del mes que pide `?mes=AAAA-MM`; sin él, los del mes actual en Bogotá |
 | `POST /api/vehiculos` | `placa`, `marca`, `modelo`, `tipo` (`TAXI` o `PARTICULAR`), `habilitado_indrive`, `conductor` y `cuota_diaria` | 201 con el vehículo |
 | `PATCH /api/vehiculos/:id` | Los mismos campos, todos opcionales, o `"activo": false` para desactivarlo | 200 con el vehículo |
 | `DELETE /api/vehiculos/:id` | — | 204, sin cuerpo |
@@ -69,11 +73,13 @@ Un vehículo, como lo devuelve core-service:
 - **Con ingresos, gastos o documentos:** no se elimina; se desactiva para conservarlos. Por ahora, un vehículo desactivado no se puede volver a activar.
 - **Campos reservados:** `usuario_id`, `id` o cualquier campo que no sea del vehículo responden 400, y el vehículo no cambia.
 
+**Totales del mes:** suman el `valor` de los ingresos y de los gastos del vehículo con fecha en ese mes, al momento de consultar: no se guardan. El neto es ingresos menos gastos y puede ser negativo. Un mes sin registros suma 0.
+
 **Errores de vehículos:**
 
 | Estado y código | Cuándo |
 |---|---|
-| 400 `DATOS_INVALIDOS` | Un dato no cumple las reglas o llega un campo reservado. Trae `campos`, con un mensaje por campo. Si el id de la dirección no es un número, el mensaje es «El número del vehículo no es válido.», sin `campos` |
+| 400 `DATOS_INVALIDOS` | Un dato no cumple las reglas o llega un campo reservado. Trae `campos`, con un mensaje por campo. Si el id de la dirección no es un número, el mensaje es «El número del vehículo no es válido.», sin `campos`. Si el mes no tiene la forma `AAAA-MM`, trae `campos.mes`: «Escribe el mes como AAAA-MM.» |
 | 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta |
 | 409 `PLACA_REPETIDA` | Ya hay un vehículo con esa placa en la cuenta. Trae `campos.placa`: «Ya tienes un vehículo con esa placa.» |
 | 409 `VEHICULO_CON_INGRESOS` | Se intenta cambiar el tipo, o quitar inDrive, a un vehículo con ingresos |
@@ -106,10 +112,79 @@ Desde la sesión 12, core-service registra y consulta los ingresos de un vehícu
 |---|---|
 | 400 `DATOS_INVALIDOS` | Falta un campo, llega un campo no permitido o la fecha/valor no tiene el formato esperado. Trae `campos` |
 | 400 `DATOS_INVALIDOS` sin `campos` | El número del ingreso en la ruta no es válido |
-| 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta |
+| 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta, al registrar o al listar. Hasta la sesión 15, la lista respondía 503 en este caso |
 | 404 `INGRESO_NO_ENCONTRADO` | El ingreso no existe o es de un vehículo de otra cuenta |
 | 409 `INGRESO_DUPLICADO` | Ya hay un ingreso para el vehículo en esa fecha, al registrar o al cambiar la fecha |
 | 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado |
 | 422 `MOTIVO_REQUERIDO` | El valor de un taxi no coincide con su cuota y no llega motivo |
 | 422 `VEHICULO_SIN_INDRIVE` | Se intenta registrar inDrive en un particular no habilitado |
 | 422 `FECHA_FUTURA` | La fecha es posterior al día actual |
+
+## Gastos
+
+Desde la sesión 15, core-service registra, consulta, edita y elimina los gastos de un vehículo de la cuenta con sesión. Cada gasto trae su categoría con su nombre actual.
+
+| Método y ruta | Body | Respuesta |
+|---|---|---|
+| `GET /api/vehiculos/:id/gastos` | — | 200 con los gastos del vehículo, del más reciente al más antiguo |
+| `POST /api/vehiculos/:id/gastos` | `fecha` (`AAAA-MM-DD`), `valor` entero en pesos, `descripcion` y `categoria_id` | 201 con el gasto guardado |
+| `GET /api/gastos/:id` | — | 200 con el gasto y `"vehiculo": { "id", "placa", "tipo", "activo" }` |
+| `PATCH /api/gastos/:id` | Los mismos campos que al registrar, todos opcionales. Ninguno acepta `null` | 200 con el gasto actualizado |
+| `DELETE /api/gastos/:id` | — | 204, sin cuerpo. La eliminación es definitiva |
+
+Un gasto, como lo devuelve core-service:
+
+```json
+{ "id": 1, "vehiculo_id": 1, "categoria_id": 1, "fecha": "2026-11-20", "valor": 85000, "descripcion": "Tanqueada", "categoria": { "id": 1, "nombre": "Combustible", "activo": true } }
+```
+
+**Reglas:**
+
+- **Valor:** entero en pesos, mayor que cero.
+- **Descripción:** obligatoria, hasta 120 caracteres, sin espacios sobrantes.
+- **Fecha:** no puede ser posterior al día actual en Bogotá. Puede haber varios gastos el mismo día.
+- **Categoría:** al registrar, debe ser de la cuenta y estar activa. Al editar, el gasto puede conservar su categoría aunque esté desactivada; si cambia de categoría, la nueva debe ser de la cuenta y estar activa.
+- **Vehículo desactivado:** no recibe gastos nuevos, pero sus gastos se pueden leer, editar y eliminar (decisión del 27 de noviembre de 2026).
+- **Campos reservados:** `vehiculo_id`, `usuario_id` o cualquier campo que no sea del gasto responden 400.
+
+| Estado y código | Cuándo |
+|---|---|
+| 400 `DATOS_INVALIDOS` | Falta un campo, llega uno no permitido o un dato no tiene el formato esperado. Trae `campos` |
+| 400 `DATOS_INVALIDOS` sin `campos` | El número del gasto en la ruta no es válido |
+| 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta, al registrar o al listar |
+| 404 `GASTO_NO_ENCONTRADO` | El gasto no existe o es de un vehículo de otra cuenta |
+| 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado |
+| 422 `CATEGORIA_NO_VALIDA` | La categoría no existe, es de otra cuenta o está desactivada. Trae `campos.categoria_id` |
+| 422 `FECHA_FUTURA` | La fecha es posterior al día actual. Trae `campos.fecha` |
+
+## Categorías de gasto
+
+Desde la sesión 15, core-service administra las categorías de gasto de la cuenta con sesión. Las categorías no se eliminan: una que ya no se usa se desactiva para que los gastos anteriores la conserven, y se puede volver a activar (decisión del 27 de noviembre de 2026).
+
+| Método y ruta | Body | Respuesta |
+|---|---|---|
+| `GET /api/categorias` | — | 200 con todas las categorías de la cuenta, activas e inactivas, por nombre |
+| `POST /api/categorias` | `nombre` | 201 con la categoría, activa |
+| `PATCH /api/categorias/:id` | `nombre` para renombrarla | 200 con la categoría |
+| `PATCH /api/categorias/:id` | `"activo": false` para desactivarla | 204, sin cuerpo |
+| `PATCH /api/categorias/:id` | `"activo": true` para volver a activarla | 200 con la categoría |
+
+Una categoría, como la devuelve core-service:
+
+```json
+{ "id": 1, "nombre": "Combustible", "activo": true }
+```
+
+**Reglas:**
+
+- **Nombre:** obligatorio, hasta 40 caracteres, sin espacios sobrantes. No se repite en la cuenta, sin distinguir mayúsculas: «combustible» choca con «Combustible». En otra cuenta sí se puede usar.
+- **Renombrar:** los gastos anteriores muestran el nombre nuevo.
+- **Una cosa a la vez:** `PATCH` recibe `nombre` o `activo`, no los dos.
+- **Desactivada:** no se puede elegir al registrar un gasto, y se conserva en los gastos que ya la tienen.
+
+| Estado y código | Cuándo |
+|---|---|
+| 400 `DATOS_INVALIDOS` | El nombre no cumple las reglas, llega un campo no permitido, o llegan `nombre` y `activo` a la vez o ninguno de los dos |
+| 400 `DATOS_INVALIDOS` sin `campos` | El número de la categoría en la ruta no es válido |
+| 404 `CATEGORIA_NO_ENCONTRADA` | La categoría no existe o es de otra cuenta |
+| 409 `CATEGORIA_REPETIDA` | Ya hay una categoría con ese nombre en la cuenta. Trae `campos.nombre`: «Ya tienes una categoría con ese nombre.» |
