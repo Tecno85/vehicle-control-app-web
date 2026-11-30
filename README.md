@@ -2,6 +2,13 @@
 
 VehicleControlApp Web es la versión web, para escritorio y celular, de VehicleControlApp. DazaDev desarrolla el producto e Ivan Dario Madrid Daza es el responsable. El trabajo es individual. Katerin, propietaria y administradora de una pequeña flota, es la usuaria inicial.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/ingreso-oscuro.png">
+    <img src="docs/imagenes/ingreso-claro.png" width="440" alt="Pantalla de ingreso de Control Vehicular: el nombre de la app, un sedán y un taxi sobre una vía, y la tarjeta «Ingresa a tu cuenta» con el correo, la contraseña y el botón «Ingresar».">
+  </picture>
+</p>
+
 ## Objetivo
 
 Quiero pasar a una aplicación web el control de vehículos, ingresos, gastos y documentos que actualmente se lleva en un cuaderno, para consultar esa información por vehículo.

@@ -2,7 +2,7 @@
 
 | Proyecto | Integrantes y versión |
 |---|---|
-| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.17 del 30 de noviembre de 2026. Fecha de cierre: Por definir. |
+| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.18 del 30 de noviembre de 2026. Fecha de cierre: Por definir. |
 
 **Por qué hago este trabajo.** Al probar el estilo «Bitácora de ruta» de la [sesión 14](evidencia-sesion-14-bitacora-de-ruta.md) vi cosas visuales que mejorar y las dejé para más adelante. El 29 de noviembre de 2026, con la primera versión completa en desarrollo local desde la [sesión 16](evidencia-sesion-16-documentos.md), decidí abrir esta sesión para trabajar la parte visual hasta sentirme a gusto con ella.
 
@@ -79,6 +79,7 @@ Después seguí con la pantalla de ingreso y con la letra. **Mis decisiones del 
 | 30 nov 2026 | Claude Code lo aplicó y encontró que a 320 px el botón de modo tapaba la «r» del nombre. Escogí la opción 1: 24 px por debajo de 360 px. Pedí más espacio entre el nombre y la frase, quitándolo entre la frase y los carros, y escogí la A, 6 px | La prueba del ingreso detectó que el nombre había bajado a 28 px también en escritorio; Claude Code lo corrigió. Maqueta con tres espacios (secciones 5 y 7) | `apps/web-app/` y `Asesor_Técnico/Sesión_17/maqueta-titulo-frase/` |
 | 30 nov 2026 | Claude Code aplicó la A del espacio bajo el nombre | Compilación, lint y `npm audit` sin errores; 219 pruebas unitarias y 66 e2e pasan; en Chrome, el ingreso 335 correctas, estilo 1045 de 1045 y los demás recorridos sin fallas (sección 7) | `apps/web-app/` |
 | 30 nov 2026 | Le pedí a Claude Code subir los cambios a GitHub y, después, le pregunté si convenía sacar la tabla «Evidencias» del README, que crecía mucho. Decidí pasarla a `docs/evidencias.md` | Commits `feat` y `docs` subidos; el README enlaza el índice nuevo y AGENTS.md y el contexto lo registran | `README.md`, `docs/evidencias.md`, `AGENTS.md` y `docs/contexto-proyecto.md` |
+| 30 nov 2026 | Le pedí a Claude Code poner en el README una imagen del ingreso. Tomó la pantalla en claro y en oscuro, y me mostró cómo se vería en GitHub con tres tamaños. Escogí la C: el centro de la pantalla, a 440 px | Las imágenes de 880 px de ancho, para que se vean nítidas, de unos 218 KB cada una; GitHub muestra la clara o la oscura según el tema del visitante | `README.md` y `docs/imagenes/` |
 
 ## 2. La maqueta de «Mis vehículos»
 
@@ -1367,3 +1368,4 @@ Apliquemos la A y si algo te aviso. Gracias
 | 0.15 | 30 de noviembre de 2026 | Prompt 7 ejecutado: la firma junto a la tarjeta y el espacio 40/60; las comprobaciones en el repositorio y en Chrome, y dos capturas. |
 | 0.16 | 30 de noviembre de 2026 | Prompt 8, sin borrador: el nombre más grande, los espacios de arriba y el arreglo a 320 px; las maquetas, mis elecciones, las comprobaciones y cinco capturas. |
 | 0.17 | 30 de noviembre de 2026 | El índice de evidencias pasa del README a `docs/evidencias.md`. |
+| 0.18 | 30 de noviembre de 2026 | La imagen del ingreso en el README, en claro y en oscuro. |
