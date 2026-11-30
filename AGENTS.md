@@ -78,7 +78,7 @@
 - En pantallas y formularios, cuidar accesibilidad y uso desde distintos tamaños de pantalla: etiquetas comprensibles, navegación por teclado, foco visible, contraste suficiente y mensajes claros para estados de carga, éxito, vacío y error.
 - No presentar una función como terminada ni una comprobación como realizada si no se implementó o verificó. Explicar cualquier límite pendiente.
 - Por decisión de Ivan del 25 de noviembre de 2026, con el visto bueno del instructor, la parte visual puede apoyarse en la skill Modern Web Guidance, con consultas que no incluyan nombres del proyecto ni de personas. Material UI y la identidad visual vigente, «Bitácora de ruta» desde la sesión 14, mandan cuando una guía choque con ellas.
-- No agregar herramientas, dependencias ni patrones de arquitectura por costumbre; primero confirmar que la tecnología elegida para el proyecto los necesita.
+- No agregar herramientas, dependencias, carpetas `hooks/`, archivos barrel ni patrones de arquitectura por costumbre; primero confirmar que la tecnología elegida para el proyecto los necesita.
 - Usar la versión estable recomendada de cada herramienta, como la etiqueta `latest` de npm o la LTS de Node, aunque la clase muestre otra. Antes de adoptarla, comprobar que funciona. Registrar el cambio en la evidencia.
 
 ## Organización del trabajo
@@ -90,13 +90,23 @@
 - El README es la puerta de entrada: qué es el proyecto, su estado en un párrafo, cómo ejecutarlo y los enlaces a la documentación, entre ellos el índice de evidencias. Cómo trabajar en el proyecto va en `docs/guia-desarrollo.md`, y las rutas y contratos de core-service, en `docs/api-core-service.md`. Cada sesión suma su fila en `docs/evidencias.md` y, si cambia el estado del proyecto, ajusta el párrafo del README; no agrega secciones al README.
 - Por decisión de Ivan del 22 de noviembre de 2026, las sesiones se numeran en el orden en que él trabaja, sin esperar una indicación del instructor.
 - Desde el 17 de noviembre de 2026 el instructor no pide entregas: el avance se revisa en las asesorías de clase. Ivan decidió seguir documentando cada sesión igual que antes. Desde la sesión 8, una sesión se cierra en lugar de entregarse: su fecha es la de cierre que decida Ivan («Por definir» mientras tanto), su estado es «Cerrada (versión 1.0)» y, si el instructor la revisa en una asesoría, también se anota esa fecha. No presentar como entregado lo que el instructor no recibió.
-- Orden para cerrar una sesión: commit `feat` del código; evidencia, índice de evidencias, README, guía de desarrollo y API de core-service si cambiaron, contexto y AGENTS.md; comprobaciones; PDF; commit `docs`; push y etiqueta, cuando Ivan lo pida; y la fecha real de entrega o de cierre en el índice de evidencias y el contexto.
+- Orden para cerrar una sesión: commit `feat` del código; evidencia, índice de evidencias, README, guía de desarrollo y API de core-service si cambiaron, contexto y AGENTS.md; la revisión de orden del repositorio; comprobaciones; PDF; commit `docs`; push y etiqueta, cuando Ivan lo pida; y la fecha real de entrega o de cierre en el índice de evidencias y el contexto.
+
+## Orden y peso del repositorio
+
+- El repositorio se mantiene ligero. Las capturas se guardan en el formato y el tamaño en que se usan; los originales a mayor resolución no se versionan.
+- Antes de crear una carpeta o un archivo, comprobar si cabe en uno que ya existe. Una carpeta con un solo archivo se evita, salvo que tenga un motivo claro. Las carpetas que pide la cartilla del instructor se conservan aunque tengan un solo archivo.
+- Lo que comparten varios dominios no vive dentro de uno de ellos: va a `components/` o a `utils/`.
+- Las carpetas técnicas van en inglés (`components/`, `features/`, `utils/`…) y las de dominio en español, como los archivos nuevos. Los nombres existentes no se cambian por gusto, porque cada renombrado toca todos los imports.
+- No se versionan artefactos locales: dependencias, compilados, archivos del sistema ni configuración de herramientas atada a una máquina.
+- Lo que no se usa se retira con evidencia: archivos sin importadores, documentación que ya no describe el proyecto, configuración muerta. Se avisa antes y se conserva lo que sostenga una entrega ya hecha.
+- Cada sesión cierra con el repositorio igual o más ordenado que como lo encontró.
 
 ## Documentación
 
 - Mantener la documentación en español y sincronizar README, contexto y evidencias cuando cambien decisiones confirmadas. Si cambia cómo se ejecuta o se prueba el proyecto, o lo que responde core-service, actualizar la guía de desarrollo o la API de core-service.
 - Cada vez que una nueva evidencia quede terminada, revisar el estado general del repositorio y actualizar los documentos afectados para que reflejen los acuerdos más recientes. Como mínimo, revisar README y contexto; actualizar AGENTS.md, la guía de desarrollo, la API de core-service, índices y enlaces cuando corresponda.
-- Mantener AGENTS.md como reglas estables: no incluir métricas de una entrega, hashes de commit ni rutas absolutas; esos datos van en README o en la evidencia.
+- Mantener AGENTS.md como reglas estables: no incluir métricas de una entrega ni del repositorio, hashes de commit ni rutas absolutas; esos datos van en el README, en la evidencia o en el índice de evidencias.
 - Conservar las evidencias anteriores como registros históricos. Añadir una nota o referencia a la evidencia nueva si un pendiente antiguo ya fue resuelto; no borrar ni reescribir el historial para hacerlo parecer contemporáneo.
 - Al cerrar una evidencia, verificar que los documentos enlazados existan, que no haya fechas o decisiones contradictorias y que el estado del proyecto no presente como implementado lo que solo está planeado. Actualizar el estado de la entrega solo cuando esté confirmada; no dejar una fecha vencida como si todavía fuera futura.
 - Desde la evidencia de sesión 4, cada evidencia indica en el encabezado su versión y fecha, y cierra con un historial de versiones: 0.x para borradores y revisiones parciales, 1.0 para la entrega o el cierre completo, salvo que Ivan decida cerrar con una versión 0.x. No añadir versiones a las evidencias anteriores.

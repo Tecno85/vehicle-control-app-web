@@ -2,7 +2,7 @@
 
 | Proyecto | Integrantes y versión |
 |---|---|
-| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.20 del 30 de noviembre de 2026. Fecha de cierre: Por definir. |
+| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.21 del 30 de noviembre de 2026. Fecha de cierre: Por definir. |
 
 **Por qué hago este trabajo.** Al probar el estilo «Bitácora de ruta» de la [sesión 14](evidencia-sesion-14-bitacora-de-ruta.md) vi cosas visuales que mejorar y las dejé para más adelante. El 29 de noviembre de 2026, con la primera versión completa en desarrollo local desde la [sesión 16](evidencia-sesion-16-documentos.md), decidí abrir esta sesión para trabajar la parte visual hasta sentirme a gusto con ella.
 
@@ -35,11 +35,12 @@ Después seguí con la pantalla de ingreso y con la letra. **Mis decisiones del 
 - **El ingreso centrado con la firma junto a la tarjeta (opción 2, 30 de noviembre):** en pantallas altas, como mi monitor ultrapanorámico, la firma quedaba sola al fondo y arriba sobraba espacio. Ahora la firma va justo debajo de la tarjeta, y el espacio que sobra se reparte con un poco menos arriba que abajo (40 % y 60 %), para que el conjunto quede un poco por encima del centro (sección 5). En pantallas de 800 px de alto o menos y en el celular no cambia.
 - **El nombre más grande y los espacios de arriba (30 de noviembre):** «Control Vehicular» mide 40 px desde 600 px (antes 30), 28 px en el celular desde 360 px y 24 px en pantallas más angostas, donde más grande lo taparía el botón de modo. Desde 600 px, la distancia de la vía a la tarjeta es la mitad y la otra mitad pasó al espacio entre la tarjeta y la firma; y la frase va 6 px más abajo del nombre, 6 px que se quitaron entre la frase y los carros (sección 5). En el celular, los espacios siguen como antes.
 - **Los arreglos de la revisión de código (opciones A y B, 30 de noviembre):** una casilla con error y con foco lleva por fuera de su borde rojo un contorno de tinta, para que se vea dónde está el foco; y el corazón de la firma, en modo claro, pasa a `#E05000`, que llega a 3,56:1 sobre el papel. En oscuro conserva su naranja (sección 5). Después pedí hacer también lo del botón de modo: lleva un contorno transparente que el alto contraste de Windows pinta cuando quita la sombra.
+- **El orden del repositorio (30 de noviembre):** reglas nuevas en AGENTS.md para mantener el repositorio ligero y ordenado, y comandos para revisarlo en la guía de desarrollo. Las capturas pasan a WebP a 2× solo desde la próxima; las que ya existen no se convierten. Los formatos de pesos y conteos salen de la carpeta de vehículos a `utils/`. `graphql/` y `app/routes/` se quedan, porque vienen de la cartilla (prompt 10).
 
 **Alcance.**
-- **Se hace:** cambios de apariencia y de disposición en la web-app, uno por prompt, a medida que los decida. El primero es «Mis vehículos»; después siguen la pantalla de ingreso (prompt 2), la letra (prompt 3), la vía del modo oscuro con la separación del ingreso (prompt 4), el espacio, el mapa y la firma de la pantalla de bienvenida (prompt 5), el ícono en modo oscuro (prompt 6), el centrado del ingreso (prompt 7), el nombre y los espacios de arriba (prompt 8), y los arreglos de la revisión de código (prompt 9).
+- **Se hace:** cambios de apariencia y de disposición en la web-app, uno por prompt, a medida que los decida. El primero es «Mis vehículos»; después siguen la pantalla de ingreso (prompt 2), la letra (prompt 3), la vía del modo oscuro con la separación del ingreso (prompt 4), el espacio, el mapa y la firma de la pantalla de bienvenida (prompt 5), el ícono en modo oscuro (prompt 6), el centrado del ingreso (prompt 7), el nombre y los espacios de arriba (prompt 8), y los arreglos de la revisión de código (prompt 9). Fuera de la parte visual, el orden del repositorio (prompt 10).
 - **No cambia:**
-  - core-service, Neon, la metadata de Hasura Cloud y los `.env`;
+  - core-service, Neon, la metadata de Hasura Cloud y los `.env`; de core-service solo se movió su `.gitattributes` a la raíz (prompt 10);
   - las reglas, los datos y las respuestas de la API;
   - las dependencias, salvo la letra Saira del prompt 3.
 - **Candidatas que ya estaban anotadas en la evidencia 14, sin decidir:**
@@ -84,6 +85,8 @@ Después seguí con la pantalla de ingreso y con la letra. **Mis decisiones del 
 | 30 nov 2026 | Pedí una revisión de código de nivel alto de la sesión. Claude Code encontró un problema importante, el foco de las casillas con error, y tres menores. Pedí la maqueta y escogí la A para el foco y la B para el corazón | La revisión, desde la etiqueta `sesion-16-v1.0`; la maqueta del botón de modo no pudo mostrar el alto contraste de Windows (sección 5) | `Asesor_Técnico/Sesión_17/maqueta-revision/` |
 | 30 nov 2026 | Claude Code aplicó el foco y el corazón, y puso al día AGENTS.md y el contexto con la sesión 17 y la letra Saira | Compilación, lint y `npm audit` sin errores; 219 pruebas unitarias y 66 e2e pasan; en Chrome, la prueba nueva 19 correctas, el ingreso 335, estilo 1045 de 1045 y los demás recorridos sin fallas (sección 7) | `apps/web-app/`, `AGENTS.md` y `docs/contexto-proyecto.md` |
 | 30 nov 2026 | Pedí hacer el pendiente del botón de modo. Claude Code le puso un contorno transparente que el alto contraste de Windows pinta cuando quita la sombra | Chrome sin pantalla calcula sin sombra y con el contorno en negro, aunque la captura no lo muestra; la prueba nueva 22 correctas y los demás recorridos sin fallas (sección 7) | `apps/web-app/` |
+| 30 nov 2026 | Le pasé a Claude Code un encargo con los resultados de una revisión externa del orden y el peso del repositorio: unas reglas que ya había aprobado y unos hallazgos para verificar. Claude Code midió todo, encontró que tres partes de las reglas no describían el repositorio y me preguntó. Escogí ajustar la regla de idiomas, no repetir reglas que ya estaban y corregir los comandos de la guía | Las cifras reales frente a las del encargo; una muestra de 10 capturas en WebP pesó el 19 % de los PNG; las 31 capturas «sin citar» ya están descritas como archivo en sus evidencias (sección 7) | `AGENTS.md` y `docs/guia-desarrollo.md` |
+| 30 nov 2026 | Pedí que me explicara mejor las tres decisiones. Escogí capturas en WebP solo desde la próxima, el primer paso para ordenar la carpeta de vehículos de la web y una línea de aviso en el AGENTS.md del prototipo. Después pedí los arreglos pequeños; al ver que `graphql/` y `app/routes/` vienen de la cartilla, decidí dejarlos y agregar esa regla a AGENTS.md | Compilación, lint y `npm audit` sin errores; 219 pruebas unitarias y 66 e2e pasan; en Chrome, todos los recorridos con los mismos resultados del prompt 9 (sección 7) | `apps/web-app/`, `.gitignore`, `.gitattributes` y `prototipo-web-sesion-3/AGENTS.md` |
 
 ## 2. La maqueta de «Mis vehículos»
 
@@ -1447,6 +1450,342 @@ Hagamos el pendiente que quedó. Graicas
 
 ![La tarjeta de ingreso en claro y oscuro, con las dos casillas en rojo y la del correo con un contorno de tinta por fuera](evidencia-sesion-17/capturas/62-foco-error-ingreso-1280.png)
 
+### Prompt 10 · repositorio: el orden, el peso y sus reglas (30 de noviembre de 2026)
+
+**Cómo se envió:** sin borrador, como los prompts 8 y 9. Pegué un encargo con los resultados de una revisión externa del repositorio. Tenía dos partes: unas reglas que ya había aprobado, para aplicar, y unos hallazgos para verificar sin aplicar. Claude Code lo revisó en modo de planificación, sin cambiar nada, y me hizo preguntas en cuadros de opciones. Estos son mis mensajes, en orden; las respuestas a los cuadros van al final.
+
+Texto exacto enviado:
+
+```text
+Quiero que analicemos estos cambios que te propongo. Gracias:
+
+# Encargo: orden, peso y reglas del repositorio
+
+## Contexto
+Ivan pidió una revisión externa de cómo están organizados los archivos del
+repositorio, con idea de darle un aire minimalista y buenas prácticas. La
+revisión ya se hizo el 30 de noviembre de 2026 y estos son sus resultados.
+
+Este encargo tiene dos partes:
+- Parte A: aplicar unos cambios de documentación que Ivan ya aprobó. Son las
+  reglas que mantienen el orden de aquí en adelante.
+- Parte B: verificar los hallazgos sobre el repositorio y proponer un plan, sin
+  aplicar nada. Ivan y tú deciden después qué se hace.
+
+La sesión 17 está en curso. No hagas commits.
+
+## Reglas del encargo
+- Verifica cada número y cada ruta antes de opinar. Si un dato no coincide, dilo
+  con la cifra real y explica de dónde sale la diferencia.
+- No borres archivos sin aprobación explícita de Ivan.
+- No cambies la numeración de las sesiones, los nombres de las evidencias ni los
+  enlaces de las que ya se entregaron.
+- No toques el prototipo publicado ni el flujo de GitHub Pages.
+- Si algo contradice lo que ya dice AGENTS.md, avísalo en vez de sobrescribirlo.
+- En AGENTS.md no van métricas: ni peso, ni conteos, ni hashes, ni rutas
+  absolutas. Las reglas son estables; los números cambian.
+
+---
+
+# PARTE A — Aplicar ahora (solo documentación)
+
+Son cuatro ediciones: tres en `AGENTS.md` y una en `docs/guia-desarrollo.md`.
+Usa el texto tal como está, sin reescribirlo. Antes de guardar, confirma que el
+texto que se va a reemplazar existe igual en el archivo; si cambió, detente y
+avísame.
+
+## A1. AGENTS.md: sección nueva
+
+Va después de «Organización del trabajo» y antes de «Documentación»:
+
+## Orden y peso del repositorio
+
+- El repositorio se mantiene ligero. Las capturas se guardan en el formato y el tamaño en que se usan; los originales a mayor resolución no se versionan.
+- Antes de crear una carpeta o un archivo, comprobar si cabe en uno que ya existe. Una carpeta con un solo archivo se evita, salvo que tenga un motivo claro.
+- Lo que comparten varios dominios no vive dentro de uno de ellos: va a `components/` o a `utils/`.
+- Las carpetas se quedan en inglés y los archivos en español. No se renombran por gusto, porque cada renombrado toca todos los imports.
+- No se agregan dependencias, carpetas `hooks/`, archivos barrel ni abstracciones nuevas sin una necesidad concreta y comprobada.
+- No se versionan artefactos locales: dependencias, compilados, archivos del sistema ni configuración de herramientas atada a una máquina.
+- Lo que no se usa se retira con evidencia: archivos sin importadores, documentación que ya no describe el proyecto, configuración muerta. Se avisa antes y se conserva lo que sostenga una entrega ya hecha.
+- Las capturas de una evidencia cerrada no se borran sin la aprobación de Ivan; se conservan como archivo.
+- Cada sesión cierra con el repositorio igual o más ordenado que como lo encontró.
+
+## A2. AGENTS.md: cierre de sesión
+
+Reemplaza esta línea:
+
+- Orden para cerrar una sesión: commit `feat` del código; evidencia, índice de evidencias, README, guía de desarrollo y API de core-service si cambiaron, contexto y AGENTS.md; comprobaciones; PDF; commit `docs`; push y etiqueta, cuando Ivan lo pida; y la fecha real de entrega o de cierre en el índice de evidencias y el contexto.
+
+Por esta:
+
+- Orden para cerrar una sesión: commit `feat` del código; evidencia, índice de evidencias, README, guía de desarrollo y API de core-service si cambiaron, contexto y AGENTS.md; la revisión de orden del repositorio; comprobaciones; PDF; commit `docs`; push y etiqueta, cuando Ivan lo pida; y la fecha real de entrega o de cierre en el índice de evidencias y el contexto.
+
+## A3. AGENTS.md: métricas
+
+Reemplaza esta línea:
+
+- Mantener AGENTS.md como reglas estables: no incluir métricas de una entrega, hashes de commit ni rutas absolutas; esos datos van en README o en la evidencia.
+
+Por esta:
+
+- Mantener AGENTS.md como reglas estables: no incluir métricas de una entrega ni del repositorio, hashes de commit ni rutas absolutas; esos datos van en el README, en la evidencia o en el índice de evidencias.
+
+## A4. docs/guia-desarrollo.md: sección nueva
+
+Va al final, antes de «Solución de problemas»:
+
+## Revisar el orden del repositorio
+
+Al cerrar una sesión, o cuando se dude de si algo sigue en uso, estos comandos dan el estado real. Se ejecutan desde la raíz del repositorio.
+
+| Qué comprueba | Comando |
+|---|---|
+| Peso versionado | `git ls-files -z \| xargs -0 du -ck \| tail -1` |
+| Peso por carpeta | `for d in docs apps infra prototipo-web-sesion-3; do echo "$d: $(git ls-files "$d" \| xargs du -ck \| tail -1)"; done` |
+| Capturas sin citar en su evidencia | `for d in docs/evidencia-sesion-*/capturas; do n=$(basename $(dirname $d)); md=$(ls docs/${n}-*.md docs/${n}.md 2>/dev/null \| head -1); [ -f "$md" ] \|\| continue; for f in "$d"/*; do b=$(basename "$f"); grep -q "$b" "$md" \|\| echo "$b"; done; done` |
+| Archivos de la web sin importadores | `for f in $(find apps/web-app/src -name "*.ts" -o -name "*.tsx"); do n=$(basename "$f" \| sed -E 's/\.[tj]sx?$//'); grep -rq --include="*.ts" --include="*.tsx" "$n\.tsx'\|$n\.ts'" apps/web-app/src \|\| echo "$f"; done` |
+
+Las capturas sin citar no se borran: se anotan y se decide con Ivan. Un archivo sin importadores sí se retira, salvo que sea una entrada de la app o un script que se ejecute con `npm run`.
+
+## A5. Comprobaciones de la parte A
+- Corre los cuatro comandos de la tabla en un repositorio real y confirma que no fallan y que devuelven algo coherente. Si alguno falla en macOS, arréglalo y deja la versión que funcione.
+- Revisa que las secciones nuevas no repitan algo que ya está dicho en otro lugar de AGENTS.md. Si se repite, dilo en vez de duplicar.
+- Muéstrame el diff completo antes de cerrar la parte A.
+
+---
+
+# PARTE B — Revisar y proponer, sin aplicar
+
+## Mediciones de partida (30/11/2026, verifícalas)
+- 460 archivos versionados, 70 commits.
+- Peso versionado: 53,9 MB en total. docs/ 52,2 MB (97 %), apps/ 1,2 MB,
+  prototipo-web-sesion-3/ 248 KB, infra/ 32 KB.
+- 227 PNG dentro de docs/ que suman unos 50 MB. Varios miden 3840 px de ancho:
+  son capturas a 3× de una pantalla de 1280.
+- 9.006 líneas de Markdown en docs/.
+- No hay .env, node_modules, dist ni .DS_Store versionados.
+
+## B1. El peso está en las capturas, no en el código
+El 97 % del repositorio son capturas. Los originales a 3× no hacen falta para
+nada que se guarde en el repositorio: los PDF no se versionan y las capturas se
+ven a 1280 en el documento.
+
+Propuesta: pasar los PNG a WebP a 2× (2560 px para una pantalla de 1280),
+calidad aproximada de 82, conservando el nombre y solo cambiando la extensión.
+Hay que actualizar los enlaces de los .md y comprobar con un script que no quede
+ningún enlace roto. Los PNG originales quedan en el historial de Git, así que no
+se pierde nada de forma irreversible.
+
+Verifica: cuánto bajaría de verdad el peso con una muestra de 10 capturas, y si
+el WebP a 2× se ve igual en el tamaño en que aparecen en el PDF.
+
+## B2. Capturas que no cita ningún archivo
+- docs/evidencia-sesion-3/capturas: 46 archivos, 22 sin citar en el .md.
+- docs/evidencia-sesion-10/capturas: 23 archivos, 6 sin citar.
+- docs/evidencia-sesion-6/capturas: 6 archivos, 3 sin citar.
+- docs/evidencia-sesion-17/capturas: 62 archivos, 1 sin citar.
+
+Comprobé que ninguno de esos archivos aparece mencionado en otra parte del
+repositorio. Ivan no quiere revisarlos uno por uno para decidir si se borran, y
+la regla del proyecto pide conservar las capturas antiguas. Mi recomendación es
+no borrarlas: al comprimir, el peso baja igual aunque se queden.
+
+Verifica el conteo con tu propio criterio y dime si hay alguna que sí esté citada
+con otro nombre.
+
+## B3. features/vehiculos/ hace de carpeta compartida
+Cuatro archivos de esa carpeta los usan otros dominios:
+- features/vehiculos/useDatosRemotos.ts
+- features/vehiculos/EstadoDeCarga.tsx
+- features/vehiculos/AvisoExito.tsx
+- features/vehiculos/vehiculo-formato.ts
+
+Los importan ingresos, gastos, documentos y hasta components/. Eso produce una
+dependencia al revés: components/ResumenDelMes.tsx y components/Cifra.tsx
+importan de features/vehiculos/.
+
+Propuesta: mover pesos, conteos y el tipo del aviso a utils/formato.ts; mover el
+hook y los dos componentes a components/. vehiculo-formato.ts se quedaría solo
+con nombreTipo, que sí es de vehículos.
+
+Verifica cuántos archivos toca el cambio y si alguno queda con un import circular.
+
+## B4. core-service/src/vehiculos/ tiene cinco dominios
+vehiculos.module.ts registra los controladores de vehículos, ingresos, gastos,
+categorías y documentos bajo un módulo llamado VehiculosModule.
+
+Dos opciones: renombrar la carpeta y el módulo a flota/ (cambio barato), o
+partirla en módulos por dominio (más orden, más trabajo). También revisa que
+vehiculos/graphql/ es la única subcarpeta de GraphQL, mientras los demás
+*.graphql.ts están planos.
+
+Dime cuál de las dos opciones conviene ahora y por qué, sin aplicarla.
+
+## B5. prototipo-web-sesion-3/AGENTS.md está desactualizado
+Describe una identidad visual de «tinta verde petróleo y acento latón» que ya no
+existe, y el prototipo está congelado. Confunde a quien abra esa carpeta.
+Propuesta: borrarlo. Igual su .npmrc (fund=false, audit=false) es prescindible.
+
+Verifica si ese archivo se usa en algún flujo o si solo es documentación muerta.
+
+## B6. Detalles menores
+- apps/core-service/.gitattributes está dentro de la app y no en la raíz.
+- .claude/settings.local.json tiene rutas absolutas de la máquina de Ivan y no
+  está en .gitignore. Hoy no se versiona por la configuración global, pero
+  conviene la línea explícita.
+- apps/web-app/src/app/routes/ guarda un solo archivo de 41 líneas.
+
+## Lo que ya está revisado y no hace falta repetir
+- No hay archivos muertos en web-app: todos tienen importadores salvo las
+  entradas (main.tsx, guia/main.tsx) y env.d.ts.
+- En core-service solo quedan sin importadores main.ts y
+  auth/crear-hash-contrasena.ts, que se usa con `npm run contrasena`.
+- Las pruebas están junto al código, un .spec.ts por servicio.
+- El .gitignore cubre dependencias, entorno, compilados, logs y archivos del
+  sistema.
+
+## Lo que no se debe hacer en la parte B
+- No renombrar las carpetas al español. Mezclar carpetas en inglés con archivos
+  en español es una convención defendible y cambiarla toca unos 200 imports para
+  ganar poco.
+- No agregar carpetas hooks/, ni archivos barrel, ni partir componentes de 100
+  líneas.
+- No tocar la guía visual, el prototipo ni la numeración de sesiones.
+
+---
+
+# Cómo responder
+
+Primero la parte A: el diff de los cuatro cambios y el resultado de los comandos.
+Después la parte B, hallazgo por hallazgo, en este orden:
+1. Confirmado, no confirmado o parcial, con la evidencia (ruta:línea o comando).
+2. La propuesta concreta y mínima para resolverlo.
+3. Qué se rompe o qué riesgo tiene si se aplica.
+4. Costo aproximado del cambio.
+5. Si depende de una decisión de Ivan, la pregunta exacta.
+
+Al final: un orden recomendado, qué harías primero y qué dejarías para después.
+
+No apliques nada de la parte B ni hagas commit hasta que Ivan lo diga.
+
+# Una regla para lo que sigue
+Cuando un mismo problema aparezca dos veces en el proyecto, propón convertirlo
+en regla para AGENTS.md. No llenes el archivo de reglas por adelantado: cada
+línea tiene que haberse ganado su lugar.
+```
+
+```text
+Por favor dame las respuetas en español. graicas
+```
+
+```text
+Explicame un poco mejor estas decisiones que debo tomar. Gracias
+```
+
+```text
+Respuestas:
+1. Opción A
+2. Paso 1
+3. Opción B
+Gracias
+```
+
+```text
+Hagamos los pendiente primero. Graicas
+```
+
+```text
+Si, graicas
+```
+
+```text
+Respuesta:
+1. Si.
+2. Si.
+3. Si.
+Gracias
+```
+
+**Mis respuestas en los cuadros de opciones:**
+
+| Pregunta de Claude Code | Mi respuesta |
+|---|---|
+| La regla «Las carpetas se quedan en inglés y los archivos en español» no describe el repositorio: las carpetas de dominio están en español y varios archivos, en inglés | Ajustar la redacción: las carpetas técnicas en inglés y las de dominio en español, como los archivos nuevos |
+| Tres viñetas de la parte A repiten reglas que AGENTS.md ya tiene | Fusionar: la sección nueva solo lleva lo nuevo |
+| La guía no tiene la sección «Solución de problemas»; los comandos de peso cuentan bloques de disco, y la regla final mandaría borrar `env.d.ts` | La sección al final y los comandos corregidos |
+| `graphql/` en core-service y `app/routes/` en la web vienen de la cartilla | Dejar las dos como están |
+
+**Los siete elementos, según el encargo y mis mensajes:**
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: revisor de la organización del repositorio y, para lo que aprobé, desarrollador con React, TypeScript y NestJS |
+| Objetivo | Aplicar las reglas de orden y peso que ya había aprobado, verificar los hallazgos de la revisión externa con cifras reales y aplicar solo lo que yo decidiera |
+| Contexto | La sesión 17 en curso; la revisión externa del 30 de noviembre de 2026; las reglas de AGENTS.md sobre conservar las evidencias y sus capturas, y la cartilla del instructor |
+| Datos o archivos | `AGENTS.md`, `docs/guia-desarrollo.md`, las capturas de `docs/`, `apps/web-app/src/`, `apps/core-service/src/vehiculos/`, `prototipo-web-sesion-3/`, `.gitignore` y `.gitattributes` |
+| Restricciones | No borrar archivos sin mi aprobación; no cambiar la numeración de las sesiones, los nombres de las evidencias ni los enlaces de las entregadas; no tocar el prototipo publicado ni su flujo de GitHub Pages; avisar si algo contradice AGENTS.md; sin métricas en AGENTS.md; sin commits hasta que lo pida |
+| Formato de salida | Primero el diff de la parte A y el resultado de los comandos; después cada hallazgo con su veredicto, su evidencia, la propuesta mínima, el riesgo, el costo y la pregunta para mí; al final, un orden recomendado |
+| Criterios de aceptación | Los comandos de la guía funcionan en macOS tal como se ven en GitHub; ninguna regla queda repetida; las cifras del encargo se confirman o se corrigen con su origen; nada de la parte B se aplica sin mi decisión; la app compila, pasa sus pruebas y los recorridos de Chrome siguen iguales |
+
+**Archivos creados o cambiados**
+
+| Archivo | Qué cambió |
+|---|---|
+| `AGENTS.md` | La sección «Orden y peso del repositorio»; «la revisión de orden del repositorio» en el orden para cerrar una sesión; sin métricas del repositorio; `hooks/` y barrels en la regla que ya existía sobre dependencias, y las carpetas de la cartilla se conservan aunque tengan un solo archivo |
+| `docs/guia-desarrollo.md` | La sección «Revisar el orden del repositorio», con los cuatro comandos corregidos |
+| `apps/web-app/src/utils/formato.ts` | Nuevo. `formatearPesos`, `formatearMiles` y `contar`, que antes estaban en la carpeta de vehículos |
+| `apps/web-app/src/features/vehiculos/vehiculo-formato.ts` | Se queda solo con `nombreTipo` |
+| `apps/web-app/src/features/vehiculos/AvisoExito.tsx` | Recibe el tipo `EstadoConAviso` y la función que lee el aviso, que solo usa este componente |
+| 15 archivos más de `apps/web-app/src/` | Solo sus imports: `components/Cifra.tsx` y `components/ResumenDelMes.tsx` ya no dependen de `features/` |
+| `.gitignore` | `.claude/settings.local.json`, que tiene rutas de mi computador |
+| `.gitattributes` | Movido desde `apps/core-service/` a la raíz, para que cubra todo el repositorio. Ningún archivo tenía fin de línea CRLF, así que nada cambió de contenido |
+| `prototipo-web-sesion-3/AGENTS.md` | Una línea al comienzo: el prototipo está congelado y su identidad no es la de la app. No entra en lo que se publica |
+
+**Lo que Claude Code midió y no coincidía con el encargo.**
+- **El peso:** 54,2 MB, no 53,9; `apps/` pesa 0,71 MB, no 1,2. El encargo usaba `du`, que cuenta bloques de disco y no bytes. Por eso los comandos de la guía usan `git ls-tree`.
+- **Los PNG:** 227 en todo el repositorio, pero 225 en `docs/`; los otros 2 están en el prototipo. El Markdown de `docs/` tenía 8.972 líneas, no 9.006.
+- **El historial:** `.git` pesa 65 MB. Convertir las capturas a WebP no lo bajaría, porque los PNG siguen guardados en el historial; solo bajaría la carpeta de trabajo. Por eso escogí WebP solo desde la próxima captura.
+- **Las capturas «sin citar»:** son 31 (22 de la sesión 3, 6 de la 10 y 3 de la 6; ninguna de la 17), y todas están descritas como archivo conservado en sus evidencias. No se borra ninguna.
+- **El AGENTS.md del prototipo:** no está desactualizado; describe la identidad del prototipo, que sigue en su `styles.css`. Se conservan él y su `.npmrc`, que lee `npm ci` en el flujo de Pages.
+- **Un error de los comandos:** dentro de una tabla de Markdown, `\|` se ve como `|`. Copiado desde GitHub, el comando de los archivos sin importadores no encontraba nada y listaba los 40. Se cambió por `grep -E "$n\.tsx?'"`, que no necesita esa barra.
+
+**Comandos ejecutados**, desde la raíz, con Node 24.22.2 y npm 12.2.3: `npm run build`, `npm test`, `npm run test:e2e`, `npm run lint` y `npm audit`; los cuatro comandos de la guía, copiados tal como se ven en ella. En Chrome, desde `Asesor_Técnico/Sesión_17/scripts-prueba-visual/navegador/`, todos los recorridos y `DATOS=sesion10 node recorrido-vehiculos.mjs`. Los resultados quedaron en `resultados-prompt10/`. Para correrlos, Claude Code detuvo los procesos de mis dos servidores, sin cerrar las terminales.
+
+**Comprobaciones en el repositorio:**
+
+| Comprobación | Comando | Resultado real |
+|---|---|---|
+| Compilación | `npm run build` | Código de salida 0. El paquete principal sigue en 613,14 kB; Vite repite el aviso conocido de los 500 kB |
+| Pruebas unitarias | `npm test` | 219 pruebas, sin errores |
+| Pruebas e2e | `npm run test:e2e` | 66 pruebas, sin errores |
+| Lint | `npm run lint` | Código de salida 0 en core-service y en la web-app |
+| Dependencias | `npm audit` | «found 0 vulnerabilities». No hay dependencias nuevas |
+| Peso y capturas | Los cuatro comandos de la guía | 54,5 MB confirmados con los commits del prompt 9; 31 capturas sin citar, ya descritas como archivo; solo `main.tsx` y `guia/main.tsx` sin importadores, que son entradas de la app |
+
+**Comprobación en Chrome.** Mismo Hasura falso, sin Neon ni los `.env`. El cambio solo mueve imports, así que los recorridos debían dar lo mismo que en el prompt 9, y así fue.
+
+| Prueba | Resultado real |
+|---|---|
+| Arreglos de la revisión (`prueba-revision.mjs`) | «22 correctas, 0 fallas» |
+| Ingreso a la cuenta (`prueba-ingreso.mjs`) | 335 comprobaciones correctas, sin fallas |
+| El ícono (`prueba-icono.mjs`) | «20 de 20 correctas» |
+| La flota (`prueba-flota.mjs`) | «284 de 284 correctas» |
+| Vencimientos (`prueba-vencimientos.mjs`) | «61 de 61 correctas» |
+| Documentos (`prueba-documentos.mjs`) | «73 de 73 correctas» |
+| Gastos (`prueba-gastos.mjs`) | «88 de 88 correctas» |
+| Categorías (`prueba-categorias.mjs`) | «108 de 108 correctas» |
+| Ingresos (`prueba-ingresos.mjs`) | «65 de 65 correctas» |
+| Avisos y casillas (`prueba-avisos-casillas.mjs`) | «69 de 69 correctas» |
+| Guía visual (`guia-prompt4.mjs`) | Las 5 comprobaciones correctas, con la consola sin errores |
+| Estilo «Bitácora de ruta» (`estilo.mjs`) | «1045 de 1045 correctas» |
+| Vehículos de la sesión 10 (`recorrido-vehiculos.mjs`) | «Todas las comprobaciones salieron bien.» (21 correctas) |
+
+**Decisiones y problemas durante el prompt.**
+- **WebP solo hacia adelante:** en una muestra de 10 capturas, el WebP a 2× pesó el 19 % del PNG y se vio igual. No se convierten las que ya existen: cambiaría enlaces de evidencias entregadas, no bajaría el historial y muchas no tienen anotada su escala (hay capturas a 1× y a 3×).
+- **El hook de datos se queda en vehículos:** `useDatosRemotos` depende del inicio de sesión. Llevarlo a `components/` mantendría la dependencia al revés, así que solo se movieron los formatos.
+- **Una regla ganada:** dos veces, una carpeta parecía sobrar y venía de la cartilla (`graphql/` y `app/routes/`). Como pide el encargo, eso se volvió regla en AGENTS.md.
+- **Lo que no se hace:** partir core-service en módulos o renombrarlo a `flota/`, borrar capturas y tocar el prototipo publicado.
+
 ## 8. Pendientes y próximo paso
 
 | Pendiente | Responsable | Fecha |
@@ -1466,6 +1805,7 @@ Hagamos el pendiente que quedó. Graicas
 | Decidir las siguientes mejoras visuales (el ícono B en modo oscuro se decidió el 30 de noviembre de 2026) | Ivan, con Claude Code | Por definir |
 | Decidir si el botón de modo de la pantalla de bienvenida lleva un contorno para el alto contraste de Windows | Ivan | Hecho el 30 de noviembre de 2026 (prompt 9) |
 | Ver el botón de modo con el alto contraste en un Windows real | Ivan | Por definir |
+| Tomar las próximas capturas en WebP a 2×, ajustando los scripts de `Asesor_Técnico` | Claude Code | Por definir, con la próxima captura |
 | Que Katerin vea la app con el estilo nuevo | Ivan | Por definir |
 | Cerrar la sesión cuando me sienta a gusto con la parte visual | Ivan, con Claude Code | Por definir |
 
@@ -1500,3 +1840,4 @@ Hagamos el pendiente que quedó. Graicas
 | 0.18 | 30 de noviembre de 2026 | La imagen del ingreso en el README, en claro y en oscuro. |
 | 0.19 | 30 de noviembre de 2026 | Prompt 9, sin borrador: la revisión de código, su maqueta, el foco de las casillas con error, el corazón en modo claro, AGENTS.md y el contexto al día, las comprobaciones y tres capturas. |
 | 0.20 | 30 de noviembre de 2026 | El pendiente del prompt 9: el botón de modo en el alto contraste de Windows, sus comprobaciones y el arreglo de la prueba nueva. |
+| 0.21 | 30 de noviembre de 2026 | Prompt 10, sin borrador: el orden y el peso del repositorio, las reglas nuevas en AGENTS.md, los comandos de revisión en la guía de desarrollo, los formatos de la web en `utils/` y sus comprobaciones. |

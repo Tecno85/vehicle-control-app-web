@@ -215,3 +215,16 @@ El modelo de datos está cargado en PostgreSQL en Neon, y Hasura Cloud lo expone
 El prototipo de la sesión 3 sigue hecho con React y Vite en JavaScript. Sirve para revisar pantallas y no es el código del producto.
 
 El [diseño previo en Figma](https://www.figma.com/design/pyVd1exSYW5O5B2Qt2cy2V) se conserva como referencia visual de la evidencia; no se actualizó al preparar el prototipo HTML.
+
+## Revisar el orden del repositorio
+
+Al cerrar una sesión, o cuando se dude de si algo sigue en uso, estos comandos dan el estado real. Se ejecutan desde la raíz del repositorio. El peso se mide con `git ls-tree` sobre lo confirmado, en bytes; `du` cuenta bloques de disco y los archivos sin confirmar, y da cifras mayores.
+
+| Qué comprueba | Comando |
+|---|---|
+| Peso de lo confirmado | `git ls-tree -r -l HEAD \| awk '{s+=$4} END {printf "%.1f MB\n", s/1e6}'` |
+| Peso por carpeta | `for d in docs apps infra prototipo-web-sesion-3; do git ls-tree -r -l HEAD -- "$d" \| awk -v d="$d" '{s+=$4} END {printf "%s: %.2f MB\n", d, s/1e6}'; done` |
+| Capturas sin citar en su evidencia | `for d in docs/evidencia-sesion-*/capturas; do n=$(basename $(dirname $d)); md=$(ls docs/${n}-*.md docs/${n}.md 2>/dev/null \| head -1); [ -f "$md" ] \|\| continue; for f in "$d"/*; do b=$(basename "$f"); grep -q "$b" "$md" \|\| echo "$b"; done; done` |
+| Archivos de la web sin importadores | `for f in $(find apps/web-app/src \( -name "*.ts" -o -name "*.tsx" \) ! -name "*.d.ts"); do n=$(basename "$f" \| sed -E 's/\.[tj]sx?$//'); grep -rqE --include="*.ts" --include="*.tsx" "$n\.tsx?'" apps/web-app/src \|\| echo "$f"; done` |
+
+Las capturas sin citar no se borran: se anotan y se decide con Ivan. Las que la evidencia describe como archivo conservado, sin nombrarlas una por una, no son un hallazgo. Un archivo sin importadores sí se retira, salvo que sea una entrada de la app (`main.tsx`, `guia/main.tsx`), una declaración de tipos (`.d.ts`) o un script que se ejecute con `npm run`.

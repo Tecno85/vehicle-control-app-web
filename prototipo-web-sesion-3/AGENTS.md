@@ -1,5 +1,7 @@
 # Prototype Instructions
 
+> Prototipo congelado desde la sesión 3. Esta identidad es la del prototipo; la de la app está en el `AGENTS.md` de la raíz.
+
 ## Dirección visual en evaluación
 
 - Diseñar únicamente la Web App responsive para escritorio y móvil. No incluir pantallas ni funciones de una aplicación nativa Android; las menciones históricas que aparezcan en documentación sirven solo para contextualizar decisiones previas.
