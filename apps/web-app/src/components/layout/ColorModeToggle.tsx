@@ -27,6 +27,10 @@ export function ColorModeToggle({ flotante = false }: { flotante?: boolean }) {
           ? {
               // La sombra toma el color de la tinta: oscura en modo claro y clara en modo oscuro.
               boxShadow: `0 2px 8px ${theme.alpha((theme.vars || theme).palette.text.primary, 0.14)}, 0 1px 2px ${theme.alpha((theme.vars || theme).palette.text.primary, 0.08)}`,
+              // Invisible en el modo normal. El modo de alto contraste de Windows quita la sombra y
+              // pinta este contorno, para que el botón siga teniendo su forma (decisión de Ivan del
+              // 30/11/2026, después de la revisión de código).
+              outline: '1px solid transparent',
               '&:hover': {
                 bgcolor: 'background.paper',
                 boxShadow: `0 4px 12px ${theme.alpha((theme.vars || theme).palette.text.primary, 0.18)}, 0 1px 2px ${theme.alpha((theme.vars || theme).palette.text.primary, 0.1)}`,

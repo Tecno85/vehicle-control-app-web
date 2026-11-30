@@ -244,6 +244,9 @@ export const theme = createTheme({
             borderColor: (theme.vars || theme).palette.text.primary,
           },
           '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderWidth: 2 },
+          // Con error, el borde sigue rojo y el foco lo marca un contorno de tinta por fuera; sin él,
+          // solo quedaba el anillo suave y casi no se notaba (decisión de Ivan del 30/11/2026).
+          '&.Mui-focused.Mui-error': { outlineColor: (theme.vars || theme).palette.text.primary },
         }),
         // El borde en reposo. Al pasar el mouse, Material UI lo oscurece a tinta.
         notchedOutline: ({ theme }) => ({
