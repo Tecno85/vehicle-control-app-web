@@ -487,7 +487,7 @@ Esta comprobación fue en emulación del navegador, no en un dispositivo real.
 | Pendiente | Responsable | Fecha |
 |---|---|---|
 | Confirmar si Katerin vio las opciones del ícono antes de usarlo | Ivan | Por definir |
-| Decidir si el ícono B se queda así en modo oscuro, donde el cuadro de tinta casi no se distingue del papel | Ivan | Por definir |
+| Decidir si el ícono B se queda así en modo oscuro, donde el cuadro de tinta casi no se distingue del papel | Ivan | Por definir. Nota posterior: lo decidí el 30 de noviembre de 2026, con un borde fino gris en modo oscuro (prompt 6 de la [evidencia de sesión 17](evidencia-sesion-17-mejoras-visuales.md)) |
 | Anotar y hacer las mejoras visuales que vi en mi prueba | Ivan, con Claude Code | Por definir |
 | Que Katerin vea la app con el estilo nuevo | Ivan | Por definir |
 | Sesión 15: categorías y gastos | Ivan, con Claude Code | Por definir |

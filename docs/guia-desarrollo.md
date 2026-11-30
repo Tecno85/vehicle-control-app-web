@@ -152,7 +152,7 @@ Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-serv
 
 ## Guía visual (solo en desarrollo)
 
-Desde la sesión 14, la web-app usa el estilo «Bitácora de ruta»: tinta, papel y amarillo de ruta, en modo claro u oscuro, con la letra Barlow y las imágenes de la sección «Marca e imágenes». El amarillo solo rellena: el botón principal, la línea de ruta y los marcadores. Nunca va como texto ni como borde, porque sobre el papel claro no se lee. La guía visual reúne los colores y las piezas en una página, para revisarlos y mejorarlos antes de construir las pantallas.
+Desde la sesión 14, la web-app usa el estilo «Bitácora de ruta»: tinta, papel y amarillo de ruta, en modo claro u oscuro, con la letra Saira desde la sesión 17 (antes, Barlow) y las imágenes de la sección «Marca e imágenes». La letra va dentro de la web-app con `@fontsource/saira`, así que no depende de internet. El amarillo solo rellena: el botón principal, la línea de ruta y los marcadores. Nunca va como texto ni como borde, porque sobre el papel claro no se lee. La guía visual reúne los colores y las piezas en una página, para revisarlos y mejorarlos antes de construir las pantallas.
 
 1. Arranca la web: `npm run dev:web`. La guía no necesita core-service.
 2. Abre http://localhost:5173/guia-visual.html.
@@ -174,13 +174,17 @@ Desde la sesión 14, la web-app usa el estilo «Bitácora de ruta»: tinta, pape
 
 Están en `apps/web-app/src/assets/marca/`:
 - **`imagenes.ts`** reúne las imágenes con su tamaño y su proporción. Úsalo en lugar de importar los archivos sueltos.
-- **`bienvenida-600.webp` y `bienvenida-900.webp`:** el sedán y el taxi juntos, para la franja del ingreso. El navegador elige el tamaño con `srcSet` y `sizes`.
+- **`particular-200.webp` y `taxi-200.webp`, con `particular-400.webp` y `taxi-400.webp`:** el sedán y el taxi separados de la franja del ingreso, desde la sesión 17. Cada uno se ve a 132 px en el celular y a 200 px desde 600 px; el navegador elige el tamaño con `srcSet` y `sizes`. Hasta la sesión 16 la franja usaba una sola imagen con los dos carros juntos (`bienvenida-600.webp` y `bienvenida-900.webp`).
 - **`taxi-138.webp` y `particular-138.webp`, con `taxi-276.webp` y `particular-276.webp`:** un carro por tipo, para la bahía de las tarjetas y del detalle, donde se ve a 138 px. En pantallas de alta densidad el navegador elige la versión de 276 px.
-- **`icono.svg`:** el ícono de la pestaña y del encabezado desde la sesión 14 (la opción B de la maqueta): el carro de lado sobre la línea de ruta, en un cuadro de tinta. A 16 px pierde las ventanas, y en modo oscuro el cuadro casi no se distingue del fondo.
+- **`icono.svg`:** el ícono de la pestaña y del encabezado desde la sesión 14 (la opción B de la maqueta): el carro de lado sobre la línea de ruta, en un cuadro de tinta. A 16 px pierde las ventanas. En modo oscuro lleva un borde fino gris para no perderse en el fondo (sesión 17): el borde está dentro del mismo archivo y sigue el modo de la página que lo muestra, así que el encabezado sigue el botón de modo y la pestaña, el tema del navegador. En la guía visual, cada muestra de papel tiene su propio modo para enseñarlo bien.
 
-Las imágenes del sedán y el taxi las generé con IA (ChatGPT y Gemini) y no llevan logos ni nombres de fabricantes. Los originales y el script que prepara las WebP (`procesar-imagenes.py`) están fuera del repositorio, en `Asesor_Técnico/Sesión_11/imagenes-ia/`. Las versiones de 276 px las prepara `procesar-276.py`, en `Asesor_Técnico/Sesión_14/imagenes-bahia/`. El ícono sale de la maqueta «Bitácora de ruta», en `Asesor_Técnico/Sesión_14/maqueta-bitacora-de-ruta/project/img/icono-b.svg`. Las evidencias de las sesiones [11](evidencia-sesion-11-identidad-visual.md) y [14](evidencia-sesion-14-bitacora-de-ruta.md) explican cómo se hicieron.
+Desde la sesión 17, la pantalla de bienvenida (el ingreso y «Comprobando tu sesión…») tiene además dos piezas que no son archivos de imagen, sino dibujos dentro del código, en `apps/web-app/src/components/layout/`:
+- **`MapaDeRuta.tsx`:** las curvas de nivel del fondo, en el color del texto y casi transparentes. Se dibujan una vez al abrir la página y quedan quietas si el equipo pide reducir el movimiento.
+- **`FirmaAlPie.tsx`:** mi firma al pie, adaptada de mi proyecto Artify, con sus íconos del corazón y de derechos de autor.
 
-**Etiquetas de los campos.** El tema deja la etiqueta de cada campo fija encima de su casilla. No pases `slotProps.inputLabel.shrink` en un `TextField`: volvería a abrir el hueco del borde, aunque la etiqueta no esté allí.
+Las imágenes del sedán y el taxi las generé con IA (ChatGPT y Gemini) y no llevan logos ni nombres de fabricantes. Los originales y el script que prepara las WebP (`procesar-imagenes.py`) están fuera del repositorio, en `Asesor_Técnico/Sesión_11/imagenes-ia/`. Las versiones de 276 px las prepara `procesar-276.py`, en `Asesor_Técnico/Sesión_14/imagenes-bahia/`, y las de 200 y 400 px de la bienvenida, `procesar.py`, en `Asesor_Técnico/Sesión_17/imagenes-bienvenida/`. El ícono sale de la maqueta «Bitácora de ruta», en `Asesor_Técnico/Sesión_14/maqueta-bitacora-de-ruta/project/img/icono-b.svg`. Las evidencias de las sesiones [11](evidencia-sesion-11-identidad-visual.md), [14](evidencia-sesion-14-bitacora-de-ruta.md) y [17](evidencia-sesion-17-mejoras-visuales.md) explican cómo se hicieron.
+
+**Etiquetas de los campos.** El tema deja la etiqueta de cada campo fija encima de su casilla. No pases `slotProps.inputLabel.shrink` en un `TextField`: volvería a abrir el hueco del borde, aunque la etiqueta no esté allí. Un campo con `required` muestra un asterisco en la etiqueta. En el ingreso, donde los dos campos son obligatorios, se quita con `slotProps.inputLabel.required: false`: el campo sigue marcado como obligatorio para el lector de pantalla.
 
 ## Prototipo de la sesión 3
 
