@@ -4,7 +4,7 @@ import Typography from '@mui/material/Typography'
 import { Asiento } from '../../components/Bitacora.tsx'
 import type { Gasto } from '../../types/gasto.ts'
 import { formatearFechaConDia } from '../../utils/fechas.ts'
-import { formatearPesos } from '../vehiculos/vehiculo-formato.ts'
+import { formatearPesos } from '../../utils/formato.ts'
 
 interface AsientoGastoProps {
   gasto: Gasto

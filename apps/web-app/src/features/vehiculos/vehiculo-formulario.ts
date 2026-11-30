@@ -1,5 +1,5 @@
 import type { DatosVehiculo, TipoVehiculo, Vehiculo } from '../../types/vehiculo.ts'
-import { formatearMiles } from './vehiculo-formato.ts'
+import { formatearMiles } from '../../utils/formato.ts'
 
 // Estado del formulario de vehículo y sus reglas. Son las mismas de
 // core-service, con sus mensajes, para avisar antes de enviar; core-service

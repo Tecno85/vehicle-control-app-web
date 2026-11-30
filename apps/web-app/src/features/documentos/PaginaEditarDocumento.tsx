@@ -12,7 +12,7 @@ import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { EstadoDeCarga } from '../vehiculos/EstadoDeCarga.tsx'
 import { useDatosRemotos } from '../vehiculos/useDatosRemotos.ts'
-import type { EstadoConAviso } from '../vehiculos/vehiculo-formato.ts'
+import type { EstadoConAviso } from '../vehiculos/AvisoExito.tsx'
 import { FormularioDocumento } from './FormularioDocumento.tsx'
 
 // /documentos/:id/editar (pantalla 29 de la evidencia de sesión 3, sin

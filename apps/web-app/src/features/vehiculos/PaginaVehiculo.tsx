@@ -18,14 +18,15 @@ import { AppShell } from '../../components/layout/AppShell.tsx'
 import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { TarjetaDocumentos } from '../documentos/TarjetaDocumentos.tsx'
-import { AvisoExito } from './AvisoExito.tsx'
+import { AvisoExito, type EstadoConAviso } from './AvisoExito.tsx'
 import { Dato } from './Dato.tsx'
 import { DialogoQuitarVehiculo, type AccionQuitar } from './DialogoQuitarVehiculo.tsx'
 import { EstadoDeCarga } from './EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
 import { TotalesDelMes } from './TotalesDelMes.tsx'
 import { useVehiculo } from './useDatosRemotos.ts'
-import { contar, nombreTipo, type EstadoConAviso } from './vehiculo-formato.ts'
+import { contar } from '../../utils/formato.ts'
+import { nombreTipo } from './vehiculo-formato.ts'
 
 // Pantallas 11 y 12 de la evidencia de sesión 3: los datos del vehículo, cuántos
 // registros tiene, los totales del mes actual, cómo están su SOAT y su tecnomecánica,

@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import { contar, formatearPesos } from '../features/vehiculos/vehiculo-formato.ts'
+import { contar, formatearPesos } from '../utils/formato.ts'
 import { visualmenteOculto } from './visualmente-oculto.ts'
 
 interface ResumenDelMesProps {

@@ -47,6 +47,9 @@ Desktop.ini
 .idea/
 *.sublime-*
 
+# Local agent settings (absolute paths of this machine)
+.claude/settings.local.json
+
 # Test and coverage output
 coverage/
 .nyc_output/

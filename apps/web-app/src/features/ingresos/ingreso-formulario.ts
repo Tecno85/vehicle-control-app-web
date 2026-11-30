@@ -1,5 +1,5 @@
 import type { DatosIngreso, Ingreso, TipoIngreso } from '../../types/vehiculo.ts'
-import { formatearMiles } from '../vehiculos/vehiculo-formato.ts'
+import { formatearMiles } from '../../utils/formato.ts'
 import { ENTERO_MAXIMO, sinSeparadores } from '../vehiculos/vehiculo-formulario.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
 

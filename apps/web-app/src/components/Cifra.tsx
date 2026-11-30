@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box'
-import { formatearPesos } from '../features/vehiculos/vehiculo-formato.ts'
+import { formatearPesos } from '../utils/formato.ts'
 import { visualmenteOculto } from './visualmente-oculto.ts'
 
 // Un valor en pesos: números del mismo ancho, para que los montos queden alineados, y sin

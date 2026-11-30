@@ -2,7 +2,18 @@ import { useEffect, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import { useLocation, useNavigate } from 'react-router'
-import { avisoDe } from './vehiculo-formato.ts'
+
+// Clave del estado de la navegación con el que una página le pasa a la
+// siguiente el aviso de éxito («Vehículo guardado.»).
+export interface EstadoConAviso {
+  aviso: string
+}
+
+function avisoDe(estado: unknown): string | null {
+  if (typeof estado !== 'object' || estado === null) return null
+  const aviso = (estado as Partial<EstadoConAviso>).aviso
+  return typeof aviso === 'string' ? aviso : null
+}
 
 // Aviso de éxito que llega con la navegación, por ejemplo «Vehículo guardado.».
 // Es un aviso dentro de la página y no uno flotante que se esconde solo: así se
