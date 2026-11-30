@@ -1,7 +1,7 @@
 # Contexto del proyecto VehicleControlApp Web
 
 **Estado del contexto:** 29 de noviembre de 2026
-**Actividad actual:** el 29 de noviembre de 2026 cerré, en su versión 1.0, la sesión 16, documentos; con ella la primera versión quedó completa en desarrollo local. El 28 de noviembre de 2026 cerré, en su versión 1.0, la sesión 15, categorías y gastos. El 27 de noviembre de 2026 cerré, en su versión 1.0, la sesión 11, identidad visual y pantalla de ingreso; la sesión 12, registro y consulta de ingresos por vehículo; la sesión 13, ingresos completos, y la sesión 14, el estilo «Bitácora de ruta». Ese día decidí completar la primera versión antes de la semana 8 de la cartilla. Después de ver con Katerin la maqueta del estilo «Bitácora de ruta», lo implementé en la sesión 14; la 15 trae las categorías y los gastos, y la 16, los documentos. La sesión 10, el CRUD de vehículos según la semana 7 de la cartilla, la cerré el 25 de noviembre de 2026 en su versión 1.0. La sesión 9, el ingreso con correo y contraseña según la semana 6, la cerré el 23 de noviembre de 2026 en su versión 1.0. La sesión 8, base visual de la web-app con la identidad de Android, la cerré el 22 de noviembre de 2026 en su versión 1.0. Desde el 17 de noviembre de 2026 el instructor no pide entregas: el avance se revisa en las asesorías de clase, y decidí seguir documentando cada sesión igual.
+**Actividad actual:** desde el 29 de noviembre de 2026 trabajo en la sesión 17, mejoras visuales, todavía abierta: Claude Code me muestra una maqueta antes de cada cambio y yo escojo; entre otras cosas, cambié la letra Barlow por Saira. El 29 de noviembre de 2026 cerré, en su versión 1.0, la sesión 16, documentos; con ella la primera versión quedó completa en desarrollo local. El 28 de noviembre de 2026 cerré, en su versión 1.0, la sesión 15, categorías y gastos. El 27 de noviembre de 2026 cerré, en su versión 1.0, la sesión 11, identidad visual y pantalla de ingreso; la sesión 12, registro y consulta de ingresos por vehículo; la sesión 13, ingresos completos, y la sesión 14, el estilo «Bitácora de ruta». Ese día decidí completar la primera versión antes de la semana 8 de la cartilla. Después de ver con Katerin la maqueta del estilo «Bitácora de ruta», lo implementé en la sesión 14; la 15 trae las categorías y los gastos, y la 16, los documentos. La sesión 10, el CRUD de vehículos según la semana 7 de la cartilla, la cerré el 25 de noviembre de 2026 en su versión 1.0. La sesión 9, el ingreso con correo y contraseña según la semana 6, la cerré el 23 de noviembre de 2026 en su versión 1.0. La sesión 8, base visual de la web-app con la identidad de Android, la cerré el 22 de noviembre de 2026 en su versión 1.0. Desde el 17 de noviembre de 2026 el instructor no pide entregas: el avance se revisa en las asesorías de clase, y decidí seguir documentando cada sesión igual.
 **Modalidad de trabajo:** individual.
 
 ## 1. Ficha del proyecto
@@ -166,6 +166,7 @@ Tras la retroalimentación del 27 de octubre de 2026, HU-04 se implementa primer
 - La [evidencia de sesión 14](evidencia-sesion-14-bitacora-de-ruta.md) documenta el estilo «Bitácora de ruta»: la maqueta y lo que Katerin vio, la paleta con sus contrastes, el ícono B, las comprobaciones en Chrome y el registro de tres prompts. La cerré el 27 de noviembre de 2026, en su versión 1.0.
 - La [evidencia de sesión 15](evidencia-sesion-15-categorias-gastos.md) documenta las categorías y los gastos: su contrato en core-service, los gastos por vehículo, la página de categorías, los totales del mes en el detalle, mi prueba con Neon y Hasura Cloud y el registro de tres prompts. La cerré el 28 de noviembre de 2026, en su versión 1.0.
 - La [evidencia de sesión 16](evidencia-sesion-16-documentos.md) documenta los documentos: su contrato y su estado en core-service, la página de documentos de cada vehículo, la tarjeta del detalle, los próximos vencimientos de la flota, mi prueba con Neon y Hasura Cloud y el registro de tres prompts. La cerré el 29 de noviembre de 2026, en su versión 1.0.
+- La [evidencia de sesión 17](evidencia-sesion-17-mejoras-visuales.md) documenta las mejoras visuales: las maquetas, mis elecciones, la letra Saira y el registro de los prompts. La sesión sigue abierta.
 - Desde el 25 de noviembre de 2026, el README presenta el proyecto, su estado y cómo ejecutarlo. Desde el 30 de noviembre de 2026, el índice de evidencias está en [`docs/evidencias.md`](evidencias.md), enlazado desde el README. Cómo trabajar en el proyecto está en la [guía de desarrollo](guia-desarrollo.md), y las rutas y contratos de core-service, en la [API de core-service](api-core-service.md).
 - Katerin revisó inicialmente el flujo web el 28 de septiembre, pidió adjuntar soportes el 2 de octubre, validó el proceso y el avance Android el 8 de octubre, respondió preguntas breves el 12 de octubre y probó el prototipo web el 20 de octubre; en esa prueba revisó la identidad visual y le pareció adecuada. Estos contactos no se deben combinar.
 
@@ -234,14 +235,14 @@ El 26 de noviembre de 2026, en la sesión 12, agregué el registro y la consulta
 - probé manualmente los casos de ingreso y la persistencia con datos ficticios, en desarrollo local conectado a Neon y Hasura Cloud.
 
 Del 25 al 27 de noviembre de 2026, en la sesión 11, renové la identidad visual:
-- la letra Barlow en todas las páginas y un ícono propio en la pestaña y el encabezado;
+- la letra Barlow en todas las páginas, que la sesión 17 cambió por Saira, y un ícono propio en la pestaña y el encabezado;
 - la página de ingreso con una franja de bienvenida y errores debajo de cada campo;
 - las imágenes del sedán y el taxi, generadas con IA, en el ingreso y en las tarjetas de vehículos;
 - las etiquetas de todos los formularios, fijas encima de su casilla.
 
 **Versiones.** Decidí usar las versiones estables recomendadas: NestJS 12 con Node 24 LTS y, desde el 20 de noviembre de 2026, npm 12.
 
-**Lo pendiente.** La primera versión quedó completa en desarrollo local con la sesión 16. Quedan las listas de ingresos, gastos y documentos de toda la cuenta, adjuntar archivos (fase posterior), la semana 8 de la cartilla y las mejoras visuales que vi al probar el estilo «Bitácora de ruta». La app no está publicada ni probada en producción.
+**Lo pendiente.** La primera versión quedó completa en desarrollo local con la sesión 16. Quedan las listas de ingresos, gastos y documentos de toda la cuenta, adjuntar archivos (fase posterior), la semana 8 de la cartilla y las mejoras visuales que vi al probar el estilo «Bitácora de ruta», que estoy trabajando en la sesión 17. La app no está publicada ni probada en producción.
 
 ## 8. Decisiones abiertas antes de implementar
 

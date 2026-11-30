@@ -2,7 +2,7 @@
 
 | Proyecto | Integrantes y versión |
 |---|---|
-| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.18 del 30 de noviembre de 2026. Fecha de cierre: Por definir. |
+| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.20 del 30 de noviembre de 2026. Fecha de cierre: Por definir. |
 
 **Por qué hago este trabajo.** Al probar el estilo «Bitácora de ruta» de la [sesión 14](evidencia-sesion-14-bitacora-de-ruta.md) vi cosas visuales que mejorar y las dejé para más adelante. El 29 de noviembre de 2026, con la primera versión completa en desarrollo local desde la [sesión 16](evidencia-sesion-16-documentos.md), decidí abrir esta sesión para trabajar la parte visual hasta sentirme a gusto con ella.
 
@@ -34,9 +34,10 @@ Después seguí con la pantalla de ingreso y con la letra. **Mis decisiones del 
 - **El ícono en modo oscuro con un borde fino, también en la pestaña (opciones 2 y 4, 30 de noviembre):** en modo oscuro, el cuadro de tinta del ícono B lleva alrededor un borde fino gris, el mismo de las casillas en ese modo, para que no se pierda en el fondo. El mismo archivo del ícono trae esa versión, así que la pestaña del navegador también la muestra cuando el navegador o el sistema están en oscuro (sección 5). En modo claro no cambia. No quise el cuadro gris de la opción 3.
 - **El ingreso centrado con la firma junto a la tarjeta (opción 2, 30 de noviembre):** en pantallas altas, como mi monitor ultrapanorámico, la firma quedaba sola al fondo y arriba sobraba espacio. Ahora la firma va justo debajo de la tarjeta, y el espacio que sobra se reparte con un poco menos arriba que abajo (40 % y 60 %), para que el conjunto quede un poco por encima del centro (sección 5). En pantallas de 800 px de alto o menos y en el celular no cambia.
 - **El nombre más grande y los espacios de arriba (30 de noviembre):** «Control Vehicular» mide 40 px desde 600 px (antes 30), 28 px en el celular desde 360 px y 24 px en pantallas más angostas, donde más grande lo taparía el botón de modo. Desde 600 px, la distancia de la vía a la tarjeta es la mitad y la otra mitad pasó al espacio entre la tarjeta y la firma; y la frase va 6 px más abajo del nombre, 6 px que se quitaron entre la frase y los carros (sección 5). En el celular, los espacios siguen como antes.
+- **Los arreglos de la revisión de código (opciones A y B, 30 de noviembre):** una casilla con error y con foco lleva por fuera de su borde rojo un contorno de tinta, para que se vea dónde está el foco; y el corazón de la firma, en modo claro, pasa a `#E05000`, que llega a 3,56:1 sobre el papel. En oscuro conserva su naranja (sección 5). Después pedí hacer también lo del botón de modo: lleva un contorno transparente que el alto contraste de Windows pinta cuando quita la sombra.
 
 **Alcance.**
-- **Se hace:** cambios de apariencia y de disposición en la web-app, uno por prompt, a medida que los decida. El primero es «Mis vehículos»; después siguen la pantalla de ingreso (prompt 2), la letra (prompt 3), la vía del modo oscuro con la separación del ingreso (prompt 4), el espacio, el mapa y la firma de la pantalla de bienvenida (prompt 5), el ícono en modo oscuro (prompt 6), el centrado del ingreso (prompt 7), y el nombre y los espacios de arriba (prompt 8).
+- **Se hace:** cambios de apariencia y de disposición en la web-app, uno por prompt, a medida que los decida. El primero es «Mis vehículos»; después siguen la pantalla de ingreso (prompt 2), la letra (prompt 3), la vía del modo oscuro con la separación del ingreso (prompt 4), el espacio, el mapa y la firma de la pantalla de bienvenida (prompt 5), el ícono en modo oscuro (prompt 6), el centrado del ingreso (prompt 7), el nombre y los espacios de arriba (prompt 8), y los arreglos de la revisión de código (prompt 9).
 - **No cambia:**
   - core-service, Neon, la metadata de Hasura Cloud y los `.env`;
   - las reglas, los datos y las respuestas de la API;
@@ -80,6 +81,9 @@ Después seguí con la pantalla de ingreso y con la letra. **Mis decisiones del 
 | 30 nov 2026 | Claude Code aplicó la A del espacio bajo el nombre | Compilación, lint y `npm audit` sin errores; 219 pruebas unitarias y 66 e2e pasan; en Chrome, el ingreso 335 correctas, estilo 1045 de 1045 y los demás recorridos sin fallas (sección 7) | `apps/web-app/` |
 | 30 nov 2026 | Le pedí a Claude Code subir los cambios a GitHub y, después, le pregunté si convenía sacar la tabla «Evidencias» del README, que crecía mucho. Decidí pasarla a `docs/evidencias.md` | Commits `feat` y `docs` subidos; el README enlaza el índice nuevo y AGENTS.md y el contexto lo registran | `README.md`, `docs/evidencias.md`, `AGENTS.md` y `docs/contexto-proyecto.md` |
 | 30 nov 2026 | Le pedí a Claude Code poner en el README una imagen del ingreso. Tomó la pantalla en claro y en oscuro, y me mostró cómo se vería en GitHub con tres tamaños. Escogí la C: el centro de la pantalla, a 440 px | Las imágenes de 880 px de ancho, para que se vean nítidas, de unos 218 KB cada una; GitHub muestra la clara o la oscura según el tema del visitante | `README.md` y `docs/imagenes/` |
+| 30 nov 2026 | Pedí una revisión de código de nivel alto de la sesión. Claude Code encontró un problema importante, el foco de las casillas con error, y tres menores. Pedí la maqueta y escogí la A para el foco y la B para el corazón | La revisión, desde la etiqueta `sesion-16-v1.0`; la maqueta del botón de modo no pudo mostrar el alto contraste de Windows (sección 5) | `Asesor_Técnico/Sesión_17/maqueta-revision/` |
+| 30 nov 2026 | Claude Code aplicó el foco y el corazón, y puso al día AGENTS.md y el contexto con la sesión 17 y la letra Saira | Compilación, lint y `npm audit` sin errores; 219 pruebas unitarias y 66 e2e pasan; en Chrome, la prueba nueva 19 correctas, el ingreso 335, estilo 1045 de 1045 y los demás recorridos sin fallas (sección 7) | `apps/web-app/`, `AGENTS.md` y `docs/contexto-proyecto.md` |
+| 30 nov 2026 | Pedí hacer el pendiente del botón de modo. Claude Code le puso un contorno transparente que el alto contraste de Windows pinta cuando quita la sombra | Chrome sin pantalla calcula sin sombra y con el contorno en negro, aunque la captura no lo muestra; la prueba nueva 22 correctas y los demás recorridos sin fallas (sección 7) | `apps/web-app/` |
 
 ## 2. La maqueta de «Mis vehículos»
 
@@ -149,7 +153,7 @@ Claude Code recomendó la B, porque cambia solo los títulos y conserva Barlow e
 
 ![Cinco pantallas de celular lado a lado, una por opción de letra, con el encabezado, los conteos y los próximos vencimientos](evidencia-sesion-17/capturas/14-maqueta-letras-flota-360.png)
 
-## 5. Las maquetas de la pantalla de bienvenida y del ícono en modo oscuro
+## 5. Las maquetas de la pantalla de bienvenida, del ícono en modo oscuro y de la revisión de código
 
 Le pedí a Claude Code revisar la vía de la pantalla de bienvenida en modo oscuro, porque queda muy oscura, y le propuse darle un color más claro para que haga contraste. Claude Code probó tres tonos del mismo modo que las otras maquetas: cambió el color solo dentro de Chrome sin pantalla, sobre la app real con el Hasura falso, a 1280 y 360 px. Los scripts y las capturas quedan en `Asesor_Técnico/Sesión_17/maqueta-via/`.
 
@@ -335,6 +339,38 @@ En ninguna se movieron la vía, la tarjeta ni la firma, y ninguna desplazó la p
 **Captura 56.** El nombre, la frase y los carros de cerca, con 0, 6, 10 y 14 px más bajo el nombre.
 
 ![Cuatro versiones del encabezado del ingreso, con la frase cada vez un poco más lejos del nombre](evidencia-sesion-17/capturas/56-maqueta-titulo-frase-2560x950-claro.png)
+
+**Los arreglos de la revisión de código (30 de noviembre).** Le pedí a Claude Code una revisión de código de nivel alto de todo lo de la sesión, desde la etiqueta `sesion-16-v1.0`. Encontró un problema importante y tres menores:
+- **Importante:** con el foco del prompt 2, una casilla con error casi no mostraba el foco. El borde de tinta solo aparece sin error, así que una casilla con error conservaba su borde rojo y solo sumaba un anillo gris de 1,3:1. Pasa, por ejemplo, al pulsar «Ingresar» con el correo vacío, cuando la app lleva el foco a esa casilla.
+- **Menor:** el corazón de la firma, `#f75900`, mide 2,97:1 sobre el papel claro; para un dibujo que dice algo, las WCAG piden 3:1.
+- **Menor:** el botón de modo de la pantalla de bienvenida solo se distingue por su sombra, que el modo de alto contraste de Windows quita.
+- **Menor:** AGENTS.md y el contexto todavía decían que la letra era Barlow y que la actividad más reciente era la sesión 16.
+
+Claude Code hizo la maqueta en `Asesor_Técnico/Sesión_17/maqueta-revision/`, con las dos casillas del ingreso vacías: el correo con error y foco, y la contraseña con error sin foco, para comparar.
+
+| Opción para el foco con error | Cómo se ve |
+|---|---|
+| Hoy | Borde rojo y un anillo gris tenue |
+| A | Borde rojo y un contorno de tinta por fuera, como el foco de antes del prompt 2 |
+| B | Borde rojo y un contorno rojo por fuera |
+| C | Mientras tiene el foco, el borde pasa de rojo a tinta |
+
+| Opción para el corazón en claro | Color | Contraste sobre el papel |
+|---|---|---|
+| Hoy | `#f75900` | 2,97:1 |
+| A | `#E85400` | 3,32:1 |
+| B | `#E05000` | 3,56:1 |
+| C | `#D94E00` | 3,76:1 |
+
+Claude Code recomendó la A en los dos casos. La maqueta del botón de modo no sirvió: Chrome sin pantalla no aplica los colores forzados del alto contraste y las dos capturas salían iguales, así que Claude Code la descartó. Para el foco escogí la **A**, y para el corazón, la **B**. En modo oscuro el corazón conserva su naranja, que mide 5,75:1. Después pedí hacer también lo del botón de modo, sin maqueta.
+
+**Captura 60.** El foco con error: hoy y las opciones A, B y C, en claro y oscuro, a 1280 px.
+
+![Ocho versiones de la tarjeta de ingreso con las dos casillas en error; en cada una, el foco del correo se marca de una forma distinta](evidencia-sesion-17/capturas/60-maqueta-foco-error-1280.png)
+
+**Captura 61.** El corazón de cerca: hoy, las opciones A, B y C en claro, y el modo oscuro.
+
+![Cinco versiones ampliadas del corazón naranja de la firma, cada una un poco más oscura, y la del modo oscuro](evidencia-sesion-17/capturas/61-maqueta-corazon.png)
 
 ## 6. Pruebas previstas
 
@@ -1320,6 +1356,97 @@ Apliquemos la A y si algo te aviso. Gracias
 
 ![La parte de arriba del ingreso en un celular angosto, con el nombre separado del botón de modo](evidencia-sesion-17/capturas/59-titulo-ingreso-320-claro-arriba.png)
 
+### Prompt 9 · web-app y documentación: los arreglos de la revisión de código (30 de noviembre de 2026)
+
+**Cómo se envió:** sin borrador, como el prompt 8. Pedí la revisión de código, después la maqueta, y escogí. Estos son mis mensajes, en orden; el segundo se envió cortado y lo repetí en el tercero. El quinto pide el pendiente que quedó, el botón de modo.
+
+Texto exacto enviado:
+
+```text
+Me gustó mucho como quedó. Ahora quiero que hagamos un code-review high. Debo pasarte el comando o tu la haces solo con pedirtelo de esta forma. Gracias
+```
+
+```text
+Si, haz la maqueta y despu
+```
+
+```text
+Perdon, haz la maqueta. Gracias.
+```
+
+```text
+Para el foco, la opción A y para el naranja del corazón la opción B. Gracias
+```
+
+```text
+Hagamos el pendiente que quedó. Graicas
+```
+
+**Los siete elementos, según mis mensajes y el trabajo que ya veníamos haciendo:**
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code, como en los prompts anteriores: desarrollador frontend con React, TypeScript, Material UI y accesibilidad; para la revisión, revisor de código |
+| Objetivo | Revisar el código de la sesión 17 y corregir lo que encontró: el foco de las casillas con error, el contraste del corazón, el botón de modo en el alto contraste de Windows y la documentación desactualizada |
+| Contexto | Los cambios de la sesión 17 desde la etiqueta `sesion-16-v1.0`, la regla de AGENTS.md sobre el foco visible y el contraste, y la maqueta de la sección 5 |
+| Datos o archivos | `theme.ts`, `FirmaAlPie.tsx`, `ColorModeToggle.tsx`, AGENTS.md, el contexto del proyecto y los scripts de Chrome de `Asesor_Técnico/Sesión_17/` |
+| Restricciones | Las de los prompts anteriores: sin cambiar core-service, Neon, Hasura Cloud ni los `.env`, sin dependencias nuevas, sin commits; no cambiar el código antes de que escoja en la maqueta |
+| Formato de salida | Los hallazgos con su gravedad, la maqueta para escoger y, después, el cambio aplicado con sus comprobaciones |
+| Criterios de aceptación | Una casilla con error y con foco muestra el foco con al menos 3:1; el corazón llega a 3:1 en modo claro; con el alto contraste, el botón de modo conserva su forma sin perder el anillo del teclado; AGENTS.md y el contexto reflejan la letra Saira y la sesión 17; los recorridos de siempre siguen pasando |
+
+**Archivos creados o cambiados**
+
+| Archivo | Qué cambió |
+|---|---|
+| `apps/web-app/src/theme/theme.ts` | Una casilla con error y con foco pone en color de tinta el contorno de 2 px que antes era transparente. El borde sigue rojo. Vale para todos los formularios |
+| `apps/web-app/src/components/layout/FirmaAlPie.tsx` | El corazón toma su color del modo: `#E05000` en claro y `#f75900` en oscuro |
+| `apps/web-app/src/components/layout/ColorModeToggle.tsx` | En la pantalla de bienvenida, el botón de modo lleva un contorno transparente de 1 px. No se ve en el modo normal; el alto contraste de Windows quita la sombra y pinta el contorno. Con el foco del teclado, el anillo de 2 px sigue mandando |
+| `AGENTS.md` | La sesión 17 en curso como actividad más reciente, su evidencia en las fuentes y la letra Saira en lugar de Barlow |
+| `docs/contexto-proyecto.md` | La sesión 17 en la actividad actual, su evidencia en la lista y la letra Saira |
+
+**Comandos ejecutados**, desde la raíz, con Node 24.22.2 y npm 12.2.3: `npm run build`, `npm test`, `npm run test:e2e`, `npm run lint` y `npm audit`. En Chrome, desde `Asesor_Técnico/Sesión_17/scripts-prueba-visual/navegador/`: `node prueba-revision.mjs` (nuevo), los demás recorridos y `DATOS=sesion10 node recorrido-vehiculos.mjs`.
+
+**Guías de Modern Web Guidance:** no consulté guías nuevas; los dos arreglos siguen la regla de AGENTS.md sobre foco visible y contraste, y los mínimos de las WCAG.
+
+**Comprobaciones en el repositorio:**
+
+| Comprobación | Comando | Resultado real |
+|---|---|---|
+| Compilación | `npm run build` | Código de salida 0. El paquete principal mide 613,10 kB, y 613,14 kB con el botón de modo; Vite repite el aviso conocido de los 500 kB |
+| Pruebas unitarias | `npm test` | 219 pruebas, sin errores |
+| Pruebas e2e | `npm run test:e2e` | 66 pruebas, sin errores |
+| Lint | `npm run lint` | Código de salida 0 en core-service y en la web-app |
+| Dependencias | `npm audit` | «found 0 vulnerabilities». No hay dependencias nuevas |
+
+**Comprobación en Chrome.** Mismo Hasura falso, sin Neon ni los `.env`. `prueba-revision.mjs` es nueva: en el ingreso, a 1280 y 360 px y en claro y oscuro, pulsa «Ingresar» con las casillas vacías y revisa que el correo, con error y foco, tenga el contorno de tinta de 2 px; que la contraseña, con error sin foco, no lo tenga; que una casilla sin error conserve su borde de tinta sin contorno, y el color y el contraste del corazón. También revisa el foco con error en el formulario de vehículo nuevo. Con el botón de modo sumó tres comprobaciones: en el modo normal, la sombra y el contorno transparente; con el foco del teclado, el anillo de tinta de 2 px, y con los colores forzados emulados antes de cargar la página, sin sombra y con el contorno pintado. Todos los recorridos se repitieron después de ese cambio, con los mismos resultados.
+
+| Prueba | Resultado real |
+|---|---|
+| Arreglos de la revisión (`prueba-revision.mjs`, nueva) | «19 correctas, 0 fallas» con el foco y el corazón; «22 correctas, 0 fallas» con el botón de modo, después de corregir el error de la prueba que explico abajo. El contorno mide 17,5:1 sobre la tarjeta en claro y 14,46:1 en oscuro; el corazón, 3,56:1 en claro y 5,75:1 en oscuro |
+| Ingreso a la cuenta (`prueba-ingreso.mjs`) | 335 comprobaciones correctas, sin fallas |
+| El ícono (`prueba-icono.mjs`) | «20 de 20 correctas» |
+| La flota (`prueba-flota.mjs`) | «284 de 284 correctas» |
+| Vencimientos (`prueba-vencimientos.mjs`) | «61 de 61 correctas» |
+| Documentos (`prueba-documentos.mjs`) | «73 de 73 correctas» |
+| Gastos (`prueba-gastos.mjs`) | «88 de 88 correctas» |
+| Categorías (`prueba-categorias.mjs`) | «108 de 108 correctas» |
+| Ingresos (`prueba-ingresos.mjs`) | «65 de 65 correctas» |
+| Avisos y casillas (`prueba-avisos-casillas.mjs`) | «69 de 69 correctas» |
+| Guía visual (`guia-prompt4.mjs`) | Las 5 comprobaciones correctas, con la consola sin errores |
+| Estilo «Bitácora de ruta» (`estilo.mjs`) | «1045 de 1045 correctas» |
+| Vehículos de la sesión 10 (`recorrido-vehiculos.mjs`) | «Todas las comprobaciones salieron bien.» (21 correctas) |
+
+**Decisiones y problemas durante el prompt.**
+- **El botón de modo en el alto contraste de Windows:** la maqueta no pudo mostrarlo, porque los colores forzados se activaron con la página ya cargada. Al pedir el pendiente, Claude Code los activó antes de cargarla: Chrome sin pantalla sí calcula los estilos del alto contraste (sin sombra y con el contorno en negro), pero la captura no los pinta, así que se comprobó con esos estilos y no con una imagen. Falta verlo en un Windows real.
+- **Un error en la prueba nueva:** para reconocer un color transparente, `prueba-revision.mjs` miraba si terminaba en «, 0)», y eso también acepta el negro `rgb(0, 0, 0)`. Lo detectó la comprobación del contorno negro, que fallaba sin motivo. Claude Code la corrigió para que solo cuente como transparente un color con alfa 0.
+- **El recorrido de vehículos falló la primera vez** porque Claude Code lo corrió sin `DATOS=sesion10`, que es como se corre desde la sesión 15. Repetido así, pasó completo.
+
+**Capturas.** Datos ficticios, con el Hasura falso; los anchos son emulación del navegador. La original queda en `Asesor_Técnico/Sesión_17/maqueta-revision/capturas/`.
+
+**Captura 62.** La tarjeta de ingreso después de pulsar «Ingresar» con las casillas vacías, en claro y oscuro: el correo, con el foco, lleva el contorno de tinta; la contraseña, no.
+
+![La tarjeta de ingreso en claro y oscuro, con las dos casillas en rojo y la del correo con un contorno de tinta por fuera](evidencia-sesion-17/capturas/62-foco-error-ingreso-1280.png)
+
 ## 8. Pendientes y próximo paso
 
 | Pendiente | Responsable | Fecha |
@@ -1331,12 +1458,14 @@ Apliquemos la A y si algo te aviso. Gracias
 | Revisar y enviar el prompt 4, la vía del modo oscuro y la separación del ingreso | Ivan | Hecho el 29 de noviembre de 2026 |
 | Revisar y enviar el prompt 5, el espacio, el mapa, su animación y la firma | Ivan | Hecho el 30 de noviembre de 2026 |
 | Repetir las pruebas de avisos y casillas, vehículos y la guía visual del prompt 5 | Claude Code | Hecho el 30 de noviembre de 2026 |
-| Actualizar las menciones de Barlow en AGENTS.md, el README y el contexto al cerrar la sesión | Claude Code, con Ivan | Por definir |
+| Actualizar las menciones de Barlow en AGENTS.md, el README y el contexto al cerrar la sesión | Claude Code, con Ivan | Hecho el 30 de noviembre de 2026, adelantado por la revisión de código (prompt 9) |
 | Revisar y enviar el prompt 6, el ícono en modo oscuro | Ivan | Hecho el 30 de noviembre de 2026 |
 | Ver en mi navegador la pestaña con el ícono en modo oscuro | Ivan | Por definir |
 | Revisar y enviar el prompt 7, el centrado del ingreso | Ivan | Hecho el 30 de noviembre de 2026 |
 | Revisar el ícono en Safari, donde el borde podría seguir el tema del sistema y no el botón de la app | Ivan, con Claude Code | Por definir |
 | Decidir las siguientes mejoras visuales (el ícono B en modo oscuro se decidió el 30 de noviembre de 2026) | Ivan, con Claude Code | Por definir |
+| Decidir si el botón de modo de la pantalla de bienvenida lleva un contorno para el alto contraste de Windows | Ivan | Hecho el 30 de noviembre de 2026 (prompt 9) |
+| Ver el botón de modo con el alto contraste en un Windows real | Ivan | Por definir |
 | Que Katerin vea la app con el estilo nuevo | Ivan | Por definir |
 | Cerrar la sesión cuando me sienta a gusto con la parte visual | Ivan, con Claude Code | Por definir |
 
@@ -1369,3 +1498,5 @@ Apliquemos la A y si algo te aviso. Gracias
 | 0.16 | 30 de noviembre de 2026 | Prompt 8, sin borrador: el nombre más grande, los espacios de arriba y el arreglo a 320 px; las maquetas, mis elecciones, las comprobaciones y cinco capturas. |
 | 0.17 | 30 de noviembre de 2026 | El índice de evidencias pasa del README a `docs/evidencias.md`. |
 | 0.18 | 30 de noviembre de 2026 | La imagen del ingreso en el README, en claro y en oscuro. |
+| 0.19 | 30 de noviembre de 2026 | Prompt 9, sin borrador: la revisión de código, su maqueta, el foco de las casillas con error, el corazón en modo claro, AGENTS.md y el contexto al día, las comprobaciones y tres capturas. |
+| 0.20 | 30 de noviembre de 2026 | El pendiente del prompt 9: el botón de modo en el alto contraste de Windows, sus comprobaciones y el arreglo de la prueba nueva. |
