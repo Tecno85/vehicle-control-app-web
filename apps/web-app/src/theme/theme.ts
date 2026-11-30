@@ -53,10 +53,11 @@ function paletteFrom(colors: ColorSet): ColorSystemOptions['palette'] {
   }
 }
 
-// Letra Barlow, elegida en la sesión 11, con la escala de la maqueta «Bitácora de ruta».
+// Letra Saira, elegida por Ivan el 29/11/2026 (sesión 17) en lugar de Barlow, con la escala de
+// la maqueta «Bitácora de ruta».
 // h3 es el título de sección (22/28) y overline, el rótulo en mayúscula (11/16).
 const typography = {
-  fontFamily: '"Barlow", system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
+  fontFamily: '"Saira", system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
   h1: {
     fontSize: '1.875rem',
     lineHeight: '2.25rem',
@@ -102,8 +103,8 @@ export const theme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         body: {
-          // Ajusta la letra de respaldo a la altura de Barlow, para que el texto no cambie de
-          // tamaño si Barlow tarda en cargar. Donde el navegador no lo soporta, no cambia nada.
+          // Ajusta la letra de respaldo a la altura de Saira, para que el texto no cambie de
+          // tamaño si Saira tarda en cargar. Donde el navegador no lo soporta, no cambia nada.
           fontSizeAdjust: 'from-font',
           // Todos los números con el mismo ancho, para que los valores en pesos queden alineados.
           fontVariantNumeric: 'tabular-nums lining-nums',
@@ -229,16 +230,18 @@ export const theme = createTheme({
       // Sin el hueco en el borde que dejaba espacio a la etiqueta flotante.
       defaultProps: { notched: false },
       styleOverrides: {
-        // Con foco, el campo conserva su borde y suma un contorno de tinta, como los botones.
+        // Con foco, el borde pasa a tinta de 2 px y suma un anillo suave (sesión 17). El contorno
+        // transparente solo aparece en el modo de alto contraste de Windows, que quita las sombras.
         root: ({ theme }) => ({
-          borderRadius: 8,
+          borderRadius: 12,
           '&.Mui-focused': {
-            outline: `2px solid ${(theme.vars || theme).palette.text.primary}`,
+            outline: '2px solid transparent',
             outlineOffset: 2,
+            boxShadow: `0 0 0 4px ${theme.alpha((theme.vars || theme).palette.text.primary, 0.14)}`,
           },
           '&.Mui-focused:not(.Mui-error) .MuiOutlinedInput-notchedOutline': {
-            borderWidth: 1,
-            borderColor: (theme.vars || theme).palette.inputBorder,
+            borderWidth: 2,
+            borderColor: (theme.vars || theme).palette.text.primary,
           },
           '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderWidth: 2 },
         }),

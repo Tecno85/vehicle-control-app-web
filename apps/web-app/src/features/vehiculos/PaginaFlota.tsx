@@ -67,23 +67,37 @@ function ContenidoFlota({ flota }: { flota: Flota }) {
 
   return (
     <Stack spacing={3}>
-      <div>
-        {/* La franja de conteos: una sola tarjeta, con una línea entre cada conteo. */}
-        <Card component="dl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', m: 0 }}>
-          <Conteo etiqueta={conteos.vehiculos === 1 ? 'Vehículo' : 'Vehículos'} valor={conteos.vehiculos} />
+      {/* Desde 900 px, los conteos van en una columna al lado de los vencimientos, y las dos
+          tarjetas miden lo mismo (decisión de Ivan del 29/11/2026, sesión 17). Por debajo, la
+          franja de conteos va arriba y los vencimientos debajo. El orden del código es el de
+          lectura y del tabulador en los dos casos. */}
+      <Box
+        sx={{
+          display: 'grid',
+          gap: { xs: 3, md: 2 },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '260px minmax(0, 1fr)' },
+        }}
+      >
+        {/* «Activos»: los conteos no cuentan los vehículos desactivados. */}
+        <Card
+          component="dl"
+          sx={{
+            m: 0,
+            display: 'grid',
+            gridTemplateColumns: { xs: 'repeat(3, minmax(0, 1fr))', md: 'minmax(0, 1fr)' },
+            // En la columna, las tres filas se reparten el alto de la tarjeta.
+            gridAutoRows: { md: '1fr' },
+          }}
+        >
+          <Conteo etiqueta={conteos.vehiculos === 1 ? 'Vehículo activo' : 'Vehículos activos'} valor={conteos.vehiculos} />
           <Conteo etiqueta={conteos.taxis === 1 ? 'Taxi' : 'Taxis'} valor={conteos.taxis} />
           <Conteo etiqueta={conteos.particulares === 1 ? 'Particular' : 'Particulares'} valor={conteos.particulares} />
         </Card>
-        {vehiculos.some((vehiculo) => !vehiculo.activo) && (
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            Los conteos no incluyen los vehículos desactivados.
-          </Typography>
-        )}
-      </div>
-      <ProximosVencimientos
-        vencimientos={vencimientos}
-        tipos={Object.fromEntries(vehiculos.map((vehiculo) => [vehiculo.id, vehiculo.tipo]))}
-      />
+        <ProximosVencimientos
+          vencimientos={vencimientos}
+          tipos={Object.fromEntries(vehiculos.map((vehiculo) => [vehiculo.id, vehiculo.tipo]))}
+        />
+      </Box>
       <Box
         component="ul"
         sx={{
@@ -116,11 +130,22 @@ function Conteo({ etiqueta, valor }: { etiqueta: string; valor: number }) {
     <Box
       sx={{
         minWidth: 0,
-        py: { xs: 1.5, sm: 1.75 },
+        display: 'flex',
+        // En la franja, el número va abajo: si una etiqueta baja a dos líneas («Vehículos activos»
+        // a 360 px), los tres números siguen a la misma altura. En la columna, el número va a la derecha.
+        flexDirection: { xs: 'column', md: 'row' },
+        justifyContent: 'space-between',
+        alignItems: { md: 'center' },
+        columnGap: 1.5,
+        py: { xs: 1.5, sm: 1.75, md: 1.25 },
         px: { xs: 1.75, sm: 2.5 },
-        borderLeft: 1,
+        // Una línea entre cada conteo: a la izquierda en la franja y arriba en la columna.
+        borderStyle: 'solid',
         borderColor: 'divider',
-        '&:first-of-type': { borderLeft: 0 },
+        borderWidth: 0,
+        borderLeftWidth: { xs: 1, md: 0 },
+        borderTopWidth: { xs: 0, md: 1 },
+        '&:first-of-type': { borderLeftWidth: 0, borderTopWidth: 0 },
       }}
     >
       {/* En el celular, la etiqueta va en letra normal: en mayúscula, «PARTICULARES» no cabe a 360 px

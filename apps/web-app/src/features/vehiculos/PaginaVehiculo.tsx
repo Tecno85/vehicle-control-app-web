@@ -227,7 +227,20 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
 function Registro({ nombre, cantidad }: { nombre: string; cantidad: number }) {
   return (
     <Box sx={{ minWidth: 0, pl: 2, borderLeft: 1, borderColor: 'divider', '&:first-of-type': { pl: 0, borderLeft: 0 } }}>
-      <Typography component="dt" variant="overline" sx={{ display: 'block', color: 'text.secondary', overflowWrap: 'anywhere' }}>
+      {/* Por debajo de 900 px, la etiqueta va en letra normal: con Saira, «DOCUMENTOS» en mayúscula
+          no cabía y se partía a mitad de palabra (decisión de Ivan del 29/11/2026). */}
+      <Typography
+        component="dt"
+        variant="overline"
+        sx={{
+          display: 'block',
+          color: 'text.secondary',
+          overflowWrap: 'anywhere',
+          textTransform: { xs: 'none', md: 'uppercase' },
+          letterSpacing: { xs: 0, md: '0.12em' },
+          fontSize: { xs: '0.75rem', md: '0.6875rem' },
+        }}
+      >
         {nombre}
       </Typography>
       <Typography component="dd" sx={{ m: 0, fontWeight: 700, fontSize: '1.875rem', lineHeight: '2.25rem' }}>

@@ -18,7 +18,8 @@ export interface ColorSet {
   error: string
   info: string
   warning: string
-  // Fondos suaves de los avisos. Cada color de aviso llega a 4,5:1 sobre el suyo.
+  // Fondos suaves de los avisos. Cada color de aviso llega a 4,5:1 sobre el suyo. El informativo
+  // es gris azulado desde la sesión 17, para que el aviso no compita con el contenido.
   successSoft: string
   errorSoft: string
   infoSoft: string
@@ -45,7 +46,7 @@ export const lightColors: ColorSet = {
   warning: '#B54708',
   successSoft: '#E3F1E8',
   errorSoft: '#FBE9E6',
-  infoSoft: '#E8EDFB',
+  infoSoft: '#E4E8EE',
   warningSoft: '#FCEFDF',
   bay: '#EEE9DE',
   chip: '#EFEADF',
@@ -67,9 +68,10 @@ export const darkColors: ColorSet = {
   warning: '#FFB547',
   successSoft: '#132A21',
   errorSoft: '#2E1A1A',
-  infoSoft: '#1A2133',
+  infoSoft: '#222936',
   warningSoft: '#2B2113',
   bay: '#12161C',
   chip: '#222731',
-  road: '#262B34',
+  // Más clara que el fondo para que se distinga; con más luz, la línea amarilla perdería fuerza.
+  road: '#636B78',
 }

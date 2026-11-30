@@ -13,7 +13,6 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 import { MemoryRouter } from 'react-router'
-import { imagenBienvenida } from '../assets/marca/imagenes.ts'
 import icono from '../assets/marca/icono.svg'
 import { BackButton } from '../components/BackButton.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
@@ -24,6 +23,7 @@ import { Cifra } from '../components/Cifra.tsx'
 import { Placa } from '../components/Placa.tsx'
 import { StatusChip } from '../components/StatusChip.tsx'
 import { AppShell } from '../components/layout/AppShell.tsx'
+import { CarrosDeBienvenida } from '../components/layout/PantallaBienvenida.tsx'
 import { darkColors, lightColors, type ColorSet } from '../theme/colors.ts'
 import type { Documento, Vencimiento } from '../types/documento.ts'
 import type { Gasto } from '../types/gasto.ts'
@@ -157,7 +157,7 @@ function GuideSection({ title, children }: { title: string; children: ReactNode 
 }
 
 // El ícono se ve sobre el papel de los dos modos, sin importar el modo elegido, para comparar
-// cómo se lee en la pestaña clara y en la oscura. La pareja de carros va sobre la vía del ingreso.
+// cómo se lee en la pestaña clara y en la oscura. Los dos carros van sobre la vía del ingreso.
 function BrandSection() {
   return (
     <GuideSection title="Marca">
@@ -167,13 +167,8 @@ function BrandSection() {
         pequeños; es también el de la pestaña.
       </Typography>
       <Stack spacing={3}>
-        <Box sx={{ maxWidth: 420 }}>
-          <Box
-            component="img"
-            {...imagenBienvenida}
-            alt=""
-            sx={{ position: 'relative', zIndex: 1, display: 'block', width: 260, maxWidth: '100%', height: 'auto', mx: 'auto', mb: '-26px' }}
-          />
+        <Box sx={{ maxWidth: 480 }}>
+          <CarrosDeBienvenida />
           <Box
             sx={(theme) => ({
               position: 'relative',
@@ -198,10 +193,20 @@ function BrandSection() {
             ['Papel oscuro', darkColors],
           ].map(([nombre, colors]) => (
             <Box key={nombre as string}>
+              {/* Cada muestra tiene el modo de su papel, para que el ícono se vea como en ese modo
+                  (con su borde en el oscuro), esté la guía en claro o en oscuro. */}
               <Stack
                 direction="row"
                 spacing={3}
-                sx={{ alignItems: 'flex-end', p: 2, borderRadius: 1, border: 1, borderColor: 'divider', bgcolor: (colors as ColorSet).paper }}
+                sx={{
+                  alignItems: 'flex-end',
+                  p: 2,
+                  borderRadius: 1,
+                  border: 1,
+                  borderColor: 'divider',
+                  bgcolor: (colors as ColorSet).paper,
+                  colorScheme: colors === darkColors ? 'dark' : 'light',
+                }}
               >
                 {[16, 32, 48].map((size) => (
                   <Box key={size} sx={{ textAlign: 'center' }}>

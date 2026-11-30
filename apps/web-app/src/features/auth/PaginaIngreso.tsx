@@ -10,7 +10,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { Navigate } from 'react-router'
 import { ApiError } from '../../api/api-client.ts'
-import { CorteTiquete, PantallaBienvenida } from '../../components/layout/PantallaBienvenida.tsx'
+import { PantallaBienvenida } from '../../components/layout/PantallaBienvenida.tsx'
 import { useAcceso } from './acceso-context.ts'
 import { CargandoSesion } from './CargandoSesion.tsx'
 
@@ -76,10 +76,12 @@ export function PaginaIngreso() {
   return (
     <PantallaBienvenida>
       <title>Ingresar · Control Vehicular</title>
-      <Typography variant="h2" component="h1" sx={{ textWrap: 'balance' }}>
+      <Typography variant="h2" component="h1" sx={{ textWrap: 'balance', mb: 2.5 }}>
         Ingresa a tu cuenta
       </Typography>
-      <CorteTiquete />
+      {/* Los dos campos son obligatorios, así que sus etiquetas no llevan asterisco (decisión de
+          Ivan del 29/11/2026). Siguen marcados como obligatorios para el lector de pantalla, y si
+          uno queda vacío, el mensaje lo dice debajo. */}
       <Stack component="form" spacing={2.5} onSubmit={enviar} noValidate>
         {error && <Alert severity="error">{error}</Alert>}
         {aviso && !intentoIngresar && <Alert severity="info">{aviso}</Alert>}
@@ -99,7 +101,10 @@ export function PaginaIngreso() {
           helperText={vacios.correo ? 'Escribe tu correo.' : undefined}
           required
           fullWidth
-          slotProps={{ htmlInput: { spellCheck: false, autoCapitalize: 'none', enterKeyHint: 'next' } }}
+          slotProps={{
+            inputLabel: { required: false },
+            htmlInput: { spellCheck: false, autoCapitalize: 'none', enterKeyHint: 'next' },
+          }}
         />
         <TextField
           label="Contraseña"
@@ -117,6 +122,7 @@ export function PaginaIngreso() {
           required
           fullWidth
           slotProps={{
+            inputLabel: { required: false },
             htmlInput: { enterKeyHint: 'go' },
             input: {
               endAdornment: (
