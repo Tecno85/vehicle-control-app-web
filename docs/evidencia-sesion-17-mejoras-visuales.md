@@ -2,7 +2,7 @@
 
 | Proyecto | Integrantes y versión |
 |---|---|
-| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.24 del 30 de noviembre de 2026. Fecha de cierre: Por definir. |
+| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 1.0 del 30 de noviembre de 2026. Cerrada el 30 de noviembre de 2026. |
 
 **Por qué hago este trabajo.** Al probar el estilo «Bitácora de ruta» de la [sesión 14](evidencia-sesion-14-bitacora-de-ruta.md) vi cosas visuales que mejorar y las dejé para más adelante. El 29 de noviembre de 2026, con la primera versión completa en desarrollo local desde la [sesión 16](evidencia-sesion-16-documentos.md), decidí abrir esta sesión para trabajar la parte visual hasta sentirme a gusto con ella.
 
@@ -36,9 +36,13 @@ Después seguí con la pantalla de ingreso y con la letra. **Mis decisiones del 
 - **El nombre más grande y los espacios de arriba (30 de noviembre):** «Control Vehicular» mide 40 px desde 600 px (antes 30), 28 px en el celular desde 360 px y 24 px en pantallas más angostas, donde más grande lo taparía el botón de modo. Desde 600 px, la distancia de la vía a la tarjeta es la mitad y la otra mitad pasó al espacio entre la tarjeta y la firma; y la frase va 6 px más abajo del nombre, 6 px que se quitaron entre la frase y los carros (sección 5). En el celular, los espacios siguen como antes.
 - **Los arreglos de la revisión de código (opciones A y B, 30 de noviembre):** una casilla con error y con foco lleva por fuera de su borde rojo un contorno de tinta, para que se vea dónde está el foco; y el corazón de la firma, en modo claro, pasa a `#E05000`, que llega a 3,56:1 sobre el papel. En oscuro conserva su naranja (sección 5). Después pedí hacer también lo del botón de modo: lleva un contorno transparente que el alto contraste de Windows pinta cuando quita la sombra.
 - **El orden del repositorio (30 de noviembre):** reglas nuevas en AGENTS.md para mantener el repositorio ligero y ordenado, y comandos para revisarlo en la guía de desarrollo. Las capturas pasan a WebP a 2× solo desde la próxima; las que ya existen no se convierten. Los formatos de pesos y conteos salen de la carpeta de vehículos a `utils/`. `graphql/` y `app/routes/` se quedan, porque vienen de la cartilla (prompt 10).
+- **Trabajar más rápido con Claude Code (30 de noviembre):** apliqué todo lo que Claude Code recomendó de un encargo para bajar el tiempo de las sesiones: `npm run check`, los permisos de lectura y comprobación en `.claude/settings.json`, la evidencia en notas durante la sesión y redactada al cierre, dos capturas por cambio y un script que corre todos los recorridos de Chrome (prompt 11).
+- **Sin respuesta del servidor, al ingreso (opción B, 30 de noviembre):** por una indicación del instructor, al abrir, recargar o cargar una página sin respuesta del servidor, la app pasa a la página de ingreso con un aviso y «Reintentar»; al guardar un formulario, se queda en él con lo escrito (prompt 12).
+- **Los detalles de la segunda revisión de código (30 de noviembre):** los comandos de limpieza de la guía y el aviso de éxito y los ayudantes de cifras fuera de la carpeta de vehículos (prompt 13).
+- **El cierre (30 de noviembre):** mis comprobaciones me dieron bien, Katerin vio y aprobó los cambios, y cerré la sesión. Safari y lo que falta de la carpeta de vehículos quedan para después de entregar el proyecto en el SENA.
 
 **Alcance.**
-- **Se hace:** cambios de apariencia y de disposición en la web-app, uno por prompt, a medida que los decida. El primero es «Mis vehículos»; después siguen la pantalla de ingreso (prompt 2), la letra (prompt 3), la vía del modo oscuro con la separación del ingreso (prompt 4), el espacio, el mapa y la firma de la pantalla de bienvenida (prompt 5), el ícono en modo oscuro (prompt 6), el centrado del ingreso (prompt 7), el nombre y los espacios de arriba (prompt 8), y los arreglos de la revisión de código (prompt 9). Fuera de la parte visual, el orden del repositorio (prompt 10).
+- **Se hace:** cambios de apariencia y de disposición en la web-app, uno por prompt, a medida que los decida. El primero es «Mis vehículos»; después siguen la pantalla de ingreso (prompt 2), la letra (prompt 3), la vía del modo oscuro con la separación del ingreso (prompt 4), el espacio, el mapa y la firma de la pantalla de bienvenida (prompt 5), el ícono en modo oscuro (prompt 6), el centrado del ingreso (prompt 7), el nombre y los espacios de arriba (prompt 8), y los arreglos de la revisión de código (prompt 9). Fuera de la parte visual, el orden del repositorio (prompt 10), el tiempo de trabajo con Claude Code (prompt 11), la app sin respuesta del servidor (prompt 12) y los detalles de la segunda revisión de código (prompt 13).
 - **No cambia:**
   - core-service, Neon, la metadata de Hasura Cloud y los `.env`; de core-service solo se movió su `.gitattributes` a la raíz (prompt 10);
   - las reglas, los datos y las respuestas de la API;
@@ -48,7 +52,7 @@ Después seguí con la pantalla de ingreso y con la letra. **Mis decisiones del 
   - las demás mejoras visuales que vi al probar la sesión 14.
 - **No se hace en esta sesión:** las listas de toda la cuenta (pantallas 33 a 35), los archivos (fase posterior) y la semana 8 de la cartilla.
 
-**Autoría.** Escribo en primera persona lo que decidí, aprobé o pedí hacer. Claude Code hizo la maqueta y redactó los prompts y esta evidencia, y ejecuta los prompts y las comprobaciones a medida que se los envío. Desde el prompt 8 (30 de noviembre) no reviso un borrador: para trabajar más rápido, Claude Code hace la maqueta, yo escojo o pido ajustes y Claude Code aplica el cambio. Mis mensajes son el texto del prompt. Katerin no ha visto estos cambios.
+**Autoría.** Escribo en primera persona lo que decidí, aprobé o pedí hacer. Claude Code hizo la maqueta y redactó los prompts y esta evidencia, y ejecuta los prompts y las comprobaciones a medida que se los envío. Desde el prompt 8 (30 de noviembre) no reviso un borrador: para trabajar más rápido, Claude Code hace la maqueta, yo escojo o pido ajustes y Claude Code aplica el cambio. Mis mensajes son el texto del prompt. El 30 de noviembre trabajaron a la vez dos conversaciones de Claude Code en el mismo repositorio; el prompt 12 lo hizo una y el 13, la otra. Katerin vio la app con estos cambios el 30 de noviembre de 2026 y los aprobó.
 
 ## 1. Registro de trabajo real
 
@@ -94,6 +98,8 @@ Después seguí con la pantalla de ingreso y con la letra. **Mis decisiones del 
 | 30 nov 2026 | Le conté lo que me dijo el instructor: sin respuesta del servidor, la app debe dejarme en el ingreso y no en /vehiculos. Pedí la maqueta: tres casos reales de hoy y la propuesta. Escogí la opción B | Maqueta con core-service apagado de verdad a mitad del uso; al volver el servidor, la sesión seguía vigente | `Asesor_Técnico/Sesión_17/maqueta-sin-servidor/` |
 | 30 nov 2026 | Claude Code aplicó la opción B (prompt 12) | `npm run check` y compilación sin errores (613,57 kB); 219 pruebas unitarias y 66 e2e pasan; en Chrome, la prueba nueva 13 correctas, ingreso 335 y vehículos sin fallas después de ponerlos al día; los demás recorridos, sin fallas antes de ese ajuste | `apps/web-app/`, `docs/guia-desarrollo.md` y `docs/api-core-service.md` |
 | 30 nov 2026 | Le pedí a Claude Code que me recordara los siete detalles de la segunda revisión y aplicar lo que recomendó (prompt 13): los comandos de limpieza de la guía y sacar de `features/vehiculos/` el aviso de éxito y los ayudantes de cifras | El bloque de la guía, copiado del archivo, da lo mismo en zsh y en bash (31 capturas sin citar, las 2 entradas de la app); `npm run check` y compilación sin errores; 219 pruebas unitarias y 66 e2e pasan; en Chrome, flota 284, documentos 73, gastos 88, ingresos 65 y vehículos sin fallas | `docs/guia-desarrollo.md` y `apps/web-app/` |
+| 30 nov 2026 | Le conté a Claude Code: «Ya realicé mis comprobaciones, dieron OK», «Lo referente a Safari, dejemoslo también para despues que entreguemos el proyecto junto con los otros puntos pendientes», «Ya katerin vio y aprobo los cambios que hemos realizado» y «Ya considero que podemos cerrar la sesión, qué me dices.» | Mis comprobaciones (la pestaña con el ícono en modo oscuro, el alto contraste en Windows y la prueba con Neon) me dieron bien; Safari y lo que falta de la carpeta de vehículos pasan a después del SENA | Sección 8 |
+| 30 nov 2026 | Cerré la sesión con la fecha de hoy; Katerin vio y aprobó los cambios ese mismo día. Claude Code redactó completos los prompts 11 a 13 y puso al día los documentos | Compilación, `npm run check` y `npm audit` sin errores; 219 pruebas unitarias y 66 e2e pasan; la revisión del orden del repositorio sin hallazgos nuevos; en Chrome, 14 de 14 recorridos sin fallas (sección 7) | Esta evidencia, `docs/evidencias.md`, README, contexto y AGENTS.md |
 
 ## 2. La maqueta de «Mis vehículos»
 
@@ -1793,9 +1799,9 @@ Gracias
 - **Una regla ganada:** dos veces, una carpeta parecía sobrar y venía de la cartilla (`graphql/` y `app/routes/`). Como pide el encargo, eso se volvió regla en AGENTS.md.
 - **Lo que no se hace:** partir core-service en módulos o renombrarlo a `flota/`, borrar capturas y tocar el prototipo publicado.
 
-### Prompt 11 · notas: bajar el tiempo de trabajo (30 de noviembre de 2026)
+### Prompt 11 · Claude Code: bajar el tiempo de trabajo (30 de noviembre de 2026)
 
-Con la regla nueva de AGENTS.md, aquí quedan mis mensajes exactos y los datos reales; la redacción completa, con los siete elementos, se hace al cerrar la sesión. El encargo que pegué con el primer mensaje está en `Asesor_Técnico/Sesión_17/encargo-tiempo-claude-code.md`.
+**Cómo se envió:** sin borrador. Pegué un encargo que redactó otra herramienta para que las sesiones con Claude Code tarden menos, con mediciones del repositorio, y le pedí a Claude Code analizarlo antes de aplicar nada. Claude Code verificó cada dato y me recomendó qué aplicar; aprobé todo lo que recomendó. El encargo completo quedó en `Asesor_Técnico/Sesión_17/encargo-tiempo-claude-code.md`. Estos son mis mensajes, en orden; el primero iba seguido del encargo.
 
 Texto exacto enviado:
 
@@ -1807,21 +1813,50 @@ Antes quiero que analicemos estas sugerencia y me digas que debemos aplicar. Gra
 Todo lo que me recomiendas. Graicas
 ```
 
-**Datos verificados antes de decidir:** lint y pruebas juntos en 1,87 s; `.git` con 1.672 objetos sueltos y sin paquetes (65,6 MB); `docs/` con 253 archivos, 51 MB y 228 PNG; esta evidencia en 1.843 líneas; Claude Code lee AGENTS.md al empezar cada sesión, así que no hace falta CLAUDE.md.
+**Los siete elementos, según el encargo y mis mensajes:**
 
-**Lo que se hizo:**
-- `git gc`: `.git` bajó de 66 MB a 47 MB, en 2 paquetes; `git status` siguió limpio. Se borró la carpeta vacía `output/`.
-- `npm run check` (lint y pruebas unitarias): salida 0 en 2,35 s. Va en el README y la guía de desarrollo.
-- `.claude/settings.json`, nuevo y versionado: 16 permisos de lectura y comprobación, sacados de las conversaciones recientes (`npm run build`, `npm run lint`, `npm run check`, `npm test`, `npm run test:e2e`, `npm audit`, `npm view`, `npm ls`, la versión de npm y cinco herramientas de lectura del navegador). Sin `find`, sin intérpretes y sin nada que escriba o publique; los comandos de git que solo leen ya no piden permiso.
-- AGENTS.md: dónde no buscar al revisar código y `npm run check` como comprobación rápida; las capturas nuevas en WebP a 2×; la evidencia en notas durante la sesión y redactada al cierre; dos capturas por cambio.
-- Los scripts de captura de `Asesor_Técnico` sacan WebP (calidad 82) cuando el archivo termina en `.webp`.
-- `correr-todo.mjs` corre los 13 recorridos de Chrome en orden, cada uno con sus datos y sus servidores, y muestra un resumen. Primera corrida: 13 de 13 sin fallas en 548 s. Mostró «862 OK» en el estilo porque ese recorrido escribe su propio archivo y su salida por la tubería llegaba cortada a 64 KB; Claude Code corrigió el script para leer ese archivo y repitió el estilo: «1045 de 1045 correctas». Para repetirlo esperó a que otra sesión de Claude Code liberara los puertos de prueba, sin detenerla.
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: revisor de la forma de trabajo y de la configuración de la herramienta en este repositorio |
+| Objetivo | Bajar el tiempo de las sesiones de trabajo: verificar cada propuesta del encargo, aplicar las de riesgo cero y proponer el resto para que yo decida |
+| Contexto | Las sesiones con Claude Code tardaban mucho. El encargo midió que las comprobaciones son rápidas y que el tiempo se iba en las confirmaciones de permisos, las búsquedas en `docs/`, la evidencia larga, la sincronización de documentos y las capturas a 3× |
+| Datos o archivos | El encargo; `package.json`, `.claude/`, `AGENTS.md`, el README, la guía de desarrollo y los scripts de Chrome de `Asesor_Técnico` |
+| Restricciones | Las del encargo: verificar cada dato antes de opinar y dar la cifra real si no coincide; no cambiar el comportamiento del producto, las rutas ni los textos de la interfaz; no hacer commit; avisar si algo contradice AGENTS.md en vez de sobrescribirlo |
+| Formato de salida | Los cambios de riesgo cero con su diff y sus mediciones; por cada propuesta, si se acepta, se ajusta o se descarta y por qué; lo que no se haría y un orden para aplicar lo que yo aprobara |
+| Criterios de aceptación | `npm run check` corre en menos de 5 s y devuelve 0; después de `git gc`, `git status` sigue limpio; los permisos no dejan pasar comandos que escriban, publiquen o ejecuten código libremente; los recorridos de Chrome siguen pasando |
 
-**Un error de Claude Code:** me dijo que no había cumplido la decisión de usar WebP en las capturas 60 a 62 y propuso convertirlas. Las convirtió, pero esas capturas se subieron antes de la decisión del prompt 10, que dejó en PNG las que ya tenían commit. Claude Code lo vio al revisar el prompt 10, las devolvió a PNG y me lo explicó.
+**Lo que Claude Code verificó antes de recomendar:** lint y pruebas juntos en 1,87 s; `.git` con 1.672 objetos sueltos y sin paquetes (65,6 MB); `docs/` con 253 archivos, 51 MB y 228 PNG; esta evidencia en 1.843 líneas. Claude Code lee AGENTS.md al empezar cada sesión, así que no hace falta un CLAUDE.md.
 
-### Prompt 12 · notas: la app sin respuesta del servidor (30 de noviembre de 2026)
+**Archivos creados o cambiados**
 
-Notas, según la regla de AGENTS.md; la redacción completa se hace al cerrar la sesión. La indicación es del instructor, en clase; Claude Code hizo la maqueta y yo escogí.
+| Archivo | Qué cambió |
+|---|---|
+| `package.json` | El script `check`: el lint y las pruebas unitarias juntos |
+| `.claude/settings.json` | Nuevo y versionado: 16 permisos de lectura y comprobación sacados de las conversaciones recientes (`npm run build`, `npm run lint`, `npm run check`, `npm test`, `npm run test:e2e`, `npm audit`, `npm view`, `npm ls`, la versión de npm y cinco herramientas del navegador que solo leen). Sin `find`, sin intérpretes y sin nada que escriba o publique; los comandos de git que solo leen ya no piden permiso |
+| `AGENTS.md` | Dónde no buscar al revisar código y `npm run check` como comprobación rápida; las capturas nuevas en WebP a 2×; la evidencia en notas durante la sesión y redactada al cierre; dos capturas por cambio |
+| `README.md` y `docs/guia-desarrollo.md` | `npm run check` en sus tablas de comandos |
+| `Asesor_Técnico/Sesión_17/scripts-prueba-visual/navegador/correr-todo.mjs` | Nuevo, fuera del repositorio: corre los recorridos de Chrome en orden, cada uno con sus datos y sus servidores, y muestra un resumen |
+| `Asesor_Técnico/Sesión_10/scripts-prueba-vehiculos/navegador/cdp.mjs` | Fuera del repositorio: saca la captura en WebP (calidad 82) cuando el archivo termina en `.webp` |
+
+**Comandos ejecutados**, desde la raíz, con Node 24.22.2 y npm 12.2.3: `git count-objects -v`, `du -sh .git`, `git gc` y `git status`; `npm run check`. En Chrome, `node correr-todo.mjs` desde la carpeta de los scripts.
+
+**Comprobaciones:**
+
+| Comprobación | Resultado real |
+|---|---|
+| `git gc` | `.git` bajó de 66 MB a 47 MB, en 2 paquetes; `git status` siguió limpio. Se borró la carpeta vacía `output/` |
+| `npm run check` | Código de salida 0, en 2,35 s |
+| Los recorridos de Chrome (`correr-todo.mjs`) | 13 de 13 sin fallas, en 548 s |
+| Estilo «Bitácora de ruta» (`estilo.mjs`), repetido | «1045 de 1045 correctas» |
+
+**Decisiones y problemas durante el prompt.**
+- **La salida cortada del estilo:** en la primera corrida, el estilo mostró «862 OK», porque ese recorrido escribe su propio archivo de resultados y su salida por la tubería llegaba cortada a 64 KB. Claude Code corrigió `correr-todo.mjs` para leer ese archivo y repitió el estilo. Para repetirlo esperó a que otra conversación de Claude Code liberara los puertos de prueba, sin detenerla.
+- **Un error de Claude Code:** me dijo que no había cumplido la decisión de usar WebP en las capturas 60 a 62 y propuso convertirlas. Las convirtió, pero esas capturas se subieron antes de la decisión del prompt 10, que dejó en PNG las que ya tenían commit. Claude Code lo vio al revisar el prompt 10, las devolvió a PNG y me lo explicó.
+- **Lo que no se hizo:** un CLAUDE.md, porque repetiría AGENTS.md; permisos amplios como `find` o `npm run` con cualquier script.
+
+### Prompt 12 · web-app: la app sin respuesta del servidor (30 de noviembre de 2026)
+
+**Cómo se envió:** sin borrador. Le conté a Claude Code una indicación del instructor en clase, respondí sus preguntas, vi la maqueta y escogí. Lo ejecutó otra conversación de Claude Code, que trabajó a la vez que la de los prompts 11 y 13. Estos son mis mensajes, en orden; el último aprueba un cambio de los avisos que Claude Code me propuso después.
 
 Texto exacto enviado:
 
@@ -1840,19 +1875,60 @@ Respuestas
 Escojo la opción B. Graicas
 ```
 
-**La maqueta** (`Asesor_Técnico/Sesión_17/maqueta-sin-servidor/`), con core-service apagado de verdad: hoy, al recargar sin servidor se veía la bienvenida con «Reintentar» pero la dirección seguía en `/vehiculos/1`; al abrir un vehículo, el aviso quedaba dentro de la página; al guardar un gasto, el aviso de error con lo escrito conservado. Opciones: A, siempre al ingreso, también a mitad de un formulario; **B, mixta, la que escogí**: al abrir, recargar o cargar una página, la app pasa a `/ingresar?volver=…`, y al guardar un formulario se queda en él con lo escrito; C, solo al abrir o recargar.
+```text
+Si, cambialo.
+```
 
-**Lo que se hizo:**
-- `api-client.ts`: `esSinRespuesta` reconoce el servidor que no responde: sin conexión, tiempo agotado, o el 502, 503 o 504 que da un servicio de alojamiento sin el cuerpo de error de core-service.
-- `useDatosRemotos.ts`: si una página no carga porque el servidor no responde, avisa al proveedor de sesión (`perderConexion`). Al guardar no, para no perder el formulario.
-- `RutaProtegida.tsx`: sin conexión, lleva a `/ingresar?volver=<la página>`.
-- `PaginaIngreso.tsx`: sin conexión muestra el formulario con «No hay conexión con el servidor. Cuando vuelva, pulsa «Reintentar».» y el botón. «Reintentar» comprueba la sesión con la cookie y, si sigue abierta, vuelve a la página guardada sin pedir la contraseña; si falla otra vez, el foco vuelve al botón. Al ingresar también se va a esa página. `volver` solo acepta rutas de la app: `//ejemplo.com`, `https://…` o `/ingresar` llevan a la flota.
-- `CargandoSesion.tsx`: queda solo con «Comprobando tu sesión…».
-- La guía de desarrollo y la API de core-service describen el comportamiento nuevo.
+**Los siete elementos, según mis mensajes y el trabajo que ya veníamos haciendo:**
 
-**Comprobaciones:** `npm run check` y `npm run build` con salida 0 (paquete principal 613,57 kB, el aviso conocido de los 500 kB); `npm test` 219 y `npm run test:e2e` 66, sin errores; `npm audit` «found 0 vulnerabilities». En Chrome: antes de ajustar las pruebas, 11 de 13 recorridos sin fallas; fallaron el ingreso (esperaba el texto anterior) y vehículos (esperaba el error dentro de la flota). Puestos al día con la regla nueva: ingreso 335 correctas y vehículos «Todas las comprobaciones salieron bien.», ahora con «Reintentar» que vuelve a la flota sin contraseña. `prueba-sin-servidor.mjs`, nueva: «13 correctas, 0 fallas» (recargar sin servidor, reintentar caído y de vuelta, caída a mitad del uso, servidor colgado hasta el tiempo límite, gasto que conserva lo escrito, `volver` válido e inválido, sin desplazamiento a 1280 y 360 px y la consola sin errores).
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: desarrollador frontend con React, TypeScript y accesibilidad |
+| Objetivo | Que, cuando el servidor falle o se caiga, la app me deje en la página de ingreso y no en `/vehiculos`, según la opción B de la maqueta |
+| Contexto | La indicación del instructor; la maqueta con core-service apagado de verdad. Hasta entonces, al recargar sin servidor se veía la bienvenida con «Reintentar» pero la dirección seguía en `/vehiculos/1`; al abrir un vehículo, el aviso quedaba dentro de la página, y al guardar un gasto salía el aviso de error con lo escrito conservado |
+| Datos o archivos | `api-client.ts`, `AccesoProvider.tsx`, `acceso-context.ts`, `useDatosRemotos.ts`, `RutaProtegida.tsx`, `PaginaIngreso.tsx` y `CargandoSesion.tsx`; la guía de desarrollo y la API de core-service |
+| Restricciones | Las de los prompts anteriores: sin cambiar core-service, Neon, Hasura Cloud ni los `.env`, sin dependencias nuevas, sin commits; no cambiar el código antes de que escoja en la maqueta |
+| Formato de salida | La maqueta con los casos reales y las opciones; después, el cambio aplicado con sus comprobaciones y capturas |
+| Criterios de aceptación | Al abrir, recargar o cargar una página sin respuesta del servidor, la app pasa a `/ingresar?volver=…`; «Reintentar» vuelve a esa página sin pedir la contraseña si la sesión sigue abierta; al guardar un formulario, se queda en él con lo escrito; `volver` solo acepta rutas de la app; las pruebas y los recorridos siguen pasando |
 
-**Los avisos sin «core-service».** Claude Code me mostró que los avisos de guardar decían «No se pudo conectar con core-service. Revisa que esté en marcha…», un mensaje para el desarrollador. Le dije: «Si, cambialo.». Ahora dicen «No se pudo conectar con el servidor. Vuelve a intentarlo.»; también cambiaron «El servidor no respondió a tiempo. Vuelve a intentarlo.» y el error sin detalle, «El servidor respondió con un error (HTTP …). Vuelve a intentarlo.». La prueba nueva se repitió después, con el mismo resultado, y la captura 65 ya muestra el texto nuevo.
+**La maqueta** (`Asesor_Técnico/Sesión_17/maqueta-sin-servidor/`) tenía tres opciones: A, siempre al ingreso, también a mitad de un formulario; **B, mixta, la que escogí**: al abrir, recargar o cargar una página, la app pasa al ingreso, y al guardar un formulario se queda en él con lo escrito; C, solo al abrir o recargar.
+
+**Archivos creados o cambiados**
+
+| Archivo | Qué cambió |
+|---|---|
+| `apps/web-app/src/api/api-client.ts` | `esSinRespuesta` reconoce el servidor que no responde: sin conexión, tiempo agotado, o el 502, 503 o 504 que da un servicio de alojamiento sin el cuerpo de error de core-service. Los avisos ya no nombran a core-service: «No se pudo conectar con el servidor. Vuelve a intentarlo.», «El servidor no respondió a tiempo. Vuelve a intentarlo.» y «El servidor respondió con un error (HTTP …). Vuelve a intentarlo.» |
+| `apps/web-app/src/features/vehiculos/useDatosRemotos.ts` | Si una página no carga porque el servidor no responde, avisa al proveedor de sesión (`perderConexion`). Al guardar no, para no perder el formulario |
+| `apps/web-app/src/features/auth/AccesoProvider.tsx` y `acceso-context.ts` | `perderConexion` y el estado sin conexión |
+| `apps/web-app/src/features/auth/RutaProtegida.tsx` | Sin conexión, lleva a `/ingresar?volver=<la página>` |
+| `apps/web-app/src/features/auth/PaginaIngreso.tsx` | Sin conexión, el formulario con «No hay conexión con el servidor. Cuando vuelva, pulsa «Reintentar».» y el botón. «Reintentar» comprueba la sesión con la cookie y, si sigue abierta, vuelve a la página guardada; si falla otra vez, el foco vuelve al botón. Al ingresar también se va a esa página. `//ejemplo.com`, `https://…` o `/ingresar` en `volver` llevan a la flota |
+| `apps/web-app/src/features/auth/CargandoSesion.tsx` | Queda solo con «Comprobando tu sesión…» |
+| `docs/guia-desarrollo.md` y `docs/api-core-service.md` | El comportamiento nuevo |
+
+**Comandos ejecutados**, desde la raíz: `npm run check`, `npm run build`, `npm test`, `npm run test:e2e` y `npm audit`. En Chrome, los recorridos de siempre y `prueba-sin-servidor.mjs`, nueva.
+
+**Comprobaciones en el repositorio:**
+
+| Comprobación | Resultado real |
+|---|---|
+| `npm run check` y `npm run build` | Código de salida 0. El paquete principal mide 613,57 kB, con el aviso conocido de los 500 kB |
+| Pruebas unitarias y e2e | 219 y 66, sin errores |
+| `npm audit` | «found 0 vulnerabilities» |
+
+**Comprobación en Chrome.** Mismo Hasura falso, sin Neon ni los `.env`.
+
+| Prueba | Resultado real |
+|---|---|
+| Sin respuesta del servidor (`prueba-sin-servidor.mjs`, nueva) | «13 correctas, 0 fallas»: recargar sin servidor, reintentar con el servidor caído y de vuelta, la caída a mitad del uso, el servidor colgado hasta el tiempo límite, el gasto que conserva lo escrito, `volver` válido e inválido, sin desplazamiento a 1280 y 360 px y la consola sin errores. Se repitió después del cambio de los avisos, con el mismo resultado |
+| Ingreso a la cuenta (`prueba-ingreso.mjs`) | 335 correctas, después de ponerla al día |
+| Vehículos de la sesión 10 (`recorrido-vehiculos.mjs`) | «Todas las comprobaciones salieron bien.», después de ponerlo al día: ahora «Reintentar» vuelve a la flota sin contraseña |
+| Los demás recorridos | Sin fallas, antes de ese ajuste |
+
+**Decisiones y problemas durante el prompt.**
+- **Dos pruebas viejas fallaron, como se esperaba:** antes de ajustarlas, 11 de 13 recorridos pasaron. El de ingreso esperaba el texto anterior y el de vehículos, el error dentro de la flota. Se pusieron al día con la regla nueva.
+- **Los avisos para el desarrollador:** los avisos de guardar decían «No se pudo conectar con core-service. Revisa que esté en marcha…». Claude Code me lo mostró y le dije que lo cambiara. La captura 65 se volvió a tomar con el texto nuevo.
+
+**Capturas**, en WebP a 2×, con datos ficticios y el Hasura falso.
 
 **Captura 63.** El ingreso a 1280 px en claro, después de recargar el detalle de XYZ789 sin servidor.
 
@@ -1866,11 +1942,11 @@ Escojo la opción B. Graicas
 
 ![El formulario de gasto de XYZ789 con $85.000, Combustible y «Tanqueo de la semana», y el aviso de error arriba](evidencia-sesion-17/capturas/65-sin-servidor-guardar-gasto-1280-claro.webp)
 
-### Prompt 13 · notas: los detalles de la segunda revisión de código (30 de noviembre de 2026)
+### Prompt 13 · guía y web-app: los detalles de la segunda revisión de código (30 de noviembre de 2026)
 
-Notas tomadas durante el cambio; la redacción completa con los siete elementos queda para el cierre de la sesión.
+**Cómo se envió:** sin borrador. Una segunda revisión de código de nivel alto sobre los commits del prompt 10 (`413b4e2` y `0504670`) no encontró errores en el código y dejó siete detalles menores. Le pedí a Claude Code que me los recordara y acepté su recomendación.
 
-**Mis mensajes:**
+Texto exacto enviado:
 
 ```text
 Recuerdame los siete detalles.
@@ -1880,23 +1956,124 @@ Recuerdame los siete detalles.
 Hagamos tu recomendación. Gracias
 ```
 
-**La recomendación que acepté:** corregir del 1 al 5 de una vez en la guía, con una nota para fish, y hacer el 6 aparte porque toca imports. El 7, la regla de WebP en AGENTS.md, ya estaba hecho (prompt 11).
+**Los siete detalles y la recomendación que acepté:**
+1. El comando de los archivos sin importadores podía dar por usado un archivo que nadie importa.
+2. El de las capturas sin citar podía dar por citada una captura que no lo está.
+3. Los comandos que recorren archivos no funcionan en fish, mi terminal, y en zsh se detienen si un comodín no encuentra nada.
+4. Las barras `\|` dentro de la tabla de Markdown cambiaban el comando según dónde se copiara.
+5. La guía decía que un archivo sin uso «se retira», sin el aviso previo que pide AGENTS.md.
+6. El aviso de éxito y dos ayudantes de cifras vivían en la carpeta de vehículos, aunque los usan también ingresos, gastos y documentos.
+7. La regla de WebP no estaba en AGENTS.md; ya se había agregado en el prompt 11.
 
-**Lo que se hizo:**
-- Guía de desarrollo, «Revisar el orden del repositorio»: los comandos pasaron de la tabla a un bloque de código, sin las barras `\|` que cambiaban según dónde se copiaran. Las capturas sin citar se buscan con la ruta exacta (`grep -qF "/$b"`), para no confundir `1-x.png` con `21-x.png`, y los archivos sin importadores con `/Nombre.tsx'`. Los comandos ya no usan comodines que zsh rechaza cuando no encuentran nada. Una nota dice que son para zsh o bash y cómo correrlos desde fish. El texto dice ahora que un archivo sin importadores primero se avisa y después se retira, como pide AGENTS.md. Estos cambios quedaron dentro del commit `085c8d5`, que hizo otra sesión de Claude Code mientras yo trabajaba.
-- web-app: `AvisoExito.tsx` pasó de `features/vehiculos/` a `components/`, y `ENTERO_MAXIMO` y `sinSeparadores` pasaron a `utils/formato.ts`, porque los usan también ingresos, gastos y documentos. Cambian las rutas de los imports, no lo que se ve.
-- No se movieron `EstadoDeCarga` y `useDatosRemotos`, que también se comparten: `useDatosRemotos.ts` tenía cambios sin commit del prompt 12 y `EstadoDeCarga` depende de él. Queda pendiente.
+La recomendación: corregir del 1 al 5 de una vez en la guía, con una nota para fish en lugar de reescribir los comandos, y hacer el 6 aparte porque toca imports.
 
-**Comprobaciones:** el bloque de la guía, copiado del archivo, con salida 0 en zsh y en bash y la misma salida en los dos: los pesos, 31 capturas sin citar (las mismas que daban los comandos anteriores, todas descritas como archivo en sus evidencias) y 2 archivos sin importadores, `main.tsx` y `guia/main.tsx`, que son entradas de la app. `npm run check` sin errores (219 pruebas unitarias), `npm run build` con salida 0 (613,57 kB, el aviso conocido de los 500 kB), `npm run test:e2e` 66 pasan. En Chrome, con `correr-todo.mjs`: flota 284 de 284, documentos 73 de 73, gastos 88 de 88, ingresos 65 de 65 y vehículos «Todas las comprobaciones salieron bien.».
+**Los siete elementos, según mis mensajes y la revisión:**
 
-**Un error de Claude Code.** La primera corrida en Chrome se lanzó con Node 22 en lugar de Node 24; core-service no arrancó y los cinco recorridos fallaron sin probar nada. Se repitieron con Node 24, sin fallas, y `correr-todo.mjs` ahora se detiene con un aviso si no corre con Node 24.
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: revisor de código y desarrollador con React y TypeScript |
+| Objetivo | Corregir los detalles 1 a 6 de la segunda revisión de código |
+| Contexto | La segunda revisión, sobre los commits del prompt 10; las reglas de AGENTS.md de que lo compartido va a `components/` o a `utils/` y de que lo que no se usa se avisa antes de retirarlo; mi terminal, fish |
+| Datos o archivos | `docs/guia-desarrollo.md`, `AvisoExito.tsx`, `vehiculo-formulario.ts`, `utils/formato.ts` y los archivos que los importan |
+| Restricciones | No cambiar lo que se ve ni cómo funciona la app; no mezclar el trabajo con los cambios sin commit de la otra conversación de Claude Code; sin commits hasta que lo pida |
+| Formato de salida | Los cambios con sus comprobaciones y lo que quedara sin hacer, con el motivo |
+| Criterios de aceptación | Los comandos de la guía, copiados del archivo, dan lo mismo en zsh y en bash; la app compila, pasa sus pruebas y los recorridos de Chrome que usan las piezas movidas |
+
+**Archivos creados o cambiados**
+
+| Archivo | Qué cambió |
+|---|---|
+| `docs/guia-desarrollo.md` | «Revisar el orden del repositorio»: los comandos pasan de la tabla a un bloque de código, sin `\|`. Las capturas sin citar se buscan con la ruta exacta (`grep -qF "/$b"`), y los archivos sin importadores, con `/Nombre.tsx'`. Sin comodines que zsh rechaza cuando no encuentran nada. Una nota dice que son para zsh o bash y cómo correrlos desde fish. Un archivo sin importadores primero se avisa y después se retira |
+| `apps/web-app/src/components/AvisoExito.tsx` | Movido desde `features/vehiculos/` |
+| `apps/web-app/src/utils/formato.ts` | Recibe `ENTERO_MAXIMO` y `sinSeparadores`, que estaban en `vehiculo-formulario.ts` |
+| 11 archivos más de `apps/web-app/src/` | Solo sus imports |
+
+**Comandos ejecutados**, desde la raíz, con Node 24.22.2 y npm 12.2.3: el bloque de la guía, copiado del archivo, con `zsh` y con `bash`; `npm run check`, `npm run build`, `npm run test:e2e` y `npm run lint`. En Chrome, `node correr-todo.mjs vehiculos flota ingresos gastos documentos`.
+
+**Comprobaciones en el repositorio:**
+
+| Comprobación | Resultado real |
+|---|---|
+| El bloque de la guía | Código de salida 0 en zsh y en bash, con la misma salida: los pesos, 31 capturas sin citar (las mismas que daban los comandos anteriores, todas descritas como archivo en sus evidencias) y 2 archivos sin importadores, `main.tsx` y `guia/main.tsx`, que son entradas de la app |
+| `npm run check` | Código de salida 0; 219 pruebas unitarias |
+| `npm run build` | Código de salida 0. El paquete principal mide 613,57 kB, con el aviso conocido de los 500 kB |
+| `npm run test:e2e` | 66 pruebas, sin errores |
+
+**Comprobación en Chrome.** Mismo Hasura falso, sin Neon ni los `.env`; los recorridos que muestran el aviso de éxito y usan las cifras.
+
+| Prueba | Resultado real |
+|---|---|
+| La flota (`prueba-flota.mjs`) | «284 de 284 correctas» |
+| Documentos (`prueba-documentos.mjs`) | «73 de 73 correctas» |
+| Gastos (`prueba-gastos.mjs`) | «88 de 88 correctas» |
+| Ingresos (`prueba-ingresos.mjs`) | «65 de 65 correctas» |
+| Vehículos de la sesión 10 (`recorrido-vehiculos.mjs`) | «Todas las comprobaciones salieron bien.» |
+
+**Decisiones y problemas durante el prompt.**
+- **Lo que no se movió:** `EstadoDeCarga` y `useDatosRemotos` también se comparten, pero `useDatosRemotos.ts` tenía cambios sin commit del prompt 12 y `EstadoDeCarga` depende de él. Al cerrar la sesión decidí dejarlo para después de entregar el proyecto en el SENA.
+- **Los cambios de la guía entraron en otro commit:** la otra conversación de Claude Code hizo el commit `085c8d5` mientras Claude Code trabajaba en este prompt, y se llevó la guía con los suyos. El código y estas notas van en `8f4da2d` y `05ef39e`.
+- **Un error de Claude Code:** la primera corrida en Chrome se lanzó con Node 22 en lugar de Node 24; core-service no arrancó y los cinco recorridos fallaron sin probar nada. Se repitieron con Node 24, sin fallas, y `correr-todo.mjs` ahora se detiene con un aviso si no corre con Node 24.
+
+### Mis comprobaciones, la revisión de Katerin y el cierre (30 de noviembre de 2026)
+
+Texto exacto enviado:
+
+```text
+Respuestas:
+Ya realicé mis comprobaciones, dieron OK
+Lo referente a Safari, dejemoslo también para despues que entreguemos el proyecto junto con los otros puntos pendientes 
+Ya katerin vio y aprobo los cambios que hemos realizado
+Ya considero que podemos cerrar la sesión, qué me dices. 
+Gracias
+```
+
+```text
+Respuestas:
+1. La fecha de hoy
+2. El día de hoy
+Graicas
+```
+
+**Mis comprobaciones.** Vi en mi navegador la pestaña con el ícono en modo oscuro, el botón de modo con el alto contraste en Windows e hice mi prueba con Neon y Hasura Cloud. Todo me dio bien.
+
+**Katerin** vio la app con los cambios de esta sesión el 30 de noviembre de 2026 y los aprobó.
+
+**Para después de entregar el proyecto en el SENA**, junto con el límite de la recarga doble de la sesión 9: revisar el ícono en Safari y sacar `EstadoDeCarga` y `useDatosRemotos` de la carpeta de vehículos.
+
+**El cierre.** Cerré la sesión el 30 de noviembre de 2026. Antes de las comprobaciones, Claude Code detuvo los procesos de mis servidores de desarrollo (vite y core-service), que ocupaban los puertos de prueba, sin cerrar las terminales. `correr-todo.mjs` ahora también corre la prueba sin servidor del prompt 12.
+
+| Comprobación | Resultado real |
+|---|---|
+| `npm run build` | Código de salida 0. El paquete principal mide 613,56 kB, con el aviso conocido de los 500 kB |
+| `npm run check` | Código de salida 0; 219 pruebas unitarias |
+| `npm run test:e2e` | 66 pruebas, sin errores |
+| `npm audit` | «found 0 vulnerabilities» |
+| Revisión del orden del repositorio (los comandos de la guía) | 54,8 MB confirmados (`docs/` 53,57 MB y `apps/` 0,71 MB); las mismas 31 capturas sin citar, descritas como archivo; solo `main.tsx` y `guia/main.tsx` sin importadores, que son entradas de la app |
+**En Chrome**, con `correr-todo.mjs`, mismo Hasura falso, sin Neon ni los `.env`: 14 de 14 recorridos sin fallas, en 594 s. En la primera corrida, el segundo recorrido se detuvo porque el Chrome del anterior todavía no soltaba su puerto; Claude Code hizo que el script espere hasta 20 s a que se liberen los puertos entre un recorrido y otro, y la repitió completa.
+
+| Prueba | Resultado real |
+|---|---|
+| Ingreso a la cuenta (`prueba-ingreso.mjs`) | 335 comprobaciones correctas, sin fallas |
+| Arreglos de la revisión (`prueba-revision.mjs`) | «22 correctas, 0 fallas» |
+| Sin respuesta del servidor (`prueba-sin-servidor.mjs`) | «13 correctas, 0 fallas» |
+| Avisos y casillas (`prueba-avisos-casillas.mjs`) | «69 de 69 correctas» |
+| Estilo «Bitácora de ruta» (`estilo.mjs`) | «1045 de 1045 correctas» |
+| El ícono (`prueba-icono.mjs`) | «20 de 20 correctas» |
+| La flota (`prueba-flota.mjs`) | «284 de 284 correctas» |
+| Vencimientos (`prueba-vencimientos.mjs`) | «61 de 61 correctas» |
+| Documentos (`prueba-documentos.mjs`) | «73 de 73 correctas» |
+| Gastos (`prueba-gastos.mjs`) | «88 de 88 correctas» |
+| Categorías (`prueba-categorias.mjs`) | «108 de 108 correctas» |
+| Ingresos (`prueba-ingresos.mjs`) | «65 de 65 correctas» |
+| Guía visual (`guia-prompt4.mjs`) | Las 5 comprobaciones correctas, con la consola sin errores |
+| Vehículos de la sesión 10 (`recorrido-vehiculos.mjs`) | «Todas las comprobaciones salieron bien.» |
 
 ## 8. Pendientes y próximo paso
 
 | Pendiente | Responsable | Fecha |
 |---|---|---|
 | Revisar y enviar el prompt 1 | Ivan | Hecho el 29 de noviembre de 2026 |
-| Mi prueba en el navegador con Neon y Hasura Cloud | Ivan | Por definir |
+| Mi prueba en el navegador con Neon y Hasura Cloud | Ivan | Hecho: me dio bien; lo informé el 30 de noviembre de 2026 |
 | Revisar y enviar el prompt 2, la pantalla de ingreso | Ivan | Hecho el 29 de noviembre de 2026 |
 | Revisar y enviar el prompt 3, la letra Saira | Ivan | Hecho el 29 de noviembre de 2026 |
 | Revisar y enviar el prompt 4, la vía del modo oscuro y la separación del ingreso | Ivan | Hecho el 29 de noviembre de 2026 |
@@ -1904,17 +2081,18 @@ Hagamos tu recomendación. Gracias
 | Repetir las pruebas de avisos y casillas, vehículos y la guía visual del prompt 5 | Claude Code | Hecho el 30 de noviembre de 2026 |
 | Actualizar las menciones de Barlow en AGENTS.md, el README y el contexto al cerrar la sesión | Claude Code, con Ivan | Hecho el 30 de noviembre de 2026, adelantado por la revisión de código (prompt 9) |
 | Revisar y enviar el prompt 6, el ícono en modo oscuro | Ivan | Hecho el 30 de noviembre de 2026 |
-| Ver en mi navegador la pestaña con el ícono en modo oscuro | Ivan | Por definir |
+| Ver en mi navegador la pestaña con el ícono en modo oscuro | Ivan | Hecho: me dio bien; lo informé el 30 de noviembre de 2026 |
 | Revisar y enviar el prompt 7, el centrado del ingreso | Ivan | Hecho el 30 de noviembre de 2026 |
-| Revisar el ícono en Safari, donde el borde podría seguir el tema del sistema y no el botón de la app | Ivan, con Claude Code | Por definir |
-| Decidir las siguientes mejoras visuales (el ícono B en modo oscuro se decidió el 30 de noviembre de 2026) | Ivan, con Claude Code | Por definir |
+| Revisar el ícono en Safari, donde el borde podría seguir el tema del sistema y no el botón de la app | Ivan, con Claude Code | Después de entregar el proyecto en el SENA (decisión del 30 de noviembre de 2026); fecha por definir |
+| Decidir las siguientes mejoras visuales (el ícono B en modo oscuro se decidió el 30 de noviembre de 2026) | Ivan, con Claude Code | Sin más por ahora: cerré la sesión el 30 de noviembre de 2026 |
 | Decidir si el botón de modo de la pantalla de bienvenida lleva un contorno para el alto contraste de Windows | Ivan | Hecho el 30 de noviembre de 2026 (prompt 9) |
-| Ver el botón de modo con el alto contraste en un Windows real | Ivan | Por definir |
+| Ver el botón de modo con el alto contraste en un Windows real | Ivan | Hecho: me dio bien; lo informé el 30 de noviembre de 2026 |
 | Tomar las próximas capturas en WebP a 2×, ajustando los scripts de `Asesor_Técnico` | Claude Code | Scripts ajustados el 30 de noviembre de 2026 (prompt 11); las capturas, con la próxima |
 | Decidir qué hacer con los siete detalles de la segunda revisión de código | Ivan, con Claude Code | Hecho el 30 de noviembre de 2026 (prompt 13) |
-| Sacar `EstadoDeCarga` y `useDatosRemotos` de `features/vehiculos/`, porque también los usan ingresos, gastos y documentos | Claude Code, con Ivan | Por definir |
-| Que Katerin vea la app con el estilo nuevo | Ivan | Por definir |
-| Cerrar la sesión cuando me sienta a gusto con la parte visual | Ivan, con Claude Code | Por definir |
+| Sacar `EstadoDeCarga` y `useDatosRemotos` de `features/vehiculos/`, porque también los usan ingresos, gastos y documentos | Claude Code, con Ivan | Después de entregar el proyecto en el SENA (decisión del 30 de noviembre de 2026); fecha por definir |
+| Que Katerin vea la app con el estilo nuevo | Ivan | Hecho: vio y aprobó los cambios; lo informé el 30 de noviembre de 2026 |
+| Cerrar la sesión cuando me sienta a gusto con la parte visual | Ivan, con Claude Code | Hecho el 30 de noviembre de 2026 |
+| Seguir con lo que falta de la cartilla: publicar la app (semana 11), la alfa (semana 9), las pruebas y la revisión automática (semana 10) y la concurrencia (semana 8) | Ivan, con Claude Code | Por definir |
 
 ## Fuentes
 
@@ -1951,3 +2129,4 @@ Hagamos tu recomendación. Gracias
 | 0.22 | 30 de noviembre de 2026 | La segunda revisión de código y las notas del prompt 11, para bajar el tiempo de trabajo. |
 | 0.23 | 30 de noviembre de 2026 | Los temas que faltan para terminar, la maqueta de la app sin respuesta del servidor, mi elección (opción B) y las notas del prompt 12. |
 | 0.24 | 30 de noviembre de 2026 | Las notas del prompt 13: los comandos de limpieza de la guía y el aviso de éxito y los ayudantes de cifras fuera de la carpeta de vehículos. |
+| 1.0 | 30 de noviembre de 2026 | Cierre: los prompts 11 a 13 redactados completos a partir de las notas, mis comprobaciones, la revisión de Katerin, las comprobaciones repetidas y la documentación actualizada (índice de evidencias, README, contexto y AGENTS.md). |
