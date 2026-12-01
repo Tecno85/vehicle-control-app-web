@@ -160,7 +160,7 @@ describe('vehículos', () => {
           () => controller.obtener(id, undefined, 7),
           () => controller.actualizar(id, cambios({ marca: 'Otra' }), 7),
           () => controller.eliminar(id, 7),
-        ]) {
+        ] as Array<() => Promise<unknown>>) {
           const { estado, cuerpo } = await rechazo(Promise.resolve().then(llamada));
           expect(estado).toBe(400);
           expect(cuerpo).toEqual({ codigo: 'DATOS_INVALIDOS', mensaje: 'El número del vehículo no es válido.' });
