@@ -2,7 +2,7 @@
 
 | Proyecto | Integrantes y versión |
 |---|---|
-| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.23 del 30 de noviembre de 2026. Fecha de cierre: Por definir. |
+| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.24 del 30 de noviembre de 2026. Fecha de cierre: Por definir. |
 
 **Por qué hago este trabajo.** Al probar el estilo «Bitácora de ruta» de la [sesión 14](evidencia-sesion-14-bitacora-de-ruta.md) vi cosas visuales que mejorar y las dejé para más adelante. El 29 de noviembre de 2026, con la primera versión completa en desarrollo local desde la [sesión 16](evidencia-sesion-16-documentos.md), decidí abrir esta sesión para trabajar la parte visual hasta sentirme a gusto con ella.
 
@@ -93,6 +93,7 @@ Después seguí con la pantalla de ingreso y con la letra. **Mis decisiones del 
 | 30 nov 2026 | Le pedí a Claude Code validar los temas que faltan para terminar (semanas 8 a 12 de la cartilla) y le pregunté si el proyecto ya está listo para el despliegue | Las funciones están completas; para publicar faltan el origen de la web y el puerto fijos en core-service, la cookie de la sesión (web y core-service en el mismo sitio), revisar el límite de intentos detrás de un intermediario, y elegir dónde publicar | Sin cambios en el repositorio |
 | 30 nov 2026 | Le conté lo que me dijo el instructor: sin respuesta del servidor, la app debe dejarme en el ingreso y no en /vehiculos. Pedí la maqueta: tres casos reales de hoy y la propuesta. Escogí la opción B | Maqueta con core-service apagado de verdad a mitad del uso; al volver el servidor, la sesión seguía vigente | `Asesor_Técnico/Sesión_17/maqueta-sin-servidor/` |
 | 30 nov 2026 | Claude Code aplicó la opción B (prompt 12) | `npm run check` y compilación sin errores (613,57 kB); 219 pruebas unitarias y 66 e2e pasan; en Chrome, la prueba nueva 13 correctas, ingreso 335 y vehículos sin fallas después de ponerlos al día; los demás recorridos, sin fallas antes de ese ajuste | `apps/web-app/`, `docs/guia-desarrollo.md` y `docs/api-core-service.md` |
+| 30 nov 2026 | Le pedí a Claude Code que me recordara los siete detalles de la segunda revisión y aplicar lo que recomendó (prompt 13): los comandos de limpieza de la guía y sacar de `features/vehiculos/` el aviso de éxito y los ayudantes de cifras | El bloque de la guía, copiado del archivo, da lo mismo en zsh y en bash (31 capturas sin citar, las 2 entradas de la app); `npm run check` y compilación sin errores; 219 pruebas unitarias y 66 e2e pasan; en Chrome, flota 284, documentos 73, gastos 88, ingresos 65 y vehículos sin fallas | `docs/guia-desarrollo.md` y `apps/web-app/` |
 
 ## 2. La maqueta de «Mis vehículos»
 
@@ -1865,6 +1866,31 @@ Escojo la opción B. Graicas
 
 ![El formulario de gasto de XYZ789 con $85.000, Combustible y «Tanqueo de la semana», y el aviso de error arriba](evidencia-sesion-17/capturas/65-sin-servidor-guardar-gasto-1280-claro.webp)
 
+### Prompt 13 · notas: los detalles de la segunda revisión de código (30 de noviembre de 2026)
+
+Notas tomadas durante el cambio; la redacción completa con los siete elementos queda para el cierre de la sesión.
+
+**Mis mensajes:**
+
+```text
+Recuerdame los siete detalles.
+```
+
+```text
+Hagamos tu recomendación. Gracias
+```
+
+**La recomendación que acepté:** corregir del 1 al 5 de una vez en la guía, con una nota para fish, y hacer el 6 aparte porque toca imports. El 7, la regla de WebP en AGENTS.md, ya estaba hecho (prompt 11).
+
+**Lo que se hizo:**
+- Guía de desarrollo, «Revisar el orden del repositorio»: los comandos pasaron de la tabla a un bloque de código, sin las barras `\|` que cambiaban según dónde se copiaran. Las capturas sin citar se buscan con la ruta exacta (`grep -qF "/$b"`), para no confundir `1-x.png` con `21-x.png`, y los archivos sin importadores con `/Nombre.tsx'`. Los comandos ya no usan comodines que zsh rechaza cuando no encuentran nada. Una nota dice que son para zsh o bash y cómo correrlos desde fish. El texto dice ahora que un archivo sin importadores primero se avisa y después se retira, como pide AGENTS.md. Estos cambios quedaron dentro del commit `085c8d5`, que hizo otra sesión de Claude Code mientras yo trabajaba.
+- web-app: `AvisoExito.tsx` pasó de `features/vehiculos/` a `components/`, y `ENTERO_MAXIMO` y `sinSeparadores` pasaron a `utils/formato.ts`, porque los usan también ingresos, gastos y documentos. Cambian las rutas de los imports, no lo que se ve.
+- No se movieron `EstadoDeCarga` y `useDatosRemotos`, que también se comparten: `useDatosRemotos.ts` tenía cambios sin commit del prompt 12 y `EstadoDeCarga` depende de él. Queda pendiente.
+
+**Comprobaciones:** el bloque de la guía, copiado del archivo, con salida 0 en zsh y en bash y la misma salida en los dos: los pesos, 31 capturas sin citar (las mismas que daban los comandos anteriores, todas descritas como archivo en sus evidencias) y 2 archivos sin importadores, `main.tsx` y `guia/main.tsx`, que son entradas de la app. `npm run check` sin errores (219 pruebas unitarias), `npm run build` con salida 0 (613,57 kB, el aviso conocido de los 500 kB), `npm run test:e2e` 66 pasan. En Chrome, con `correr-todo.mjs`: flota 284 de 284, documentos 73 de 73, gastos 88 de 88, ingresos 65 de 65 y vehículos «Todas las comprobaciones salieron bien.».
+
+**Un error de Claude Code.** La primera corrida en Chrome se lanzó con Node 22 en lugar de Node 24; core-service no arrancó y los cinco recorridos fallaron sin probar nada. Se repitieron con Node 24, sin fallas, y `correr-todo.mjs` ahora se detiene con un aviso si no corre con Node 24.
+
 ## 8. Pendientes y próximo paso
 
 | Pendiente | Responsable | Fecha |
@@ -1885,7 +1911,8 @@ Escojo la opción B. Graicas
 | Decidir si el botón de modo de la pantalla de bienvenida lleva un contorno para el alto contraste de Windows | Ivan | Hecho el 30 de noviembre de 2026 (prompt 9) |
 | Ver el botón de modo con el alto contraste en un Windows real | Ivan | Por definir |
 | Tomar las próximas capturas en WebP a 2×, ajustando los scripts de `Asesor_Técnico` | Claude Code | Scripts ajustados el 30 de noviembre de 2026 (prompt 11); las capturas, con la próxima |
-| Decidir qué hacer con los siete detalles de la segunda revisión de código | Ivan, con Claude Code | Por definir |
+| Decidir qué hacer con los siete detalles de la segunda revisión de código | Ivan, con Claude Code | Hecho el 30 de noviembre de 2026 (prompt 13) |
+| Sacar `EstadoDeCarga` y `useDatosRemotos` de `features/vehiculos/`, porque también los usan ingresos, gastos y documentos | Claude Code, con Ivan | Por definir |
 | Que Katerin vea la app con el estilo nuevo | Ivan | Por definir |
 | Cerrar la sesión cuando me sienta a gusto con la parte visual | Ivan, con Claude Code | Por definir |
 
@@ -1923,3 +1950,4 @@ Escojo la opción B. Graicas
 | 0.21 | 30 de noviembre de 2026 | Prompt 10, sin borrador: el orden y el peso del repositorio, las reglas nuevas en AGENTS.md, los comandos de revisión en la guía de desarrollo, los formatos de la web en `utils/` y sus comprobaciones. |
 | 0.22 | 30 de noviembre de 2026 | La segunda revisión de código y las notas del prompt 11, para bajar el tiempo de trabajo. |
 | 0.23 | 30 de noviembre de 2026 | Los temas que faltan para terminar, la maqueta de la app sin respuesta del servidor, mi elección (opción B) y las notas del prompt 12. |
+| 0.24 | 30 de noviembre de 2026 | Las notas del prompt 13: los comandos de limpieza de la guía y el aviso de éxito y los ayudantes de cifras fuera de la carpeta de vehículos. |
