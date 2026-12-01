@@ -49,6 +49,17 @@ describe('ingresos', () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  // Las reglas de la base (sesión 18): el vehículo cambió entre la lectura y la inserción.
+  it.each([
+    ['se desactiva', 'vehiculo_activo_al_registrar', 'VEHICULO_INACTIVO'],
+    ['cambia de tipo', 'ingreso_segun_tipo_de_vehiculo', 'VEHICULO_CAMBIO'],
+  ])('si el vehículo %s mientras se guarda, responde 409', async (_, restriccion, codigo) => {
+    request.mockImplementation((query: string) => query === VEHICULO_PARA_INGRESO
+      ? Promise.resolve({ vehiculos: [TAXI] })
+      : Promise.reject(new HasuraError('GRAPHQL', 'Hasura rechazó la consulta (código: permission-error).', ['permission-error'], [restriccion])));
+    await expect(rechazo(service.crear(1, dto({ fecha: '2026-11-25', valor: 60000 }), 7))).resolves.toMatchObject({ codigo });
+  });
+
   it('la lista de un vehículo de otra cuenta responde 404, no 503 (problema corregido en la sesión 15)', async () => {
     request.mockResolvedValue({ vehiculos: [] });
     await expect(rechazo(service.listar(3, 7))).resolves.toMatchObject({ codigo: 'VEHICULO_NO_ENCONTRADO' });

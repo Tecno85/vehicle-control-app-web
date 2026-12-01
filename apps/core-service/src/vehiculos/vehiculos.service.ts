@@ -6,6 +6,7 @@ import { HasuraService } from '../hasura/hasura.service.js';
 import type { ActualizarVehiculoDto } from './dto/actualizar-vehiculo.dto.js';
 import type { CrearVehiculoDto, TipoVehiculo } from './dto/crear-vehiculo.dto.js';
 import { DocumentosService, type DocumentosActuales, type Vencimiento } from './documentos.service.js';
+import { TIPO_CON_INGRESOS } from './reglas-de-la-base.js';
 import {
   ACTUALIZAR_VEHICULO,
   CREAR_VEHICULO,
@@ -202,11 +203,7 @@ export class VehiculosService {
     const cambiaTipo = datos.tipo !== guardado.tipo;
     const pierdeInDrive = guardado.habilitado_indrive && !datos.habilitado_indrive;
     if (registros.ingresos > 0 && (cambiaTipo || pierdeInDrive)) {
-      throw errorApi(
-        HttpStatus.CONFLICT,
-        'VEHICULO_CON_INGRESOS',
-        'Este vehículo ya tiene ingresos: no puede cambiar de tipo ni dejar de estar habilitado para inDrive.',
-      );
+      throw conIngresos();
     }
 
     const cambios = { ...coherente(datos), ...(dto.activo === false ? { activo: false } : {}) };
@@ -228,6 +225,10 @@ export class VehiculosService {
       }
       return actualizado;
     } catch (error) {
+      // Segunda barrera: un ingreso que llegó después de contarlos.
+      if (esRechazoPor(error, TIPO_CON_INGRESOS)) {
+        throw conIngresos();
+      }
       throw traducirPlacaRepetida(error);
     }
   }
@@ -326,6 +327,14 @@ function tipoIncoherente(campo: keyof DatosVehiculo, mensaje: string) {
   return errorApi(HttpStatus.UNPROCESSABLE_ENTITY, 'TIPO_INCOHERENTE', mensaje, {
     [campo]: mensaje,
   });
+}
+
+function conIngresos() {
+  return errorApi(
+    HttpStatus.CONFLICT,
+    'VEHICULO_CON_INGRESOS',
+    'Este vehículo ya tiene ingresos: no puede cambiar de tipo ni dejar de estar habilitado para inDrive.',
+  );
 }
 
 function conRegistros() {

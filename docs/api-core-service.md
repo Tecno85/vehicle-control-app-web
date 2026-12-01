@@ -9,7 +9,7 @@ core-service es la única puerta de la web-app a los datos: la web-app le habla 
 ## Sesión
 
 - **Token de acceso.** Dura 15 minutos y vive solo en la memoria de la página, no en el almacenamiento del navegador.
-- **Renovación.** Va en la cookie `sesion_renovacion`, que la página no puede leer. Al recargar, la web-app la usa para seguir sin pedir la contraseña, y cambia en cada uso.
+- **Renovación.** Va en la cookie `sesion_renovacion`, que la página no puede leer. Al recargar, la web-app la usa para seguir sin pedir la contraseña, y cambia en cada uso. Marcar la anterior como usada y guardar la nueva van en una sola petición a Hasura, que las hace juntas o ninguna: si guardar la nueva falla, la anterior sigue sirviendo (sesión 18).
 - **Cuándo se vuelve a pedir la contraseña.** Después de 7 días sin usar la web-app, o a los 30 días del ingreso aunque se siga usando.
 - **Cerrar sesión.** Revoca la renovación. Si core-service no confirma el cierre, la sesión no se da por cerrada: la web avisa y deja intentarlo otra vez. Un token de acceso ya entregado sigue sirviendo hasta que vence, como máximo 15 minutos: por eso otra pestaña abierta puede seguir mostrando la flota hasta entonces.
 - **Cuenta desactivada.** Deja de recibir datos en 1 minuto como máximo, aunque su token siga vigente: core-service comprueba en cada petición que la cuenta siga activa y recuerda la respuesta durante un minuto.
@@ -45,6 +45,8 @@ Las rutas que exigen sesión también exigen que la cuenta siga activa. Los `POS
 Desde la sesión 10, toda respuesta de error de `/api` trae `{ "codigo", "mensaje" }`, con un mensaje listo para mostrar. Los errores de validación (400 `DATOS_INVALIDOS`) suman `campos`, con un mensaje por campo. Una ruta de `/api` que no existe responde 404 `RUTA_NO_ENCONTRADA`; fuera de `/api` responde Express, con su página en HTML.
 
 Si Hasura falla, core-service responde 503 con `{ "codigo": "SERVICIO_NO_DISPONIBLE", "mensaje": "No pudimos consultar tus datos en este momento. Intenta de nuevo en unos minutos." }`, y la causa queda en su terminal. Las consultas a Hasura son fijas, están en el código de core-service y reciben los datos como variables: el navegador no puede enviar otras.
+
+**Reglas que la base revisa al guardar (sesión 18).** core-service lee el vehículo antes de guardar, y la base lo vuelve a revisar en el momento de guardar. Así, si en otra pestaña se desactiva el vehículo o se le cambia el tipo justo en medio, no se guarda nada y la respuesta es el 409 de las tablas: `VEHICULO_INACTIVO`, `VEHICULO_CAMBIO` o `VEHICULO_CON_INGRESOS`.
 
 ## Vehículos
 
@@ -84,7 +86,7 @@ Un vehículo, como lo devuelve core-service:
 | 400 `DATOS_INVALIDOS` | Un dato no cumple las reglas o llega un campo reservado. Trae `campos`, con un mensaje por campo. Si el id de la dirección no es un número, el mensaje es «El número del vehículo no es válido.», sin `campos`. Si el mes no tiene la forma `AAAA-MM`, trae `campos.mes`: «Escribe el mes como AAAA-MM.» |
 | 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta |
 | 409 `PLACA_REPETIDA` | Ya hay un vehículo con esa placa en la cuenta. Trae `campos.placa`: «Ya tienes un vehículo con esa placa.» |
-| 409 `VEHICULO_CON_INGRESOS` | Se intenta cambiar el tipo, o quitar inDrive, a un vehículo con ingresos |
+| 409 `VEHICULO_CON_INGRESOS` | Se intenta cambiar el tipo, o quitar inDrive, a un vehículo con ingresos, también si el ingreso entra mientras se guarda el cambio |
 | 409 `VEHICULO_CON_REGISTROS` | Se intenta eliminar un vehículo con ingresos, gastos o documentos |
 | 422 `TIPO_INCOHERENTE` | Los datos no corresponden al tipo, por ejemplo un taxi sin cuota. Trae `campos` |
 | 401 `SESION_REQUERIDA`, 403 `ORIGEN_NO_PERMITIDO` y 503 `SERVICIO_NO_DISPONIBLE` | Sin sesión, desde otro sitio o cuando Hasura falla |
@@ -117,7 +119,8 @@ Desde la sesión 12, core-service registra y consulta los ingresos de un vehícu
 | 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta, al registrar o al listar. Hasta la sesión 15, la lista respondía 503 en este caso |
 | 404 `INGRESO_NO_ENCONTRADO` | El ingreso no existe o es de un vehículo de otra cuenta |
 | 409 `INGRESO_DUPLICADO` | Ya hay un ingreso para el vehículo en esa fecha, al registrar o al cambiar la fecha |
-| 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado |
+| 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado, también si se desactiva mientras se guarda |
+| 409 `VEHICULO_CAMBIO` | El vehículo cambió de tipo, o dejó de estar habilitado para inDrive, mientras se guardaba el ingreso: «El vehículo cambió mientras guardabas. Vuelve a cargar la página e inténtalo otra vez.» |
 | 422 `MOTIVO_REQUERIDO` | El valor de un taxi no coincide con su cuota y no llega motivo |
 | 422 `VEHICULO_SIN_INDRIVE` | Se intenta registrar inDrive en un particular no habilitado |
 | 422 `FECHA_FUTURA` | La fecha es posterior al día actual |
@@ -155,7 +158,7 @@ Un gasto, como lo devuelve core-service:
 | 400 `DATOS_INVALIDOS` sin `campos` | El número del gasto en la ruta no es válido |
 | 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta, al registrar o al listar |
 | 404 `GASTO_NO_ENCONTRADO` | El gasto no existe o es de un vehículo de otra cuenta |
-| 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado |
+| 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado, también si se desactiva mientras se guarda |
 | 422 `CATEGORIA_NO_VALIDA` | La categoría no existe, es de otra cuenta o está desactivada. Trae `campos.categoria_id` |
 | 422 `FECHA_FUTURA` | La fecha es posterior al día actual. Trae `campos.fecha` |
 
@@ -234,4 +237,4 @@ Un documento, como lo devuelve core-service:
 | 400 `DATOS_INVALIDOS` sin `campos` | El número del documento en la ruta no es válido |
 | 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta, al registrar o al listar |
 | 404 `DOCUMENTO_NO_ENCONTRADO` | El documento no existe o es de un vehículo de otra cuenta |
-| 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado |
+| 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado, también si se desactiva mientras se guarda |

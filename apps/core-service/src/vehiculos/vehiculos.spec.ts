@@ -390,6 +390,15 @@ describe('vehículos', () => {
       });
     });
 
+    // La regla de la base (sesión 18): entró un ingreso entre la lectura y el cambio.
+    it('si la base rechaza el cambio de tipo porque entró un ingreso, responde 409 VEHICULO_CON_INGRESOS', async () => {
+      request.mockResolvedValueOnce(guardado(TAXI)).mockRejectedValueOnce(rechazoDeLaBase('tipo_con_ingresos'));
+      await expect(rechazo(service.actualizar(1, cambios({ tipo: 'PARTICULAR', cuota_diaria: null, conductor: null }), 7))).resolves.toMatchObject({
+        estado: 409,
+        cuerpo: { codigo: 'VEHICULO_CON_INGRESOS' },
+      });
+    });
+
     it('con un formato inesperado responde con un HasuraError (503)', async () => {
       request.mockResolvedValueOnce(guardado(TAXI)).mockResolvedValueOnce({ update_vehiculos: null });
       await expect(service.actualizar(1, cambios({ marca: 'Otra' }), 7)).rejects.toBeInstanceOf(HasuraError);

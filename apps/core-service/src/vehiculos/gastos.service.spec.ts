@@ -61,6 +61,18 @@ describe('gastos (S04 y S11)', () => {
     expect(request).not.toHaveBeenCalledWith(CREAR_GASTO, expect.anything());
   });
 
+  // La regla de la base (sesión 18): el vehículo se desactivó entre la lectura y la inserción.
+  it('si el vehículo se desactiva mientras se guarda, responde 409 VEHICULO_INACTIVO', async () => {
+    const respuestas = new Map<string, unknown>([
+      [VEHICULO_PARA_GASTO, { vehiculos: [{ id: 1, activo: true }] }],
+      [CATEGORIA_DE_LA_CUENTA, { categorias_gasto: [COMBUSTIBLE] }],
+    ]);
+    request.mockImplementation((query: string) => query === CREAR_GASTO
+      ? Promise.reject(new HasuraError('GRAPHQL', 'Hasura rechazó la consulta (código: permission-error).', ['permission-error'], ['vehiculo_activo_al_registrar']))
+      : Promise.resolve(respuestas.get(query)));
+    await expect(rechazo(service.crear(1, nuevo({}), 7))).resolves.toMatchObject({ codigo: 'VEHICULO_INACTIVO' });
+  });
+
   it('la lista de un vehículo de otra cuenta responde 404, no 503', async () => {
     request.mockResolvedValue({ vehiculos: [] });
     await expect(rechazo(service.listar(3, 7))).resolves.toMatchObject({ codigo: 'VEHICULO_NO_ENCONTRADO' });

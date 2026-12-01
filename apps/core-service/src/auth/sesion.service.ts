@@ -27,6 +27,14 @@ export const SESION_POR_TOKEN = `query SesionPorToken($filtro: sesiones_bool_exp
     usuario { nombre correo activo }
   }
 }`;
+// Renovar en una sola petición: Hasura ejecuta las dos mutaciones en una sola
+// transacción, así que o se marca el token usado y se crea el nuevo, o no
+// cambia nada. En dos peticiones, si fallaba la segunda, el token ya quedaba
+// usado sin reemplazo y se perdía el ingreso (hallazgo A1 de la sesión 9).
+export const ROTAR_SESION = `mutation RotarSesion($filtro: sesiones_bool_exp!, $cambios: sesiones_set_input!, $sesion: sesiones_insert_input!) {
+  update_sesiones(where: $filtro, _set: $cambios) { affected_rows }
+  insert_sesiones_one(object: $sesion) { id }
+}`;
 export const REVOCAR_SESIONES = `mutation RevocarSesiones($filtro: sesiones_bool_exp!, $cambios: sesiones_set_input!) {
   update_sesiones(where: $filtro, _set: $cambios) { affected_rows }
 }`;
@@ -49,6 +57,36 @@ interface CuentaGuardada extends Titular {
   id: number;
   activo: boolean;
   contrasena_hash: string;
+}
+
+interface RenovacionNueva {
+  token: string;
+  venceEn: Date;
+  fila: Record<string, unknown>;
+}
+
+// Un token de renovación nuevo y la fila que lo guarda, con solo su SHA-256.
+function nuevaRenovacion(
+  cuentaId: number,
+  familia: string,
+  familiaVenceEn: Date,
+): RenovacionNueva {
+  const token = randomBytes(32).toString('base64url');
+  // Vence a los 7 días o en el límite total de su familia, lo que llegue antes.
+  const venceEn = new Date(
+    Math.min(Date.now() + DURACION_RENOVACION_MS, familiaVenceEn.getTime()),
+  );
+  return {
+    token,
+    venceEn,
+    fila: {
+      usuario_id: cuentaId,
+      token_hash: hashDeToken(token),
+      familia,
+      familia_vence_en: familiaVenceEn.toISOString(),
+      expira_en: venceEn.toISOString(),
+    },
+  };
 }
 
 interface SesionGuardada {
@@ -98,12 +136,13 @@ export class SesionService {
     }
 
     // Cada ingreso con contraseña abre una familia nueva, con su límite total.
-    return this.abrirSesion(
+    const nueva = nuevaRenovacion(
       cuenta.id,
-      cuenta,
       randomUUID(),
       new Date(Date.now() + LIMITE_TOTAL_MS),
     );
+    await this.hasura.request(CREAR_SESION, { sesion: nueva.fila });
+    return this.sesionAbierta(cuenta.id, cuenta, nueva);
   }
 
   async renovar(token: string | undefined): Promise<SesionAbierta> {
@@ -138,19 +177,25 @@ export class SesionService {
       throw sesionVencida();
     }
 
+    const nueva = nuevaRenovacion(sesion.usuario_id, sesion.familia, familiaVenceEn);
+    const { update_sesiones: usadas } = await this.hasura.request<{
+      update_sesiones?: { affected_rows?: unknown } | null;
+    }>(ROTAR_SESION, {
+      filtro: { token_hash: { _eq: tokenHash }, revocada_en: { _is_null: true } },
+      cambios: { revocada_en: new Date().toISOString() },
+      sesion: nueva.fila,
+    });
+    if (typeof usadas?.affected_rows !== 'number') {
+      throw formatoInesperado();
+    }
     // Solo cambia la fila si nadie usó el token antes. Si dos peticiones llegan
-    // con el mismo token, una sola lo logra; la otra se trata como reutilización.
-    const usadas = await this.revocar({ token_hash: { _eq: tokenHash } });
-    if (usadas === 0) {
+    // con el mismo token, una sola lo logra; la otra se trata como reutilización,
+    // y cerrar la familia cierra también la fila que esta acaba de crear.
+    if (usadas.affected_rows === 0) {
       await this.cerrarFamilia(sesion.familia);
       throw sesionVencida();
     }
-    return this.abrirSesion(
-      sesion.usuario_id,
-      sesion.usuario,
-      sesion.familia,
-      familiaVenceEn,
-    );
+    return this.sesionAbierta(sesion.usuario_id, sesion.usuario, nueva);
   }
 
   async cerrar(token: string | undefined): Promise<void> {
@@ -179,26 +224,11 @@ export class SesionService {
     return { nombre: cuenta.nombre, correo: cuenta.correo };
   }
 
-  private async abrirSesion(
+  private async sesionAbierta(
     cuentaId: number,
     titular: Titular,
-    familia: string,
-    familiaVenceEn: Date,
+    { token, venceEn }: RenovacionNueva,
   ): Promise<SesionAbierta> {
-    const token = randomBytes(32).toString('base64url');
-    // Vence a los 7 días o en el límite total de su familia, lo que llegue antes.
-    const venceEn = new Date(
-      Math.min(Date.now() + DURACION_RENOVACION_MS, familiaVenceEn.getTime()),
-    );
-    await this.hasura.request(CREAR_SESION, {
-      sesion: {
-        usuario_id: cuentaId,
-        token_hash: hashDeToken(token),
-        familia,
-        familia_vence_en: familiaVenceEn.toISOString(),
-        expira_en: venceEn.toISOString(),
-      },
-    });
     return {
       acceso: await this.tokens.crear(cuentaId),
       titular: { nombre: titular.nombre, correo: titular.correo },

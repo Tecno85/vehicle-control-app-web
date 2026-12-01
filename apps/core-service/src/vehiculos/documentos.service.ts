@@ -1,10 +1,11 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { errorApi } from '../common/errores.js';
 import { diasEntre, fechaHoy } from '../common/fechas.js';
-import { formatoInesperado } from '../hasura/hasura.errors.js';
+import { esRechazoPor, formatoInesperado } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
 import type { ActualizarDocumentoDto } from './dto/actualizar-documento.dto.js';
 import type { CrearDocumentoDto, TipoDocumento } from './dto/crear-documento.dto.js';
+import { VEHICULO_ACTIVO_AL_REGISTRAR } from './reglas-de-la-base.js';
 import {
   ACTUALIZAR_DOCUMENTO, CREAR_DOCUMENTO, DOCUMENTO_DE_LA_CUENTA, DOCUMENTOS_DE_LA_FLOTA, DOCUMENTOS_DEL_VEHICULO,
   ELIMINAR_DOCUMENTO, VEHICULO_PARA_DOCUMENTO,
@@ -81,11 +82,14 @@ export class DocumentosService {
     const { vehiculos } = await this.hasura.request<{ vehiculos?: Array<{ id: number; activo: boolean; documentos?: Marca[] }> }>(VEHICULO_PARA_DOCUMENTO, { id: vehiculoId, usuarioId: cuentaId });
     if (!Array.isArray(vehiculos)) throw formatoInesperado();
     if (!vehiculos[0]) throw vehiculoNoEncontrado();
-    if (!vehiculos[0].activo) throw errorApi(HttpStatus.CONFLICT, 'VEHICULO_INACTIVO', 'Este vehículo está desactivado y no recibe nuevos documentos.');
+    if (!vehiculos[0].activo) throw vehiculoInactivo();
     const otros = revisados(vehiculos[0].documentos);
     const { insert_documentos_one: documento } = await this.hasura.request<{ insert_documentos_one?: DocumentoGuardado | null }>(CREAR_DOCUMENTO, { documento: {
       vehiculo_id: vehiculoId, tipo: dto.tipo, nombre: dto.nombre, vencimiento: dto.vencimiento,
-    } });
+    } }).catch((error: unknown) => {
+      // El vehículo se desactivó mientras se guardaba el documento.
+      throw esRechazoPor(error, VEHICULO_ACTIVO_AL_REGISTRAR) ? vehiculoInactivo() : error;
+    });
     if (!documento) throw formatoInesperado();
     const [nuevo] = revisados([documento]);
     return conEstado(nuevo, [...otros, nuevo], fechaHoy());
@@ -165,4 +169,5 @@ function conEstado(documento: DocumentoGuardado, delVehiculo: Marca[], hoy: stri
 }
 
 function vehiculoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'VEHICULO_NO_ENCONTRADO', 'No encontramos ese vehículo en tu cuenta.'); }
+function vehiculoInactivo() { return errorApi(HttpStatus.CONFLICT, 'VEHICULO_INACTIVO', 'Este vehículo está desactivado y no recibe nuevos documentos.'); }
 function documentoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'DOCUMENTO_NO_ENCONTRADO', 'No encontramos ese documento en tu cuenta.'); }

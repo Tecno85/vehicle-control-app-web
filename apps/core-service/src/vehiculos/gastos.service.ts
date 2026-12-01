@@ -1,11 +1,12 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { errorApi } from '../common/errores.js';
 import { revisarFechaNoFutura } from '../common/fechas.js';
-import { formatoInesperado } from '../hasura/hasura.errors.js';
+import { esRechazoPor, formatoInesperado } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
 import { CategoriasService, type Categoria } from './categorias.service.js';
 import type { ActualizarGastoDto } from './dto/actualizar-gasto.dto.js';
 import type { CrearGastoDto } from './dto/crear-gasto.dto.js';
+import { VEHICULO_ACTIVO_AL_REGISTRAR } from './reglas-de-la-base.js';
 import {
   ACTUALIZAR_GASTO, CREAR_GASTO, ELIMINAR_GASTO, GASTO_DE_LA_CUENTA, GASTOS_DEL_VEHICULO, VEHICULO_PARA_GASTO,
 } from './gastos.graphql.js';
@@ -37,12 +38,15 @@ export class GastosService {
     const { vehiculos } = await this.hasura.request<{ vehiculos?: Array<{ id: number; activo: boolean }> }>(VEHICULO_PARA_GASTO, { id: vehiculoId, usuarioId: cuentaId });
     if (!Array.isArray(vehiculos)) throw formatoInesperado();
     if (!vehiculos[0]) throw vehiculoNoEncontrado();
-    if (!vehiculos[0].activo) throw errorApi(HttpStatus.CONFLICT, 'VEHICULO_INACTIVO', 'Este vehículo está desactivado y no recibe nuevos gastos.');
+    if (!vehiculos[0].activo) throw vehiculoInactivo();
     revisarFechaNoFutura(dto.fecha);
     await this.revisarCategoria(dto.categoria_id, cuentaId);
     const { insert_gastos_one: gasto } = await this.hasura.request<{ insert_gastos_one?: Gasto | null }>(CREAR_GASTO, { gasto: {
       vehiculo_id: vehiculoId, categoria_id: dto.categoria_id, fecha: dto.fecha, valor: dto.valor, descripcion: dto.descripcion,
-    } });
+    } }).catch((error: unknown) => {
+      // El vehículo se desactivó mientras se guardaba el gasto.
+      throw esRechazoPor(error, VEHICULO_ACTIVO_AL_REGISTRAR) ? vehiculoInactivo() : error;
+    });
     if (!gasto) throw formatoInesperado();
     return gasto;
   }
@@ -92,4 +96,5 @@ export class GastosService {
 }
 
 function vehiculoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'VEHICULO_NO_ENCONTRADO', 'No encontramos ese vehículo en tu cuenta.'); }
+function vehiculoInactivo() { return errorApi(HttpStatus.CONFLICT, 'VEHICULO_INACTIVO', 'Este vehículo está desactivado y no recibe nuevos gastos.'); }
 function gastoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'GASTO_NO_ENCONTRADO', 'No encontramos ese gasto en tu cuenta.'); }

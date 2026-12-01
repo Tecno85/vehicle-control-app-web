@@ -94,6 +94,14 @@ describe('documentos (S05, S06 y S12)', () => {
     expect(request).not.toHaveBeenCalledWith(CREAR_DOCUMENTO, expect.anything());
   });
 
+  // La regla de la base (sesión 18): el vehículo se desactivó entre la lectura y la inserción.
+  it('si el vehículo se desactiva mientras se guarda, responde 409 VEHICULO_INACTIVO', async () => {
+    request.mockImplementation((query: string) => query === CREAR_DOCUMENTO
+      ? Promise.reject(new HasuraError('GRAPHQL', 'Hasura rechazó la consulta (código: permission-error).', ['permission-error'], ['vehiculo_activo_al_registrar']))
+      : Promise.resolve({ vehiculos: [{ id: 1, activo: true, documentos: [] }] }));
+    await expect(rechazo(service.crear(1, nuevo({}), 7))).resolves.toMatchObject({ codigo: 'VEHICULO_INACTIVO' });
+  });
+
   it('lista los del vehículo con su estado, y el detalle toma el más reciente de cada tipo', async () => {
     responder(new Map([[DOCUMENTOS_DEL_VEHICULO, { vehiculos: [{ documentos: [soat(2, '2027-01-15'), tecno(3, '2026-12-05'), soat(1, '2026-01-15')] }] }]]));
     const lista = await service.listar(1, 7);

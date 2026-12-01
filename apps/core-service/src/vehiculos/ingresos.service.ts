@@ -5,6 +5,7 @@ import { esRechazoPor, formatoInesperado } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
 import type { ActualizarIngresoDto } from './dto/actualizar-ingreso.dto.js';
 import type { CrearIngresoDto } from './dto/crear-ingreso.dto.js';
+import { INGRESO_SEGUN_TIPO, VEHICULO_ACTIVO_AL_REGISTRAR } from './reglas-de-la-base.js';
 import {
   ACTUALIZAR_INGRESO, CREAR_INGRESO, ELIMINAR_INGRESO, INGRESO_DE_LA_CUENTA, INGRESOS_DEL_VEHICULO, VEHICULO_PARA_INGRESO,
 } from './ingresos.graphql.js';
@@ -39,7 +40,7 @@ export class IngresosService {
     const { vehiculos } = await this.hasura.request<{ vehiculos?: VehiculoIngreso[] }>(VEHICULO_PARA_INGRESO, { id: vehiculoId, usuarioId: cuentaId });
     const vehiculo = vehiculos?.[0];
     if (!vehiculo) throw vehiculoNoEncontrado();
-    if (!vehiculo.activo) throw errorApi(HttpStatus.CONFLICT, 'VEHICULO_INACTIVO', 'Este vehículo está desactivado y no recibe nuevos ingresos.');
+    if (!vehiculo.activo) throw vehiculoInactivo();
     const taxi = vehiculo.tipo === 'TAXI';
     if (!taxi && !vehiculo.habilitado_indrive) throw errorApi(HttpStatus.UNPROCESSABLE_ENTITY, 'VEHICULO_SIN_INDRIVE', 'Este particular no está habilitado para inDrive.');
     const cuotaReferencia = taxi ? vehiculo.cuota_diaria : null;
@@ -100,10 +101,14 @@ function revisarReglas(datos: { fecha: string; valor: number; motivo: string | n
 }
 
 function fechaRepetidaOError(error: unknown): unknown {
-  return esRechazoPor(error, RESTRICCION_FECHA)
-    ? errorApi(HttpStatus.CONFLICT, 'INGRESO_DUPLICADO', 'Ya existe un ingreso para ese vehículo y esa fecha.')
-    : error;
+  if (esRechazoPor(error, RESTRICCION_FECHA)) return errorApi(HttpStatus.CONFLICT, 'INGRESO_DUPLICADO', 'Ya existe un ingreso para ese vehículo y esa fecha.');
+  // El vehículo se desactivó o cambió de tipo mientras se guardaba el ingreso.
+  if (esRechazoPor(error, VEHICULO_ACTIVO_AL_REGISTRAR)) return vehiculoInactivo();
+  if (esRechazoPor(error, INGRESO_SEGUN_TIPO)) return errorApi(HttpStatus.CONFLICT, 'VEHICULO_CAMBIO', 'El vehículo cambió mientras guardabas. Vuelve a cargar la página e inténtalo otra vez.');
+  return error;
 }
+
+function vehiculoInactivo() { return errorApi(HttpStatus.CONFLICT, 'VEHICULO_INACTIVO', 'Este vehículo está desactivado y no recibe nuevos ingresos.'); }
 
 function vehiculoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'VEHICULO_NO_ENCONTRADO', 'No encontramos ese vehículo en tu cuenta.'); }
 function ingresoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'INGRESO_NO_ENCONTRADO', 'No encontramos ese ingreso en tu cuenta.'); }

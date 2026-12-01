@@ -130,6 +130,10 @@ export class HasuraSimulado {
     }
   }
 
+  private exigirVehiculoActivo(vehiculoId: number): void {
+    if (this.vehiculos.find((x) => x.id === vehiculoId)?.activo === false) throw rechazo('vehiculo_activo_al_registrar');
+  }
+
   private responder(operacion: string, v: Record<string, any>): unknown {
     switch (operacion) {
       case 'CuentaPorCorreo':
@@ -161,6 +165,19 @@ export class HasuraSimulado {
             return { ...s, usuario: { nombre: u.nombre, correo: u.correo, activo: u.activo } };
           }),
         };
+      // Como Hasura: las dos mutaciones en una transacción. Si crear falla, el
+      // token anterior no queda marcado.
+      case 'RotarSesion': {
+        const antes = this.sesiones.map((x) => ({ ...x }));
+        const { update_sesiones } = this.responder('RevocarSesiones', v) as { update_sesiones: { affected_rows: number } };
+        try {
+          const { insert_sesiones_one } = this.responder('CrearSesion', v) as { insert_sesiones_one: { id: number } };
+          return { update_sesiones, insert_sesiones_one };
+        } catch (error) {
+          this.sesiones = antes;
+          throw error;
+        }
+      }
       case 'RevocarSesiones': {
         const afectadas = this.filtrar(v.filtro as Filtro);
         for (const s of afectadas) s.revocada_en = v.cambios.revocada_en as string;
@@ -196,6 +213,9 @@ export class HasuraSimulado {
         camposDesconocidos(v.cambios, CAMPOS_AL_CAMBIAR);
         const afectados = this.deLaCuenta(v.id as number, v.usuarioId as number);
         const cambiados = afectados.map((x) => this.revisar({ ...x, ...v.cambios }));
+        for (const x of cambiados) {
+          if (this.ingresos.some((i) => i.vehiculo_id === x.id && !correspondeAlTipo(i.tipo, x))) throw rechazo('tipo_con_ingresos');
+        }
         cambiados.forEach((x) => Object.assign(this.vehiculos.find((y) => y.id === x.id)!, x));
         return { update_vehiculos: { affected_rows: cambiados.length, returning: cambiados.map(sinCuenta) } };
       }
@@ -218,6 +238,9 @@ export class HasuraSimulado {
       case 'CrearIngreso': {
         const ingreso = v.ingreso as Omit<IngresoSimulado, 'id'>;
         camposDesconocidos(ingreso, ['vehiculo_id', 'tipo', 'fecha', 'valor', 'cuota_referencia', 'motivo', 'nota']);
+        this.exigirVehiculoActivo(ingreso.vehiculo_id);
+        const delIngreso = this.vehiculos.find((x) => x.id === ingreso.vehiculo_id);
+        if (delIngreso && !correspondeAlTipo(ingreso.tipo, delIngreso)) throw rechazo('ingreso_segun_tipo_de_vehiculo');
         if (this.ingresos.some((x) => x.vehiculo_id === ingreso.vehiculo_id && x.fecha === ingreso.fecha)) {
           throw rechazo('ingresos_vehiculo_id_fecha_key');
         }
@@ -277,6 +300,7 @@ export class HasuraSimulado {
         return { vehiculos: this.deLaCuenta(v.id as number, v.usuarioId as number).map((x) => ({ id: x.id, activo: x.activo })) };
       case 'CrearGasto': {
         camposDesconocidos(v.gasto, ['vehiculo_id', 'categoria_id', 'fecha', 'valor', 'descripcion']);
+        this.exigirVehiculoActivo(v.gasto.vehiculo_id as number);
         const nuevo = this.revisarGasto({ ...v.gasto, id: Math.max(0, ...this.gastos.map((x) => x.id)) + 1 });
         this.gastos.push(nuevo);
         const registros = this.registros[nuevo.vehiculo_id] ?? { ingresos: 0, gastos: 0, documentos: 0 };
@@ -315,6 +339,7 @@ export class HasuraSimulado {
         })) };
       case 'CrearDocumento': {
         camposDesconocidos(v.documento, ['vehiculo_id', 'tipo', 'nombre', 'vencimiento']);
+        this.exigirVehiculoActivo(v.documento.vehiculo_id as number);
         const nuevo = revisarDocumento({ ...v.documento, id: Math.max(0, ...this.documentos.map((x) => x.id)) + 1 });
         this.documentos.push(nuevo);
         const registros = this.registros[nuevo.vehiculo_id] ?? { ingresos: 0, gastos: 0, documentos: 0 };
@@ -441,6 +466,12 @@ export class HasuraSimulado {
         (!filtro.revocada_en || (s.revocada_en === null) === filtro.revocada_en._is_null),
     );
   }
+}
+
+// Las reglas de la migración reglas_concurrencia (sesión 18).
+function correspondeAlTipo(tipo: string, vehiculo: Pick<VehiculoSimulado, 'tipo' | 'habilitado_indrive'>): boolean {
+  return (tipo === 'TAXI' && vehiculo.tipo === 'TAXI')
+    || (tipo === 'INDRIVE' && vehiculo.tipo === 'PARTICULAR' && vehiculo.habilitado_indrive);
 }
 
 function sinCuenta({ usuario_id: _cuenta, ...vehiculo }: VehiculoSimulado) {

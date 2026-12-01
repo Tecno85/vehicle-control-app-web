@@ -275,6 +275,26 @@ describe('acceso (e2e)', () => {
     expect(new Set(hasura.sesiones.map((s) => s.familia)).size).toBe(1);
   });
 
+  // A1 (sesión 18): marcar el token viejo y crear el nuevo van en una sola
+  // petición; si la inserción falla, no queda nada a medias y el ingreso sigue.
+  it('si la nueva renovación no se puede guardar, el token anterior sigue sirviendo', async () => {
+    const { renovacion } = await ingresarComo('titular');
+    const simulado = hasura as unknown as { responder(op: string, v: object): unknown };
+    const original = simulado.responder.bind(hasura);
+    const espia = vi.spyOn(simulado, 'responder').mockImplementation((op, v) => {
+      if (op === 'CrearSesion') throw new Error('La base no respondió.');
+      return original(op, v);
+    });
+
+    const fallida = await renovar(renovacion);
+    expect(fallida.status).not.toBe(200);
+    expect(fallida.status).not.toBe(401);
+    expect(hasura.sesiones.map((s) => s.revocada_en)).toEqual([null]);
+
+    espia.mockRestore();
+    expect((await renovar(renovacion)).status).toBe(200);
+  });
+
   it('una renovación reutilizada responde 401 y cierra su ingreso, pero no otro ingreso de la misma cuenta', async () => {
     const ingresoA = await ingresarComo('titular');
     const ingresoB = await ingresarComo('titular');

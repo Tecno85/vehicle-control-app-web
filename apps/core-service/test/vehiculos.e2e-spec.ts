@@ -862,4 +862,44 @@ describe('vehículos (e2e)', () => {
     expect(hasura.categorias).toEqual(categorias());
     expect(hasura.documentos).toEqual([{ id: 1, vehiculo_id: 1, tipo: 'SOAT', nombre: 'SOAT de ejemplo', vencimiento: '2027-01-15' }]);
   });
+
+  // Sesión 18: core-service lee el vehículo y después guarda, en dos peticiones.
+  // Aquí otra pestaña cambia el vehículo justo en medio, y la regla de la base
+  // (en el simulado, la misma de la migración) rechaza lo que ya no corresponde.
+  describe('reglas de la base al guardar (sesión 18)', () => {
+    function despuesDe(operacion: string, cambio: (vehiculo: VehiculoSimulado) => void, vehiculoId: number) {
+      const simulado = hasura as unknown as { responder(op: string, v: object): unknown };
+      const original = simulado.responder.bind(hasura);
+      vi.spyOn(simulado, 'responder').mockImplementation((op, v) => {
+        const respuesta = original(op, v);
+        if (op === operacion) cambio(hasura.vehiculos.find((x) => x.id === vehiculoId)!);
+        return respuesta;
+      });
+    }
+
+    it.each([
+      ['un ingreso', 'VehiculoParaIngreso', () => registrarIngreso(1, { fecha: '2026-11-26', valor: 60000 })],
+      ['un gasto', 'VehiculoParaGasto', () => registrarGasto(1, { fecha: '2026-11-20', valor: 85000, descripcion: 'Tanqueada', categoria_id: 1 })],
+      ['un documento', 'VehiculoParaDocumento', () => registrarDocumento(1, { tipo: 'SOAT', nombre: 'SOAT 2027', vencimiento: '2027-12-01' })],
+    ])('si el vehículo se desactiva mientras se registra %s, responde 409 y no lo guarda', async (_, lectura, registrar) => {
+      const antes = { ingresos: hasura.ingresos.length, gastos: hasura.gastos.length, documentos: hasura.documentos.length };
+      despuesDe(lectura, (vehiculo) => { vehiculo.activo = false; }, 1);
+
+      await expect(registrar()).resolves.toMatchObject({ status: 409, body: { codigo: 'VEHICULO_INACTIVO' } });
+      expect({ ingresos: hasura.ingresos.length, gastos: hasura.gastos.length, documentos: hasura.documentos.length }).toEqual(antes);
+    });
+
+    it('si el taxi pasa a particular mientras se registra su ingreso, responde 409 VEHICULO_CAMBIO y no lo guarda', async () => {
+      const antes = hasura.ingresos.length;
+      despuesDe('VehiculoParaIngreso', (vehiculo) => {
+        Object.assign(vehiculo, { tipo: 'PARTICULAR', cuota_diaria: null, conductor: null });
+      }, 1);
+
+      await expect(registrarIngreso(1, { fecha: '2026-11-26', valor: 60000 })).resolves.toMatchObject({
+        status: 409,
+        body: { codigo: 'VEHICULO_CAMBIO', mensaje: 'El vehículo cambió mientras guardabas. Vuelve a cargar la página e inténtalo otra vez.' },
+      });
+      expect(hasura.ingresos).toHaveLength(antes);
+    });
+  });
 });
