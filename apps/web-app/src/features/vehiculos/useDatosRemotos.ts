@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ApiError } from '../../api/api-client.ts'
+import { ApiError, esSinRespuesta } from '../../api/api-client.ts'
 import { obtenerVehiculo } from '../../api/vehiculos.api.ts'
 import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
@@ -26,7 +26,7 @@ interface Respuesta<T> {
 // `cargar` debe ser estable (una función del módulo o un useCallback): si
 // cambia, por ejemplo con otro id, se vuelve a cargar desde cero.
 export function useDatosRemotos<T>(cargar: (token: string) => Promise<T>): DatosRemotos<T> {
-  const { conSesion } = useAcceso()
+  const { conSesion, perderConexion } = useAcceso()
   const [version, setVersion] = useState(0)
   const [respuesta, setRespuesta] = useState<Respuesta<T> | null>(null)
 
@@ -37,13 +37,17 @@ export function useDatosRemotos<T>(cargar: (token: string) => Promise<T>): Datos
         if (vigente) setRespuesta({ cargar, version, datos, error: null })
       },
       (error: unknown) => {
-        if (vigente) setRespuesta({ cargar, version, datos: null, error: comoApiError(error) })
+        if (!vigente) return
+        setRespuesta({ cargar, version, datos: null, error: comoApiError(error) })
+        // Si el servidor no responde, la app pasa a la página de ingreso. Solo al
+        // cargar: si falla al guardar, el formulario se queda con lo escrito.
+        if (esSinRespuesta(error)) perderConexion()
       },
     )
     return () => {
       vigente = false
     }
-  }, [conSesion, cargar, version])
+  }, [conSesion, perderConexion, cargar, version])
 
   const recargar = useCallback(() => setVersion((anterior) => anterior + 1), [])
 

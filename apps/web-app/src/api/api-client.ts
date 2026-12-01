@@ -17,6 +17,14 @@ export class ApiError extends Error {
   }
 }
 
+// El servidor no respondió: sin conexión, tiempo agotado o, al publicar, el 502, 503 o 504 que da
+// el servicio de alojamiento cuando core-service está caído (sin el cuerpo de error de core-service).
+export function esSinRespuesta(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return false
+  if (error.status === undefined) return true
+  return [502, 503, 504].includes(error.status) && error.codigo === undefined
+}
+
 // Sin un límite, una petición colgada dejaría la página esperando y, con el
 // bloqueo entre pestañas de AccesoProvider, también frenaría a las demás.
 const TIEMPO_LIMITE_MS = 15_000
@@ -53,12 +61,10 @@ export async function requestJson(
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'TimeoutError') {
-      throw new ApiError('core-service no respondió a tiempo. Vuelve a intentarlo.')
+      throw new ApiError('El servidor no respondió a tiempo. Vuelve a intentarlo.')
     }
     // fetch solo falla así cuando no hay respuesta: servicio detenido, dirección equivocada o CORS.
-    throw new ApiError(
-      'No se pudo conectar con core-service. Revisa que esté en marcha y vuelve a intentarlo.',
-    )
+    throw new ApiError('No se pudo conectar con el servidor. Vuelve a intentarlo.')
   }
 
   const data: unknown = await response.json().catch(() => null)
@@ -66,7 +72,7 @@ export async function requestJson(
     // Los errores de core-service traen { codigo, mensaje }; el mensaje ya está escrito para la usuaria.
     const error = isApiErrorBody(data) ? data : undefined
     throw new ApiError(
-      error?.mensaje ?? `core-service respondió con un error (HTTP ${response.status}).`,
+      error?.mensaje ?? `El servidor respondió con un error (HTTP ${response.status}). Vuelve a intentarlo.`,
       response.status,
       error?.codigo,
       error ? camposDe(error) : undefined,

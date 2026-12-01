@@ -2,8 +2,9 @@ import { createContext, useContext } from 'react'
 import type { Titular } from '../../types/sesion.ts'
 
 // comprobando: al abrir la página, mientras se intenta renovar con la cookie.
-// sin-conexion: core-service no respondió o falló al comprobarla; la cookie
-// puede seguir vigente, así que no se pide la contraseña.
+// sin-conexion: el servidor no respondió al comprobarla o al cargar una página.
+// La cookie puede seguir vigente: la página de ingreso ofrece reintentar sin
+// pedir la contraseña.
 export type EstadoAcceso = 'comprobando' | 'con-sesion' | 'sin-sesion' | 'sin-conexion'
 
 export interface Acceso {
@@ -17,6 +18,10 @@ export interface Acceso {
   cerrarSesion: () => Promise<void>
   // Vuelve a comprobar la sesión después de «sin-conexion».
   reintentar: () => void
+  // Una página no pudo cargar porque el servidor no respondió: lleva a la
+  // página de ingreso, que recuerda a dónde volver (decisión de Ivan del
+  // 30/11/2026, a partir de una indicación del instructor).
+  perderConexion: () => void
   // Hace una petición con el token de acceso. Si core-service responde 401
   // SESION_REQUERIDA, renueva una vez y la repite; si no se puede renovar,
   // termina la sesión.

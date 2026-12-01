@@ -86,6 +86,8 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
     comprobar()
   }, [comprobar])
 
+  const perderConexion = useCallback(() => setEstado('sin-conexion'), [])
+
   const conSesion = useCallback(
     async <T,>(peticion: (token: string) => Promise<T>): Promise<T> => {
       if (token.current) {
@@ -121,8 +123,8 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
   }, [terminar])
 
   const valor = useMemo<Acceso>(
-    () => ({ estado, titular, aviso, ingresar, cerrarSesion, reintentar, conSesion }),
-    [estado, titular, aviso, ingresar, cerrarSesion, reintentar, conSesion],
+    () => ({ estado, titular, aviso, ingresar, cerrarSesion, reintentar, perderConexion, conSesion }),
+    [estado, titular, aviso, ingresar, cerrarSesion, reintentar, perderConexion, conSesion],
   )
 
   return <AccesoContext value={valor}>{children}</AccesoContext>

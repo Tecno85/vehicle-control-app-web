@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import VisibilityOffOutlined from '@mui/icons-material/VisibilityOffOutlined'
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined'
 import Alert from '@mui/material/Alert'
@@ -8,11 +8,18 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { Navigate } from 'react-router'
+import { Navigate, useSearchParams } from 'react-router'
 import { ApiError } from '../../api/api-client.ts'
 import { PantallaBienvenida } from '../../components/layout/PantallaBienvenida.tsx'
 import { useAcceso } from './acceso-context.ts'
 import { CargandoSesion } from './CargandoSesion.tsx'
+
+// Página a la que se vuelve al ingresar o al reintentar. Solo rutas de esta app: nunca otro sitio
+// («//…») ni la misma página de ingreso.
+function destinoDe(volver: string | null): string {
+  if (!volver?.startsWith('/') || volver.startsWith('//') || volver.startsWith('/ingresar')) return '/'
+  return volver
+}
 
 interface CamposVacios {
   correo?: boolean
@@ -22,7 +29,8 @@ interface CamposVacios {
 // Pantalla 01 de la evidencia de sesión 3, con la franja de bienvenida de la sesión 11 y sin
 // los enlaces de registro y recuperación de contraseña, que llegan en una fase posterior.
 export function PaginaIngreso() {
-  const { estado, aviso, ingresar } = useAcceso()
+  const { estado, aviso, ingresar, reintentar } = useAcceso()
+  const [parametros] = useSearchParams()
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [mostrarContrasena, setMostrarContrasena] = useState(false)
@@ -35,10 +43,24 @@ export function PaginaIngreso() {
   const [intentoIngresar, setIntentoIngresar] = useState(false)
   const campoCorreo = useRef<HTMLInputElement>(null)
   const campoContrasena = useRef<HTMLInputElement>(null)
+  const botonReintentar = useRef<HTMLButtonElement>(null)
+  const reintento = useRef(false)
 
-  // Sin conexión tampoco se podría ingresar: se ofrece reintentar.
-  if (estado === 'comprobando' || estado === 'sin-conexion') return <CargandoSesion />
-  if (estado === 'con-sesion') return <Navigate to="/" replace />
+  // Si al reintentar el servidor sigue sin responder, el foco vuelve a «Reintentar» para poder
+  // intentarlo otra vez con el teclado.
+  useEffect(() => {
+    if (estado === 'sin-conexion' && reintento.current) botonReintentar.current?.focus()
+  }, [estado])
+
+  if (estado === 'comprobando') return <CargandoSesion />
+  if (estado === 'con-sesion') return <Navigate to={destinoDe(parametros.get('volver'))} replace />
+
+  // Sin respuesta del servidor, la cookie de renovación puede seguir vigente: «Reintentar» comprueba
+  // la sesión otra vez y, si sigue abierta, vuelve a la página donde estaba sin pedir la contraseña.
+  function reintentarAhora() {
+    reintento.current = true
+    reintentar()
+  }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -83,6 +105,18 @@ export function PaginaIngreso() {
           Ivan del 29/11/2026). Siguen marcados como obligatorios para el lector de pantalla, y si
           uno queda vacío, el mensaje lo dice debajo. */}
       <Stack component="form" spacing={2.5} onSubmit={enviar} noValidate>
+        {estado === 'sin-conexion' && !intentoIngresar && (
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" size="small" onClick={reintentarAhora} ref={botonReintentar}>
+                Reintentar
+              </Button>
+            }
+          >
+            No hay conexión con el servidor. Cuando vuelva, pulsa «Reintentar».
+          </Alert>
+        )}
         {error && <Alert severity="error">{error}</Alert>}
         {aviso && !intentoIngresar && <Alert severity="info">{aviso}</Alert>}
         <TextField
