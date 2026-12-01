@@ -22,3 +22,11 @@ export function formatearMiles(valor: number): string {
 export function contar(cantidad: number, singular: string, plural: string): string {
   return `${cantidad} ${cantidad === 1 ? singular : plural}`
 }
+
+// Mayor valor de una columna integer de PostgreSQL, como la cuota o el valor de un ingreso o un gasto.
+export const ENTERO_MAXIMO = 2_147_483_647
+
+// Acepta «70000», «70.000» o «$ 70.000».
+export function sinSeparadores(cifra: string): string {
+  return cifra.replace(/[.\s$]/g, '')
+}

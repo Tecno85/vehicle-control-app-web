@@ -14,7 +14,7 @@ import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { EstadoDeCarga } from '../vehiculos/EstadoDeCarga.tsx'
 import { comoApiError, useDatosRemotos } from '../vehiculos/useDatosRemotos.ts'
-import type { EstadoConAviso } from '../vehiculos/AvisoExito.tsx'
+import type { EstadoConAviso } from '../../components/AvisoExito.tsx'
 import { FormularioGasto } from './FormularioGasto.tsx'
 
 // /gastos/:id/editar (pantalla 21 de la evidencia de sesión 3). Se puede abrir

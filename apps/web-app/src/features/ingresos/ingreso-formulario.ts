@@ -1,6 +1,5 @@
 import type { DatosIngreso, Ingreso, TipoIngreso } from '../../types/vehiculo.ts'
-import { formatearMiles } from '../../utils/formato.ts'
-import { ENTERO_MAXIMO, sinSeparadores } from '../vehiculos/vehiculo-formulario.ts'
+import { ENTERO_MAXIMO, formatearMiles, sinSeparadores } from '../../utils/formato.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
 
 // Estado del formulario de ingreso y sus reglas. Son las mismas de

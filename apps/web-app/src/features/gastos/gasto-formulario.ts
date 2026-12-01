@@ -1,8 +1,7 @@
 import type { Categoria, DatosGasto, Gasto } from '../../types/gasto.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
 import { ordenarCategorias } from './categoria-formulario.ts'
-import { formatearMiles } from '../../utils/formato.ts'
-import { ENTERO_MAXIMO, sinSeparadores } from '../vehiculos/vehiculo-formulario.ts'
+import { ENTERO_MAXIMO, formatearMiles, sinSeparadores } from '../../utils/formato.ts'
 
 // Estado del formulario de gasto y sus reglas. Son las mismas de core-service,
 // con sus mensajes, para avisar antes de enviar; core-service las vuelve a

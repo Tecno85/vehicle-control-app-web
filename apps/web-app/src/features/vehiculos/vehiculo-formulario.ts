@@ -1,5 +1,5 @@
 import type { DatosVehiculo, TipoVehiculo, Vehiculo } from '../../types/vehiculo.ts'
-import { formatearMiles } from '../../utils/formato.ts'
+import { ENTERO_MAXIMO, formatearMiles, sinSeparadores } from '../../utils/formato.ts'
 
 // Estado del formulario de vehículo y sus reglas. Son las mismas de
 // core-service, con sus mensajes, para avisar antes de enviar; core-service
@@ -33,9 +33,6 @@ const CAMPO_DEL_SERVIDOR: Record<string, CampoVehiculo> = {
   habilitado_indrive: 'indrive',
 }
 
-// Mayor valor de una columna integer de PostgreSQL, como la cuota o el valor de un ingreso.
-export const ENTERO_MAXIMO = 2_147_483_647
-
 export function valoresIniciales(vehiculo?: Vehiculo): ValoresVehiculo {
   if (!vehiculo) {
     return { placa: '', marca: '', modelo: '', tipo: '', conductor: '', cuota: '', indrive: false }
@@ -54,11 +51,6 @@ export function valoresIniciales(vehiculo?: Vehiculo): ValoresVehiculo {
 // Como core-service: sin espacios y en mayúsculas.
 export function limpiarPlaca(texto: string): string {
   return texto.replace(/\s/g, '').toUpperCase()
-}
-
-// Acepta «70000», «70.000» o «$ 70.000».
-export function sinSeparadores(cuota: string): string {
-  return cuota.replace(/[.\s$]/g, '')
 }
 
 export function camposVisibles(tipo: ValoresVehiculo['tipo']): CampoVehiculo[] {

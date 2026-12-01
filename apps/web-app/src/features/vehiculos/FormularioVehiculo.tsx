@@ -18,7 +18,7 @@ import { actualizarVehiculo, crearVehiculo } from '../../api/vehiculos.api.ts'
 import type { TipoVehiculo, VehiculoConRegistros } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from './useDatosRemotos.ts'
-import type { EstadoConAviso } from './AvisoExito.tsx'
+import type { EstadoConAviso } from '../../components/AvisoExito.tsx'
 import {
   datosParaEnviar,
   erroresDelServidor,

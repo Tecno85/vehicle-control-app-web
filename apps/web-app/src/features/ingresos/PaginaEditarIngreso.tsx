@@ -12,7 +12,7 @@ import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { EstadoDeCarga } from '../vehiculos/EstadoDeCarga.tsx'
 import { useDatosRemotos } from '../vehiculos/useDatosRemotos.ts'
-import type { EstadoConAviso } from '../vehiculos/AvisoExito.tsx'
+import type { EstadoConAviso } from '../../components/AvisoExito.tsx'
 import { FormularioIngreso } from './FormularioIngreso.tsx'
 import { mesDe } from '../../utils/fechas.ts'
 
