@@ -1,0 +1,71 @@
+# Revisión automática (sesión 19, semana 10 de la cartilla): en cada cambio
+# instala, revisa el código y los tipos, corre las pruebas y el recorrido del
+# navegador, y compila. No usa Neon, Hasura Cloud ni secretos: las pruebas
+# corren contra un Hasura simulado con datos ficticios.
+name: Revisión
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revision-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revision:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      # Node 24 trae npm 11; el proyecto usa npm 12 (guía de desarrollo).
+      - name: Pasar a npm 12
+        run: npm install -g npm@12
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Pruebas unitarias
+        run: npm test
+
+      - name: Pruebas e2e de core-service
+        run: npm run test:e2e
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Instalar Chromium para el recorrido
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web-app
+
+      - name: Recorrido del navegador
+        run: npm run test:navegador
+
+      # Solo si falla: la captura y el rastro del recorrido, para ver qué pasó.
+      # Quedan en GitHub unos días; no entran al repositorio.
+      - name: Guardar el resultado del recorrido
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: recorrido-del-navegador
+          path: |
+            apps/web-app/test-results/
+            apps/web-app/playwright-report/
+          retention-days: 7

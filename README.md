@@ -47,7 +47,8 @@ Necesitas Node.js 24 LTS y npm 12. Si usas fnm, `fnm use` toma la versión del a
 | `npm test` | Pruebas unitarias. Por ahora solo core-service tiene pruebas |
 | `npm run test:e2e` | Pruebas de core-service con un Hasura simulado |
 | `npm run lint` | Revisión de estilo con oxlint en las dos apps |
-| `npm run check` | El lint y las pruebas unitarias juntos, en unos 2 segundos |
+| `npm run check` | El lint, los tipos de core-service y las pruebas unitarias juntos, en unos 3 segundos |
+| `npm run test:navegador` | El recorrido del navegador con Playwright. La primera vez, `npx playwright install chromium` desde `apps/web-app` |
 
 Si algo falla, la guía de desarrollo tiene una tabla de «Solución de problemas».
 

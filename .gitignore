@@ -52,6 +52,8 @@ Desktop.ini
 
 # Test and coverage output
 coverage/
+test-results/
+playwright-report/
 .nyc_output/
 
 # Codex local artifacts

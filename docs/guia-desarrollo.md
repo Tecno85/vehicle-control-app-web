@@ -28,7 +28,9 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | `npm test` | Pruebas unitarias de core-service: acceso, vehículos, ingresos, gastos, categorías y documentos |
 | `npm run test:e2e` | Pruebas de core-service con un Hasura simulado: salud, ingreso, renovación, cierre, vehículos, ingresos, gastos, categorías y documentos con sus reglas |
 | `npm run lint` | Revisión de estilo con oxlint en las dos apps |
-| `npm run check` | El lint y las pruebas unitarias juntos, en unos 2 segundos: la comprobación rápida después de cada cambio. La compilación y las e2e se corren aparte |
+| `npm run check` | El lint, los tipos y las pruebas unitarias juntos, en unos 3 segundos: la comprobación rápida después de cada cambio. La compilación y las e2e se corren aparte |
+| `npm run typecheck` | Revisa los tipos de core-service, incluidas sus pruebas, y los del recorrido del navegador, que la compilación no revisa. Los de la web los revisa su compilación (`tsc -b`) |
+| `npm run test:navegador` | El recorrido del navegador con Playwright: ingresar, recargar sin perder la sesión y registrar un ingreso. Ver «Recorrido del navegador y revisión automática» |
 
 **Notas:**
 - **core-service** lee `apps/core-service/.env` si existe. Sin ese archivo arranca igual, pero no se conecta con Hasura ni permite ingresar. Siempre usa el puerto 3000.
@@ -61,6 +63,19 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | Al recargar, la web vuelve a pedir la contraseña | El navegador no guardó o no envía la cookie de renovación. Chrome, Edge y Safari la aceptan en http://localhost | Abre la web en http://localhost:5173. En las herramientas para desarrolladores, Application → Cookies debe mostrar `sesion_renovacion` |
 | La web vuelve a la página de ingreso con «Tu sesión terminó. Vuelve a ingresar.» | Pasaron 7 días sin uso o 30 desde el ingreso, cerraste la sesión en otra pestaña, o core-service recibió dos veces la misma renovación | Vuelve a ingresar |
 | Al recargar dos veces seguidas, la web vuelve a pedir la contraseña | Es un límite conocido. La primera recarga interrumpe la renovación: core-service ya cambió la cookie, pero el navegador no la recibe. Con la segunda recarga llega la cookie anterior, y core-service cierra ese ingreso y escribe en su terminal «Llegó un token de renovación ya usado o cerrado…» | Vuelve a ingresar. Lo resolveré después de presentar el trabajo final en el SENA, con un margen de gracia en core-service (apartado 6 de la [evidencia de sesión 9](evidencia-sesion-9-acceso.md)) |
+
+## Recorrido del navegador y revisión automática
+
+**El recorrido** (`apps/web-app/e2e/`) abre Chromium y hace lo que haría Katerin: ingresa, recarga sin volver a escribir la contraseña y registra el ingreso del día de su taxi. No usa Neon ni los `.env`:
+- enciende un Hasura falso en el puerto 8099, con el Hasura simulado de las pruebas de core-service, datos ficticios y una contraseña nueva en cada corrida;
+- compila y arranca core-service desde `apps/web-app/e2e/`, una carpeta sin `.env`;
+- compila la web y la sirve en el puerto 5173.
+
+La primera vez, descarga su Chromium (unos 100 MB, en la caché de tu usuario, no en el repositorio): `npx playwright install chromium` desde `apps/web-app`. Después: `npm run test:navegador`, desde la raíz.
+
+Si los puertos 3000, 5173 u 8099 están ocupados, por ejemplo por `npm run dev:api` o `npm run dev:web`, el recorrido se detiene sin usarlos: apaga esos servidores antes. No guarda capturas; si algo falla, deja la captura y el rastro en `apps/web-app/test-results/`, que Git no sube. Para ver el rastro: `npx playwright show-trace <archivo>.zip` desde `apps/web-app`.
+
+**La revisión automática** (`.github/workflows/revision.yml`) corre en GitHub en cada push a `main` y en cada pull request: instala con `npm ci`, y corre el lint, los tipos, las pruebas unitarias, las e2e de core-service, la compilación y el recorrido del navegador. No usa secretos. Si el recorrido falla, su captura y su rastro quedan 7 días en la pestaña **Actions** de GitHub, en la corrida que falló.
 
 ## Conectar core-service con Hasura
 

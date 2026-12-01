@@ -1,0 +1,10 @@
+{
+  // El recorrido importa piezas de prueba de core-service, que usan
+  // propiedades en el constructor; la web no las permite en su código.
+  "extends": "../tsconfig.node.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": false,
+    "tsBuildInfoFile": null
+  },
+  "include": ["../playwright.config.ts", "."]
+}

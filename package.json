@@ -10,8 +10,10 @@
     "build": "npm run build --workspaces",
     "test": "npm run test --workspaces --if-present",
     "test:e2e": "npm run test:e2e --workspaces --if-present",
+    "test:navegador": "npm run test:navegador --workspace apps/web-app",
     "lint": "npm run lint --workspaces",
-    "check": "npm run lint && npm test"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "check": "npm run lint && npm run typecheck && npm test"
   },
   "allowScripts": {
     "fsevents": false

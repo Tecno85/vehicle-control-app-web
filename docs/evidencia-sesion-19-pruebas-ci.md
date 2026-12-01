@@ -17,6 +17,33 @@
 |---|---|---|---|
 | 1 dic 2026 | Le pasé a Claude Code el encargo de otro agente revisor para verificar cinco hallazgos contra el repositorio, sin modificar archivos. Después le pedí separar lo realmente necesario y respondí las tres decisiones | Se confirmaron los cinco. `tsc --noEmit` en core-service sale con código 1 por `vehiculos.spec.ts(164,75)`; `tsconfig.build.json` excluye las pruebas; `.github/workflows/` solo tiene el flujo del prototipo; las fechas fijas de los recorridos están en el Hasura falso (8) y en tres scripts; la cartilla (páginas 24 a 27) pide Playwright y CI y no nombra proveedor | — |
 | 1 dic 2026 | Abrí la sesión. Primer cambio: el arreglo de tipos en `apps/core-service/src/vehiculos/vehiculos.spec.ts`, que tipa como `Array<() => Promise<unknown>>` las tres llamadas que se prueban con un id no válido | Con Node 24.22.2: `npx tsc --noEmit -p apps/core-service/tsconfig.json`, código de salida 0; `npm run check`, 226 de 226. Una primera corrida falló porque Claude Code la lanzó con Node 22 | `apps/core-service/src/vehiculos/vehiculos.spec.ts` |
+| 1 dic 2026 | Script `typecheck` en core-service y en la raíz, sumado a `npm run check`. Prueba nueva `src/hasura/metadata.spec.ts`: lee `infra/hasura/metadata/metadata.json` y falla si alguna tabla da permisos a un rol, porque la cartilla pide que Hasura no permita lectura anónima. Vigila el archivo del repositorio, no la configuración del proyecto en Hasura Cloud | `npm run check`: código de salida 0, 227 de 227, en unos 3 s. Comprobación de que detecta un permiso: con un `select_permissions` agregado un momento a la metadata, la prueba falló y señaló `.metadata.sources[0].tables[5].select_permissions`; la metadata se restauró con `git checkout` | `package.json`, `apps/core-service/package.json`, `apps/core-service/src/hasura/metadata.spec.ts`, `README.md`, `docs/guia-desarrollo.md` |
+| 1 dic 2026 | Recorrido del navegador con Playwright (`@playwright/test` 1.65.1, la etiqueta `latest`, sin scripts de instalación bloqueados por npm 12): `apps/web-app/playwright.config.ts`, `e2e/hasura-falso.ts` (Hasura falso con el simulado de core-service y una contraseña nueva en cada corrida), `e2e/recorrido.spec.ts` (ingresar, recargar, registrar el ingreso del día) y `e2e/tsconfig.json` para sus tipos. Script `test:navegador`; `test-results/` y `playwright-report/` en `.gitignore`. Para correrlo, Claude Code detuvo mis servidores de desarrollo (vite, core-service y su `nest start --watch`), que ocupaban los puertos, sin cerrar las terminales | «1 passed (8.1s)». Comprobación de que detecta un fallo: con la renovación rota un momento en el Hasura simulado, falló en la línea 19, al recargar, porque no apareció «Mis vehículos»; el archivo se restauró con `git checkout`. `npm run typecheck` revisa también el recorrido; sin su `tsconfig.json`, la regla `erasableSyntaxOnly` de la web rechazaba las clases de core-service que importa | `apps/web-app/`, `package.json`, `package-lock.json`, `.gitignore` |
+| 1 dic 2026 | Revisión automática en `.github/workflows/revision.yml`: en cada push a `main` y en cada pull request, con Node de `.node-version` y npm 12, corre `npm ci`, lint, tipos, unitarias, e2e de core-service, compilación y el recorrido; si el recorrido falla, guarda su captura y su rastro 7 días. Versiones de las acciones consultadas en GitHub: `checkout` v7, `setup-node` v7, `upload-artifact` v7 | Los mismos pasos en local, en orden, con Node 24.22.2: `npm ci` (7 s), lint, tipos, unitarias (227), e2e (71) y compilación con código 0; el recorrido pasó después de detener el `nest start --watch` que volvía a ocupar el puerto 3000. En GitHub todavía no ha corrido: falta el push | `.github/workflows/revision.yml`, `docs/guia-desarrollo.md`, `README.md` |
+
+
+## 2. Matriz de pruebas
+
+El paso 1 de la semana 10 pide una matriz de pruebas desde las historias, las reglas y los riesgos. Cada fila dice qué se protege y qué prueba falla si se rompe. «Unitarias» y «e2e» son las de core-service (`npm test` y `npm run test:e2e`, con el Hasura simulado); «Navegador» es el recorrido con Playwright.
+
+| Qué se protege | Por qué importa | Prueba |
+|---|---|---|
+| Ingresar con correo y contraseña; el mismo mensaje para un correo inexistente, una contraseña equivocada o una cuenta desactivada; 429 al sexto intento en un minuto | Que nadie adivine cuentas ni pruebe contraseñas sin límite | e2e: `acceso.e2e-spec.ts` |
+| La sesión: renovar, reutilizar una renovación (cierra ese ingreso), el límite de 30 días, cerrar sesión y el 403 desde otro sitio | Que una sesión robada o vieja no sirva | e2e: `acceso.e2e-spec.ts`; unitarias: `sesion.service.spec.ts` |
+| Recargar la página sin volver a pedir la contraseña | Lo que Katerin hace todos los días | Navegador: `recorrido.spec.ts` |
+| Un token de acceso vencido o alterado responde 401 | La cartilla: «tokens vencidos» | e2e: `acceso.e2e-spec.ts` |
+| Cada cuenta ve solo lo suyo: vehículos, ingresos, gastos, categorías y documentos de otra cuenta responden 404 y no cambian | La cartilla: «un recurso ajeno … confirma rechazo» | e2e: `vehiculos.e2e-spec.ts` y `acceso.e2e-spec.ts` |
+| Un id mal escrito responde 400 sin consultar Hasura; un campo de más responde 400 con «Este campo no está permitido.» | La cartilla: «cambios de id» y «body con campos extra» | Unitarias: `vehiculos.spec.ts`; e2e: `vehiculos.e2e-spec.ts` |
+| Hasura con error, caído o lento responde 503, sin el secreto ni la dirección de Hasura | La cartilla: «errores/timeout de Hasura» | Unitarias: `hasura.service.spec.ts` |
+| Hasura sin permisos para ningún rol en la metadata del repositorio | La cartilla: «Hasura no permite lectura anónima» | Unitarias: `metadata.spec.ts` |
+| Vehículos: placa única por cuenta, datos según el tipo, con ingresos no cambia de tipo, con registros se desactiva en lugar de eliminarse | Reglas de la evidencia de sesión 3 | Unitarias: `vehiculos.spec.ts`; e2e: `vehiculos.e2e-spec.ts` |
+| Ingresos: uno por vehículo y fecha, motivo si el taxi difiere de la cuota, inDrive solo en particulares habilitados, sin fechas futuras | Reglas de Katerin y de la sesión 13 | Unitarias: `ingresos.service.spec.ts`; e2e; navegador |
+| Gastos y categorías: categoría de la cuenta y activa, una categoría usada se desactiva y no se elimina | Reglas de la sesión 15 | Unitarias: `gastos.service.spec.ts` y `categorias.service.spec.ts`; e2e |
+| Documentos: estado calculado con la fecha de Bogotá y próximos vencimientos de la flota | Reglas de la sesión 16 | Unitarias: `documentos.service.spec.ts`; e2e |
+| Dos acciones a la vez no rompen las reglas (vehículo desactivado, tipo, eliminar) | Semana 8 | e2e con carreras simuladas; PostgreSQL con dos transacciones reales ([sesión 18](evidencia-sesion-18-concurrencia.md)) |
+| Los tipos de core-service y del recorrido, la compilación y todo lo anterior en cada cambio | La cartilla: «Tipos, build y pruebas pasan en CI» | Revisión automática: `.github/workflows/revision.yml` |
+
+**Lo que no cubre ninguna prueba automática:** la configuración del proyecto en Hasura Cloud y en Neon (se comprueba a mano, como en la sesión 18), la parte visual (los recorridos de Chrome de la sesión 17, fuera del repositorio, con sus fechas fijas aplazadas) y la app publicada, que todavía no existe.
 
 ## 7. Registro de prompts
 
@@ -118,6 +145,12 @@ Después del arreglo de tipos, Claude Code me propuso el plan del resto de la se
 
 ```text
 Si, si aportan realmente al proyecto. Gracias
+```
+
+Después de Playwright, el CI y la matriz, Claude Code me preguntó si hacía los commits y el push, para que la revisión corriera por primera vez en GitHub. Respondí:
+
+```text
+Si, por favor. Gracias
 ```
 
 Las tres preguntas eran: 1, agregar Playwright; 2, publicar en un solo servicio; 3, escoger el proveedor después de revisar juntos los precios vigentes.
