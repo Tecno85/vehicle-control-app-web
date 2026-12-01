@@ -13,7 +13,7 @@ core-service es la única puerta de la web-app a los datos: la web-app le habla 
 - **Cuándo se vuelve a pedir la contraseña.** Después de 7 días sin usar la web-app, o a los 30 días del ingreso aunque se siga usando.
 - **Cerrar sesión.** Revoca la renovación. Si core-service no confirma el cierre, la sesión no se da por cerrada: la web avisa y deja intentarlo otra vez. Un token de acceso ya entregado sigue sirviendo hasta que vence, como máximo 15 minutos: por eso otra pestaña abierta puede seguir mostrando la flota hasta entonces.
 - **Cuenta desactivada.** Deja de recibir datos en 1 minuto como máximo, aunque su token siga vigente: core-service comprueba en cada petición que la cuenta siga activa y recuerda la respuesta durante un minuto.
-- **Tiempo límite.** La web-app espera hasta 15 segundos cada respuesta. Si al abrir la página core-service no responde, muestra «No pudimos comprobar tu sesión…» con un botón «Reintentar», en lugar de pedir la contraseña.
+- **Tiempo límite.** La web-app espera hasta 15 segundos cada respuesta. Si core-service no responde al abrir la página o al cargar una, la web pasa a `/ingresar?volver=…` con un aviso y un botón «Reintentar», que vuelve a esa página sin pedir la contraseña si la sesión sigue vigente. Si no responde al guardar, el formulario se queda con lo escrito.
 - **Varias pestañas.** Las renovaciones se hacen una por una con `navigator.locks`, porque si la misma renovación llega dos veces, core-service cierra ese ingreso.
 - **Límite conocido.** Si recargas dos veces en menos de un segundo, la web-app puede volver a pedir la contraseña. Lo explica «Solución de problemas», en la [guía de desarrollo](guia-desarrollo.md).
 

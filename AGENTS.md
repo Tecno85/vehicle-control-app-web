@@ -78,6 +78,7 @@
 - En pantallas y formularios, cuidar accesibilidad y uso desde distintos tamaños de pantalla: etiquetas comprensibles, navegación por teclado, foco visible, contraste suficiente y mensajes claros para estados de carga, éxito, vacío y error.
 - No presentar una función como terminada ni una comprobación como realizada si no se implementó o verificó. Explicar cualquier límite pendiente.
 - Por decisión de Ivan del 25 de noviembre de 2026, con el visto bueno del instructor, la parte visual puede apoyarse en la skill Modern Web Guidance, con consultas que no incluyan nombres del proyecto ni de personas. Material UI y la identidad visual vigente, «Bitácora de ruta» desde la sesión 14, mandan cuando una guía choque con ellas.
+- Al revisar o cambiar código, no buscar en `docs/` ni en `prototipo-web-sesion-3/` salvo que el tema sea la documentación o el prototipo, no abrir capturas para revisar código y leer de un documento largo solo la sección que haga falta (decisión de Ivan del 30 de noviembre de 2026, para trabajar más rápido). La comprobación rápida después de cada cambio es `npm run check`; la compilación y las e2e se corren cuando el cambio lo pide y antes de un commit.
 - No agregar herramientas, dependencias, carpetas `hooks/`, archivos barrel ni patrones de arquitectura por costumbre; primero confirmar que la tecnología elegida para el proyecto los necesita.
 - Usar la versión estable recomendada de cada herramienta, como la etiqueta `latest` de npm o la LTS de Node, aunque la clase muestre otra. Antes de adoptarla, comprobar que funciona. Registrar el cambio en la evidencia.
 
@@ -94,7 +95,7 @@
 
 ## Orden y peso del repositorio
 
-- El repositorio se mantiene ligero. Las capturas se guardan en el formato y el tamaño en que se usan; los originales a mayor resolución no se versionan.
+- El repositorio se mantiene ligero. Las capturas se guardan en el formato y el tamaño en que se usan; los originales a mayor resolución no se versionan. Por decisión de Ivan del 30 de noviembre de 2026, las capturas nuevas van en WebP a 2× (calidad 82); las anteriores se quedan en PNG.
 - Antes de crear una carpeta o un archivo, comprobar si cabe en uno que ya existe. Una carpeta con un solo archivo se evita, salvo que tenga un motivo claro. Las carpetas que pide la cartilla del instructor se conservan aunque tengan un solo archivo.
 - Lo que comparten varios dominios no vive dentro de uno de ellos: va a `components/` o a `utils/`.
 - Las carpetas técnicas van en inglés (`components/`, `features/`, `utils/`…) y las de dominio en español, como los archivos nuevos. Los nombres existentes no se cambian por gusto, porque cada renombrado toca todos los imports.
@@ -114,6 +115,8 @@
   - Sus siete elementos: rol, objetivo, contexto, datos o archivos, restricciones, formato de salida y criterios de aceptación.
   - El texto exacto enviado.
   - Las comprobaciones con su resultado real.
+- Por decisión de Ivan del 30 de noviembre de 2026, durante una sesión se anota en cada cambio, de inmediato, el texto exacto de los mensajes de Ivan y una fila en el registro de trabajo con los resultados reales de las comprobaciones. La redacción completa de cada prompt (los siete elementos, los archivos, las tablas de comprobaciones y las capturas) se hace en una sola pasada al cerrar la sesión, o antes si Ivan lo pide, a partir de esas notas; no se inventan datos que no quedaron anotados.
+- Por defecto, cada cambio lleva dos capturas del resultado: a 1280 px en modo claro y a 360 px en modo oscuro. Se agregan más solo si el cambio lo pide. Las maquetas llevan las que necesiten las opciones que Ivan va a comparar.
 - El Markdown es la fuente de verdad de cada evidencia. El PDF es un derivado para la entrega o el cierre, no se versiona y se guarda en la ruta externa que indique Ivan. Al generarlo, verificar que cada ficha quede junto a sus capturas y que las tablas no dupliquen filas ni dejen una fila huérfana.
 - Compactar una evidencia puede reducir fichas o capturas, pero no debe reducir el mapa completo de pantallas ni la cobertura de historias. Las variantes no capturadas se describen en el mapa y en las fichas.
 - Conservar las capturas antiguas no referenciadas como archivo; no borrarlas al actualizar una evidencia.

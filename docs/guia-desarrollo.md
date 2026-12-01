@@ -28,6 +28,7 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | `npm test` | Pruebas unitarias de core-service: acceso, vehículos, ingresos, gastos, categorías y documentos |
 | `npm run test:e2e` | Pruebas de core-service con un Hasura simulado: salud, ingreso, renovación, cierre, vehículos, ingresos, gastos, categorías y documentos con sus reglas |
 | `npm run lint` | Revisión de estilo con oxlint en las dos apps |
+| `npm run check` | El lint y las pruebas unitarias juntos, en unos 2 segundos: la comprobación rápida después de cada cambio. La compilación y las e2e se corren aparte |
 
 **Notas:**
 - **core-service** lee `apps/core-service/.env` si existe. Sin ese archivo arranca igual, pero no se conecta con Hasura ni permite ingresar. Siempre usa el puerto 3000.
@@ -53,9 +54,9 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | «Hiciste demasiados intentos. Espera un minuto y vuelve a intentarlo.» | Hubo 5 intentos de ingreso en un minuto desde el mismo equipo. Cuentan también los ingresos correctos | Espera un minuto. El contador vive en la memoria de core-service, así que reiniciarlo también lo borra |
 | «El correo o la contraseña no coinciden.» con la contraseña correcta | La cuenta no tiene su hash, tiene el de otra cuenta, está desactivada o el correo es otro | En Neon, revisa `select correo, activo, contrasena_hash like '$argon2id$%' as contrasena_lista from usuarios;`. Si hace falta, crea otra vez el hash y guárdalo con el `update` |
 | La página de ingreso, la flota o un vehículo dicen «No pudimos consultar tus datos en este momento…» | core-service no pudo consultar Hasura. Con sesión, lo consulta en cada petición, también para comprobar que la cuenta siga activa | En la terminal de core-service, la línea «Falló una consulta a Hasura:» dice el tipo de falla. `NOT_CONFIGURED`: falta `apps/core-service/.env` o una de sus variables de Hasura; créalo desde `.env.example` y reinicia. `GRAPHQL (access-denied)`: el secreto no es el correcto; cópialo otra vez desde la pestaña General del proyecto. `GRAPHQL` con otro código: Hasura rechazó la consulta, por ejemplo porque la tabla `sesiones` no está registrada. `TIMEOUT`: Hasura tardó más que `HASURA_TIMEOUT_MS`; vuelve a intentarlo y, si se repite, revisa el proyecto en Hasura Cloud o aumenta ese valor. `UNAVAILABLE`: sin internet o con `HASURA_GRAPHQL_URL` mal escrita, que debe terminar en `/v1/graphql` |
-| La flota o un vehículo dicen «No se pudo conectar con core-service…» con un botón «Reintentar» | core-service se detuvo después de abrir la página | Arranca core-service (`npm run dev:api`) y pulsa «Reintentar» |
-| Al abrir la web: «No pudimos comprobar tu sesión. Revisa la conexión y vuelve a intentarlo.» | core-service está detenido, tardó más de 15 segundos o no pudo consultar Hasura. La sesión puede seguir vigente, por eso la web no pide la contraseña | Arranca core-service (`npm run dev:api`) o revisa su terminal, y pulsa «Reintentar» |
-| «core-service no respondió a tiempo. Vuelve a intentarlo.» | core-service tardó más de 15 segundos en responder | Vuelve a intentarlo. Si se repite, revisa la terminal de core-service: Hasura puede estar tardando |
+| La web pasa a `/ingresar?volver=…` con «No hay conexión con el servidor. Cuando vuelva, pulsa «Reintentar».» | core-service no respondió al abrir o recargar la web, o al cargar una página: está detenido o tardó más de 15 segundos. Al abrir la web también sale si core-service no pudo consultar Hasura para comprobar la sesión. La sesión puede seguir vigente, por eso no hace falta la contraseña | Arranca core-service (`npm run dev:api`) y pulsa «Reintentar»: vuelve a la página donde estabas |
+| Al guardar un formulario: «No se pudo conectar con el servidor. Vuelve a intentarlo.» | core-service se detuvo mientras llenabas el formulario. La página se queda con lo que escribiste | Arranca core-service (`npm run dev:api`) y vuelve a guardar |
+| «El servidor no respondió a tiempo. Vuelve a intentarlo.» | core-service tardó más de 15 segundos en responder | Vuelve a intentarlo. Si se repite, revisa la terminal de core-service: Hasura puede estar tardando |
 | Al cerrar sesión: «No pudimos cerrar tu sesión. Revisa la conexión y vuelve a intentarlo.» | core-service no respondió. La sesión sigue abierta: si recargas, continúa | Arranca core-service y pulsa otra vez «Cerrar sesión» |
 | Al recargar, la web vuelve a pedir la contraseña | El navegador no guardó o no envía la cookie de renovación. Chrome, Edge y Safari la aceptan en http://localhost | Abre la web en http://localhost:5173. En las herramientas para desarrolladores, Application → Cookies debe mostrar `sesion_renovacion` |
 | La web vuelve a la página de ingreso con «Tu sesión terminó. Vuelve a ingresar.» | Pasaron 7 días sin uso o 30 desde el ingreso, cerraste la sesión en otra pestaña, o core-service recibió dos veces la misma renovación | Vuelve a ingresar |
@@ -220,11 +221,30 @@ El [diseño previo en Figma](https://www.figma.com/design/pyVd1exSYW5O5B2Qt2cy2V
 
 Al cerrar una sesión, o cuando se dude de si algo sigue en uso, estos comandos dan el estado real. Se ejecutan desde la raíz del repositorio. El peso se mide con `git ls-tree` sobre lo confirmado, en bytes; `du` cuenta bloques de disco y los archivos sin confirmar, y da cifras mayores.
 
-| Qué comprueba | Comando |
-|---|---|
-| Peso de lo confirmado | `git ls-tree -r -l HEAD \| awk '{s+=$4} END {printf "%.1f MB\n", s/1e6}'` |
-| Peso por carpeta | `for d in docs apps infra prototipo-web-sesion-3; do git ls-tree -r -l HEAD -- "$d" \| awk -v d="$d" '{s+=$4} END {printf "%s: %.2f MB\n", d, s/1e6}'; done` |
-| Capturas sin citar en su evidencia | `for d in docs/evidencia-sesion-*/capturas; do n=$(basename $(dirname $d)); md=$(ls docs/${n}-*.md docs/${n}.md 2>/dev/null \| head -1); [ -f "$md" ] \|\| continue; for f in "$d"/*; do b=$(basename "$f"); grep -q "$b" "$md" \|\| echo "$b"; done; done` |
-| Archivos de la web sin importadores | `for f in $(find apps/web-app/src \( -name "*.ts" -o -name "*.tsx" \) ! -name "*.d.ts"); do n=$(basename "$f" \| sed -E 's/\.[tj]sx?$//'); grep -rqE --include="*.ts" --include="*.tsx" "$n\.tsx?'" apps/web-app/src \|\| echo "$f"; done` |
+Los comandos están escritos para zsh o bash. En fish, que no los entiende, primero escribe `bash`, pega los comandos y sal con `exit`.
 
-Las capturas sin citar no se borran: se anotan y se decide con Ivan. Las que la evidencia describe como archivo conservado, sin nombrarlas una por una, no son un hallazgo. Un archivo sin importadores sí se retira, salvo que sea una entrada de la app (`main.tsx`, `guia/main.tsx`), una declaración de tipos (`.d.ts`) o un script que se ejecute con `npm run`.
+```sh
+# Peso de lo confirmado
+git ls-tree -r -l HEAD | awk '{s+=$4} END {printf "%.1f MB\n", s/1e6}'
+
+# Peso por carpeta
+for d in docs apps infra prototipo-web-sesion-3; do
+  git ls-tree -r -l HEAD -- "$d" | awk -v d="$d" '{s+=$4} END {printf "%s: %.2f MB\n", d, s/1e6}'
+done
+
+# Capturas sin citar en su evidencia: busca la ruta exacta, para no confundir 1-x.png con 21-x.png
+for d in $(find docs -path '*/evidencia-sesion-*/capturas' -type d); do
+  n=$(basename "$(dirname "$d")")
+  md=$(find docs -maxdepth 1 \( -name "$n-*.md" -o -name "$n.md" \) | head -1)
+  [ -n "$md" ] || continue
+  for b in $(ls "$d"); do grep -qF "/$b" "$md" || echo "$d/$b"; done
+done
+
+# Archivos de la web sin importadores: busca «/Nombre.tsx'», para no confundir Placa con OtraPlaca
+for f in $(find apps/web-app/src \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.d.ts'); do
+  n=$(basename "$f" | sed -E 's/\.tsx?$//')
+  grep -rqE --include='*.ts' --include='*.tsx' "/$n\.tsx?'" apps/web-app/src || echo "$f"
+done
+```
+
+Las capturas sin citar no se borran: se anotan y se decide con Ivan. Las que la evidencia describe como archivo conservado, sin nombrarlas una por una, no son un hallazgo. Un archivo sin importadores tampoco se borra sin más: primero se avisa, como pide AGENTS.md, y después se retira. No cuentan las entradas de la app (`main.tsx`, `guia/main.tsx`), las declaraciones de tipos (`.d.ts`) ni los scripts que se ejecutan con `npm run`.

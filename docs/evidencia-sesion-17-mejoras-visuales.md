@@ -2,7 +2,7 @@
 
 | Proyecto | Integrantes y versión |
 |---|---|
-| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.21 del 30 de noviembre de 2026. Fecha de cierre: Por definir. |
+| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.23 del 30 de noviembre de 2026. Fecha de cierre: Por definir. |
 
 **Por qué hago este trabajo.** Al probar el estilo «Bitácora de ruta» de la [sesión 14](evidencia-sesion-14-bitacora-de-ruta.md) vi cosas visuales que mejorar y las dejé para más adelante. El 29 de noviembre de 2026, con la primera versión completa en desarrollo local desde la [sesión 16](evidencia-sesion-16-documentos.md), decidí abrir esta sesión para trabajar la parte visual hasta sentirme a gusto con ella.
 
@@ -87,6 +87,12 @@ Después seguí con la pantalla de ingreso y con la letra. **Mis decisiones del 
 | 30 nov 2026 | Pedí hacer el pendiente del botón de modo. Claude Code le puso un contorno transparente que el alto contraste de Windows pinta cuando quita la sombra | Chrome sin pantalla calcula sin sombra y con el contorno en negro, aunque la captura no lo muestra; la prueba nueva 22 correctas y los demás recorridos sin fallas (sección 7) | `apps/web-app/` |
 | 30 nov 2026 | Le pasé a Claude Code un encargo con los resultados de una revisión externa del orden y el peso del repositorio: unas reglas que ya había aprobado y unos hallazgos para verificar. Claude Code midió todo, encontró que tres partes de las reglas no describían el repositorio y me preguntó. Escogí ajustar la regla de idiomas, no repetir reglas que ya estaban y corregir los comandos de la guía | Las cifras reales frente a las del encargo; una muestra de 10 capturas en WebP pesó el 19 % de los PNG; las 31 capturas «sin citar» ya están descritas como archivo en sus evidencias (sección 7) | `AGENTS.md` y `docs/guia-desarrollo.md` |
 | 30 nov 2026 | Pedí que me explicara mejor las tres decisiones. Escogí capturas en WebP solo desde la próxima, el primer paso para ordenar la carpeta de vehículos de la web y una línea de aviso en el AGENTS.md del prototipo. Después pedí los arreglos pequeños; al ver que `graphql/` y `app/routes/` vienen de la cartilla, decidí dejarlos y agregar esa regla a AGENTS.md | Compilación, lint y `npm audit` sin errores; 219 pruebas unitarias y 66 e2e pasan; en Chrome, todos los recorridos con los mismos resultados del prompt 9 (sección 7) | `apps/web-app/`, `.gitignore`, `.gitattributes` y `prototipo-web-sesion-3/AGENTS.md` |
+| 30 nov 2026 | Pedí una segunda revisión de código de nivel alto sobre los commits del prompt 10 (`413b4e2` y `0504670`) | Ningún error en el código; siete detalles menores en la guía de desarrollo y en AGENTS.md, pendientes de decidir | Esta evidencia |
+| 30 nov 2026 | Pegué un encargo de otra herramienta para bajar el tiempo de trabajo con Claude Code y pedí analizarlo. Claude Code verificó cada dato y recomendó qué aplicar; aprobé todo lo que recomendó | `.git` de 66 a 47 MB con `git gc`; `npm run check` en 2,35 s; sin CLAUDE.md, porque Claude Code ya lee AGENTS.md | `Asesor_Técnico/Sesión_17/encargo-tiempo-claude-code.md` |
+| 30 nov 2026 | Claude Code aplicó lo aprobado: `npm run check`, los permisos de lectura y comprobación en `.claude/settings.json`, las reglas nuevas de AGENTS.md, las capturas en WebP en los scripts y un script que corre todos los recorridos de Chrome | `correr-todo.mjs`: 13 de 13 recorridos sin fallas en 548 s; el estilo se repitió aparte («1045 de 1045 correctas») porque su salida llegaba cortada (prompt 11) | `package.json`, `.claude/settings.json`, AGENTS.md, README, guía de desarrollo y `Asesor_Técnico/Sesión_17/scripts-prueba-visual/navegador/correr-todo.mjs` |
+| 30 nov 2026 | Le pedí a Claude Code validar los temas que faltan para terminar (semanas 8 a 12 de la cartilla) y le pregunté si el proyecto ya está listo para el despliegue | Las funciones están completas; para publicar faltan el origen de la web y el puerto fijos en core-service, la cookie de la sesión (web y core-service en el mismo sitio), revisar el límite de intentos detrás de un intermediario, y elegir dónde publicar | Sin cambios en el repositorio |
+| 30 nov 2026 | Le conté lo que me dijo el instructor: sin respuesta del servidor, la app debe dejarme en el ingreso y no en /vehiculos. Pedí la maqueta: tres casos reales de hoy y la propuesta. Escogí la opción B | Maqueta con core-service apagado de verdad a mitad del uso; al volver el servidor, la sesión seguía vigente | `Asesor_Técnico/Sesión_17/maqueta-sin-servidor/` |
+| 30 nov 2026 | Claude Code aplicó la opción B (prompt 12) | `npm run check` y compilación sin errores (613,57 kB); 219 pruebas unitarias y 66 e2e pasan; en Chrome, la prueba nueva 13 correctas, ingreso 335 y vehículos sin fallas después de ponerlos al día; los demás recorridos, sin fallas antes de ese ajuste | `apps/web-app/`, `docs/guia-desarrollo.md` y `docs/api-core-service.md` |
 
 ## 2. La maqueta de «Mis vehículos»
 
@@ -1786,6 +1792,79 @@ Gracias
 - **Una regla ganada:** dos veces, una carpeta parecía sobrar y venía de la cartilla (`graphql/` y `app/routes/`). Como pide el encargo, eso se volvió regla en AGENTS.md.
 - **Lo que no se hace:** partir core-service en módulos o renombrarlo a `flota/`, borrar capturas y tocar el prototipo publicado.
 
+### Prompt 11 · notas: bajar el tiempo de trabajo (30 de noviembre de 2026)
+
+Con la regla nueva de AGENTS.md, aquí quedan mis mensajes exactos y los datos reales; la redacción completa, con los siete elementos, se hace al cerrar la sesión. El encargo que pegué con el primer mensaje está en `Asesor_Técnico/Sesión_17/encargo-tiempo-claude-code.md`.
+
+Texto exacto enviado:
+
+```text
+Antes quiero que analicemos estas sugerencia y me digas que debemos aplicar. Gracias:
+```
+
+```text
+Todo lo que me recomiendas. Graicas
+```
+
+**Datos verificados antes de decidir:** lint y pruebas juntos en 1,87 s; `.git` con 1.672 objetos sueltos y sin paquetes (65,6 MB); `docs/` con 253 archivos, 51 MB y 228 PNG; esta evidencia en 1.843 líneas; Claude Code lee AGENTS.md al empezar cada sesión, así que no hace falta CLAUDE.md.
+
+**Lo que se hizo:**
+- `git gc`: `.git` bajó de 66 MB a 47 MB, en 2 paquetes; `git status` siguió limpio. Se borró la carpeta vacía `output/`.
+- `npm run check` (lint y pruebas unitarias): salida 0 en 2,35 s. Va en el README y la guía de desarrollo.
+- `.claude/settings.json`, nuevo y versionado: 16 permisos de lectura y comprobación, sacados de las conversaciones recientes (`npm run build`, `npm run lint`, `npm run check`, `npm test`, `npm run test:e2e`, `npm audit`, `npm view`, `npm ls`, la versión de npm y cinco herramientas de lectura del navegador). Sin `find`, sin intérpretes y sin nada que escriba o publique; los comandos de git que solo leen ya no piden permiso.
+- AGENTS.md: dónde no buscar al revisar código y `npm run check` como comprobación rápida; las capturas nuevas en WebP a 2×; la evidencia en notas durante la sesión y redactada al cierre; dos capturas por cambio.
+- Los scripts de captura de `Asesor_Técnico` sacan WebP (calidad 82) cuando el archivo termina en `.webp`.
+- `correr-todo.mjs` corre los 13 recorridos de Chrome en orden, cada uno con sus datos y sus servidores, y muestra un resumen. Primera corrida: 13 de 13 sin fallas en 548 s. Mostró «862 OK» en el estilo porque ese recorrido escribe su propio archivo y su salida por la tubería llegaba cortada a 64 KB; Claude Code corrigió el script para leer ese archivo y repitió el estilo: «1045 de 1045 correctas». Para repetirlo esperó a que otra sesión de Claude Code liberara los puertos de prueba, sin detenerla.
+
+**Un error de Claude Code:** me dijo que no había cumplido la decisión de usar WebP en las capturas 60 a 62 y propuso convertirlas. Las convirtió, pero esas capturas se subieron antes de la decisión del prompt 10, que dejó en PNG las que ya tenían commit. Claude Code lo vio al revisar el prompt 10, las devolvió a PNG y me lo explicó.
+
+### Prompt 12 · notas: la app sin respuesta del servidor (30 de noviembre de 2026)
+
+Notas, según la regla de AGENTS.md; la redacción completa se hace al cerrar la sesión. La indicación es del instructor, en clase; Claude Code hizo la maqueta y yo escogí.
+
+Texto exacto enviado:
+
+```text
+Antes de esto el instructor me estuvo comentando lo siguiente:
+Si no tengo respuesta del servidor, este debe dejarme en la pagina del login sin el /vehicle. Qué piensas de eso. Graicas
+```
+
+```text
+Respuestas
+1. Más que todo cuando falla o se cae.
+2. Si, muestrame primero la maqueta.
+```
+
+```text
+Escojo la opción B. Graicas
+```
+
+**La maqueta** (`Asesor_Técnico/Sesión_17/maqueta-sin-servidor/`), con core-service apagado de verdad: hoy, al recargar sin servidor se veía la bienvenida con «Reintentar» pero la dirección seguía en `/vehiculos/1`; al abrir un vehículo, el aviso quedaba dentro de la página; al guardar un gasto, el aviso de error con lo escrito conservado. Opciones: A, siempre al ingreso, también a mitad de un formulario; **B, mixta, la que escogí**: al abrir, recargar o cargar una página, la app pasa a `/ingresar?volver=…`, y al guardar un formulario se queda en él con lo escrito; C, solo al abrir o recargar.
+
+**Lo que se hizo:**
+- `api-client.ts`: `esSinRespuesta` reconoce el servidor que no responde: sin conexión, tiempo agotado, o el 502, 503 o 504 que da un servicio de alojamiento sin el cuerpo de error de core-service.
+- `useDatosRemotos.ts`: si una página no carga porque el servidor no responde, avisa al proveedor de sesión (`perderConexion`). Al guardar no, para no perder el formulario.
+- `RutaProtegida.tsx`: sin conexión, lleva a `/ingresar?volver=<la página>`.
+- `PaginaIngreso.tsx`: sin conexión muestra el formulario con «No hay conexión con el servidor. Cuando vuelva, pulsa «Reintentar».» y el botón. «Reintentar» comprueba la sesión con la cookie y, si sigue abierta, vuelve a la página guardada sin pedir la contraseña; si falla otra vez, el foco vuelve al botón. Al ingresar también se va a esa página. `volver` solo acepta rutas de la app: `//ejemplo.com`, `https://…` o `/ingresar` llevan a la flota.
+- `CargandoSesion.tsx`: queda solo con «Comprobando tu sesión…».
+- La guía de desarrollo y la API de core-service describen el comportamiento nuevo.
+
+**Comprobaciones:** `npm run check` y `npm run build` con salida 0 (paquete principal 613,57 kB, el aviso conocido de los 500 kB); `npm test` 219 y `npm run test:e2e` 66, sin errores; `npm audit` «found 0 vulnerabilities». En Chrome: antes de ajustar las pruebas, 11 de 13 recorridos sin fallas; fallaron el ingreso (esperaba el texto anterior) y vehículos (esperaba el error dentro de la flota). Puestos al día con la regla nueva: ingreso 335 correctas y vehículos «Todas las comprobaciones salieron bien.», ahora con «Reintentar» que vuelve a la flota sin contraseña. `prueba-sin-servidor.mjs`, nueva: «13 correctas, 0 fallas» (recargar sin servidor, reintentar caído y de vuelta, caída a mitad del uso, servidor colgado hasta el tiempo límite, gasto que conserva lo escrito, `volver` válido e inválido, sin desplazamiento a 1280 y 360 px y la consola sin errores).
+
+**Los avisos sin «core-service».** Claude Code me mostró que los avisos de guardar decían «No se pudo conectar con core-service. Revisa que esté en marcha…», un mensaje para el desarrollador. Le dije: «Si, cambialo.». Ahora dicen «No se pudo conectar con el servidor. Vuelve a intentarlo.»; también cambiaron «El servidor no respondió a tiempo. Vuelve a intentarlo.» y el error sin detalle, «El servidor respondió con un error (HTTP …). Vuelve a intentarlo.». La prueba nueva se repitió después, con el mismo resultado, y la captura 65 ya muestra el texto nuevo.
+
+**Captura 63.** El ingreso a 1280 px en claro, después de recargar el detalle de XYZ789 sin servidor.
+
+![La página de ingreso con el aviso «No hay conexión con el servidor. Cuando vuelva, pulsa «Reintentar».», el botón Reintentar y el formulario vacío](evidencia-sesion-17/capturas/63-sin-servidor-ingreso-1280-claro.webp)
+
+**Captura 64.** Lo mismo a 360 px en oscuro.
+
+![La misma página de ingreso en el celular, en modo oscuro, con el aviso en cuatro líneas y Reintentar al lado](evidencia-sesion-17/capturas/64-sin-servidor-ingreso-360-oscuro.webp)
+
+**Captura 65.** Al guardar un gasto sin servidor: el formulario se queda con lo escrito y el aviso de error.
+
+![El formulario de gasto de XYZ789 con $85.000, Combustible y «Tanqueo de la semana», y el aviso de error arriba](evidencia-sesion-17/capturas/65-sin-servidor-guardar-gasto-1280-claro.webp)
+
 ## 8. Pendientes y próximo paso
 
 | Pendiente | Responsable | Fecha |
@@ -1805,7 +1884,8 @@ Gracias
 | Decidir las siguientes mejoras visuales (el ícono B en modo oscuro se decidió el 30 de noviembre de 2026) | Ivan, con Claude Code | Por definir |
 | Decidir si el botón de modo de la pantalla de bienvenida lleva un contorno para el alto contraste de Windows | Ivan | Hecho el 30 de noviembre de 2026 (prompt 9) |
 | Ver el botón de modo con el alto contraste en un Windows real | Ivan | Por definir |
-| Tomar las próximas capturas en WebP a 2×, ajustando los scripts de `Asesor_Técnico` | Claude Code | Por definir, con la próxima captura |
+| Tomar las próximas capturas en WebP a 2×, ajustando los scripts de `Asesor_Técnico` | Claude Code | Scripts ajustados el 30 de noviembre de 2026 (prompt 11); las capturas, con la próxima |
+| Decidir qué hacer con los siete detalles de la segunda revisión de código | Ivan, con Claude Code | Por definir |
 | Que Katerin vea la app con el estilo nuevo | Ivan | Por definir |
 | Cerrar la sesión cuando me sienta a gusto con la parte visual | Ivan, con Claude Code | Por definir |
 
@@ -1841,3 +1921,5 @@ Gracias
 | 0.19 | 30 de noviembre de 2026 | Prompt 9, sin borrador: la revisión de código, su maqueta, el foco de las casillas con error, el corazón en modo claro, AGENTS.md y el contexto al día, las comprobaciones y tres capturas. |
 | 0.20 | 30 de noviembre de 2026 | El pendiente del prompt 9: el botón de modo en el alto contraste de Windows, sus comprobaciones y el arreglo de la prueba nueva. |
 | 0.21 | 30 de noviembre de 2026 | Prompt 10, sin borrador: el orden y el peso del repositorio, las reglas nuevas en AGENTS.md, los comandos de revisión en la guía de desarrollo, los formatos de la web en `utils/` y sus comprobaciones. |
+| 0.22 | 30 de noviembre de 2026 | La segunda revisión de código y las notas del prompt 11, para bajar el tiempo de trabajo. |
+| 0.23 | 30 de noviembre de 2026 | Los temas que faltan para terminar, la maqueta de la app sin respuesta del servidor, mi elección (opción B) y las notas del prompt 12. |
