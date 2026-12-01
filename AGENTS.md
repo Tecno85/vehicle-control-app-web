@@ -17,7 +17,7 @@ Aquí van las reglas vigentes. La historia de las decisiones (fechas, cambios de
 
 ## Estado actual
 
-- La primera versión está completa en desarrollo local (sesión 16) y la última sesión cerrada es la 17, mejoras visuales. La fila de cada sesión y su estado están en `docs/evidencias.md`.
+- La primera versión está completa en desarrollo local (sesión 16) y la última sesión cerrada es la 18, reglas y concurrencia (semana 8 de la cartilla). La fila de cada sesión y su estado están en `docs/evidencias.md`.
 - Monorepo con `apps/web-app` (React, TypeScript, Vite y Material UI) y `apps/core-service` (NestJS). La web-app solo habla con core-service, y core-service consulta Hasura Cloud (sobre Neon, con datos ficticios) con un cliente interno para el ingreso, la sesión, el perfil, los vehículos, los ingresos, los gastos, las categorías y los documentos de la cuenta con sesión. `GET /api/health` es la prueba de salud. No hay servicios para archivos.
 - Nada está publicado: las comprobaciones con Neon se hicieron en desarrollo local. No afirmar que la aplicación o la autenticación están publicadas o probadas en producción.
 - Sin respuesta del servidor al abrir o cargar una página, la web lleva a la página de ingreso; al guardar, el formulario conserva lo escrito.

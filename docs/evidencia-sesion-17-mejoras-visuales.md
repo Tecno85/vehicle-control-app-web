@@ -2094,6 +2094,8 @@ Graicas
 | Cerrar la sesión cuando me sienta a gusto con la parte visual | Ivan, con Claude Code | Hecho el 30 de noviembre de 2026 |
 | Seguir con lo que falta de la cartilla: publicar la app (semana 11), la alfa (semana 9), las pruebas y la revisión automática (semana 10) y la concurrencia (semana 8) | Ivan, con Claude Code | Por definir |
 
+> Nota del 1 de diciembre de 2026: la concurrencia (semana 8) se hizo en la [sesión 18](evidencia-sesion-18-concurrencia.md).
+
 ## Fuentes
 
 - [Evidencia de sesión 3](evidencia-sesion-3-diseno-pantallas.md): la pantalla 08, «Mis vehículos».
