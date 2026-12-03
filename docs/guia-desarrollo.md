@@ -148,7 +148,7 @@ Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-serv
 |---|---|
 | `/vehiculos` | «Mis vehículos»: el saludo, los conteos de vehículos activos, los próximos vencimientos de los documentos (cada aviso lleva a los documentos de su vehículo), una tarjeta por vehículo y «Agregar vehículo». Es el inicio: `/` y cualquier dirección desconocida llevan aquí |
 | `/vehiculos/nuevo` | El formulario para agregar un taxi o un particular |
-| `/vehiculos/:id` | El detalle: sus datos, la cuota en pesos, cómo están su SOAT y su tecnomecánica, cuántos registros tiene, los totales del mes actual (ingresos, gastos y neto), «Editar» y «Desactivar» o «Eliminar» |
+| `/vehiculos/:id` | El detalle: sus datos, la cuota en pesos, cómo están su SOAT y su tecnomecánica, cuántos registros tiene, los totales del mes actual (ingresos, gastos y neto), «Editar», y «Desactivar», «Activar» o «Eliminar» según su estado |
 | `/vehiculos/:id/editar` | El mismo formulario, con los datos guardados |
 | `/vehiculos/:id/ingresos` | Los ingresos del vehículo: el formulario para registrar uno (si el vehículo está activo y recibe ingresos) y la lista filtrada por mes, con su total. El mes va en la dirección (`?mes=2026-11` o `?mes=todos`); sin él, abre el mes actual |
 | `/ingresos/:id/editar` | El formulario de un ingreso guardado. Al guardar o cancelar, vuelve a la lista en el mes del ingreso |
@@ -160,9 +160,9 @@ Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-serv
 
 **Cómo probarlo:**
 
-1. **Sin Neon:** `npm run test:e2e` recorre el CRUD con un Hasura simulado: crear, listar, ver, editar, desactivar y eliminar; campos reservados; la otra cuenta; placa repetida; tipo incoherente; editar con ingresos y eliminar con registros.
+1. **Sin Neon:** `npm run test:e2e` recorre el CRUD con un Hasura simulado: crear, listar, ver, editar, desactivar, volver a activar y eliminar; campos reservados; la otra cuenta; placa repetida; tipo incoherente; editar con ingresos y eliminar con registros.
 2. **En la web, con Neon:** con core-service conectado (ver «Conectar core-service con Hasura»), ingresa y pulsa «Agregar vehículo». Crea un vehículo de prueba, ábrelo, edítalo y recarga la página: los cambios deben seguir. Al terminar, elimínalo desde su detalle para dejar la base como estaba.
-3. **Con cuidado en Neon:** no desactives XYZ789 ni otro vehículo con registros que quieras conservar activo: por ahora no se puede volver a activar.
+3. **Desactivar en Neon:** si desactivas un vehículo para probar, vuelve a activarlo con «Activar» en su detalle.
 4. **Ingresos en Neon:** para probar editar y eliminar, registra primero un ingreso nuevo y úsalo a él. Así no cambias el ingreso de los datos ficticios.
 5. **Gastos en Neon:** igual que con los ingresos, registra un gasto nuevo y úsalo para editar y eliminar. Una categoría creada no se puede borrar, solo desactivar: decide su nombre antes de crearla.
 6. **Documentos en Neon:** registra un documento nuevo (por ejemplo, una tecnomecánica de XYZ789 que venza en pocos días) y úsalo para editar y eliminar, sin tocar el «SOAT de ejemplo». Si vence en 15 días o menos, debe salir en «Próximos vencimientos» de «Mis vehículos», y su estado, en la tarjeta «Documentos» del detalle. Un SOAT nuevo con un vencimiento posterior deja al anterior como «Renovado»: si lo pruebas, elimina después el nuevo.

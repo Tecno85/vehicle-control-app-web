@@ -21,7 +21,7 @@ En «Mis vehículos» ves todos tus carros y, arriba, los **próximos vencimient
   - **Particular:** marca «Habilitado para inDrive» si trabaja en inDrive.
 - **Ver un vehículo:** tócalo en la lista. Ahí están sus datos, los totales del mes y los botones para registrar y ver sus ingresos, gastos y documentos.
 - **Cambiar sus datos:** en el vehículo, pulsa «Editar». Si ya tiene ingresos, no puede cambiar de tipo.
-- **Quitarlo:** si no tiene registros, puedes **eliminarlo**. Si ya tiene registros, solo puedes **desactivarlo**: deja de contar en tu flota y no recibe registros nuevos, pero puedes seguir viendo, corrigiendo y eliminando los que tiene. Por ahora, un vehículo desactivado no se vuelve a activar.
+- **Quitarlo:** si no tiene registros, puedes **eliminarlo**. Si ya tiene registros, solo puedes **desactivarlo**: deja de contar en tu flota y no recibe registros nuevos, pero puedes seguir viendo, corrigiendo y eliminando los que tiene. Cuando vuelva a trabajar, por ejemplo al salir del taller, pulsa «Activar» en el vehículo. Mientras esté desactivado no recibe gastos: los de la reparación los registras al activarlo, con su fecha real.
 
 ![«Mis vehículos», con los próximos vencimientos arriba.](evidencia-sesion-20/capturas/mis-vehiculos.webp)
 
@@ -75,4 +75,4 @@ Cada documento muestra su estado:
 - **«Tu sesión terminó. Vuelve a ingresar.»:** escribe otra vez tu correo y tu contraseña.
 - **No se guardó:** lo que escribiste se queda en el formulario. Lee el mensaje en rojo, corrige y vuelve a guardar.
 
-**Lo que la app todavía no hace:** crear tu propia cuenta, recuperar la contraseña, adjuntar archivos, mostrar un resumen mensual, registrar sola el ahorro de la prima y volver a activar un vehículo.
+**Lo que la app todavía no hace:** crear tu propia cuenta, recuperar la contraseña, adjuntar archivos, mostrar un resumen mensual y registrar sola el ahorro de la prima.

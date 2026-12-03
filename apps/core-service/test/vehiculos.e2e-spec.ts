@@ -366,12 +366,13 @@ describe('vehículos (e2e)', () => {
     expect(flota.conteos).toEqual({ vehiculos: 1, taxis: 0, particulares: 1 });
   });
 
-  it('activo true responde 400: reactivar sigue por definir', async () => {
+  it('un vehículo desactivado se vuelve a activar: cuenta otra vez en la flota y recibe registros', async () => {
     await editar(1, { activo: false });
-    const reactivar = await editar(1, { activo: true });
-    expect(reactivar.status).toBe(400);
-    expect(reactivar.body.campos).toEqual({ activo: 'Por ahora un vehículo desactivado no se puede reactivar.' });
-    expect((await ver(1)).body.activo).toBe(false);
+    const activado = await editar(1, { activo: true });
+    expect(activado.status).toBe(200);
+    expect(activado.body).toMatchObject({ placa: 'XYZ789', activo: true });
+    expect((await listar()).body.conteos).toEqual({ vehiculos: 2, taxis: 1, particulares: 1 });
+    expect((await registrarIngreso(1, { fecha: '2026-11-26', valor: 60000 })).status).toBe(201);
   });
 
   describe('categorías de gasto (S09)', () => {

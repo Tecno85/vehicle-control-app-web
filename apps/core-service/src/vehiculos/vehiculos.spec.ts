@@ -363,6 +363,12 @@ describe('vehículos', () => {
       expect(enviado()).toMatchObject({ cambios: { activo: false } });
     });
 
+    it('activar envía activo en true', async () => {
+      hasuraCon({ ...TAXI, activo: false }, 4);
+      await expect(service.actualizar(1, cambios({ activo: true }), 7)).resolves.toMatchObject({ activo: true });
+      expect(enviado()).toMatchObject({ cambios: { activo: true } });
+    });
+
     it('si nada cambia, devuelve lo guardado sin escribir en Hasura', async () => {
       hasuraCon(TAXI);
       await expect(service.actualizar(1, cambios({ marca: TAXI.marca, cuota_diaria: TAXI.cuota_diaria }), 7)).resolves.toEqual(TAXI);

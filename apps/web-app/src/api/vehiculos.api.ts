@@ -123,6 +123,13 @@ export async function desactivarVehiculo(id: number, token: string): Promise<Veh
   )
 }
 
+// Vuelve a contar en la flota y a recibir registros, por ejemplo al salir del taller.
+export async function activarVehiculo(id: number, token: string): Promise<Vehiculo> {
+  return comoVehiculo(
+    await requestJson(`/vehiculos/${id}`, { method: 'PATCH', body: { activo: true }, token }),
+  )
+}
+
 // Solo para un vehículo sin registros; core-service responde 204, sin cuerpo.
 export async function eliminarVehiculo(id: number, token: string): Promise<void> {
   await requestJson(`/vehiculos/${id}`, { method: 'DELETE', token })

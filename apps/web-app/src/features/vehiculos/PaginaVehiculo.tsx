@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import BlockOutlined from '@mui/icons-material/BlockOutlined'
+import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import EditOutlined from '@mui/icons-material/EditOutlined'
 import Alert from '@mui/material/Alert'
@@ -9,6 +10,7 @@ import Card from '@mui/material/Card'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Link, useNavigate, useParams } from 'react-router'
+import { activarVehiculo } from '../../api/vehiculos.api.ts'
 import { BackButton } from '../../components/BackButton.tsx'
 import { Bahia } from '../../components/Bahia.tsx'
 import { Cifra } from '../../components/Cifra.tsx'
@@ -16,6 +18,7 @@ import { Placa } from '../../components/Placa.tsx'
 import { SectionCard } from '../../components/SectionCard.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
+import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { TarjetaDocumentos } from '../documentos/TarjetaDocumentos.tsx'
 import { AvisoExito, type EstadoConAviso } from '../../components/AvisoExito.tsx'
@@ -24,7 +27,7 @@ import { DialogoQuitarVehiculo, type AccionQuitar } from './DialogoQuitarVehicul
 import { EstadoDeCarga } from './EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
 import { TotalesDelMes } from './TotalesDelMes.tsx'
-import { useVehiculo } from './useDatosRemotos.ts'
+import { comoApiError, useVehiculo } from './useDatosRemotos.ts'
 import { contar } from '../../utils/formato.ts'
 import { nombreTipo } from './vehiculo-formato.ts'
 
@@ -58,9 +61,13 @@ interface DetalleVehiculoProps {
 
 function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
   const navigate = useNavigate()
+  const { conSesion } = useAcceso()
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
+  const [activando, setActivando] = useState(false)
+  const [errorActivar, setErrorActivar] = useState<string | null>(null)
   const titulo = useRef<HTMLHeadingElement>(null)
-  const enfocarTitulo = useRef(false)
+  // El estado que debe tener el vehículo para pasar el foco al título, o null.
+  const enfocarCuando = useRef<boolean | null>(null)
 
   const { ingresos, gastos, documentos } = vehiculo.registros
   const totalRegistros = ingresos + gastos + documentos
@@ -68,14 +75,35 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
   // Con registros se desactiva para conservarlos; sin registros se puede eliminar.
   const accion: AccionQuitar | null = tieneRegistros ? (vehiculo.activo ? 'desactivar' : null) : 'eliminar'
 
-  // Al desactivarlo desaparece el botón que tenía el foco: el foco pasa al
-  // título cuando llega el vehículo actualizado.
+  // Al desactivarlo o activarlo desaparece el botón que tenía el foco: el foco
+  // pasa al título cuando llega el vehículo actualizado.
   useEffect(() => {
-    if (enfocarTitulo.current && !vehiculo.activo) {
-      enfocarTitulo.current = false
+    if (enfocarCuando.current !== null && vehiculo.activo === enfocarCuando.current) {
+      enfocarCuando.current = null
       titulo.current?.focus()
     }
   }, [vehiculo])
+
+  function avisar(aviso: string) {
+    navigate(`/vehiculos/${vehiculo.id}`, { replace: true, state: { aviso } satisfies EstadoConAviso })
+    recargar()
+  }
+
+  // Sin confirmación, como al activar una categoría: no borra ni esconde nada y se puede deshacer.
+  async function activar() {
+    setActivando(true)
+    setErrorActivar(null)
+    try {
+      await conSesion((token) => activarVehiculo(vehiculo.id, token))
+      enfocarCuando.current = true
+      avisar('Vehículo activado. Ya puede recibir registros nuevos.')
+    } catch (e) {
+      setErrorActivar(comoApiError(e).message)
+      recargar()
+    } finally {
+      setActivando(false)
+    }
+  }
 
   function alTerminar() {
     if (accion === 'eliminar') {
@@ -84,12 +112,8 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
       return
     }
     setDialogoAbierto(false)
-    enfocarTitulo.current = true
-    navigate(`/vehiculos/${vehiculo.id}`, {
-      replace: true,
-      state: { aviso: 'Vehículo desactivado.' } satisfies EstadoConAviso,
-    })
-    recargar()
+    enfocarCuando.current = false
+    avisar('Vehículo desactivado.')
   }
 
   function alCerrar(huboError: boolean) {
@@ -140,6 +164,16 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         >
           Editar
         </Button>
+        {!vehiculo.activo && (
+          <Button
+            variant="outlined"
+            startIcon={<CheckCircleOutlined />}
+            onClick={() => void activar()}
+            disabled={activando}
+          >
+            {activando ? 'Activando…' : 'Activar'}
+          </Button>
+        )}
         {accion && (
           <Button
             variant="outlined"
@@ -152,9 +186,12 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         )}
       </Stack>
 
+      {errorActivar && <Alert severity="error">{errorActivar}</Alert>}
+
       {!vehiculo.activo && (
         <Alert severity="info">
-          Este vehículo está desactivado: ya no cuenta en tu flota. Por ahora no se puede volver a activar.
+          Este vehículo está desactivado: no cuenta en tu flota ni recibe registros nuevos. Cuando vuelva a
+          trabajar, pulsa «Activar».
         </Alert>
       )}
 

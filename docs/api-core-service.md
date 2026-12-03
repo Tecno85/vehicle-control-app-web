@@ -59,7 +59,7 @@ Desde la sesión 10, core-service guarda en la base, a través de Hasura, los ve
 | `GET /api/vehiculos` | — | 200 `{ "vehiculos": [...], "conteos": { "vehiculos", "taxis", "particulares" }, "vencimientos": [...] }`. Primero los activos, por placa. Los conteos solo cuentan los activos. Los vencimientos, desde la sesión 16, se explican en «Documentos» |
 | `GET /api/vehiculos/:id` | — | 200 con el vehículo, `"registros": { "ingresos", "gastos", "documentos" }` y, desde la sesión 15, `"totales": { "mes", "ingresos", "gastos", "neto" }`. Los totales son los del mes que pide `?mes=AAAA-MM`; sin él, los del mes actual en Bogotá. Desde la sesión 16 suma `"documentos": { "SOAT", "TECNOMECANICA" }`, con el más reciente de cada tipo o `null` |
 | `POST /api/vehiculos` | `placa`, `marca`, `modelo`, `tipo` (`TAXI` o `PARTICULAR`), `habilitado_indrive`, `conductor` y `cuota_diaria` | 201 con el vehículo |
-| `PATCH /api/vehiculos/:id` | Los mismos campos, todos opcionales, o `"activo": false` para desactivarlo | 200 con el vehículo |
+| `PATCH /api/vehiculos/:id` | Los mismos campos, todos opcionales, o `"activo": false` para desactivarlo y `"activo": true` para volver a activarlo | 200 con el vehículo |
 | `DELETE /api/vehiculos/:id` | — | 204, sin cuerpo |
 
 Un vehículo, como lo devuelve core-service:
@@ -74,7 +74,7 @@ Un vehículo, como lo devuelve core-service:
 - **Taxi:** lleva la cuota diaria, un número entero de pesos, de 0 en adelante. Puede llevar conductor, hasta 80 caracteres. No se habilita para inDrive.
 - **Particular:** puede estar habilitado para inDrive. No lleva cuota ni conductor.
 - **Con ingresos:** el vehículo no cambia de tipo ni deja de estar habilitado para inDrive.
-- **Con ingresos, gastos o documentos:** no se elimina; se desactiva para conservarlos. Por ahora, un vehículo desactivado no se puede volver a activar.
+- **Con ingresos, gastos o documentos:** no se elimina; se desactiva para conservarlos. Un vehículo desactivado no recibe registros nuevos y se puede volver a activar (desde el 3 de diciembre de 2026).
 - **Campos reservados:** `usuario_id`, `id` o cualquier campo que no sea del vehículo responden 400, y el vehículo no cambia.
 
 **Totales del mes:** suman el `valor` de los ingresos y de los gastos del vehículo con fecha en ese mes, al momento de consultar: no se guardan. El neto es ingresos menos gastos y puede ser negativo. Un mes sin registros suma 0.

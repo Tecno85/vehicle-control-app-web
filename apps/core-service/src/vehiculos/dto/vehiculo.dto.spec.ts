@@ -98,10 +98,11 @@ describe('DTO para editar un vehículo', () => {
     });
   });
 
-  it('activo solo acepta false: reactivar sigue por definir', async () => {
+  it('activo acepta false para desactivar y true para volver a activar, y nada más', async () => {
     await expect(validar({ activo: false }, ActualizarVehiculoDto)).resolves.toMatchObject({ activo: false });
-    await expect(campos({ activo: true }, ActualizarVehiculoDto)).resolves.toEqual({
-      activo: 'Por ahora un vehículo desactivado no se puede reactivar.',
+    await expect(validar({ activo: true }, ActualizarVehiculoDto)).resolves.toMatchObject({ activo: true });
+    await expect(campos({ activo: null }, ActualizarVehiculoDto)).resolves.toEqual({
+      activo: 'Indica si el vehículo sigue activo.',
     });
     await expect(campos({ activo: 'false' }, ActualizarVehiculoDto)).resolves.toEqual({
       activo: 'Indica si el vehículo sigue activo.',

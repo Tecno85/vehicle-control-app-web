@@ -28,8 +28,7 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 
 | Decisión | Hoy |
 |---|---|
-| Volver a activar un vehículo desactivado | No se puede; queda para consultar y corregir sus registros |
-| Desde cuándo aplica un cambio de la cuota del taxi | Cada ingreso guarda la cuota que tenía el taxi el día en que se registró. Si se registra después del cambio un ingreso de un día anterior, toma la cuota nueva |
+| Desde cuándo aplica un cambio de la cuota del taxi (Katerin quiere seguir registrando días atrasados; queda para después de entregar el proyecto en el SENA) | Cada ingreso guarda la cuota que tenía el taxi el día en que se registró. Si se registra después del cambio un ingreso de un día anterior, toma la cuota nueva |
 | La segunda prueba de la app con Katerin | Por definir |
 
 ## 4. Deuda técnica

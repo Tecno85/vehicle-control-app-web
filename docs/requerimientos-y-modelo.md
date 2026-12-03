@@ -70,6 +70,7 @@ Además, agregado en la sesión 16: el estado de cada documento (vigente, por ve
 | Ingresar con correo y contraseña; cada cuenta ve solo su flota | Pedido del instructor; sesión 9 | `acceso.e2e-spec.ts`, `vehiculos.e2e-spec.ts` |
 | Editar y eliminar vehículos, ingresos, gastos y documentos, con confirmación | Reglas de la sesión 3 | Unitarias y e2e de cada dominio |
 | Un vehículo con registros se desactiva en lugar de eliminarse | Reglas de la sesión 3 | `vehiculos.spec.ts`, e2e |
+| Volver a activar un vehículo desactivado | Pedido de Katerin del 3 de diciembre de 2026, para un carro en el taller; sesión 20 | `vehiculos.spec.ts`, `vehiculos.e2e-spec.ts` |
 
 ## 2. Modelo de datos actual
 

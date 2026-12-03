@@ -206,7 +206,7 @@ export class VehiculosService {
       throw conIngresos();
     }
 
-    const cambios = { ...coherente(datos), ...(dto.activo === false ? { activo: false } : {}) };
+    const cambios = { ...coherente(datos), ...(dto.activo === undefined ? {} : { activo: dto.activo }) };
     if (!hayCambios(guardado, cambios)) {
       return guardado;
     }

@@ -73,7 +73,7 @@ export function DialogoQuitarVehiculo({
   const { placa } = vehiculo
   const texto = eliminar
     ? `${placa} no tiene ingresos, gastos ni documentos. Lo eliminaremos de tu flota de forma definitiva y no se podrá deshacer.`
-    : `${placa} tiene ingresos, gastos o documentos, así que no se puede eliminar. Lo desactivaremos para conservarlos: dejará de contar en tu flota, pero lo seguirás viendo al final de la lista. Por ahora no se puede volver a activar.`
+    : `${placa} tiene ingresos, gastos o documentos, así que no se puede eliminar. Lo desactivaremos para conservarlos: dejará de contar en tu flota y no recibirá registros nuevos, pero lo seguirás viendo al final de la lista. Podrás volver a activarlo cuando quieras.`
 
   return (
     <Dialog

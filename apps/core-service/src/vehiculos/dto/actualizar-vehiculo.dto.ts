@@ -1,5 +1,5 @@
 import { PartialType } from '@nestjs/mapped-types';
-import { Equals, IsBoolean, ValidateIf } from 'class-validator';
+import { IsBoolean, ValidateIf } from 'class-validator';
 import { CrearVehiculoDto } from './crear-vehiculo.dto.js';
 
 // Cambios de un vehículo (S07 y la desactivación de S08): los mismos campos que
@@ -9,9 +9,9 @@ import { CrearVehiculoDto } from './crear-vehiculo.dto.js';
 export class ActualizarVehiculoDto extends PartialType(CrearVehiculoDto, {
   skipNullProperties: false,
 }) {
-  // Solo sirve para desactivar: reactivar un vehículo sigue «Por definir».
+  // false lo desactiva y true lo vuelve a activar. Katerin lo pidió el 3/12/2026
+  // para un carro que pasa varios días en el taller.
   @ValidateIf((_, valor) => valor !== undefined)
   @IsBoolean({ message: 'Indica si el vehículo sigue activo.' })
-  @Equals(false, { message: 'Por ahora un vehículo desactivado no se puede reactivar.' })
-  activo?: false;
+  activo?: boolean;
 }

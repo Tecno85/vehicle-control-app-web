@@ -25,6 +25,9 @@
 | 3 dic 2026 | Commit `78d64b4` con el manual, sus fotos, el enlace del README y estas notas; push. Después le pedí a Claude Code revisar, sin cambiar nada, el paquete final del anexo C de la cartilla contra el repositorio | La revisión automática de GitHub terminó con «success». La revisión del paquete separó lo que ya está, lo que falta y se puede hacer ya, y lo que espera al instructor o a la publicación | — |
 | 3 dic 2026 | Aprobé empezar por lo recomendado. Claude Code reunió en `docs/backlog-futuro.md` los defectos conocidos, las mejoras de la fase posterior con la necesidad que las originó, las decisiones por definir, la deuda técnica y las restricciones, a partir de AGENTS.md, el contexto, las evidencias y la revisión de las sesiones 8 y 9 (A1 se resolvió en la sesión 18; A2, A3, A4, A6, A7, A8 y A14, en la 10; siguen A5, A9 en parte, A10, A11, A12 y A13). Lo enlazó desde el README y el contexto, y puso al día dos textos del contexto que habían quedado viejos: «Formularios» y la introducción de la sección 8 | Los enlaces del documento apuntan a archivos que existen. La regla de la cuota se comprobó en `ingresos.service.ts`: cada ingreso guarda la cuota del vehículo al registrarse | `docs/backlog-futuro.md`, `README.md`, `docs/contexto-proyecto.md` |
 | 3 dic 2026 | Commit `b753938` del backlog futuro. Después, Claude Code escribió `docs/requerimientos-y-modelo.md`: cada criterio de HU-01 a HU-05 con su estado, dónde se ve y qué prueba lo protege, lo agregado fuera de las historias, y el modelo de datos actual (siete tablas, un diagrama y las reglas que revisa la base), tomado de las migraciones. Lo enlazó desde el README | Cada prueba citada se buscó en el código: las validaciones de vehículos y documentos están en `vehiculos.e2e-spec.ts` («valida cada campo…»), y que el valor del día no cambia la cuota, en «registra un ingreso de taxi, conserva su cuota…». Las seis tablas del diseño de las sesiones 4 y 5 coinciden con la migración `modelo_inicial`. Los enlaces apuntan a archivos que existen | `docs/requerimientos-y-modelo.md`, `README.md` |
+| 3 dic 2026 | Commit `8c6cf31`. Le pregunté a Claude Code si convenía resolver las tres decisiones por definir; me recomendó llevarlas a Katerin. Le conté lo que ella me dijo: aprueba lo que hemos hecho, porque se lo he ido mostrando y ha usado la app; quiere poder seguir registrando días atrasados, y lo de la cuota queda para después del 17 de diciembre; y sí quiere volver a activar un vehículo, por ejemplo cuando está varios días en el taller por una reparación del motor o de otro componente crítico | Hechos que reporté yo; Claude Code no estuvo en esas conversaciones y no hay fechas exactas de cada una | — |
+| 3 dic 2026 | Le pedí a Claude Code hacer lo de volver a activar un vehículo. core-service acepta `"activo": true` en `PATCH /api/vehiculos/:id`; el detalle de un vehículo desactivado muestra «Activar», sin confirmación (como al activar una categoría), con el aviso «Vehículo activado. Ya puede recibir registros nuevos.» y el foco en el título. Cambiaron los textos del aviso de desactivado y del diálogo de desactivar. Puso al día la API, la guía, el manual (con la nota de que los gastos de la reparación se registran al activarlo), el backlog, los requerimientos, el contexto y AGENTS.md, donde también quedó que la cuota es para después del SENA. Para el recorrido en Chrome detuvo mis servidores de desarrollo (vite, core-service y su `nest start --watch`), sin cerrar las terminales | `npm run check`: código 0, 228 unitarias. `npm run test:e2e`: código 0, «71 passed (71)», con la prueba nueva de activar. `npm run build`: código 0, paquete de 614,20 kB con el aviso conocido. `npm run test:navegador`: «1 passed (5.6s)». Recorrido en Chrome con datos ficticios (`prueba-activar.mjs`), todo OK: la flota pasa de 3 a 4 activos, el aviso, el foco en el título, «Desactivar» vuelve y el diálogo trae el texto nuevo. Dos capturas: a 1280 px en modo claro y a 360 px en modo oscuro | `apps/core-service/src/vehiculos/` (DTO, servicio y pruebas), `apps/core-service/test/vehiculos.e2e-spec.ts`, `apps/web-app/src/api/vehiculos.api.ts`, `PaginaVehiculo.tsx`, `DialogoQuitarVehiculo.tsx`, `docs/evidencia-sesion-20/capturas/activar-*.webp`, documentos y AGENTS.md |
+| 3 dic 2026 | Probé en mi equipo, con Neon, desactivar y volver a activar un vehículo de prueba | Todo OK, según mi prueba | — |
 
 ## 2. Registro de prompts
 
@@ -72,6 +75,26 @@ Si por faqvor. gracias
 
 ```text
 Si, empecemos por lo que recomiendas. Gracias
+```
+
+```text
+Si hagamos el commit. Quiero consultarte si crees conveniente que relicemos lo referente a una decisiones por definir como volver a activiar un vheículo desactivado, desde cuando aplicar un cambio de la cuota del taxi y la segunda prueba de la app con katerin. Gracias
+```
+
+```text
+Respuestas:
+1. Yo le he estado mostrando los cambios que hemos realizado y ella ha estado usando la app y aprueba lo que hemos hecho.
+2. Ella quiere dejar la posibilidad de registrar días atrasados, pero este tema lo podemos dejar para después del 17 de diciembre.
+3. Ella dice que si, me expone el caso que suceda que el vehículo esta en taller por reparación de motor o de otro componente critico, en ese caso deja varios días de laborar, lo desactivaria y volveria a activar cuando esté reparado. 
+Gracias
+```
+
+```text
+Si, gracias
+```
+
+```text
+Listo, lo probé, todo OK. Gracias
 ```
 
 ## Historial de versiones
