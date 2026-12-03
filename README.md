@@ -56,6 +56,7 @@ Si algo falla, la guía de desarrollo tiene una tabla de «Solución de problema
 
 | Documento | Qué tiene |
 |---|---|
+| [Manual de uso](docs/manual-de-uso.md) | Cómo usar la app, en palabras sencillas, para la titular de la flota |
 | [Guía de desarrollo](docs/guia-desarrollo.md) | Requisitos, solución de problemas, conexión con Hasura y cómo reconstruirla, cuentas de prueba, pantallas de vehículos, guía visual, prototipo y versiones comprobadas |
 | [API de core-service](docs/api-core-service.md) | Qué permite cada ruta, cómo funciona la sesión, los errores y el contrato de vehículos |
 | [Contexto del proyecto](docs/contexto-proyecto.md) | Alcance, acuerdos con Katerin y con el instructor, y decisiones pendientes |
