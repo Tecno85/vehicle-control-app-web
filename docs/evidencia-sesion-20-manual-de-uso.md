@@ -22,6 +22,8 @@
 | 3 dic 2026 | PDF de muestra del manual con la identidad de la app: Saira, papel y tinta, la línea de ruta y el ícono arriba, y el número de cada apartado en un marcador amarillo con tinta encima | 5 páginas, sin imágenes ni letras con error. Revisado página por página: en una primera versión la última página tenía una sola línea; Claude Code bajó el alto máximo de las fotos y el espacio antes de cada apartado | `Asesor_Técnico/Sesión_20/estilo-pdf-manual/` y `manual-de-uso-muestra.pdf` |
 | 3 dic 2026 | Aprobé el estilo, el contenido y el texto, y pedí fotos más nítidas. Las fotos estaban nítidas a tamaño real; se veían borrosas porque la pantalla de 1280 px quedaba muy reducida en la página. Claude Code las volvió a tomar con una ventana de 920 px, la más angosta que conserva la vista de escritorio con dos columnas, las dejó a todo el ancho de la página y recortó el margen de abajo | Fotos de 920 px de ancho (1840 a 2×). PDF de 6 páginas, sin imágenes ni letras con error, revisado página por página. Vi el resultado y lo dejé así | `docs/evidencia-sesion-20/capturas/` (las mismas 4 WebP, reemplazadas); `Asesor_Técnico/Sesión_20/manual-de-uso-muestra.pdf` |
 | 3 dic 2026 | Al mirar otra vez las fotos, preferí la primera versión y pedí volver a ella. Claude Code devolvió el script de las fotos y el estilo del PDF a esa versión: ventana de 1280 px sin los márgenes de los lados y fotos de hasta 140 mm de alto | Las 4 fotos del repositorio son otra vez las de la primera versión (1088 px de ancho, 2176 a 2×). PDF de 5 páginas, sin imágenes ni letras con error, revisado. El script no se volvió a correr porque mis servidores de desarrollo ocupaban los puertos 3000 y 5173; las fotos son las que ya había tomado con esa versión | `docs/evidencia-sesion-20/capturas/`; `Asesor_Técnico/Sesión_20/manual-de-uso-muestra.pdf` |
+| 3 dic 2026 | Commit `78d64b4` con el manual, sus fotos, el enlace del README y estas notas; push. Después le pedí a Claude Code revisar, sin cambiar nada, el paquete final del anexo C de la cartilla contra el repositorio | La revisión automática de GitHub terminó con «success». La revisión del paquete separó lo que ya está, lo que falta y se puede hacer ya, y lo que espera al instructor o a la publicación | — |
+| 3 dic 2026 | Aprobé empezar por lo recomendado. Claude Code reunió en `docs/backlog-futuro.md` los defectos conocidos, las mejoras de la fase posterior con la necesidad que las originó, las decisiones por definir, la deuda técnica y las restricciones, a partir de AGENTS.md, el contexto, las evidencias y la revisión de las sesiones 8 y 9 (A1 se resolvió en la sesión 18; A2, A3, A4, A6, A7, A8 y A14, en la 10; siguen A5, A9 en parte, A10, A11, A12 y A13). Lo enlazó desde el README y el contexto, y puso al día dos textos del contexto que habían quedado viejos: «Formularios» y la introducción de la sección 8 | Los enlaces del documento apuntan a archivos que existen. La regla de la cuota se comprobó en `ingresos.service.ts`: cada ingreso guarda la cuota del vehículo al registrarse | `docs/backlog-futuro.md`, `README.md`, `docs/contexto-proyecto.md` |
 
 ## 2. Registro de prompts
 
@@ -59,6 +61,16 @@ Tienes razón la verdad se ve bien, si no alcanzaste a modificar todo podemos de
 
 ```text
 La verdad mirando las imágenes, me gustan más la primera versión que hicistes, las podemos cambiar. Gracias y disculpa.
+```
+
+Después de la propuesta de Claude Code de revisar el paquete final contra la cartilla:
+
+```text
+Si por faqvor. gracias
+```
+
+```text
+Si, empecemos por lo que recomiendas. Gracias
 ```
 
 ## Historial de versiones
