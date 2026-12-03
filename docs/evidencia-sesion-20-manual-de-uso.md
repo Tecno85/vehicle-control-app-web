@@ -4,7 +4,7 @@
 |---|---|
 | VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.1 del 3 de diciembre de 2026. |
 
-**Por qué hago este trabajo.** El anexo C de la cartilla pide, en el paquete final de la semana 12, un «Manual breve de uso». El 3 de diciembre de 2026, después de cerrar la [sesión 19](evidencia-sesion-19-pruebas-ci.md), decidí empezar por el manual para Katerin. El guion de la presentación, el caso rechazado y el dossier esperan las indicaciones del instructor en la clase de ese día.
+**Por qué hago este trabajo.** El anexo C de la cartilla pide, en el paquete final de la semana 12, un «Manual breve de uso». El 3 de diciembre de 2026, después de cerrar la [sesión 19](evidencia-sesion-19-pruebas-ci.md), decidí empezar por el manual para Katerin. El guion de la presentación, el caso rechazado y el dossier esperan las indicaciones del instructor: primero creí que eran en la clase de ese día, y son el 4 de diciembre de 2026.
 
 **Mis decisiones del 3 de diciembre de 2026**, después de la propuesta de Claude Code:
 - Un manual corto, en lenguaje sencillo y claro, solo con lo importante y solo con lo que la primera versión hace hoy.
@@ -28,6 +28,8 @@
 | 3 dic 2026 | Commit `8c6cf31`. Le pregunté a Claude Code si convenía resolver las tres decisiones por definir; me recomendó llevarlas a Katerin. Le conté lo que ella me dijo: aprueba lo que hemos hecho, porque se lo he ido mostrando y ha usado la app; quiere poder seguir registrando días atrasados, y lo de la cuota queda para después del 17 de diciembre; y sí quiere volver a activar un vehículo, por ejemplo cuando está varios días en el taller por una reparación del motor o de otro componente crítico | Hechos que reporté yo; Claude Code no estuvo en esas conversaciones y no hay fechas exactas de cada una | — |
 | 3 dic 2026 | Le pedí a Claude Code hacer lo de volver a activar un vehículo. core-service acepta `"activo": true` en `PATCH /api/vehiculos/:id`; el detalle de un vehículo desactivado muestra «Activar», sin confirmación (como al activar una categoría), con el aviso «Vehículo activado. Ya puede recibir registros nuevos.» y el foco en el título. Cambiaron los textos del aviso de desactivado y del diálogo de desactivar. Puso al día la API, la guía, el manual (con la nota de que los gastos de la reparación se registran al activarlo), el backlog, los requerimientos, el contexto y AGENTS.md, donde también quedó que la cuota es para después del SENA. Para el recorrido en Chrome detuvo mis servidores de desarrollo (vite, core-service y su `nest start --watch`), sin cerrar las terminales | `npm run check`: código 0, 228 unitarias. `npm run test:e2e`: código 0, «71 passed (71)», con la prueba nueva de activar. `npm run build`: código 0, paquete de 614,20 kB con el aviso conocido. `npm run test:navegador`: «1 passed (5.6s)». Recorrido en Chrome con datos ficticios (`prueba-activar.mjs`), todo OK: la flota pasa de 3 a 4 activos, el aviso, el foco en el título, «Desactivar» vuelve y el diálogo trae el texto nuevo. Dos capturas: a 1280 px en modo claro y a 360 px en modo oscuro | `apps/core-service/src/vehiculos/` (DTO, servicio y pruebas), `apps/core-service/test/vehiculos.e2e-spec.ts`, `apps/web-app/src/api/vehiculos.api.ts`, `PaginaVehiculo.tsx`, `DialogoQuitarVehiculo.tsx`, `docs/evidencia-sesion-20/capturas/activar-*.webp`, documentos y AGENTS.md |
 | 3 dic 2026 | Probé en mi equipo, con Neon, desactivar y volver a activar un vehículo de prueba | Todo OK, según mi prueba | — |
+| 3 dic 2026 | Commit `9c21b00`. Le conté a Claude Code que le presenté el manual a Katerin y lo aprobó; que el push va al final del día; que las indicaciones del instructor son el 4 de diciembre; y le pedí hacer paso a paso el ensayo de reconstrucción de la base | La aprobación del manual la reporté yo. Con ella, quedan pendientes las fotos del manual en vista de celular | — |
+| 3 dic 2026 | Ensayo de reconstrucción (punto 5 del paquete final), paso a paso con Claude Code, sin que viera la cadena de conexión, el secreto ni el hash: en Neon, una rama nueva `ensayo-reconstruccion` con una base nueva del mismo nombre; ejecuté en su editor SQL las tres migraciones y los dos archivos de datos de prueba; creé un proyecto nuevo de Hasura Cloud con `PG_DATABASE_URL` e importé la metadata; guardé el hash de la contraseña de `titular.prueba@example.com`; conecté core-service al proyecto nuevo e ingresé en la web. Al final dejé el `.env` como estaba, borré el proyecto de Hasura y la rama de Neon, y comprobé que la app volvió a la base de siempre | Tras las migraciones: 6 tablas con la primera y 7 al final, y 5 reglas (*triggers*); datos: 2 usuarios, 10 categorías, 2 vehículos y 1 ingreso, 1 gasto y 1 documento. La metadata quedó consistente, con las 7 tablas registradas. En la web aparecieron «Hola, Titular de prueba» y XYZ789, no KLM456; vi su ingreso, su gasto, su SOAT y las 5 categorías, y registré algo nuevo: «Todo OK», según mi prueba. Tres tropiezos, que Claude Code agregó a la guía: consulté primero la base de siempre (el selector del editor estaba en `neondb`); la importación falló con «environment variable 'PG_DATABASE_URL' not found» porque la variable no había quedado guardada; y ejecuté el `update` con el texto `<hash>` en lugar del hash, lo que mostró la consulta del inicio del hash | `docs/guia-desarrollo.md` |
 
 ## 2. Registro de prompts
 
@@ -95,6 +97,73 @@ Si, gracias
 
 ```text
 Listo, lo probé, todo OK. Gracias
+```
+
+```text
+Repuestas:
+1. EL push hagamos al final para subir todo. 
+2. EL manual ya se le presentó a katerin y lo aprobó.
+3. Ayudame a realizar este punto paso a paso. 
+4. Las instrucciones del instructor son para el día de mañana. Me confundí y pense que era hoy. 
+Gracias
+```
+
+Durante el ensayo de reconstrucción (además de capturas de Neon y Hasura Cloud y la lista de reglas copiada del editor SQL):
+
+```text
+SI, ahora si me da como me dices.
+```
+
+```text
+Creo las siete tablas.
+```
+
+```text
+Si perdón son 6
+```
+
+```text
+Bien, sigamos
+```
+
+```text
+Bien, sigamos.
+```
+
+```text
+Bien, listo sigamos
+```
+
+```text
+Listo
+```
+
+```text
+GraphQL Engine metadata is consistent with database
+```
+
+```text
+Volvio a salir hash
+```
+
+```text
+SI ahora si, disculpa la confusión
+```
+
+```text
+La parte 2 no entiendo donde tengo que hacer esto, en la terminal. gracias
+```
+
+```text
+Ya me dejó ingresar
+```
+
+```text
+Todo OK
+```
+
+```text
+Listo, sigamos.
 ```
 
 ## Historial de versiones
