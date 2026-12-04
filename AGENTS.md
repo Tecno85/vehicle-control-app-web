@@ -67,6 +67,8 @@ Aquí van las reglas vigentes. La historia de las decisiones (fechas, cambios de
 - Las carpetas técnicas van en inglés (`components/`, `features/`, `utils/`…) y las de dominio en español, como los archivos nuevos. Los nombres existentes no se cambian por gusto, porque cada renombrado toca todos los imports.
 - No se versionan artefactos locales: dependencias, compilados, archivos del sistema ni configuración de herramientas atada a una máquina.
 - Lo que no se usa se retira con evidencia: archivos sin importadores, documentación que ya no describe el proyecto, configuración muerta. Se avisa antes y se conserva lo que sostenga una entrega ya hecha.
+- Cada cosa tiene un lugar. En el repositorio, que es público: el código, las migraciones y la documentación en Markdown con sus capturas. En `Asesor_Técnico`: los PDF, los planes, las maquetas, los scripts de prueba visual y los materiales del instructor. Los secretos, solo en los `.env` locales.
+- `Asesor_Técnico` no está en GitHub: su copia de seguridad es Time Machine y su disco debe seguir incluido en ella.
 - Cada sesión cierra con el repositorio igual o más ordenado que como lo encontró.
 
 ## Git
@@ -75,6 +77,8 @@ Aquí van las reglas vigentes. La historia de las decisiones (fechas, cambios de
 - Prefijos de los mensajes: `docs`, `feat`, `fix` y `chore`. No reescribir los commits anteriores para unificarlos.
 - Durante una sesión, un commit por cambio terminado y probado, con el código y su nota de la evidencia juntos, con el prefijo de lo que cambió (`feat`, `fix` o `chore`); sin commits solo para registrar el avance. Al cerrar, un solo commit `docs` con la evidencia completa y los documentos que cambiaron. Los cambios de orden de una misma revisión van en un solo `chore`. Si trabajan dos herramientas a la vez, solo una hace los commits. El push, cuando Ivan lo pida, de preferencia al final del día o al cerrar la sesión.
 - Al hacer el commit de un cierre o de una entrega, crear una etiqueta anotada con la sesión y la versión del documento (por ejemplo `sesion-4-v0.1`), solo cuando Ivan lo pida.
+- La rama `main` está protegida en GitHub: no se borra ni se sobrescribe su historial. No quitar esa protección ni forzar un push.
+- Para terminar un día de trabajo, seguir el procedimiento de `.claude/skills/cerrar-dia/SKILL.md`.
 
 ## Documentación y evidencias
 

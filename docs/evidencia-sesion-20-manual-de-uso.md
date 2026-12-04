@@ -35,6 +35,8 @@
 | 4 dic 2026 | Le pedí una última `/code-review` con esfuerzo xhigh. Encontró diez puntos y Claude Code los corrigió: (1) el paso 5 borraba también `JWT_SECRET`; (2) el paso 4 no cubría una `JWT_SECRET` vacía; (3) el 20 de noviembre sí borré la base y el proyecto ([evidencia de sesión 7](evidencia-sesion-7-conexion-hasura.md)), aunque los pasos no lo decían; (4) la guía decía que el 3 de diciembre seguí «estos cinco pasos», cuando seguí una versión anterior; (5) decía que la otra opción de *pooling* no se había probado, y no está comprobado cuál usa el proyecto de siempre; (6) no decía que Claude Code ejecutó las consultas de prueba; (7) yo había agregado el dato del *pooling* a la fila del 3 de diciembre, y ahora va en esta: el diálogo Connect de Neon de mi captura del ensayo, compartida en el chat y no guardada, lo mostraba apagado; (8) faltaba en el registro mi mensaje de la segunda revisión, que no existió: lo dice la fila anterior; (9) el paso 5 devolvía el `.env` al proyecto anterior aunque la reconstrucción fuera de verdad; (10) las cinco reglas usan tres funciones | Revisión del texto contra las migraciones (5 `create trigger`, 3 funciones) y la evidencia de sesión 7 | `docs/guia-desarrollo.md` |
 | 4 dic 2026 | Le pedí lanzar otra `/code-review` xhigh sobre el commit `23016ea` y correr las pruebas. La revisión encontró ocho puntos y Claude Code los corrigió: cerrar sesión antes de cambiar de proyecto, porque con la misma `JWT_SECRET` una pestaña abierta seguía entrando sin contraseña, y crear una `JWT_SECRET` nueva si el proyecto nuevo reemplaza al de siempre; `current_database()` en la consulta de conteo, porque la base de siempre también da 7 y 5; el aviso de que, al reemplazar, la base nueva no trae los registros de la de siempre (cómo pasarlos: por definir); que la consulta del hash solo revisa el comienzo y lo que confirma la contraseña es ingresar; una sola nota sobre quién probó las consultas, sin «a mi pedido»; los diez puntos de la fila anterior, con su número; el *pooling* como dato de mi captura; y los nombres de las dos variables de Hasura, porque `HASURA_TIMEOUT_MS` también empieza así | `npm run check`: 19 archivos y 228 pruebas pasaron, antes de estos ajustes, que solo cambian texto. La consulta de conteo con `current_database()` la ejecutó Claude Code en otro PostgreSQL temporal, borrado al terminar, con las tres migraciones y los datos de prueba: `base` = postgres, 7 tablas y 5 reglas | `docs/guia-desarrollo.md` |
 | 4 dic 2026 | Le pregunté a Claude Code si ya habíamos dividido el paquete principal de la web, de la deuda técnica. No: sigue pendiente, y lo haremos solo si el instructor pide publicar, junto con A12 y A13. El backlog decía 613 kB, medido antes de «Activar»; lo actualicé con la última compilación | 614,20 kB en la compilación del 3 de diciembre, con el aviso de Vite de más de 500 kB | `docs/backlog-futuro.md` |
+| 4 dic 2026 | Le pedí a Claude Code recordarme el cambio de la app sin respuesta del servidor (sesión 17, opción B) y cómo vamos frente a la cartilla. Después le pedí una carpeta en `Asesor_Técnico` con un PDF del estado del proyecto, que se actualice cada vez que trabajemos, con el estilo de las evidencias. Claude Code creó `Asesor_Técnico/Estado_del_proyecto/` con el Markdown (fuente) y su PDF; agregó a la herramienta de los PDF el rótulo «Actualizado» para un documento que no se cierra, y a la skill `cerrar-sesion` el paso de actualizarlo | PDF de 3 páginas, sin imágenes, letras con error ni enlaces locales; revisado página por página | `.claude/skills/cerrar-sesion/SKILL.md` |
+| 4 dic 2026 | En otra conversación con Claude Code, dedicada al orden del proyecto, le pedí ubicar lo que estaba suelto en `Asesor_Técnico` y definir las reglas de orden en local y en remoto. Movió `orden-del-proyecto.md` a `Sesión_6/plan-orden-del-proyecto.md`, creó la skill `cerrar-dia`, agregó a `AGENTS.md` qué se guarda en cada lugar y protegió la rama `main` en GitHub para que no se borre ni se sobrescriba. También encontró que Time Machine no copiaba el disco de `Asesor_Técnico`, y decidí incluirlo | GitHub muestra activas las dos restricciones de `main` (`deletion` y `non_fast_forward`). Saqué el disco de la lista de exclusiones y `tmutil isexcluded` respondió `[Included]`. La primera copia con ese disco terminó sin errores a las 11:13 a. m. y el espacio usado en el disco de copias subió unos 13,7 GB, cerca de lo que ocupa el disco. Claude Code no pudo abrir la copia para ver los archivos, porque macOS no le da ese permiso | `AGENTS.md`, `.claude/skills/cerrar-dia/SKILL.md`, `.claude/skills/cerrar-sesion/SKILL.md` |
 
 ## 2. Registro de prompts
 
@@ -195,6 +197,67 @@ Solo un punto antes, lo referente al backlog-futuro en la deuda técnica sobre e
 
 ```text
 Si y haz el commit. Gracias
+```
+
+```text
+Subamos todos los commits y el push lo hacemos al final del día. gracias
+```
+
+```text
+Dejemoslos para el final del día. Gracias
+```
+
+```text
+Recuerdame por favor el cambio que hicimos en el código con respecto a lo referente que si abriamos o recargabamos la app sin el servidor la dirección cambia a la página de ingreso. gracias
+```
+
+```text
+Dime como ves hasta ahora lo que llevamos desarrollado del proyecto conforme a lo que nos solicita el instructor y en que podemos seguir avanzando. Gracias
+```
+
+```text
+Quiero que crees una carpeta en Asesor_Técnico que contenga un pdf relacionado al resumen que me didste, donde pueda ir revisando lo que hemos hecho y que nos falta. La idea es que lo vayamos actualizando cada vez que trabajemos en el proyecto, para que cada vez que quiera trabajar nuevamente en el proyceto, sepa que llevamos y nos hace falta. Qué piensas y que podemos mejorar de la idea que te dí. gracias
+```
+
+```text
+Si, quiero también que le des el estilo del proyecto que le hemos venido dando a las evidencias entregadas. Gracias
+```
+
+```text
+Si, me gustó gracias.
+```
+
+Mensajes de la conversación sobre el orden del proyecto:
+
+```text
+Quiero organizar la carpeta asesor_técnico. Las sesiones están organizadas pero hay dos carpetas y un archivo que quiero ubicar. Recomiendame como hacerlo. Gracias
+```
+
+```text
+Listo. Quiero que dejemos esta sesión para organizar lo relacionado al proyecto en local y en remoto. Quiero que definamos las reglas en el AGENTS.md o en los SKILLS.md que debamos crear, si consideras que sean necesarios. Qué piensas. Gracias
+```
+
+```text
+Respuestas:
+1. Si.
+2. No tengo más copias. Incluyamoslo en el Time Machine, ese es el otro disco externo que tengo guardando todo cierto.
+Gracias
+```
+
+```text
+Creo que ya terminó. Revisa y me dices. Gracias
+```
+
+```text
+Me aparece esta ventana, yo seleccione la unidad externa y el comenzó el poceso.
+```
+
+```text
+Disculpa, sigamos
+```
+
+```text
+Listo
 ```
 
 ## Historial de versiones

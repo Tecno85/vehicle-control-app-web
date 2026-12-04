@@ -56,3 +56,5 @@ Cuando Ivan lo pida: un solo commit `docs` con la evidencia y los documentos que
 ## 8. Fuera del repositorio
 
 Mover el plan de la sesión, si existe, a `Asesor_Técnico/Sesión_N/`.
+
+Después, seguir los pasos 4 a 7 de la skill `cerrar-dia`. En el estado del proyecto, cambiar también la sesión en curso, en el título y en su apartado 1.
