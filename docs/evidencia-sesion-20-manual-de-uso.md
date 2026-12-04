@@ -30,6 +30,9 @@
 | 3 dic 2026 | Probé en mi equipo, con Neon, desactivar y volver a activar un vehículo de prueba | Todo OK, según mi prueba | — |
 | 3 dic 2026 | Commit `9c21b00`. Le conté a Claude Code que le presenté el manual a Katerin y lo aprobó; que el push va al final del día; que las indicaciones del instructor son el 4 de diciembre; y le pedí hacer paso a paso el ensayo de reconstrucción de la base | La aprobación del manual la reporté yo. Con ella, quedan pendientes las fotos del manual en vista de celular | — |
 | 3 dic 2026 | Ensayo de reconstrucción (punto 5 del paquete final), paso a paso con Claude Code, sin que viera la cadena de conexión, el secreto ni el hash: en Neon, una rama nueva `ensayo-reconstruccion` con una base nueva del mismo nombre; ejecuté en su editor SQL las tres migraciones y los dos archivos de datos de prueba; creé un proyecto nuevo de Hasura Cloud con `PG_DATABASE_URL` e importé la metadata; guardé el hash de la contraseña de `titular.prueba@example.com`; conecté core-service al proyecto nuevo e ingresé en la web. Al final dejé el `.env` como estaba, borré el proyecto de Hasura y la rama de Neon, y comprobé que la app volvió a la base de siempre | Tras las migraciones: 6 tablas con la primera y 7 al final, y 5 reglas (*triggers*); datos: 2 usuarios, 10 categorías, 2 vehículos y 1 ingreso, 1 gasto y 1 documento. La metadata quedó consistente, con las 7 tablas registradas. En la web aparecieron «Hola, Titular de prueba» y XYZ789, no KLM456; vi su ingreso, su gasto, su SOAT y las 5 categorías, y registré algo nuevo: «Todo OK», según mi prueba. Tres tropiezos, que Claude Code agregó a la guía: consulté primero la base de siempre (el selector del editor estaba en `neondb`); la importación falló con «environment variable 'PG_DATABASE_URL' not found» porque la variable no había quedado guardada; y ejecuté el `update` con el texto `<hash>` en lugar del hash, lo que mostró la consulta del inicio del hash | `docs/guia-desarrollo.md` |
+| 4 dic 2026 | Lancé `/code-review` sobre el commit de la guía (`86571cd`). Encontró seis puntos y le pedí a Claude Code corregirlos: la comprobación del hash ahora usa la consulta que ya tenía la guía y vale solo para las cuentas a las que se les guardó el hash; el paso 4 recuerda guardar el hash en la rama y la base nuevas; *pooling* queda como lo que usé en el ensayo, no como requisito; el párrafo del 20 de noviembre aclara que entonces seguí una versión anterior de los pasos; la lista de lo que no está en el repositorio suma `JWT_SECRET` y las contraseñas de prueba; y el paso 1 trae la consulta para contar tablas y reglas | Revisión de la guía contra las migraciones: 7 tablas creadas y 5 `create trigger` | `docs/guia-desarrollo.md` |
+| 4 dic 2026 | Le pedí repetir `/code-review` antes del commit. Encontró cinco puntos más y Claude Code los corrigió sin un mensaje mío nuevo, siguiendo mi «Hagamos lo cambios ahora»: el párrafo del 20 de noviembre decía que entonces no había paso 4, y sí lo había, con otra comprobación (`GET /api/health/hasura`); la guía aclara qué versión de los pasos seguí el 3 de diciembre; el paso 4 recuerda crear `JWT_SECRET` si falta; la comprobación del hash usa ahora la misma consulta de la tabla de problemas, con `activo`; y la consulta para contar tablas y reglas se probó | Claude Code la ejecutó en un PostgreSQL 15 temporal de mi equipo, aparte del de siempre y borrado al terminar, con las tres migraciones y los dos archivos de datos de prueba: la consulta dio 7 tablas y 5 reglas; la del hash dio `false` en las dos cuentas, porque las semillas no traen contraseña | `docs/guia-desarrollo.md` |
+| 4 dic 2026 | Le pedí una última `/code-review` con esfuerzo xhigh. Encontró diez puntos y Claude Code los corrigió: el paso 5 borraba también `JWT_SECRET` y devolvía el `.env` al proyecto anterior aunque la reconstrucción fuera de verdad; el paso 4 no cubría una `JWT_SECRET` vacía; el 20 de noviembre sí borré la base y el proyecto ([evidencia de sesión 7](evidencia-sesion-7-conexion-hasura.md)), aunque los pasos no lo decían; la guía decía que el 3 de diciembre seguí «estos cinco pasos», cuando seguí una versión anterior; las cinco reglas usan tres funciones; y se indica que Claude Code ejecutó las consultas de prueba. Sobre el *pooling*: el diálogo Connect de Neon de mi captura del ensayo lo mostraba apagado; la guía ya no dice que la otra opción no se haya probado, porque no está comprobado cuál usa el proyecto de siempre | Revisión del texto contra las migraciones (5 `create trigger`, 3 funciones) y la evidencia de sesión 7 | `docs/guia-desarrollo.md` |
 
 ## 2. Registro de prompts
 
@@ -164,6 +167,20 @@ Todo OK
 
 ```text
 Listo, sigamos.
+```
+
+Al día siguiente, después de la revisión de código del commit de la guía (seis puntos, uno importante: la comprobación del hash daba una falsa alarma en la segunda cuenta):
+
+```text
+Hagamos lo cambios ahora, solo quiero consultarte, si estas teniendo en cuenta que esta app que estamos desarrollando la estamos preparando para ser desplegada. Gracias
+```
+
+```text
+Antes, quiero que hagas nuevamente el /code-review para asegurarnos que ajustamos todos los puntos pendientes. Gracias
+```
+
+```text
+Si, hagamos una última en /code-review xhigh. Gracias
 ```
 
 ## Historial de versiones
