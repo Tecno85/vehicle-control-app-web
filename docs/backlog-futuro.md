@@ -36,7 +36,7 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 | Qué | Por qué importa | Fecha |
 |---|---|---|
 | Sacar `EstadoDeCarga` y `useDatosRemotos` de `features/vehiculos/` | Los usan todos los dominios; deberían estar en `components/` o `utils/` | Después de entregar el proyecto en el SENA; por definir |
-| El paquete principal de la web mide 613 kB | Vite avisa cuando pasa de 500 kB. Dividirlo haría más rápida la primera carga, sobre todo en el celular | Por definir |
+| El paquete principal de la web mide unos 614 kB (614,20 kB en la compilación del 3 de diciembre de 2026) | Vite avisa cuando pasa de 500 kB. Dividirlo haría más rápida la primera carga, sobre todo en el celular | Por definir |
 | Pruebas de la web-app | Hay un recorrido del navegador en el repositorio (Playwright), pero no pruebas de cada pantalla. Las pruebas visuales viven fuera del repositorio, y cuatro de ellas usan fechas fijas de noviembre de 2026 | Por definir; las fechas, solo si se vuelven a cambiar pantallas |
 | Retirar el prototipo de la sesión 3 | Ya no guía el trabajo; queda guardado en la etiqueta `sesion-3-prototipo` | Después del 17 de diciembre de 2026; por definir |
 
