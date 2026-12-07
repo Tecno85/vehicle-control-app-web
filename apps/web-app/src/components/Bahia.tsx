@@ -5,6 +5,8 @@ import type { Vehiculo } from '../types/vehiculo.ts'
 interface BahiaProps {
   vehiculo: Pick<Vehiculo, 'tipo' | 'activo'>
   // En la ficha del detalle es un recuadro; en las tarjetas de la flota ocupa todo el ancho de arriba.
+  // El recuadro mide 112 px de alto, para que el carro no tenga mucho espacio vacío arriba, y desde
+  // 600 px, 240 px de ancho (decisiones de Ivan del 6/12/2026).
   ficha?: boolean
 }
 
@@ -22,7 +24,7 @@ export function Bahia({ vehiculo, ficha = false }: BahiaProps) {
         overflow: 'hidden',
         bgcolor: (theme.vars || theme).palette.bay,
         ...(ficha
-          ? { width: { xs: '100%', sm: 200 }, height: 120, flexShrink: 0, borderRadius: '10px', border: 1, borderColor: 'divider' }
+          ? { width: { xs: '100%', sm: 240 }, height: 112, flexShrink: 0, borderRadius: '10px', border: 1, borderColor: 'divider' }
           : { height: 112, borderBottom: 1, borderColor: 'divider' }),
         '&::before, &::after': {
           content: '""',
@@ -40,10 +42,13 @@ export function Bahia({ vehiculo, ficha = false }: BahiaProps) {
       <Box
         component="img"
         {...imagenesVehiculo[vehiculo.tipo]}
+        sizes={ficha ? '170px' : '155px'}
         alt=""
         sx={{
           position: 'relative',
-          width: 138,
+          // En la ficha del detalle mide 170 px y en las tarjetas de la flota, 155 (decisiones de
+          // Ivan del 6/12/2026).
+          width: ficha ? 170 : 155,
           height: 'auto',
           mb: 1.5,
           filter: `${vehiculo.activo ? '' : 'grayscale(1) '}drop-shadow(0 7px 4px rgba(0, 0, 0, 0.22))`,

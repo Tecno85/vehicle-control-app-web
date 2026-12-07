@@ -84,7 +84,14 @@ function ContenidoFlota({ flota }: { flota: Flota }) {
           sx={{
             m: 0,
             display: 'grid',
-            gridTemplateColumns: { xs: 'repeat(3, minmax(0, 1fr))', md: 'minmax(0, 1fr)' },
+            // En la franja, la primera columna es más ancha para que «Vehículos activos» quepa en una
+            // línea (decisión de Ivan del 6/12/2026). Por debajo de 360 px no cabe igual, y las tres
+            // columnas iguales evitan que «Particulares» se parta a mitad de palabra.
+            gridTemplateColumns: {
+              xs: 'minmax(0, 1.5fr) repeat(2, minmax(0, 1fr))',
+              md: 'minmax(0, 1fr)',
+            },
+            '@media (max-width: 359.95px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
             // En la columna, las tres filas se reparten el alto de la tarjeta.
             gridAutoRows: { md: '1fr' },
           }}
@@ -132,13 +139,17 @@ function Conteo({ etiqueta, valor }: { etiqueta: string; valor: number }) {
         minWidth: 0,
         display: 'flex',
         // En la franja, el número va abajo: si una etiqueta baja a dos líneas («Vehículos activos»
-        // a 360 px), los tres números siguen a la misma altura. En la columna, el número va a la derecha.
+        // a 360 px), los tres números siguen a la misma altura. Allí la etiqueta y el número van
+        // centrados (decisión de Ivan del 6/12/2026). En la columna, el número va a la derecha.
         flexDirection: { xs: 'column', md: 'row' },
         justifyContent: 'space-between',
-        alignItems: { md: 'center' },
+        alignItems: 'center',
+        textAlign: { xs: 'center', md: 'left' },
         columnGap: 1.5,
         py: { xs: 1.5, sm: 1.75, md: 1.25 },
-        px: { xs: 1.75, sm: 2.5 },
+        // En el celular, menos margen a los lados deja más espacio a las etiquetas.
+        px: { xs: '10px', sm: 2.5 },
+        '@media (max-width: 359.95px)': { px: 1 },
         // Una línea entre cada conteo: a la izquierda en la franja y arriba en la columna.
         borderStyle: 'solid',
         borderColor: 'divider',
@@ -166,7 +177,7 @@ function Conteo({ etiqueta, valor }: { etiqueta: string; valor: number }) {
       </Typography>
       <Typography
         component="dd"
-        sx={{ m: 0, fontWeight: 700, fontSize: { xs: '1.5rem', sm: '1.875rem' }, lineHeight: { xs: '2rem', sm: '2.25rem' } }}
+        sx={{ m: 0, fontWeight: 700, fontSize: { xs: '1.5rem', sm: '1.375rem' }, lineHeight: { xs: '2rem', sm: '1.75rem' } }}
       >
         {valor}
       </Typography>

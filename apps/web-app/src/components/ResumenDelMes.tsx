@@ -16,7 +16,9 @@ interface ResumenDelMesProps {
 
 // El resumen del mes de una lista de registros, en una sola región de estado: al cambiar de mes,
 // el lector de pantalla lee la frase completa («Noviembre de 2026: 2 ingresos · $ 100.000»). A la
-// vista, el total va en grande en su propia línea; el separador «·» solo lo oye el lector.
+// vista, el total va en grande en su propia línea; el separador «·» solo lo oye el lector. Mide
+// 24 px, como la placa del título, para guardar proporción con el resto (decisión de Ivan del
+// 6/12/2026).
 export function ResumenDelMes({ etiquetaMes, cantidad, singular, plural, total, vacio }: ResumenDelMesProps) {
   return (
     <Typography role="status" component="div" color="text.secondary" sx={{ position: 'relative', mt: 0.5 }}>
@@ -34,8 +36,8 @@ export function ResumenDelMes({ etiquetaMes, cantidad, singular, plural, total, 
               display: 'block',
               color: 'text.primary',
               fontWeight: 700,
-              fontSize: { xs: '1.875rem', sm: '2.25rem' },
-              lineHeight: { xs: '2.25rem', sm: '2.75rem' },
+              fontSize: '1.5rem',
+              lineHeight: '2rem',
               whiteSpace: 'nowrap',
             }}
           >

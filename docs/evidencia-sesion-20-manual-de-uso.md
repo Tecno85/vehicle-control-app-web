@@ -37,6 +37,23 @@
 | 4 dic 2026 | Le pregunté a Claude Code si ya habíamos dividido el paquete principal de la web, de la deuda técnica. No: sigue pendiente, y lo haremos solo si el instructor pide publicar, junto con A12 y A13. El backlog decía 613 kB, medido antes de «Activar»; lo actualicé con la última compilación | 614,20 kB en la compilación del 3 de diciembre, con el aviso de Vite de más de 500 kB | `docs/backlog-futuro.md` |
 | 4 dic 2026 | Le pedí a Claude Code recordarme el cambio de la app sin respuesta del servidor (sesión 17, opción B) y cómo vamos frente a la cartilla. Después le pedí una carpeta en `Asesor_Técnico` con un PDF del estado del proyecto, que se actualice cada vez que trabajemos, con el estilo de las evidencias. Claude Code creó `Asesor_Técnico/Estado_del_proyecto/` con el Markdown (fuente) y su PDF; agregó a la herramienta de los PDF el rótulo «Actualizado» para un documento que no se cierra, y a la skill `cerrar-sesion` el paso de actualizarlo | PDF de 3 páginas, sin imágenes, letras con error ni enlaces locales; revisado página por página | `.claude/skills/cerrar-sesion/SKILL.md` |
 | 4 dic 2026 | En otra conversación con Claude Code, dedicada al orden del proyecto, le pedí ubicar lo que estaba suelto en `Asesor_Técnico` y definir las reglas de orden en local y en remoto. Movió `orden-del-proyecto.md` a `Sesión_6/plan-orden-del-proyecto.md`, creó la skill `cerrar-dia`, agregó a `AGENTS.md` qué se guarda en cada lugar y protegió la rama `main` en GitHub para que no se borre ni se sobrescriba. También encontró que Time Machine no copiaba el disco de `Asesor_Técnico`, y decidí incluirlo | GitHub muestra activas las dos restricciones de `main` (`deletion` y `non_fast_forward`). Saqué el disco de la lista de exclusiones y `tmutil isexcluded` respondió `[Included]`. La primera copia con ese disco terminó sin errores a las 11:13 a. m. y el espacio usado en el disco de copias subió unos 13,7 GB, cerca de lo que ocupa el disco. Claude Code no pudo abrir la copia para ver los archivos, porque macOS no le da ese permiso | `AGENTS.md`, `.claude/skills/cerrar-dia/SKILL.md`, `.claude/skills/cerrar-sesion/SKILL.md` |
+| 6 dic 2026 | Le pedí a Claude Code que el saludo de la app dijera el nombre de quien la prueba y no «Segunda titular de prueba». El saludo muestra el nombre guardado en la base, así que bastó cambiarlo en Neon: Claude Code me preparó el SQL y lo ejecuté en su editor SQL (rama production, base neondb). `titular@ejemplo.test` quedó como «Katerin» y `segunda.prueba@example.com`, como «Ivan». Solo los nombres son reales; los vehículos y los registros de las dos cuentas siguen siendo ficticios. No se cambiaron el código, las pruebas ni los scripts de datos del repositorio (`datos_ficticios.sql` y `segunda_cuenta_prueba.sql`), que son evidencia de las sesiones 7 y 9. Katerin me dijo que no tiene problema con que su nombre aparezca en la app y en las capturas | La consulta del final devolvió las dos cuentas con sus nombres nuevos. Al volver a entrar con cada cuenta, la app mostró «Hola, Katerin» y «Hola, Ivan», según mi prueba | — (solo datos en Neon) |
+| 6 dic 2026 | Al entrar vi que solo había cambiado el saludo y que los correos seguían siendo los de antes. Claude Code me recomendó correos ficticios con los nombres, en el dominio `.test`, reservado para pruebas, y no los correos reales, porque quedan escritos en el repositorio público. Ejecuté su SQL en Neon (rama production, base neondb): `titular@ejemplo.test` pasó a `katerin@ejemplo.test` y `segunda.prueba@example.com`, a `ivan@ejemplo.test`. Las contraseñas no cambiaron. El código, las pruebas y los scripts de datos siguen con los correos anteriores, porque usan sus propios datos | La consulta del final devolvió las dos cuentas con sus correos nuevos. Entré con cada correo nuevo y su contraseña de siempre: todo OK, según mi prueba | — (solo datos en Neon) |
+| 6 dic 2026 | Le pedí a Claude Code revisar los tamaños en el celular: en el detalle del taxi, el carro se veía pequeño y la placa grande, y los números de «Registros», algo grandes. Midió a 360 px: placa de 30 px (más que el título «Mis vehículos», de 26), carro de 138 px en un recuadro de casi todo el ancho y números de 30 px (más que el neto del mes y los títulos de sección, de 22). Hizo una maqueta con la app real y el Hasura falso, con la versión de hoy y dos propuestas, A y B, y encontró que la placa grande también es el título de Ingresos, Gastos y Documentos. Ninguna versión se desbordaba a 320 px | Maqueta revisada en Vista Previa. Para tomarla, Claude Code detuvo mis servidores de desarrollo (puertos 3000 y 5173); mis terminales siguieron abiertas | `Asesor_Técnico/Sesión_20/maqueta-tamanos-movil/` |
+| 6 dic 2026 | Escogí una mezcla: placa de 24 px, carro de 170 px y números de 22 px. Claude Code lo aplicó solo por debajo de 600 px, con el recuadro del carro de 140 px de alto: la placa grande en `Placa.tsx` (también en los títulos de Ingresos, Gastos y Documentos), el carro de la ficha en `Bahia.tsx` y los números de «Registros» en `PaginaVehiculo.tsx`. Desde 600 px todo sigue igual | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. Medido en el navegador: a 360 y 320 px, placa de 24 px, carro de 170 px y números de 22 px, sin desborde; a 1280 px, los tamaños de antes (30, 138 y 30) | `apps/web-app/src/components/Placa.tsx`, `apps/web-app/src/components/Bahia.tsx`, `apps/web-app/src/features/vehiculos/PaginaVehiculo.tsx`, `docs/evidencia-sesion-20/capturas/tamanos-1280-claro.webp` y `tamanos-360-oscuro.webp` |
+| 6 dic 2026 | Pedí carros más grandes en «Mis vehículos» y ver centrados los números de los conteos. El permiso del modo automático no dejó a Claude Code detener mis servidores; le pedí dárselo y lo agregó en `.claude/settings.local.json` (local, sin versionar) como tres reglas exactas, que solo detienen el vite y el core-service de este proyecto. Maqueta de las tarjetas con el carro de hoy (138 px) y de 160, 180 y 200 px, y de los conteos centrados | Las tres reglas funcionaron: puertos libres y mis terminales abiertas. Ninguna versión se desborda a 320 px. Centrados, los números siguen a la misma altura en el celular; en la columna de escritorio, la tarjeta de conteos crece | `Asesor_Técnico/Sesión_20/maqueta-tamanos-movil/` (`maqueta-flota.mjs` y sus comparaciones) |
+| 6 dic 2026 | Pedí agregar a la maqueta mi medida: carro de 145 px con el espacio de 112 px de alto, junto a la de hoy. Claude Code la agregó como variante D, al lado de «Hoy» en las comparaciones | Sin desborde a 320 px. Comparaciones nuevas: hoy y la mía, a 360 px en modo oscuro y a 1280 px en modo claro, y todas las variantes juntas | `Asesor_Técnico/Sesión_20/maqueta-tamanos-movil/` |
+| 6 dic 2026 | Cambié mi medida a 155 / 112 (carro de 155 px, espacio de 112 px de alto). Claude Code volvió a tomar la maqueta con esa medida en lugar de 145 / 112 | Sin desborde a 320 px. En escritorio, el carro sigue dentro de las líneas del parqueadero | `Asesor_Técnico/Sesión_20/maqueta-tamanos-movil/` |
+| 6 dic 2026 | Aprobé 155 / 112 y los números centrados, y pedí que la imagen no perdiera tanta calidad. Claude Code encontró la causa: las versiones del carro eran de 138 y 276 px, así que a 155 o 170 px un celular de 2× o 3× las agrandaba. Generó versiones de 340 y 510 px desde las imágenes sin fondo de la sesión 11, con el mismo ajuste (Lanczos y WebP con calidad 88), y cada bahía le dice al navegador cuánto mide (`sizes`), para que elija la versión que alcanza. Aplicó el carro de 155 px en las tarjetas (el espacio sigue en 112 px) y centró la etiqueta y el número de los conteos por debajo de 900 px, donde van en franja; en la columna de escritorio no cambian. Puso al día la guía de desarrollo | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. En Chrome, a 360 px: con 1× elige la versión de 276 px, con 2× la de 340 y con 3× la de 510, en la flota (155 px) y en la ficha (170 px). Los tres números quedan a la misma altura a 360 y 320 px, sin desborde | `apps/web-app/src/assets/marca/imagenes.ts` y 4 WebP nuevas (`taxi-340`, `taxi-510`, `particular-340`, `particular-510`; 95,6 kB entre las cuatro), `Bahia.tsx`, `PaginaFlota.tsx`, `docs/guia-desarrollo.md`, `docs/evidencia-sesion-20/capturas/flota-1280-claro.webp` y `flota-360-oscuro.webp`; fuera del repositorio, `Asesor_Técnico/Sesión_20/imagenes-bahia/procesar-340-510.py` |
+| 6 dic 2026 | Pedí más espacio para «Vehículos activos», un título de la tarjeta de ingreso más pequeño frente al nombre de la app y más espacio arriba en el ingreso del celular. Claude Code detuvo mis servidores con las reglas nuevas y tomó una maqueta: conteos con la primera columna más ancha, con menos margen y con las dos cosas; ingreso con el título de la tarjeta a 22 o 20 px (hoy 26, y el nombre de la app 28) y 56 px arriba o centrado como en escritorio. Midió si la casilla del correo queda en la mitad de arriba, la que el teclado no tapa (regla de la sesión 17) | Conteos: con las dos cosas, las tres etiquetas caben en una línea a 360 y 390 px; a 320 px, «Particulares» se parte a mitad de palabra, como ya pasa hoy a ese ancho, y con menos margen no se parte. Ingreso a 360 × 800: hoy la casilla termina en 394 px (mitad: 400); con 56 px arriba, en 415 a 418, y centrado, en 427 a 429. A 390 × 844 la mitad es 422: con 56 px arriba cabe y centrado no. A 360 × 640 ya hoy queda por debajo de la mitad | `Asesor_Técnico/Sesión_20/maqueta-ingreso-y-conteos/` |
+| 6 dic 2026 | Escogí: conteos con la primera columna más ancha y menos margen, el título de la tarjeta de ingreso a 20 px y el ingreso centrado también en el celular (opción D). Claude Code lo aplicó: en `PaginaFlota.tsx`, la franja de conteos con columnas 1,5 : 1 : 1 y 10 px de margen a los lados, y por debajo de 360 px columnas iguales con 8 px, para que «Particulares» no se parta a mitad de palabra; en `PaginaIngreso.tsx`, el título a 20 px por debajo de 600 px; en `PantallaBienvenida.tsx`, el reparto del espacio que sobra (40 % arriba y 60 % abajo) también en el celular. Así se deja la regla de la sesión 17 de que la casilla del correo quede en la mitad de arriba; al tocarla, el navegador la sube para que el teclado no la tape. Desde 600 px el ingreso no cambia | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. Medido en Chrome: a 360 × 800 el nombre baja de 28 a 68 px del borde y la casilla del correo termina en 428 (mitad: 400); a 390 × 844, el nombre en 94; a 360 × 640 y 320 × 568 no sobra alto y se ve como antes, sin desborde a lo ancho. Conteos en una línea, con los números a la misma altura, a 360, 390 y 600 px; a 320 px «Vehículos activos» baja a dos líneas y ninguna palabra se parte. A 1280 px el ingreso y los conteos siguen igual | `apps/web-app/src/features/vehiculos/PaginaFlota.tsx`, `apps/web-app/src/features/auth/PaginaIngreso.tsx`, `apps/web-app/src/components/layout/PantallaBienvenida.tsx`, `docs/evidencia-sesion-20/capturas/ingreso-*.webp` y `conteos-*.webp` |
+| 6 dic 2026 | Pedí menos espacio arriba del carro en el recuadro del detalle. Claude Code detuvo mis servidores y tomó una maqueta con el taxi y un particular, bajando el alto del recuadro sin cambiar el carro: en el celular, hoy 140 px, A 124, B 112 y C 100; en escritorio, hoy 120, A 108, B 100 y C 92 | Espacio arriba del carro en el celular (taxi / particular): hoy 51 / 40 px, A 35 / 24, B 23 / 12, C 11 / 0; abajo, 13 px en todas. En escritorio: hoy 46 / 36, A 34 / 24, B 26 / 16, C 18 / 8 | `Asesor_Técnico/Sesión_20/maqueta-bahia-detalle/` |
+| 6 dic 2026 | Escogí la B en el celular y en escritorio. Claude Code bajó en `Bahia.tsx` el alto del recuadro del carro en el detalle: de 140 a 112 px en el celular y de 120 a 100 px desde 600 px. El carro no cambia | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. Medido en Chrome, espacio arriba del carro (taxi / particular): 23 / 12 px en el celular y 26 / 16 px en escritorio; abajo, 13 px | `apps/web-app/src/components/Bahia.tsx`, `docs/evidencia-sesion-20/capturas/detalle-1280-claro.webp` y `detalle-360-oscuro.webp` |
+| 6 dic 2026 | Pedí mejorar el escritorio: números de los conteos de «Mis vehículos» más pequeños y, en el detalle, la placa más pequeña, el carro más grande y los números de «Registros» más pequeños. Claude Code detuvo mis servidores y tomó una maqueta a 1280 px en modo claro: conteos a 30 (hoy), 24 y 22 px; detalle hoy (placa 30, carro 138 en 200 × 100, números 30), A (26, 160 en 220 × 108, 24), B (24, 170 en 240 × 112, 22: las medidas del celular) y C (24, 185 en 260 × 120, 22) | Sin desborde a 1280 ni a 768 px. Espacio arriba del taxi en el recuadro: 23 a 26 px en todas las opciones | `Asesor_Técnico/Sesión_20/maqueta-escritorio/` |
+| 6 dic 2026 | Escogí B en los dos puntos y pregunté si se puede aplicar a otras pantallas con tamaños parecidos. Claude Code lo aplicó desde 600 px: conteos de «Mis vehículos» a 22 px (en el celular siguen en 24) en `PaginaFlota.tsx`; en el detalle, la placa grande a 24 px en todos los tamaños (`Placa.tsx`), el carro de 170 px en un recuadro de 240 × 112 (`Bahia.tsx`, con su `sizes`) y los números de «Registros» a 22 px (`PaginaVehiculo.tsx`). Como la placa grande también va en el título de Ingresos, Gastos y Documentos, allí también quedó en 24 px. Puso al día los comentarios de `imagenes.ts` y la guía de desarrollo. Revisó los demás tamaños grandes del código: el que queda parecido es el total del mes de Ingresos y Gastos (`ResumenDelMes.tsx`: 30 px en el celular y 36 en escritorio), que no cambió | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. Medido en Chrome a 1280 y 768 px: conteos de 22 px, placa de 24, carro de 170 px en 240 × 112 y números de 22, sin desborde; a 360 px, igual que antes | `apps/web-app/src/components/Placa.tsx`, `Bahia.tsx`, `apps/web-app/src/assets/marca/imagenes.ts`, `apps/web-app/src/features/vehiculos/PaginaFlota.tsx` y `PaginaVehiculo.tsx`, `docs/guia-desarrollo.md`, `docs/evidencia-sesion-20/capturas/escritorio-*.webp` |
+| 6 dic 2026 | Aprobé retirar las imágenes de 138 px y la maqueta del total del mes. Claude Code borró `taxi-138.webp` y `particular-138.webp`, que ya no se usaban porque el carro nunca se ve a menos de 155 px, y las quitó de `imagenes.ts`, que ahora toma la proporción de la versión de 276 px. Puso al día la guía de desarrollo. Las evidencias de las sesiones 11 y 14, que las crearon, no se tocan | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó; la compilación ya no incluye las imágenes de 138 px. En Chrome, a 2×, la flota carga la versión de 340 px | `apps/web-app/src/assets/marca/imagenes.ts`, los dos WebP retirados, `docs/guia-desarrollo.md` |
+| 6 dic 2026 | Maqueta del total del mes en Ingresos y Gastos (`ResumenDelMes.tsx`), el número más grande de la app: hoy 30 px en el celular y 36 en escritorio; A 26, B 24 y C 22 px en los dos tamaños. Como los datos ficticios no tienen registros en diciembre, se escogió noviembre en el filtro | Sin desborde a 1280 ni a 360 px. Los montos de cada registro miden 20 px | `Asesor_Técnico/Sesión_20/maqueta-total-del-mes/` |
+| 6 dic 2026 | Escogí la B. Claude Code dejó el total del mes de Ingresos y Gastos en 24 px en todos los tamaños (`ResumenDelMes.tsx`; antes 30 en el celular y 36 en escritorio) | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. Medido en Chrome con noviembre: 24 px a 1280 y a 360 px, sin desborde | `apps/web-app/src/components/ResumenDelMes.tsx`, `docs/evidencia-sesion-20/capturas/total-mes-1280-claro.webp` y `total-mes-360-oscuro.webp` |
 
 ## 2. Registro de prompts
 
@@ -258,6 +275,104 @@ Disculpa, sigamos
 
 ```text
 Listo
+```
+
+```text
+Quiero consultarte si es posible que cambiemos el nombre de los dos titulares de las cuentas en la app por katerin e ivan. La idea es que sea más natural cuando se realicen las prueba, dado que me parece mejor que en la app aparezca, "Hola, katerin" y no "Hola, segunda titular de la cuenta". Qué piensas. Gracias
+```
+
+```text
+Hagamoslo como me sugieres. Con referencia a las nombre me parece mejor que inicien en mayúsculas. Indicame el paso a paso en neon. Gracias
+```
+
+```text
+Si, todo sale OK y katerin me indica que no hay problema. Gracias
+```
+
+```text
+Veo que cambio solo el mensaje de bienvenida, pero al ingresar el correo siguen los mismo.
+```
+
+```text
+Ya quuedó bien, quiero que analices los tamaños de ciertos textos en la app en la versión movil, siento que están muy grandes. Un ejemplo es cuando ingreso a un taxi, veo la imagen del taxi pequeña y el número de la placa grande. Otro es que en esa misma ubicación veo que en la parte de registros los numeros en ingresos gastos y docuemtnos tambien son un poco grandes, np quiero que los reduzcas mucho, pero si que haya una armonia en cuento al tamaño. Qué me dices. Gracias.
+```
+
+```text
+Me gustaría así:
+Placa: 24px
+Taxi: 170px
+Número de <Registros>: 22px
+Cómo lo ves
+Gracias
+```
+
+```text
+Me gustó, quiero que mejoremos el tamaños de los vehículos en la pantalla "Mis vehículos". Quiero que sean más grandes. Haz la maqueta con varios tamaños para que escojamos uno. También me gustaria ver como se ven los números de "Vehículos activos, taxis y particulares" centrados. Gracias
+```
+
+```text
+Listo, actualiza la skill para que pudas tener permiso de detener los servidores cuando los necesites. Gracias
+```
+
+```text
+Haz la maqueta con estas medidas que te paso:
+Carro: 145 px
+Alto de espacio: 112px
+Quiero que incluyas en la maqueta estas medidas que te doy, incluyela junto a la primera. Gracias
+```
+
+```text
+Ahora cambia la que te di por: 155/112
+Gracias
+```
+
+```text
+Si esa me gustó, y los número centrados. Apliquemoslo para verlo en la web. Quiero pedirte si es posible que no se pierda tanta caldiad en la imagen. Gracias
+```
+
+```text
+Me gustó, quiero que en "mis vehículos" le demos más espacio a "Vehículos activos" para que la "s" no haga bajar la palabra "activos" y quede visualmente más homogeneo. En la página principal también veo que la frase "Ingresa a tu cuenta" tiene mucho tamaño en relación al título. Pienso tambien que podemos darle más espacio vación en la parte superior del título, como centrar más el login en movil. Qué me dices de estos cambios. Gracias
+```
+
+```text
+Me gustó:
+1. Vehículos activos: C todo en una línea
+2. Ingresa a tu cuenta: 20 px
+3. Más espacio: quiero que se vea centrado en cualquier telefono que escoja. Me gustó la D: 20px, centrado.
+Gracias
+```
+
+```text
+Disculpa, se me escapó el tema del teclado, que todo me mueve cierto. gracias
+```
+
+```text
+Solo quiero cambiar algo más, cuando ingreso a un vehículo, la imagen del vehículo siento que tiene mucho espacio arriba en el cuadro en el que está metido. Haz la maqueta con varias ejemplo reduciendo ese espacio. gracias
+```
+
+```text
+Si, coincido contigo la B en los dos. gracias
+```
+
+```text
+Super, me gustó como quedó. Ahora vamos a mejorar la parte de escritorio. 
+- En "mis vehículos" veo que en "Vevículos activos, taxis y particulares" los número están demasiado grandes.
+- Cuando ingreso a un vehículo la placa esta grande, podemos reducirla un poco, el tamaño del vehículo lo podemos ampliar  y los números de "Ingresos, gastos y documentos" están muy grandes. 
+Que me dices. Gracias
+```
+
+```text
+1. "Vehículos activos": B
+2. Detalle del vehículo: B
+Esto lo podemos aplicar a las otras ventanas que tengan tamaños similarres, qué piensas. Gracias
+```
+
+```text
+Si a las dos cosas que me sugieres. Graicas
+```
+
+```text
+La B, como me recomiendas.
 ```
 
 ## Historial de versiones

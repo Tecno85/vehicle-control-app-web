@@ -98,7 +98,13 @@ export function PaginaIngreso() {
   return (
     <PantallaBienvenida>
       <title>Ingresar · Control Vehicular</title>
-      <Typography variant="h2" component="h1" sx={{ textWrap: 'balance', mb: 2.5 }}>
+      {/* En el celular, 20 px: bastante más pequeño que el nombre de la app, que mide 28 (decisión de
+          Ivan del 6/12/2026). */}
+      <Typography
+        variant="h2"
+        component="h1"
+        sx={{ textWrap: 'balance', mb: 2.5, fontSize: { xs: '1.25rem', sm: '1.625rem' }, lineHeight: { xs: '1.625rem', sm: '2rem' } }}
+      >
         Ingresa a tu cuenta
       </Typography>
       {/* Los dos campos son obligatorios, así que sus etiquetas no llevan asterisco (decisión de

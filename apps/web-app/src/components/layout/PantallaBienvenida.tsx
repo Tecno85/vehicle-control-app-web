@@ -16,10 +16,12 @@ const VIA_TARJETA = 'clamp(14px, 5.335dvh - 20.5px, 30px)'
 // el nombre y los dos carros, que se apoyan en una vía oscura con la línea amarilla discontinua;
 // debajo, separada de la vía, la tarjeta; al fondo, el mapa de curvas de nivel, y al pie, la firma.
 // Las medidas son las de las maquetas de la sesión 17 (opción 5, decisión de Ivan del 30/11/2026).
-// Desde 600 px el espacio crece con la altura de la pantalla y el conjunto, con la firma justo
-// debajo de la tarjeta, queda un poco por encima del centro (opción 2 de la maqueta del centrado,
-// decisión de Ivan del 30/11/2026). En el celular el espacio no crece: la casilla del correo debe
-// quedar en la mitad de arriba, que el teclado no tapa.
+// El espacio crece con la altura de la pantalla y el conjunto, con la firma justo debajo de la
+// tarjeta, queda un poco por encima del centro (opción 2 de la maqueta del centrado, decisión de
+// Ivan del 30/11/2026). Desde el 6/12/2026 también en el celular, por decisión de Ivan: hasta ese
+// día no crecía allí, para que la casilla del correo quedara en la mitad de arriba, que el teclado
+// no tapa. Centrado, en un celular alto la casilla queda un poco por debajo de esa mitad; al
+// tocarla, el navegador la sube para que se vea.
 export function PantallaBienvenida({ children }: { children: ReactNode }) {
   return (
     <Box
@@ -27,11 +29,11 @@ export function PantallaBienvenida({ children }: { children: ReactNode }) {
         // El botón de modo se ubica respecto a esta caja, y el mapa queda detrás de su contenido.
         position: 'relative',
         isolation: 'isolate',
-        display: { sm: 'flex' },
+        display: 'flex',
         flexDirection: 'column',
-        minHeight: { sm: '100dvh' },
+        minHeight: '100dvh',
         // El alto que sobra se reparte 40 % arriba y 60 % abajo. Si no sobra, no ocupan nada.
-        '&::before, &::after': { content: { sm: '""' } },
+        '&::before, &::after': { content: '""' },
         '&::before': { flex: '2 1 0' },
         '&::after': { flex: '3 1 0' },
       }}

@@ -25,7 +25,9 @@ export function PuntoTipo({ tipo, tamano = 10 }: { tipo: TipoVehiculo; tamano?: 
 interface PlacaProps {
   placa: string
   tipo: TipoVehiculo
-  // La grande es la del título del detalle; la normal, la de las tarjetas de la flota.
+  // La grande es la de los títulos del vehículo y sus registros; la normal, la de las tarjetas de la
+  // flota. La grande mide 24 px, para guardar proporción con el carro y los títulos (decisión de
+  // Ivan del 6/12/2026, primero en el celular y después también en escritorio).
   grande?: boolean
 }
 
@@ -39,7 +41,7 @@ export function Placa({ placa, tipo, grande = false }: PlacaProps) {
         alignItems: 'center',
         gap: 1,
         maxWidth: '100%',
-        border: `${grande ? 2.5 : 2}px solid`,
+        border: '2px solid',
         borderColor: 'text.primary',
         borderRadius: grande ? '8px' : '6px',
         px: grande ? 1.75 : 1.25,
@@ -47,8 +49,8 @@ export function Placa({ placa, tipo, grande = false }: PlacaProps) {
         bgcolor: 'background.paper',
         color: 'text.primary',
         fontWeight: 700,
-        fontSize: grande ? '1.875rem' : '1.125rem',
-        lineHeight: grande ? '2.5rem' : '1.625rem',
+        fontSize: grande ? '1.5rem' : '1.125rem',
+        lineHeight: grande ? '2rem' : '1.625rem',
         letterSpacing: '0.14em',
         overflowWrap: 'anywhere',
       }}
