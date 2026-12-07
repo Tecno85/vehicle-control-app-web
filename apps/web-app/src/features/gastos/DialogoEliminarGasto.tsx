@@ -9,7 +9,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import { eliminarGasto } from '../../api/gastos.api.ts'
 import type { Gasto } from '../../types/gasto.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
-import { comoApiError } from '../vehiculos/useDatosRemotos.ts'
+import { comoApiError } from '../../api/api-client.ts'
 import { nombreDelGasto } from './gasto-formato.ts'
 
 interface DialogoEliminarGastoProps {

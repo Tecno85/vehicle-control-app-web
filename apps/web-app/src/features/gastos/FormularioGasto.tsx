@@ -7,7 +7,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { Categoria, DatosGasto, Gasto } from '../../types/gasto.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
-import { comoApiError } from '../vehiculos/useDatosRemotos.ts'
+import { comoApiError } from '../../api/api-client.ts'
 import {
   LARGO_DESCRIPCION,
   categoriasParaElegir,

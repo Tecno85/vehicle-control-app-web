@@ -9,7 +9,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import { desactivarVehiculo, eliminarVehiculo } from '../../api/vehiculos.api.ts'
 import type { Vehiculo } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
-import { comoApiError } from './useDatosRemotos.ts'
+import { comoApiError } from '../../api/api-client.ts'
 
 export type AccionQuitar = 'desactivar' | 'eliminar'
 

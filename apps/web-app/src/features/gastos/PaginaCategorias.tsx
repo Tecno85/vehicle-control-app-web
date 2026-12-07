@@ -18,8 +18,9 @@ import type { Categoria } from '../../types/gasto.ts'
 import { esObjeto } from '../../api/api-client.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
-import { EstadoDeCarga } from '../vehiculos/EstadoDeCarga.tsx'
-import { comoApiError, useDatosRemotos } from '../vehiculos/useDatosRemotos.ts'
+import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
+import { comoApiError } from '../../api/api-client.ts'
+import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
 import {
   LARGO_NOMBRE_CATEGORIA,
   mensajeDelNombre,

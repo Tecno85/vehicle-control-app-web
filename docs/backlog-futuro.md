@@ -34,7 +34,6 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 
 | Qué | Por qué importa | Fecha |
 |---|---|---|
-| Sacar `EstadoDeCarga` y `useDatosRemotos` de `features/vehiculos/` | Los usan todos los dominios; deberían estar en `components/` o `utils/` | Después de entregar el proyecto en el SENA; por definir |
 | El paquete principal de la web mide unos 614 kB (614,20 kB en la compilación del 3 de diciembre de 2026) | Vite avisa cuando pasa de 500 kB. Dividirlo haría más rápida la primera carga, sobre todo en el celular | Por definir |
 | Pruebas de la web-app | Hay un recorrido del navegador en el repositorio (Playwright), pero no pruebas de cada pantalla ni pruebas unitarias de la web: la revisión de código del 7 de diciembre de 2026 propuso empezar por los validadores de los formularios. Las pruebas visuales viven fuera del repositorio, y cuatro de ellas usan fechas fijas de noviembre de 2026 | Por definir; las fechas, solo si se vuelven a cambiar pantallas |
 | Un aviso cuando una pantalla falla | Si una pantalla tiene un error al dibujarse, la app queda en blanco, sin mensaje: no hay un componente que atrape ese error y ofrezca recargar. No hay ningún error así conocido (revisión de código del 7 de diciembre de 2026) | Con la publicación; por definir |

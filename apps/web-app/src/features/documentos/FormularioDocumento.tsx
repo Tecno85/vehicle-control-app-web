@@ -5,7 +5,7 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { DatosDocumento, Documento } from '../../types/documento.ts'
-import { comoApiError } from '../vehiculos/useDatosRemotos.ts'
+import { comoApiError } from '../../api/api-client.ts'
 import { NOMBRE_TIPO } from './documento-formato.ts'
 import {
   LARGO_NOMBRE_DOCUMENTO,

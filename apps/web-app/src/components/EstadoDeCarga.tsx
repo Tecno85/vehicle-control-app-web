@@ -4,7 +4,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
-import type { DatosRemotos } from './useDatosRemotos.ts'
+import type { DatosRemotos } from '../utils/useDatosRemotos.ts'
 
 interface EstadoDeCargaProps {
   carga: Pick<DatosRemotos<unknown>, 'estado' | 'error' | 'recargar'>

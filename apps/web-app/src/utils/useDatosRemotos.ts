@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ApiError, esSinRespuesta } from '../../api/api-client.ts'
-import { obtenerVehiculo } from '../../api/vehiculos.api.ts'
-import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
-import { useAcceso } from '../auth/acceso-context.ts'
+import { comoApiError, esSinRespuesta, type ApiError } from '../api/api-client.ts'
+import { useAcceso } from '../features/auth/acceso-context.ts'
 
 export type EstadoDatos = 'cargando' | 'listo' | 'error'
 
@@ -22,7 +20,8 @@ interface Respuesta<T> {
   error: ApiError | null
 }
 
-// Datos que vienen de core-service, separados del estado de los formularios.
+// Datos que vienen de core-service, separados del estado de los formularios. Lo usan todos los
+// dominios.
 // `cargar` debe ser estable (una función del módulo o un useCallback): si
 // cambia, por ejemplo con otro id, se vuelve a cargar desde cero.
 export function useDatosRemotos<T>(cargar: (token: string) => Promise<T>): DatosRemotos<T> {
@@ -61,16 +60,4 @@ export function useDatosRemotos<T>(cargar: (token: string) => Promise<T>): Datos
     error: alDia ? propia.error : null,
     recargar,
   }
-}
-
-// Un vehículo de la cuenta con sus conteos de registros, para el detalle y la edición.
-export function useVehiculo(id: string): DatosRemotos<VehiculoConRegistros> {
-  const cargar = useCallback((token: string) => obtenerVehiculo(id, token), [id])
-  return useDatosRemotos(cargar)
-}
-
-export function comoApiError(error: unknown): ApiError {
-  return error instanceof ApiError
-    ? error
-    : new ApiError('Ocurrió un error inesperado. Vuelve a intentarlo.')
 }

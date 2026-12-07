@@ -10,8 +10,8 @@ import { actualizarDocumento, obtenerDocumento } from '../../api/documentos.api.
 import type { DatosDocumento } from '../../types/documento.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
-import { EstadoDeCarga } from '../vehiculos/EstadoDeCarga.tsx'
-import { useDatosRemotos } from '../vehiculos/useDatosRemotos.ts'
+import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
+import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
 import type { EstadoConAviso } from '../../components/AvisoExito.tsx'
 import { FormularioDocumento } from './FormularioDocumento.tsx'
 

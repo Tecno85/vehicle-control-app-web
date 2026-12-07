@@ -4,9 +4,9 @@ import { useNavigate, useParams } from 'react-router'
 import { BackButton } from '../../components/BackButton.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
-import { EstadoDeCarga } from './EstadoDeCarga.tsx'
+import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
 import { FormularioVehiculo } from './FormularioVehiculo.tsx'
-import { useVehiculo } from './useDatosRemotos.ts'
+import { useVehiculo } from './useVehiculo.ts'
 
 // /vehiculos/nuevo: «Volver» y «Cancelar» llevan a la flota.
 export function PaginaNuevoVehiculo() {

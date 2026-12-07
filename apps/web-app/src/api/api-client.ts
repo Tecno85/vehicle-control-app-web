@@ -104,3 +104,10 @@ export function esObjeto(data: unknown): data is Record<string, unknown> {
 export function formatoInesperado(): ApiError {
   return new ApiError('core-service respondió, pero con un formato inesperado.')
 }
+
+// Cualquier error como ApiError, para mostrar siempre un mensaje claro.
+export function comoApiError(error: unknown): ApiError {
+  return error instanceof ApiError
+    ? error
+    : new ApiError('Ocurrió un error inesperado. Vuelve a intentarlo.')
+}

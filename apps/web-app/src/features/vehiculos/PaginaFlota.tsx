@@ -18,9 +18,9 @@ import { ProximosVencimientos } from '../documentos/ProximosVencimientos.tsx'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { AvisoExito } from '../../components/AvisoExito.tsx'
 import { Dato } from './Dato.tsx'
-import { EstadoDeCarga } from './EstadoDeCarga.tsx'
+import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
-import { useDatosRemotos } from './useDatosRemotos.ts'
+import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
 
 // Pantalla 08 de la evidencia de sesión 3: los conteos, los próximos vencimientos
 // de los documentos y una tarjeta por vehículo.

@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { DatosIngreso, Ingreso } from '../../types/vehiculo.ts'
-import { comoApiError } from '../vehiculos/useDatosRemotos.ts'
+import { comoApiError } from '../../api/api-client.ts'
 import { formatearPesos } from '../../utils/formato.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
 import {

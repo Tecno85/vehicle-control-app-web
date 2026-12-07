@@ -1,5 +1,5 @@
 import type { Categoria } from '../../types/gasto.ts'
-import { comoApiError } from '../vehiculos/useDatosRemotos.ts'
+import { comoApiError } from '../../api/api-client.ts'
 
 // El nombre de una categoría, con las reglas y los mensajes de core-service.
 // core-service las vuelve a revisar y además rechaza un nombre repetido.
