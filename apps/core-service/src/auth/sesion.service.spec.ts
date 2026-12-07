@@ -19,7 +19,8 @@ const SECRETO = 'secreto-solo-para-pruebas-unitarias-de-sesion';
 const CONTRASENA = 'contrasena-de-prueba-unitaria';
 const DIA = 24 * 60 * 60 * 1000;
 const TOKEN = 'A'.repeat(43);
-const HASH_TOKEN = createHash('sha256').update(TOKEN).digest('hex');
+const hashDe = (token: string) => createHash('sha256').update(token).digest('hex');
+const HASH_TOKEN = hashDe(TOKEN);
 
 let hashContrasena: string;
 beforeAll(async () => {
@@ -78,7 +79,7 @@ describe('SesionService', () => {
 
   beforeEach(() => {
     request.mockReset();
-    service = new SesionService({ request } as unknown as HasuraService, tokens);
+    service = new SesionService({ request } as unknown as HasuraService, tokens, { jwtSecret: SECRETO });
   });
 
   describe('ingresar', () => {
@@ -121,6 +122,7 @@ describe('SesionService', () => {
       const sinConfig = new SesionService(
         { request } as unknown as HasuraService,
         new TokenAccesoService(jwt, null),
+        null,
       );
 
       await expect(rechazo(sinConfig.ingresar('titular@ejemplo.test', CONTRASENA))).resolves.toEqual({
@@ -165,8 +167,104 @@ describe('SesionService', () => {
       expect(sesion.renovacion.venceEn.toISOString()).toBe(limite);
     });
 
-    it('si el token ya estaba revocado, cierra toda su familia y responde 401 sin crear otro', async () => {
-      const guardada = sesionGuardada({ revocada_en: new Date().toISOString() });
+    it('el token siguiente sale del anterior: el mismo token da siempre el mismo siguiente', async () => {
+      const rotar = { update_sesiones: { affected_rows: 1 }, insert_sesiones_one: { id: 2 } };
+      hasura({ [SESION_POR_TOKEN]: { sesiones: [sesionGuardada()] }, [ROTAR_SESION]: rotar });
+      const primera = await service.renovar(TOKEN);
+      const segunda = await service.renovar(TOKEN);
+      const otroToken = await service.renovar('B'.repeat(43));
+      const otraClave = new SesionService({ request } as unknown as HasuraService, tokens, { jwtSecret: `${SECRETO}-otra` });
+
+      expect(segunda.renovacion.token).toBe(primera.renovacion.token);
+      expect(primera.renovacion.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(otroToken.renovacion.token).not.toBe(primera.renovacion.token);
+      expect((await otraClave.renovar(TOKEN)).renovacion.token).not.toBe(primera.renovacion.token);
+      expect(llamadas(ROTAR_SESION)[0].sesion.token_hash).toBe(hashDe(primera.renovacion.token));
+    });
+
+    describe('margen de gracia (recarga doble, A5)', () => {
+      // El token siguiente de TOKEN, como lo calcula una renovación normal.
+      async function siguienteDe(token: string): Promise<string> {
+        hasura({
+          [SESION_POR_TOKEN]: { sesiones: [sesionGuardada()] },
+          [ROTAR_SESION]: { update_sesiones: { affected_rows: 1 }, insert_sesiones_one: { id: 2 } },
+        });
+        const { renovacion } = await service.renovar(token);
+        request.mockReset();
+        return renovacion.token;
+      }
+      // Responde SESION_POR_TOKEN según el hash que se busca.
+      function sesionesPorHash(filas: Record<string, unknown>, otras: Partial<Record<string, unknown>> = {}) {
+        request.mockImplementation((consulta: string, variables: Record<string, any>) => {
+          if (consulta === SESION_POR_TOKEN) {
+            const fila = filas[variables.filtro.token_hash._eq];
+            return Promise.resolve({ sesiones: fila ? [fila] : [] });
+          }
+          if (consulta in otras) return Promise.resolve(otras[consulta]);
+          throw new Error('Consulta no esperada en la prueba.');
+        });
+      }
+      const haceSegundos = (s: number) => new Date(Date.now() - s * 1000).toISOString();
+
+      it('si vuelve un token cambiado hace 2 segundos, entrega el mismo token siguiente sin crear otro ni cerrar nada', async () => {
+        const siguiente = await siguienteDe(TOKEN);
+        const fila = sesionGuardada();
+        sesionesPorHash({ [HASH_TOKEN]: sesionGuardada({ revocada_en: haceSegundos(2) }), [hashDe(siguiente)]: fila });
+
+        const sesion = await service.renovar(TOKEN);
+
+        expect(sesion.renovacion).toEqual({ token: siguiente, venceEn: new Date(fila.expira_en) });
+        expect(sesion.titular).toEqual({ nombre: 'Titular de prueba', correo: 'titular@ejemplo.test' });
+        expect(llamadas(ROTAR_SESION)).toHaveLength(0);
+        expect(llamadas(REVOCAR_SESIONES)).toHaveLength(0);
+      });
+
+      it.each([
+        ['se cambió hace 11 segundos', 11, {}],
+        ['su token siguiente ya se usó', 2, { revocada_en: new Date().toISOString() }],
+        ['su token siguiente venció', 2, { expira_en: new Date(Date.now() - 1000).toISOString() }],
+        ['la cuenta está desactivada', 2, { usuario: { nombre: 'x', correo: 'x', activo: false } }],
+        ['su token siguiente es de otra familia', 2, { familia: '22222222-2222-4222-8222-222222222222' }],
+      ])('si el token %s, cierra toda su familia y responde 401', async (_caso, segundos, cambios) => {
+        const siguiente = await siguienteDe(TOKEN);
+        const usado = sesionGuardada({ revocada_en: haceSegundos(segundos) });
+        sesionesPorHash(
+          { [HASH_TOKEN]: usado, [hashDe(siguiente)]: sesionGuardada(cambios) },
+          { [REVOCAR_SESIONES]: { update_sesiones: { affected_rows: 1 } } },
+        );
+
+        await expect(rechazo(service.renovar(TOKEN))).resolves.toEqual({ estado: 401, codigo: 'SESION_VENCIDA' });
+        expect(llamadas(REVOCAR_SESIONES)[0].filtro).toEqual({ familia: { _eq: usado.familia }, revocada_en: { _is_null: true } });
+      });
+
+      it('si dos peticiones llegan a la vez, la segunda no crea otro token: recibe el que guardó la primera', async () => {
+        const siguiente = await siguienteDe(TOKEN);
+        let leidas = 0;
+        request.mockImplementation((consulta: string, variables: Record<string, any>) => {
+          if (consulta === SESION_POR_TOKEN) {
+            const hash = variables.filtro.token_hash._eq;
+            if (hash === HASH_TOKEN) {
+              leidas += 1;
+              // Primero sigue abierto; al volver a leerlo, la otra petición ya lo cambió.
+              return Promise.resolve({ sesiones: [sesionGuardada(leidas === 1 ? {} : { revocada_en: new Date().toISOString() })] });
+            }
+            return Promise.resolve({ sesiones: hash === hashDe(siguiente) ? [sesionGuardada()] : [] });
+          }
+          if (consulta === ROTAR_SESION) {
+            return Promise.reject(new HasuraError('GRAPHQL', 'Hasura rechazó la consulta (código: constraint-violation).', ['constraint-violation']));
+          }
+          throw new Error('Consulta no esperada en la prueba.');
+        });
+
+        const sesion = await service.renovar(TOKEN);
+
+        expect(sesion.renovacion.token).toBe(siguiente);
+        expect(llamadas(REVOCAR_SESIONES)).toHaveLength(0);
+      });
+    });
+
+    it('si el token se cambió hace más del margen, cierra toda su familia y responde 401 sin crear otro', async () => {
+      const guardada = sesionGuardada({ revocada_en: new Date(Date.now() - 60 * 1000).toISOString() });
       hasura({
         [SESION_POR_TOKEN]: { sesiones: [guardada] },
         [REVOCAR_SESIONES]: { update_sesiones: { affected_rows: 2 } },
@@ -245,15 +343,26 @@ describe('SesionService', () => {
   });
 
   describe('cerrar y perfil', () => {
-    it('el cierre revoca solo esa renovación', async () => {
-      hasura({ [REVOCAR_SESIONES]: { update_sesiones: { affected_rows: 1 } } });
+    it('el cierre cierra todo el ingreso de esa renovación, para que el margen de gracia no lo reabra', async () => {
+      const guardada = sesionGuardada();
+      hasura({
+        [SESION_POR_TOKEN]: { sesiones: [guardada] },
+        [REVOCAR_SESIONES]: { update_sesiones: { affected_rows: 1 } },
+      });
 
       await service.cerrar(TOKEN);
 
+      expect(llamadas(SESION_POR_TOKEN)).toEqual([{ filtro: { token_hash: { _eq: HASH_TOKEN } } }]);
       expect(llamadas(REVOCAR_SESIONES)[0].filtro).toEqual({
-        token_hash: { _eq: HASH_TOKEN },
+        familia: { _eq: guardada.familia },
         revocada_en: { _is_null: true },
       });
+    });
+
+    it('el cierre con un token que no existe no cambia nada', async () => {
+      hasura({ [SESION_POR_TOKEN]: { sesiones: [] } });
+      await service.cerrar(TOKEN);
+      expect(llamadas(REVOCAR_SESIONES)).toHaveLength(0);
     });
 
     it('el cierre sin cookie no consulta Hasura', async () => {

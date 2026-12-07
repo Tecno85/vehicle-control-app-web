@@ -1,0 +1,64 @@
+# Evidencia de sesión 21: pendientes antes de la entrega
+
+| Proyecto | Integrantes y versión |
+|---|---|
+| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.1 del 7 de diciembre de 2026. |
+
+**Por qué hago este trabajo.** El 7 de diciembre de 2026 recibí nueva información del instructor: la entrega del proyecto sería la primera semana de febrero de 2027, no el 17 de diciembre de 2026 (el día exacto está por definir). Con más tiempo, le pedí a Claude Code revisar qué pendientes se pueden hacer ya, sin esperar las indicaciones del instructor sobre la publicación. Después de cerrar la [sesión 20](evidencia-sesion-20-manual-de-uso.md) en su versión 1.1, abrí esta sesión para hacerlos, empezando por la recarga doble (A5), el único defecto conocido que Katerin se puede encontrar.
+
+**Mis decisiones del 7 de diciembre de 2026**, después de la propuesta de Claude Code:
+- Adelantar algunos pendientes que había dejado para después de entregar en el SENA, empezando por la recarga doble. Lo que depende de publicar sigue esperando la recomendación del instructor.
+- Para la recarga doble, entre las dos opciones de la [evidencia de sesión 9](evidencia-sesion-9-acceso.md) (apartado 6) y de su revisión (hallazgo A11): **repetir el mismo token siguiente**, no crear un token hermano. Así un token robado no abre una segunda cadena de renovaciones que la detección no encuentre.
+- **Margen de gracia de 10 segundos.**
+- **La clave del token siguiente sale de `JWT_SECRET`**, con un uso distinto, para no tener otro secreto que manejar en mi equipo ni al publicar.
+
+## 1. Registro de trabajo real
+
+| Fecha real | Trabajo realizado | Comprobación o resultado | Archivos |
+|---|---|---|---|
+| 7 dic 2026 | Le conté a Claude Code la nueva fecha de entrega y le pedí revisar qué pendientes podemos hacer hoy, y subir primero lo que ya habíamos hecho. Claude Code los separó: los que no dependen del instructor ni de Katerin (la recarga doble, un aviso cuando una pantalla falla, sacar `EstadoDeCarga` y `useDatosRemotos` de `features/vehiculos/`, el ícono en Safari, las pruebas unitarias de la web y dividir el paquete) y los que esperan (publicar, la segunda prueba con Katerin, las fotos del manual en el celular, el dossier, la presentación, el caso rechazado y desde cuándo aplica un cambio de cuota). Recomendó abrir esta sesión y empezar por la recarga doble | Lista armada a partir del backlog futuro, el estado del proyecto y los pendientes de la sesión 20 | — |
+| 7 dic 2026 | Aprobé. Claude Code subió los commits `e0a017e`, `72c9ab8` y `7cfbc94` con la etiqueta `sesion-20-v1.1` | La revisión automática de GitHub ([47829456487](https://github.com/Tecno85/vehicle-control-app-web/actions/runs/47829456487)) terminó con «success» | — |
+| 7 dic 2026 | Claude Code me preguntó cómo resolver la recarga doble, con el diseño de la sesión 9 y su revisión. Escogí las tres opciones recomendadas: el mismo token siguiente, un margen de 10 segundos y la clave derivada de `JWT_SECRET`. Revisó cómo lo hacen otros servicios: Okta, Auth0, WorkOS y Ory tienen un margen parecido, y WorkOS también devuelve el mismo token nuevo | Fuentes al final de esta evidencia | — |
+| 7 dic 2026 | Claude Code lo aplicó en `sesion.service.ts`. Al renovar, el token siguiente ya no es al azar: es un HMAC del anterior con una clave derivada de `JWT_SECRET` (HKDF), y la base sigue guardando solo su SHA-256. Si vuelve un token cambiado hace menos de 10 segundos y su token siguiente sigue abierto, core-service entrega ese mismo token, sin crear otro; si no, cierra todo ese ingreso, como antes. Si dos renovaciones con el mismo token llegan a la vez, la segunda choca con la regla de que `token_hash` es único y recibe el token que guardó la primera. Cerrar sesión ahora cierra todo el ingreso, no solo su token, para que el token anterior no lo reabra dentro del margen. El margen va en `sesion.reglas.ts`. No hace falta migración | `npm run check`: 237 pruebas (9 nuevas en `sesion.service.spec.ts`). `npm run test:e2e`: 76 pruebas (4 nuevas en `acceso.e2e-spec.ts`: la recarga doble, dos renovaciones a la vez, un token cuyo siguiente ya se usó y el cierre; la de la reutilización ahora adelanta el reloj 11 segundos). `npm run build` y el recorrido de Playwright (1 prueba): todo pasó. El Hasura simulado de las e2e ahora responde un `token_hash` repetido como Hasura, con `constraint-violation` | `apps/core-service/src/auth/sesion.service.ts`, `sesion.reglas.ts` y `sesion.service.spec.ts`, `apps/core-service/test/acceso.e2e-spec.ts` y `hasura-simulado.ts` |
+| 7 dic 2026 | Claude Code repitió en Chrome la prueba de la recarga doble de la sesión 9, con el Hasura falso tardando 250 ms en cada consulta, como Hasura Cloud. Para comprobar que la prueba detecta la falla, la corrió también con el código de antes del cambio | Con el cambio: la sesión siguió en los seis casos (100, 300, 500, 700, 900 y 1200 ms), sin avisos de reutilización; a 300 y 500 ms core-service entregó el mismo token siguiente. Con el código anterior: se perdió la sesión a 300 y 500 ms, con un aviso de reutilización en cada caso | Fuera del repositorio, `Asesor_Técnico/Sesión_21/scripts-recarga-doble/` (`doble-recarga.mjs` y `resultado-con-margen.txt`) |
+| 7 dic 2026 | Claude Code puso al día los documentos que daban la recarga doble como límite conocido: la API, la guía de desarrollo, el backlog futuro, AGENTS.md, el contexto y una nota en la evidencia de la sesión 9 | `git diff --check` sin errores | `docs/api-core-service.md`, `docs/guia-desarrollo.md`, `docs/backlog-futuro.md`, `AGENTS.md`, `docs/contexto-proyecto.md`, `docs/evidencia-sesion-9-acceso.md`, `docs/evidencias.md` |
+
+**Sin capturas.** La recarga doble no cambia ninguna pantalla: la prueba es el resultado de `doble-recarga.mjs` de la fila anterior.
+
+## 2. Registro de prompts
+
+Mensajes exactos, para redactar los prompts completos al cerrar la sesión.
+
+```text
+Quiero que miremos de los puntos que quedan pendientes que podríamos realizar hoy, según nueva información del instructor la entrega del proyecto seria para la primera semana de febrero del 2027. Creo que tenemos tiempo todavia. Es mejor hacer commits de los cambios que hicimos primero y después realizar los otros cambios. Qué me dices. Gracias.
+```
+
+```text
+Si, gracias.
+```
+
+En el cuadro de opciones escogí «Mismo token siguiente (Recomendado)», «10 segundos (Recomendado)» y «Derivada de JWT_SECRET (Recomendado)».
+
+## 3. Pendientes y próximo paso
+
+| Pendiente | Responsable | Fecha |
+|---|---|---|
+| Probar la recarga doble con Neon y Hasura Cloud, en mi equipo | Ivan | Por definir |
+| Un aviso cuando una pantalla falla, en vez de dejar la app en blanco, con maqueta del mensaje | Ivan, con Claude Code | Por definir, en esta sesión |
+| Sacar `EstadoDeCarga` y `useDatosRemotos` de `features/vehiculos/` | Ivan, con Claude Code | Por definir, en esta sesión |
+| Revisar el ícono en Safari | Ivan | Por definir |
+| La fecha exacta de la entrega, en la primera semana de febrero de 2027 | Instructor | Por definir |
+
+## Fuentes
+
+- [Evidencia de sesión 9](evidencia-sesion-9-acceso.md), apartado 6, y el diseño de la solución en `Asesor_Técnico/Sesión_9/pendiente-recarga-doble.md`, con el hallazgo A11 de la revisión del cierre de las sesiones 8 y 9.
+- Okta, «Refresh access tokens and rotate refresh tokens»: https://developer.okta.com/docs/guides/refresh-tokens/main/
+- Auth0, «Configure Refresh Token Rotation»: https://auth0.com/docs/secure/tokens/refresh-tokens/configure-refresh-token-rotation
+- WorkOS, «Session resilience»: https://workos.com/docs/authkit/session-resilience
+- Ory, «Graceful refresh token rotation»: https://www.ory.com/docs/hydra/guides/graceful-token-refresh
+
+## Historial de versiones
+
+| Versión | Fecha | Cambios |
+|---|---|---|
+| 0.1 | 7 de diciembre de 2026 | Apertura: la nueva fecha de entrega, mis decisiones sobre la recarga doble, el cambio con sus pruebas y el registro de mis mensajes. |

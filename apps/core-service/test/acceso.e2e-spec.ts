@@ -295,10 +295,35 @@ describe('acceso (e2e)', () => {
     expect((await renovar(renovacion)).status).toBe(200);
   });
 
-  it('una renovación reutilizada responde 401 y cierra su ingreso, pero no otro ingreso de la misma cuenta', async () => {
+  // A5 (sesión 21): la recarga doble. La primera recarga cambia el token, pero el navegador no
+  // alcanza a recibir la cookie nueva y la segunda envía el token anterior.
+  it('dentro del margen de gracia, un token recién cambiado recibe otra vez el mismo token siguiente', async () => {
+    const { renovacion } = await ingresarComo('titular');
+    const primera = await renovar(renovacion);
+    const segunda = await renovar(renovacion);
+
+    expect(segunda.status).toBe(200);
+    expect(tokenDeCookie(segunda)).toBe(tokenDeCookie(primera));
+    expect((await consultar('/api/perfil', segunda.body.token_acceso as string)).status).toBe(200);
+    expect(hasura.sesiones).toHaveLength(2);
+    expect((await renovar(tokenDeCookie(segunda))).status).toBe(200);
+  });
+
+  it('dos renovaciones con el mismo token a la vez reciben el mismo token siguiente', async () => {
+    const { renovacion } = await ingresarComo('titular');
+    const [una, otra] = await Promise.all([renovar(renovacion), renovar(renovacion)]);
+
+    expect([una.status, otra.status]).toEqual([200, 200]);
+    expect(tokenDeCookie(una)).toBe(tokenDeCookie(otra));
+    expect(hasura.sesiones).toHaveLength(2);
+  });
+
+  it('una renovación reutilizada después del margen responde 401 y cierra su ingreso, pero no otro ingreso de la misma cuenta', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     const ingresoA = await ingresarComo('titular');
     const ingresoB = await ingresarComo('titular');
     const a2 = tokenDeCookie(await renovar(ingresoA.renovacion));
+    vi.setSystemTime(Date.now() + 11_000);
 
     const reutilizada = await renovar(ingresoA.renovacion);
     expect(reutilizada.status).toBe(401);
@@ -307,6 +332,17 @@ describe('acceso (e2e)', () => {
 
     expect((await renovar(a2)).status).toBe(401);
     expect((await renovar(ingresoB.renovacion)).status).toBe(200);
+  });
+
+  // Dentro del margen, si el token siguiente ya se usó, quien envía el anterior no es la titular
+  // recargando: puede ser un token robado.
+  it('dentro del margen, un token cuyo siguiente ya se usó responde 401 y cierra el ingreso', async () => {
+    const { renovacion } = await ingresarComo('titular');
+    const a2 = tokenDeCookie(await renovar(renovacion));
+    const a3 = tokenDeCookie(await renovar(a2));
+
+    expect((await renovar(renovacion)).status).toBe(401);
+    expect((await renovar(a3)).status).toBe(401);
   });
 
   it('después del límite total de 30 días, la renovación responde 401 aunque se haya usado hace poco', async () => {
@@ -336,6 +372,15 @@ describe('acceso (e2e)', () => {
     expect(hasura.sesiones[0].revocada_en).not.toBeNull();
 
     expect((await renovar(renovacion)).status).toBe(401);
+  });
+
+  it('el cierre cierra todo el ingreso: el token anterior no lo reabre dentro del margen', async () => {
+    const { renovacion } = await ingresarComo('titular');
+    const a2 = tokenDeCookie(await renovar(renovacion));
+
+    expect((await cerrar(a2)).status).toBe(204);
+    expect((await renovar(renovacion)).status).toBe(401);
+    expect(hasura.sesiones.every((s) => s.revocada_en !== null)).toBe(true);
   });
 
   it('el ingreso, la renovación y el cierre desde otro sitio responden 403, sin tocar la sesión', async () => {

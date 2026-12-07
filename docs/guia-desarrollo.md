@@ -61,8 +61,7 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | «El servidor no respondió a tiempo. Vuelve a intentarlo.» | core-service tardó más de 15 segundos en responder | Vuelve a intentarlo. Si se repite, revisa la terminal de core-service: Hasura puede estar tardando |
 | Al cerrar sesión: «No pudimos cerrar tu sesión. Revisa la conexión y vuelve a intentarlo.» | core-service no respondió. La sesión sigue abierta: si recargas, continúa | Arranca core-service y pulsa otra vez «Cerrar sesión» |
 | Al recargar, la web vuelve a pedir la contraseña | El navegador no guardó o no envía la cookie de renovación. Chrome, Edge y Safari la aceptan en http://localhost | Abre la web en http://localhost:5173. En las herramientas para desarrolladores, Application → Cookies debe mostrar `sesion_renovacion` |
-| La web vuelve a la página de ingreso con «Tu sesión terminó. Vuelve a ingresar.» | Pasaron 7 días sin uso o 30 desde el ingreso, cerraste la sesión en otra pestaña, o core-service recibió dos veces la misma renovación | Vuelve a ingresar |
-| Al recargar dos veces seguidas, la web vuelve a pedir la contraseña | Es un límite conocido. La primera recarga interrumpe la renovación: core-service ya cambió la cookie, pero el navegador no la recibe. Con la segunda recarga llega la cookie anterior, y core-service cierra ese ingreso y escribe en su terminal «Llegó un token de renovación ya usado o cerrado…» | Vuelve a ingresar. Lo resolveré después de presentar el trabajo final en el SENA, con un margen de gracia en core-service (apartado 6 de la [evidencia de sesión 9](evidencia-sesion-9-acceso.md)) |
+| La web vuelve a la página de ingreso con «Tu sesión terminó. Vuelve a ingresar.» | Pasaron 7 días sin uso o 30 desde el ingreso, cerraste la sesión en otra pestaña, o core-service recibió una renovación ya usada fuera del margen de gracia de 10 segundos | Vuelve a ingresar |
 
 ## Recorrido del navegador y revisión automática
 

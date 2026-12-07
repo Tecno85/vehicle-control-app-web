@@ -149,7 +149,7 @@ export class HasuraSimulado {
       case 'CrearSesion': {
         const s = v.sesion as Omit<SesionSimulada, 'id' | 'revocada_en'>;
         if (this.sesiones.some((x) => x.token_hash === s.token_hash)) {
-          throw new Error('token_hash repetido');
+          throw rechazo('sesiones_token_hash_key');
         }
         if (Date.parse(s.expira_en) > Date.parse(s.familia_vence_en)) {
           throw new Error('expira_en después del límite total');

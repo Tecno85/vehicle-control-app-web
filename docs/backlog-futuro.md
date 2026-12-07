@@ -2,15 +2,14 @@
 
 Lo que la primera versión no hace todavía, lo que conviene mejorar en el código y los límites que hay que conocer antes de usarla. Ninguna de estas cosas está terminada. Las decisiones con su fecha están en el [contexto del proyecto](contexto-proyecto.md), y el detalle, en la evidencia de cada sesión ([índice](evidencias.md)).
 
-Estado al 3 de diciembre de 2026: la primera versión funciona en desarrollo local, conectada a Neon y Hasura Cloud con datos ficticios. No está publicada.
+Estado al 7 de diciembre de 2026: la primera versión funciona en desarrollo local, conectada a Neon y Hasura Cloud con datos ficticios. No está publicada.
 
 ## 1. Defectos conocidos
 
-Ninguno impide completar el recorrido principal.
+Ninguno impide completar el recorrido principal. La recarga doble, que podía cerrar la sesión, se resolvió el 7 de diciembre de 2026 con un margen de gracia en core-service ([evidencia de sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md)).
 
 | Defecto | Qué pasa | Qué se hará | Fecha |
 |---|---|---|---|
-| Recarga doble | Recargar la página dos veces en menos de un segundo puede cerrar la sesión, y hay que volver a ingresar. Pasa cuando dos renovaciones de la sesión llegan a la vez (pendiente A5 de la revisión de las sesiones 8 y 9) | Un margen de gracia en core-service: dentro de ese margen, la segunda renovación recibe la misma sesión nueva y no una distinta, para no debilitar la detección de un token robado (A11). Detalle en la [evidencia de sesión 9](evidencia-sesion-9-acceso.md), apartado 6 | Después de entregar el proyecto en el SENA; por definir |
 | El ícono en Safari | Falta revisar cómo se ve el ícono de la pestaña en Safari: ese navegador no sigue el modo claro u oscuro de la página en todos los casos ([evidencia de sesión 17](evidencia-sesion-17-mejoras-visuales.md)) | Revisarlo en Safari y ajustar si hace falta | Después de entregar el proyecto en el SENA; por definir |
 
 ## 2. Mejoras para una fase posterior
@@ -39,7 +38,7 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 | El paquete principal de la web mide unos 614 kB (614,20 kB en la compilación del 3 de diciembre de 2026) | Vite avisa cuando pasa de 500 kB. Dividirlo haría más rápida la primera carga, sobre todo en el celular | Por definir |
 | Pruebas de la web-app | Hay un recorrido del navegador en el repositorio (Playwright), pero no pruebas de cada pantalla ni pruebas unitarias de la web: la revisión de código del 7 de diciembre de 2026 propuso empezar por los validadores de los formularios. Las pruebas visuales viven fuera del repositorio, y cuatro de ellas usan fechas fijas de noviembre de 2026 | Por definir; las fechas, solo si se vuelven a cambiar pantallas |
 | Un aviso cuando una pantalla falla | Si una pantalla tiene un error al dibujarse, la app queda en blanco, sin mensaje: no hay un componente que atrape ese error y ofrezca recargar. No hay ningún error así conocido (revisión de código del 7 de diciembre de 2026) | Con la publicación; por definir |
-| Retirar el prototipo de la sesión 3 | Ya no guía el trabajo; queda guardado en la etiqueta `sesion-3-prototipo` | Después del 17 de diciembre de 2026; por definir |
+| Retirar el prototipo de la sesión 3 | Ya no guía el trabajo; queda guardado en la etiqueta `sesion-3-prototipo` | Después de entregar el proyecto en el SENA (decidido el 1 de diciembre de 2026, cuando la entrega era el 17 de diciembre); por definir |
 
 ## 5. Restricciones conocidas
 

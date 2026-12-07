@@ -1,12 +1,14 @@
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { createHash, createHmac, hkdfSync, randomBytes, randomUUID } from 'node:crypto';
 import { errorApi } from '../common/errores.js';
-import { formatoInesperado } from '../hasura/hasura.errors.js';
+import { formatoInesperado, HasuraError } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
+import { AUTH_CONFIG, type AuthConfig } from './auth.config.js';
 import { crearHashContrasena, verificarContrasena } from './contrasenas.js';
 import {
   DURACION_RENOVACION_MS,
   LIMITE_TOTAL_MS,
+  MARGEN_RENOVACION_MS,
 } from './sesion.reglas.js';
 import { TokenAccesoService, type TokenAcceso } from './token-acceso.service.js';
 
@@ -65,13 +67,14 @@ interface RenovacionNueva {
   fila: Record<string, unknown>;
 }
 
-// Un token de renovación nuevo y la fila que lo guarda, con solo su SHA-256.
+// Un token de renovación nuevo y la fila que lo guarda, con solo su SHA-256. Al ingresar el token
+// es al azar; al renovar, es el token siguiente del anterior.
 function nuevaRenovacion(
   cuentaId: number,
   familia: string,
   familiaVenceEn: Date,
+  token = randomBytes(32).toString('base64url'),
 ): RenovacionNueva {
-  const token = randomBytes(32).toString('base64url');
   // Vence a los 7 días o en el límite total de su familia, lo que llegue antes.
   const venceEn = new Date(
     Math.min(Date.now() + DURACION_RENOVACION_MS, familiaVenceEn.getTime()),
@@ -104,11 +107,20 @@ interface SesionGuardada {
 export class SesionService {
   private readonly logger = new Logger(SesionService.name);
   private hashDeRelleno?: Promise<string>;
+  // Clave para calcular el token siguiente. Sale de JWT_SECRET, con un uso distinto, para no tener
+  // otro secreto que manejar (decisión de Ivan del 7/12/2026). Si JWT_SECRET cambia, solo se pierde
+  // el margen de gracia de los tokens de ese momento.
+  private readonly claveSiguiente: Buffer | null;
 
   constructor(
     private readonly hasura: HasuraService,
     private readonly tokens: TokenAccesoService,
-  ) {}
+    @Inject(AUTH_CONFIG) config: AuthConfig | null,
+  ) {
+    this.claveSiguiente = config
+      ? Buffer.from(hkdfSync('sha256', config.jwtSecret, '', 'vehiclecontrol:renovacion-siguiente', 32))
+      : null;
+  }
 
   // El correo llega sin espacios y en minúsculas (lo prepara el controller).
   async ingresar(correo: string, contrasena: string): Promise<SesionAbierta> {
@@ -151,46 +163,51 @@ export class SesionService {
       throw sesionVencida();
     }
     const tokenHash = hashDeToken(token);
-    const { sesiones } = await this.hasura.request<{
-      sesiones?: SesionGuardada[];
-    }>(SESION_POR_TOKEN, { filtro: { token_hash: { _eq: tokenHash } } });
-    if (!Array.isArray(sesiones)) {
-      throw formatoInesperado();
-    }
-    const sesion = sesiones[0];
+    const sesion = await this.buscarSesion(tokenHash);
     if (!sesion) {
       throw sesionVencida();
     }
-    // Un token ya usado o cerrado no debería volver a llegar. Si llega, alguien
-    // más puede tenerlo: se cierra todo ese ingreso, pero no los demás.
     if (sesion.revocada_en !== null) {
-      await this.cerrarFamilia(sesion.familia);
-      throw sesionVencida();
+      return this.repetirSiguiente(token, sesion);
     }
-    const ahora = Date.now();
-    const familiaVenceEn = new Date(sesion.familia_vence_en);
-    if (
-      new Date(sesion.expira_en).getTime() <= ahora ||
-      familiaVenceEn.getTime() <= ahora ||
-      !sesion.usuario.activo
-    ) {
+    if (!vigente(sesion)) {
       throw sesionVencida();
     }
 
-    const nueva = nuevaRenovacion(sesion.usuario_id, sesion.familia, familiaVenceEn);
-    const { update_sesiones: usadas } = await this.hasura.request<{
-      update_sesiones?: { affected_rows?: unknown } | null;
-    }>(ROTAR_SESION, {
-      filtro: { token_hash: { _eq: tokenHash }, revocada_en: { _is_null: true } },
-      cambios: { revocada_en: new Date().toISOString() },
-      sesion: nueva.fila,
-    });
+    const nueva = nuevaRenovacion(
+      sesion.usuario_id,
+      sesion.familia,
+      new Date(sesion.familia_vence_en),
+      this.tokenSiguiente(token),
+    );
+    let usadas: { affected_rows?: unknown } | null | undefined;
+    try {
+      ({ update_sesiones: usadas } = await this.hasura.request<{
+        update_sesiones?: { affected_rows?: unknown } | null;
+      }>(ROTAR_SESION, {
+        filtro: { token_hash: { _eq: tokenHash }, revocada_en: { _is_null: true } },
+        cambios: { revocada_en: new Date().toISOString() },
+        sesion: nueva.fila,
+      }));
+    } catch (error) {
+      // Dos peticiones con el mismo token a la vez calculan el mismo token siguiente, y la base
+      // solo acepta uno (token_hash es único): la que llega segunda no cambia nada y recibe el
+      // token que guardó la primera, con la misma regla del margen de gracia.
+      if (error instanceof HasuraError && error.codes.includes('constraint-violation')) {
+        const releida = await this.buscarSesion(tokenHash);
+        if (releida?.revocada_en) {
+          return this.repetirSiguiente(token, releida);
+        }
+      }
+      throw error;
+    }
     if (typeof usadas?.affected_rows !== 'number') {
       throw formatoInesperado();
     }
-    // Solo cambia la fila si nadie usó el token antes. Si dos peticiones llegan
-    // con el mismo token, una sola lo logra; la otra se trata como reutilización,
-    // y cerrar la familia cierra también la fila que esta acaba de crear.
+    // Solo cambia la fila si nadie usó el token antes. Si no la cambió y tampoco había un token
+    // siguiente guardado, el token se cerró por otro motivo (se cerró la sesión o se detectó una
+    // reutilización): se trata como reutilización, y cerrar la familia cierra también la fila que
+    // esta petición acaba de crear.
     if (usadas.affected_rows === 0) {
       await this.cerrarFamilia(sesion.familia);
       throw sesionVencida();
@@ -198,9 +215,15 @@ export class SesionService {
     return this.sesionAbierta(sesion.usuario_id, sesion.usuario, nueva);
   }
 
+  // Cierra todo el ingreso de ese token, no solo el token: si no, dentro del margen de gracia el
+  // token anterior podría volver a abrirlo.
   async cerrar(token: string | undefined): Promise<void> {
-    if (token && FORMATO_TOKEN_RENOVACION.test(token)) {
-      await this.revocar({ token_hash: { _eq: hashDeToken(token) } });
+    if (!token || !FORMATO_TOKEN_RENOVACION.test(token)) {
+      return;
+    }
+    const sesion = await this.buscarSesion(hashDeToken(token));
+    if (sesion) {
+      await this.revocar({ familia: { _eq: sesion.familia } });
     }
   }
 
@@ -224,10 +247,57 @@ export class SesionService {
     return { nombre: cuenta.nombre, correo: cuenta.correo };
   }
 
+  private async buscarSesion(tokenHash: string): Promise<SesionGuardada | undefined> {
+    const { sesiones } = await this.hasura.request<{
+      sesiones?: SesionGuardada[];
+    }>(SESION_POR_TOKEN, { filtro: { token_hash: { _eq: tokenHash } } });
+    if (!Array.isArray(sesiones)) {
+      throw formatoInesperado();
+    }
+    return sesiones[0];
+  }
+
+  // El token siguiente no es al azar: es un HMAC del anterior. Así core-service puede volver a
+  // calcularlo sin guardarlo, y la base sigue guardando solo su SHA-256.
+  private tokenSiguiente(token: string): string {
+    if (!this.claveSiguiente) {
+      throw new Error('Falta JWT_SECRET: no se puede calcular el token siguiente.');
+    }
+    return createHmac('sha256', this.claveSiguiente).update(token).digest('base64url');
+  }
+
+  // Un token ya usado o cerrado no debería volver a llegar (evidencia de sesión 9, apartado 6).
+  // Si se cambió hace menos del margen y su token siguiente sigue abierto, es la recarga doble: la
+  // primera petición cambió el token, pero el navegador no alcanzó a recibir la cookie nueva. Se
+  // entrega otra vez ese mismo token siguiente, sin crear otro, así que no aparece una segunda
+  // cadena de renovaciones (hallazgo A11). En cualquier otro caso alguien más puede tener el
+  // token: se cierra todo ese ingreso, pero no los demás.
+  private async repetirSiguiente(token: string, sesion: SesionGuardada): Promise<SesionAbierta> {
+    const cambiadoHace = Date.now() - new Date(sesion.revocada_en ?? 0).getTime();
+    if (cambiadoHace < MARGEN_RENOVACION_MS) {
+      const siguiente = this.tokenSiguiente(token);
+      const guardada = await this.buscarSesion(hashDeToken(siguiente));
+      if (
+        guardada &&
+        guardada.familia === sesion.familia &&
+        guardada.revocada_en === null &&
+        vigente(guardada)
+      ) {
+        this.logger.log('Llegó otra vez un token recién cambiado: se entregó el mismo token siguiente.');
+        return this.sesionAbierta(guardada.usuario_id, guardada.usuario, {
+          token: siguiente,
+          venceEn: new Date(guardada.expira_en),
+        });
+      }
+    }
+    await this.cerrarFamilia(sesion.familia);
+    throw sesionVencida();
+  }
+
   private async sesionAbierta(
     cuentaId: number,
     titular: Titular,
-    { token, venceEn }: RenovacionNueva,
+    { token, venceEn }: Pick<RenovacionNueva, 'token' | 'venceEn'>,
   ): Promise<SesionAbierta> {
     return {
       acceso: await this.tokens.crear(cuentaId),
@@ -276,6 +346,16 @@ export class SesionService {
     );
     return this.hashDeRelleno;
   }
+}
+
+// La renovación no venció, su familia no pasó el límite total y la cuenta sigue activa.
+function vigente(sesion: SesionGuardada): boolean {
+  const ahora = Date.now();
+  return (
+    new Date(sesion.expira_en).getTime() > ahora &&
+    new Date(sesion.familia_vence_en).getTime() > ahora &&
+    sesion.usuario.activo
+  );
 }
 
 function hashDeToken(token: string): string {

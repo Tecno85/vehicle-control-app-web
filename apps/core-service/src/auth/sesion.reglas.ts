@@ -7,3 +7,9 @@ export const INTENTOS_INGRESO_POR_MINUTO = 5;
 // Aprobado por Ivan para la sesión 10 (paso 0): una cuenta desactivada deja de
 // recibir datos en 1 minuto como máximo, aunque su token siga vigente.
 export const MEMORIA_CUENTA_ACTIVA_MS = 60 * 1000;
+
+// Margen de gracia de la renovación (decisión de Ivan del 7/12/2026, pendiente A5): si vuelve un
+// token que se cambió hace menos de 10 segundos, core-service entrega otra vez el mismo token
+// siguiente en lugar de cerrar el ingreso. Cubre la recarga doble, que en la prueba del 23/11/2026
+// perdía la sesión entre 100 y 700 ms.
+export const MARGEN_RENOVACION_MS = 10 * 1000;
