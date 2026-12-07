@@ -6,11 +6,7 @@ Estado al 7 de diciembre de 2026: la primera versión funciona en desarrollo loc
 
 ## 1. Defectos conocidos
 
-Ninguno impide completar el recorrido principal. La recarga doble, que podía cerrar la sesión, se resolvió el 7 de diciembre de 2026 con un margen de gracia en core-service, y desde ese mismo día, si una pantalla falla al dibujarse, la app muestra un aviso con «Recargar la página» en vez de quedar en blanco ([evidencia de sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md)).
-
-| Defecto | Qué pasa | Qué se hará | Fecha |
-|---|---|---|---|
-| El ícono en Safari | Falta revisar cómo se ve el ícono de la pestaña en Safari: ese navegador no sigue el modo claro u oscuro de la página en todos los casos ([evidencia de sesión 17](evidencia-sesion-17-mejoras-visuales.md)) | Revisarlo en Safari y ajustar si hace falta | Después de entregar el proyecto en el SENA; por definir |
+No hay defectos conocidos abiertos. El 7 de diciembre de 2026 se resolvió la recarga doble, que podía cerrar la sesión, con un margen de gracia en core-service, probado también con Neon y Hasura Cloud; y desde ese mismo día, si una pantalla falla al dibujarse, la app muestra un aviso con «Recargar la página» en vez de quedar en blanco ([evidencia de sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md)). El ícono en Safari quedó como restricción conocida (apartado 5).
 
 ## 2. Mejoras para una fase posterior
 
@@ -34,7 +30,7 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 
 | Qué | Por qué importa | Fecha |
 |---|---|---|
-| El paquete principal de la web mide unos 614 kB (614,20 kB en la compilación del 3 de diciembre de 2026) | Vite avisa cuando pasa de 500 kB. Dividirlo haría más rápida la primera carga, sobre todo en el celular | Por definir |
+| El paquete principal de la web mide unos 616 kB (615,78 kB en la compilación del 7 de diciembre de 2026) | Vite avisa cuando pasa de 500 kB. El 7 de diciembre de 2026 medí dividirlo por páginas: la primera carga bajaba solo de 186,6 a 169,3 kB comprimidos, porque casi todo es React y Material UI, que la página de ingreso necesita igual. Lo descarté ([evidencia de sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md)) | Volver a medirlo si la app crece; por definir |
 | Pruebas de la web-app | Hay un recorrido del navegador en el repositorio (Playwright) y, desde el 7 de diciembre de 2026, pruebas unitarias de las reglas de los formularios ([evidencia de sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md)), pero no pruebas de cada pantalla. Las pruebas visuales viven fuera del repositorio, y cuatro de ellas usan fechas fijas de noviembre de 2026 | Por definir; las fechas, solo si se vuelven a cambiar pantallas |
 | Retirar el prototipo de la sesión 3 | Ya no guía el trabajo; queda guardado en la etiqueta `sesion-3-prototipo` | Después de entregar el proyecto en el SENA (decidido el 1 de diciembre de 2026, cuando la entrega era el 17 de diciembre); por definir |
 
@@ -42,4 +38,5 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 
 - **Sin publicar.** La app se probó en desarrollo local. Para publicarla hay que mover a variables de entorno el origen de la web, que hoy está escrito en el código; contar los intentos de ingreso detrás de un proxy, porque hoy se cuentan en la memoria de un solo proceso; servir la web y core-service desde el mismo sitio, porque la cookie de la sesión lo exige; y no arrancar core-service si falta `JWT_SECRET`, porque la prueba de salud diría que todo está bien con el ingreso roto (pendientes A12 y A13). Dónde y cómo se publica espera la orientación del instructor.
 - **Una cuenta, una flota.** Cada cuenta ve solo sus vehículos y no hay roles para compartirlos.
+- **El ícono en Safari.** En modo oscuro, la pestaña de Safari muestra el ícono sin su borde gris, porque Safari no le dice al ícono que está en modo oscuro; en Chrome y Edge sí sale. El carro y la línea amarilla se siguen viendo. Lo revisé el 7 de diciembre de 2026 y decidí dejarlo así ([evidencia de sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md)).
 - **Lo que se revisa a mano.** La configuración de Hasura Cloud y de Neon no tiene prueba automática; se comprueba a mano, como en la [evidencia de sesión 18](evidencia-sesion-18-concurrencia.md).

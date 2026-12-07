@@ -259,10 +259,10 @@ for d in $(find docs -path '*/evidencia-sesion-*/capturas' -type d); do
 done
 
 # Archivos de la web sin importadores: busca «/Nombre.tsx'», para no confundir Placa con OtraPlaca
-for f in $(find apps/web-app/src \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.d.ts'); do
+for f in $(find apps/web-app/src \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.d.ts' ! -name '*.spec.ts'); do
   n=$(basename "$f" | sed -E 's/\.tsx?$//')
   grep -rqE --include='*.ts' --include='*.tsx' "/$n\.tsx?'" apps/web-app/src || echo "$f"
 done
 ```
 
-Las capturas sin citar no se borran: se anotan y se decide con Ivan. Las que la evidencia describe como archivo conservado, sin nombrarlas una por una, no son un hallazgo. Un archivo sin importadores tampoco se borra sin más: primero se avisa, como pide AGENTS.md, y después se retira. No cuentan las entradas de la app (`main.tsx`, `guia/main.tsx`), las declaraciones de tipos (`.d.ts`) ni los scripts que se ejecutan con `npm run`.
+Las capturas sin citar no se borran: se anotan y se decide con Ivan. Las que la evidencia describe como archivo conservado, sin nombrarlas una por una, no son un hallazgo. Un archivo sin importadores tampoco se borra sin más: primero se avisa, como pide AGENTS.md, y después se retira. No cuentan las entradas de la app (`main.tsx`, `guia/main.tsx`), las declaraciones de tipos (`.d.ts`), las pruebas (`*.spec.ts`, que el comando ya salta) ni los scripts que se ejecutan con `npm run`.

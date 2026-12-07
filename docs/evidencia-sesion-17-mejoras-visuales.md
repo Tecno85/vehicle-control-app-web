@@ -1146,6 +1146,8 @@ Texto exacto enviado:
 - **Vite pone el ícono dentro de la página.** En el encabezado y en la guía, el ícono no se pide como archivo aparte: por pesar menos de 4 kB, Vite lo incluye como texto en la página (`data:`). El borde sigue funcionando igual, como mostró la prueba.
 - **Un error en el script de prueba, corregido:** a 1280 px y en la guía, el ícono queda a medio píxel y el punto que se medía caía en el papel; seis comprobaciones salieron como «otro color». Ahora la prueba busca desde afuera el primer píxel del ícono y lee el siguiente.
 - **Límite: Safari y otros navegadores.** Solo se probó en Chrome. Según la guía `dark-mode`, Safari no sigue el modo de la página en contenido incrustado. Si hace lo mismo con el ícono, en Safari el borde seguiría el tema del sistema y no el botón de la app. No lo comprobé.
+
+  **Nota posterior (7 de diciembre de 2026).** Lo revisé en Safari: en modo oscuro, la pestaña muestra el ícono sin el borde gris. Lo dejé como límite conocido ([evidencia de sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md)).
 - **La pestaña real no se pudo ver:** Chrome sin pantalla no muestra sus pestañas. La reviso yo en mi navegador.
 - **Mis servidores:** antes de la maqueta del ícono, Claude Code detuvo otra vez solo los procesos de mis servidores; mis terminales siguen abiertas.
 
