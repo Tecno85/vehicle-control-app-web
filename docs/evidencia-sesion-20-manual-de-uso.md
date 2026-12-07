@@ -2,7 +2,7 @@
 
 | Proyecto | Integrantes y versión |
 |---|---|
-| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.1 del 3 de diciembre de 2026. |
+| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 1.0 del 6 de diciembre de 2026. Cerrada el 6 de diciembre de 2026. |
 
 **Por qué hago este trabajo.** El anexo C de la cartilla pide, en el paquete final de la semana 12, un «Manual breve de uso». El 3 de diciembre de 2026, después de cerrar la [sesión 19](evidencia-sesion-19-pruebas-ci.md), decidí empezar por el manual para Katerin. El guion de la presentación, el caso rechazado y el dossier esperan las indicaciones del instructor: primero creí que eran en la clase de ese día, y son el 4 de diciembre de 2026.
 
@@ -11,6 +11,15 @@
 - Mientras la app no esté publicada, el manual dice que la dirección se la doy cuando lo esté.
 - Pocas fotos, solo en las partes que pueden costar más. Primero en vista de escritorio, para presentárselo así a Katerin; si lo aprueba, después las hacemos en vista de celular.
 - Un estilo parecido al de la app («Bitácora de ruta»), con una página de muestra para aprobar antes del manual completo.
+
+**Lo que se sumó a la sesión.** Con el manual hecho, la sesión siguió con otras partes del paquete final y con lo que fue saliendo: la revisión del paquete contra el anexo C, el backlog futuro, los requerimientos y el modelo de datos, volver a activar un vehículo, el ensayo de reconstrucción de la base y Hasura con su guía, el estado del proyecto, las reglas de orden del repositorio y de `Asesor_Técnico`, los nombres de las cuentas de prueba en Neon y, el 6 de diciembre, una ronda de ajustes de tamaños en el celular y en escritorio. El título de la evidencia se queda como está, porque su ruta no cambia.
+
+**Mis decisiones del 6 de diciembre de 2026**, cada una después de ver una maqueta:
+- Las cuentas de prueba de Neon se llaman «Katerin» e «Ivan», con correos ficticios del dominio `.test`. Katerin está de acuerdo con que su nombre aparezca en la app y en las capturas.
+- La placa grande, el carro del detalle, los números de «Registros», los conteos de «Mis vehículos» y el total del mes con tamaños que guardan proporción entre sí, en el celular y en escritorio (sección 2).
+- El ingreso centrado también en el celular. Dejo la regla de la sesión 17 de que la casilla del correo quede en la mitad de arriba de la pantalla: al tocarla, el navegador la sube para que el teclado no la tape.
+
+**Autoría.** Escribo en primera persona lo que decidí, aprobé o pedí hacer. Claude Code (Claude Opus 5.5) redactó el manual, los documentos y esta evidencia, hizo las maquetas y ejecutó los cambios y las comprobaciones. No hubo borradores de prompt: mis mensajes son el texto de cada prompt. Las conversaciones del 3 y 4 de diciembre fueron otras conversaciones de Claude Code; sus notas quedaron en esta evidencia en su momento.
 
 ## 1. Registro de trabajo real
 
@@ -54,10 +63,152 @@
 | 6 dic 2026 | Aprobé retirar las imágenes de 138 px y la maqueta del total del mes. Claude Code borró `taxi-138.webp` y `particular-138.webp`, que ya no se usaban porque el carro nunca se ve a menos de 155 px, y las quitó de `imagenes.ts`, que ahora toma la proporción de la versión de 276 px. Puso al día la guía de desarrollo. Las evidencias de las sesiones 11 y 14, que las crearon, no se tocan | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó; la compilación ya no incluye las imágenes de 138 px. En Chrome, a 2×, la flota carga la versión de 340 px | `apps/web-app/src/assets/marca/imagenes.ts`, los dos WebP retirados, `docs/guia-desarrollo.md` |
 | 6 dic 2026 | Maqueta del total del mes en Ingresos y Gastos (`ResumenDelMes.tsx`), el número más grande de la app: hoy 30 px en el celular y 36 en escritorio; A 26, B 24 y C 22 px en los dos tamaños. Como los datos ficticios no tienen registros en diciembre, se escogió noviembre en el filtro | Sin desborde a 1280 ni a 360 px. Los montos de cada registro miden 20 px | `Asesor_Técnico/Sesión_20/maqueta-total-del-mes/` |
 | 6 dic 2026 | Escogí la B. Claude Code dejó el total del mes de Ingresos y Gastos en 24 px en todos los tamaños (`ResumenDelMes.tsx`; antes 30 en el celular y 36 en escritorio) | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. Medido en Chrome con noviembre: 24 px a 1280 y a 360 px, sin desborde | `apps/web-app/src/components/ResumenDelMes.tsx`, `docs/evidencia-sesion-20/capturas/total-mes-1280-claro.webp` y `total-mes-360-oscuro.webp` |
+| 6 dic 2026 | Revisé los cambios en mi equipo, me gustaron y pedí el commit. Claude Code hizo uno solo, porque los cambios de tamaño se cruzaban en los mismos archivos: commit `9af5755`, «fix: tamaños y proporciones en celular y escritorio», con el código, las imágenes, las capturas, la guía de desarrollo y estas notas. Sin push | El árbol de trabajo quedó limpio | — |
+| 6 dic 2026 | Le pedí seguir con `cerrar-dia`. Todos los cambios pendientes eran de esta conversación. Escogí hacer el push: Claude Code subió `9af5755` a `main`. Puso al día el estado del proyecto (versión 1.2) y su PDF | La revisión automática de GitHub ([47721544827](https://github.com/Tecno85/vehicle-control-app-web/actions/runs/47721544827)) terminó con «success». `Asesor_Técnico` sigue incluida en Time Machine (`[Included]`); la última copia fue a las 6:33 p. m. de ese día. El PDF del estado se generó sin imágenes, letras ni enlaces con error | `Asesor_Técnico/Estado_del_proyecto/` |
+| 6 dic 2026 | Le pedí cerrar la sesión. Claude Code corrió las comprobaciones del cierre (sección 3), la revisión del orden del repositorio, redactó los prompts a partir de mis mensajes y puso al día los documentos. `npm audit` encontró 2 vulnerabilidades bajas en `minimatch` 11.0.9, que solo usa `@nestjs/cli`. Escogí actualizarla, pero `npm audit fix` la bajó a 11.0.5, con 2 vulnerabilidades altas: Claude Code devolvió `package-lock.json` como estaba y corrió `npm ci`. `@nestjs/cli` 12.0.15, la versión más reciente, pide exactamente `minimatch` 11.0.9, así que la corrección espera una versión nueva de `@nestjs/cli` | Después de devolverlo: `minimatch` 11.0.9 y «2 low severity vulnerabilities», como al empezar. Las demás comprobaciones, en la sección 3 | `docs/evidencias.md`, `README.md`, `docs/contexto-proyecto.md`, `AGENTS.md` |
 
-## 2. Registro de prompts
+## 2. Capturas
 
-Mensajes exactos, para redactar los prompts completos al cerrar la sesión.
+Todas con datos ficticios del Hasura falso, sin Neon; los anchos son emulación del navegador. Por eso el saludo dice «Titular de prueba», no «Katerin». Los scripts y las maquetas de cada cambio están en `Asesor_Técnico/Sesión_20/`.
+
+### Las fotos del manual (3 de diciembre)
+
+Solo en vista de escritorio y modo claro, como decidí para presentárselo a Katerin. Muestran los tamaños de antes del 6 de diciembre.
+
+**Captura 01.** «Mis vehículos» con los próximos vencimientos, para el manual.
+
+![«Mis vehículos» con los próximos vencimientos, para el manual.](evidencia-sesion-20/capturas/mis-vehiculos.webp)
+
+**Captura 02.** El ingreso del taxi con «Motivo», para el manual.
+
+![El ingreso del taxi con «Motivo», para el manual.](evidencia-sesion-20/capturas/ingreso-taxi.webp)
+
+**Captura 03.** El gasto con «Nueva categoría», para el manual.
+
+![El gasto con «Nueva categoría», para el manual.](evidencia-sesion-20/capturas/gasto-nueva-categoria.webp)
+
+**Captura 04.** Los documentos con sus estados, para el manual.
+
+![Los documentos con sus estados, para el manual.](evidencia-sesion-20/capturas/documentos.webp)
+
+### Volver a activar un vehículo (3 de diciembre)
+
+**Captura 05.** A 1280 px en modo claro: DEF321 recién activado, con el aviso «Vehículo activado. Ya puede recibir registros nuevos.» y «Desactivar» de nuevo.
+
+![A 1280 px en modo claro: DEF321 recién activado, con el aviso «Vehículo activado. Ya puede recibir registros nuevos.» y «Desactivar» de nuevo.](evidencia-sesion-20/capturas/activar-1280-claro.webp)
+
+**Captura 06.** A 360 px en modo oscuro: DEF321 desactivado, con «Activar», los botones «Ver…» y el aviso que explica cómo volver a activarlo.
+
+![A 360 px en modo oscuro: DEF321 desactivado, con «Activar», los botones «Ver…» y el aviso que explica cómo volver a activarlo.](evidencia-sesion-20/capturas/activar-360-oscuro.webp)
+
+### Tamaños del detalle en el celular (6 de diciembre)
+
+El primer ajuste: placa de 24 px, carro de 170 px y números de «Registros» de 22 px, solo por debajo de 600 px. El recuadro del carro todavía medía 140 px de alto, y el escritorio seguía con los tamaños de antes.
+
+**Captura 07.** El detalle del taxi a 1280 px en modo claro, todavía con los tamaños de escritorio de antes.
+
+![El detalle del taxi a 1280 px en modo claro, todavía con los tamaños de escritorio de antes.](evidencia-sesion-20/capturas/tamanos-1280-claro.webp)
+
+**Captura 08.** El detalle del taxi a 360 px en modo oscuro, con la placa, el carro y los números nuevos.
+
+![El detalle del taxi a 360 px en modo oscuro, con la placa, el carro y los números nuevos.](evidencia-sesion-20/capturas/tamanos-360-oscuro.webp)
+
+### Carros de «Mis vehículos» y conteos centrados (6 de diciembre)
+
+**Captura 09.** «Mis vehículos» a 1280 px en modo claro, con los carros de 155 px.
+
+![«Mis vehículos» a 1280 px en modo claro, con los carros de 155 px.](evidencia-sesion-20/capturas/flota-1280-claro.webp)
+
+**Captura 10.** «Mis vehículos» a 360 px en modo oscuro, con los carros de 155 px y los conteos centrados.
+
+![«Mis vehículos» a 360 px en modo oscuro, con los carros de 155 px y los conteos centrados.](evidencia-sesion-20/capturas/flota-360-oscuro.webp)
+
+### Conteos en una línea e ingreso centrado (6 de diciembre)
+
+**Captura 11.** El ingreso a 1280 × 800 en modo claro: igual que antes.
+
+![El ingreso a 1280 × 800 en modo claro: igual que antes.](evidencia-sesion-20/capturas/ingreso-1280-claro.webp)
+
+**Captura 12.** El ingreso a 360 × 800 en modo oscuro: centrado, con «Ingresa a tu cuenta» a 20 px.
+
+![El ingreso a 360 × 800 en modo oscuro: centrado, con «Ingresa a tu cuenta» a 20 px.](evidencia-sesion-20/capturas/ingreso-360-oscuro.webp)
+
+**Captura 13.** «Mis vehículos» a 1280 × 800 en modo claro: los conteos en su columna, como antes.
+
+![«Mis vehículos» a 1280 × 800 en modo claro: los conteos en su columna, como antes.](evidencia-sesion-20/capturas/conteos-1280-claro.webp)
+
+**Captura 14.** «Mis vehículos» a 360 × 800 en modo oscuro: «Vehículos activos», «Taxi» y «Particulares» en una línea.
+
+![«Mis vehículos» a 360 × 800 en modo oscuro: «Vehículos activos», «Taxi» y «Particulares» en una línea.](evidencia-sesion-20/capturas/conteos-360-oscuro.webp)
+
+### El recuadro del carro en el detalle (6 de diciembre)
+
+**Captura 15.** El detalle del taxi a 1280 px en modo claro, con el recuadro de 100 px de alto (después pasó a 112, captura 19).
+
+![El detalle del taxi a 1280 px en modo claro, con el recuadro de 100 px de alto (después pasó a 112, captura 19).](evidencia-sesion-20/capturas/detalle-1280-claro.webp)
+
+**Captura 16.** El detalle del taxi a 360 px en modo oscuro, con el recuadro de 112 px de alto.
+
+![El detalle del taxi a 360 px en modo oscuro, con el recuadro de 112 px de alto.](evidencia-sesion-20/capturas/detalle-360-oscuro.webp)
+
+### Los tamaños de escritorio (6 de diciembre)
+
+**Captura 17.** «Mis vehículos» a 1280 px en modo claro, con los números de los conteos a 22 px.
+
+![«Mis vehículos» a 1280 px en modo claro, con los números de los conteos a 22 px.](evidencia-sesion-20/capturas/escritorio-flota-1280-claro.webp)
+
+**Captura 18.** «Mis vehículos» a 360 px en modo oscuro, sin cambios en esta ronda.
+
+![«Mis vehículos» a 360 px en modo oscuro, sin cambios en esta ronda.](evidencia-sesion-20/capturas/escritorio-flota-360-oscuro.webp)
+
+**Captura 19.** El detalle a 1280 px en modo claro: placa de 24 px, carro de 170 px en un recuadro de 240 × 112 y números de 22 px.
+
+![El detalle a 1280 px en modo claro: placa de 24 px, carro de 170 px en un recuadro de 240 × 112 y números de 22 px.](evidencia-sesion-20/capturas/escritorio-detalle-1280-claro.webp)
+
+**Captura 20.** El detalle a 360 px en modo oscuro, sin cambios en esta ronda.
+
+![El detalle a 360 px en modo oscuro, sin cambios en esta ronda.](evidencia-sesion-20/capturas/escritorio-detalle-360-oscuro.webp)
+
+### El total del mes (6 de diciembre)
+
+**Captura 21.** Ingresos del taxi en noviembre, a 1280 px en modo claro, con el total del mes a 24 px.
+
+![Ingresos del taxi en noviembre, a 1280 px en modo claro, con el total del mes a 24 px.](evidencia-sesion-20/capturas/total-mes-1280-claro.webp)
+
+**Captura 22.** Lo mismo a 360 px en modo oscuro.
+
+![Lo mismo a 360 px en modo oscuro.](evidencia-sesion-20/capturas/total-mes-360-oscuro.webp)
+
+**Las pantallas no cambiaron de flujo.** Esta sesión agregó «Activar» al detalle de un vehículo desactivado y ajustó tamaños, pero ninguna pantalla nueva ni ningún cambio de regreso o de acción principal: el mapa de pantallas y las fichas de la [evidencia de sesión 3](evidencia-sesion-3-diseno-pantallas.md) y de las sesiones siguientes siguen valiendo.
+
+## 3. Pruebas del cierre
+
+Con Node 24.22.2 y npm 12.2.3, el 6 de diciembre de 2026, sobre el commit `9af5755`:
+
+| Comprobación | Resultado |
+|---|---|
+| `npm run check` (lint, tipos y unitarias) | Código de salida 0; 19 archivos y 228 pruebas pasaron |
+| `npm run build` | Código de salida 0. El paquete principal mide 614,51 kB, con el aviso conocido de los 500 kB |
+| `npm run test:e2e` | Código de salida 0; «71 passed (71)» |
+| `npm run test:navegador` (el recorrido con Playwright) | La primera vez falló porque mis servidores de desarrollo ocupaban el puerto 3000; Claude Code los detuvo y pasó: «1 passed (5.4s)» |
+| `npm audit` | «2 low severity vulnerabilities» en `minimatch` 11.0.9, que solo usa `@nestjs/cli` (sección 1) |
+| `git diff --check` | Sin errores |
+| Revisión automática en GitHub | La corrida del commit `9af5755`, en la sección 1. El commit del cierre correrá la suya con el push |
+| Revisión del orden del repositorio (los comandos de la guía) | 56,8 MB confirmados (`docs/` 55,49 MB, `apps/` 0,82 MB, `infra/` 0,02 MB y el prototipo 0,23 MB). Sin citar: las mismas 31 capturas de las sesiones 3, 6 y 10, que sus evidencias describen como archivo, y las 18 de esta sesión que la sección 2 ahora cita. Sin importadores, solo `main.tsx` y `guia/main.tsx`, que son entradas de la app. Se retiraron `taxi-138.webp` y `particular-138.webp`, que ya no se usaban |
+| Recorridos de Chrome | Los de cada cambio, con sus mediciones, en la sección 1. Los anteriores de la sesión 17 no se repitieron: tienen fechas fijas de noviembre (pendiente de la sesión 19) |
+
+## 4. Registro de prompts
+
+| Rol | Quién o qué herramienta |
+|---|---|
+| Redacción y ejecución | Claude Code (Claude Opus 5.5) |
+| Revisión y envío | Ivan Dario Madrid Daza envía cada mensaje y aprueba cada paso |
+
+**Cómo se trabajó:** sin borradores de prompt. Claude Code me proponía cada paso o me mostraba una maqueta, yo escogía o pedía ajustes, y lo aplicaba, anotando mis mensajes al momento. Los siete elementos se reconstruyen aquí a partir de esos mensajes y de lo que quedó anotado en la sección 1. Lo que no quedó anotado se dice.
+
+### Prompt 1 · el manual de uso (3 de diciembre de 2026)
+
+Texto exacto enviado, en orden:
 
 ```text
 Pienso que podemos seguir con el manual para Katerin, lo demás quiero que lo dejemos para después que el instructor nos de las indicaciones en la clase del día de hoy. Gracias
@@ -93,19 +244,55 @@ Tienes razón la verdad se ve bien, si no alcanzaste a modificar todo podemos de
 La verdad mirando las imágenes, me gustan más la primera versión que hicistes, las podemos cambiar. Gracias y disculpa.
 ```
 
-Después de la propuesta de Claude Code de revisar el paquete final contra la cartilla:
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: redactor del manual y de su estilo, con la identidad «Bitácora de ruta» |
+| Objetivo | Un manual breve de uso para Katerin (anexo C de la cartilla), en lenguaje sencillo, con pocas fotos en las partes difíciles y un estilo parecido al de la app |
+| Contexto | La sesión 19 cerrada; las indicaciones del instructor sobre el resto del paquete final, pendientes; la app sin publicar |
+| Datos o archivos | Los textos de cada pantalla de la app, en `apps/web-app/src/`; el Hasura falso de las pruebas de Chrome; la herramienta de los PDF de `Asesor_Técnico/estilo-pdf-evidencias/` |
+| Restricciones | Solo lo que la primera versión hace hoy; sin la dirección de la app mientras no esté publicada; pocas fotos, en vista de escritorio por ahora; datos ficticios |
+| Formato de salida | `docs/manual-de-uso.md` con sus fotos y un PDF de muestra |
+| Criterios de aceptación | Que yo apruebe el estilo, el contenido y las fotos |
+
+**Archivos:** `docs/manual-de-uso.md`, las 4 fotos de `docs/evidencia-sesion-20/capturas/` (capturas 01 a 04) y el enlace del README; fuera del repositorio, `Asesor_Técnico/Sesión_20/scripts-manual/`, `estilo-pdf-manual/` y `manual-de-uso-muestra.pdf`.
+
+**Comprobaciones y resultado:** las filas del 3 de diciembre en la sección 1. Probé fotos de 920 px, más nítidas en el PDF, y preferí volver a la primera versión. Commit `78d64b4`.
+
+### Prompt 2 · el paquete final, el backlog futuro y los requerimientos (3 de diciembre de 2026)
+
+Claude Code me propuso revisar el paquete final del anexo C contra el repositorio, sin cambiar nada. Respondí:
 
 ```text
 Si por faqvor. gracias
 ```
 
+Con la revisión, me recomendó empezar por lo que ya se podía hacer. Respondí:
+
 ```text
 Si, empecemos por lo que recomiendas. Gracias
 ```
 
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: revisor del paquete final y redactor de los documentos |
+| Objetivo | Saber qué del anexo C ya está, qué falta y se puede hacer ya, y qué espera al instructor o a la publicación; después, hacer el backlog futuro y los requerimientos con el modelo de datos |
+| Contexto | La cartilla pide en la semana 12 el backlog futuro y los requerimientos; el instructor no había dado sus indicaciones |
+| Datos o archivos | La cartilla; AGENTS.md, el contexto, las evidencias, la revisión de las sesiones 8 y 9, las migraciones de `infra/hasura/` y las pruebas del código |
+| Restricciones | Sin cambiar nada en la revisión; en los documentos, solo hechos comprobados en el código o en las evidencias |
+| Formato de salida | La revisión, en la conversación; `docs/backlog-futuro.md` y `docs/requerimientos-y-modelo.md`, enlazados desde el README |
+| Criterios de aceptación | Cada prueba citada existe en el código; los enlaces apuntan a archivos que existen |
+
+**Resultado:** las filas del 3 de diciembre en la sección 1. Lo que dijo la revisión del paquete en detalle no quedó anotado; quedó su resumen. Commits `b753938` y `8c6cf31`.
+
+### Prompt 3 · las decisiones por definir y volver a activar un vehículo (3 de diciembre de 2026)
+
+Texto exacto enviado:
+
 ```text
 Si hagamos el commit. Quiero consultarte si crees conveniente que relicemos lo referente a una decisiones por definir como volver a activiar un vheículo desactivado, desde cuando aplicar un cambio de la cuota del taxi y la segunda prueba de la app con katerin. Gracias
 ```
+
+Claude Code me recomendó llevarle las tres decisiones a Katerin. Le conté lo que ella me dijo:
 
 ```text
 Respuestas:
@@ -115,13 +302,33 @@ Respuestas:
 Gracias
 ```
 
+Claude Code me propuso hacer lo de volver a activar un vehículo. Respondí:
+
 ```text
 Si, gracias
 ```
 
+Después de probarlo en mi equipo:
+
 ```text
 Listo, lo probé, todo OK. Gracias
 ```
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: desarrollador con NestJS y React |
+| Objetivo | Que un vehículo desactivado se pueda volver a activar, como pidió Katerin |
+| Contexto | Hasta entonces un vehículo desactivado no se reactivaba («Por definir»). Katerin lo pidió para un carro que pasa varios días en el taller; lo de la cuota queda para después del SENA |
+| Datos o archivos | `apps/core-service/src/vehiculos/`, `apps/web-app/src/api/vehiculos.api.ts`, `PaginaVehiculo.tsx`, `DialogoQuitarVehiculo.tsx`, las pruebas y los documentos |
+| Restricciones | Sin confirmación, como al activar una categoría; nada más de lo pedido; los documentos al día |
+| Formato de salida | El cambio con sus pruebas, sus capturas y sus notas |
+| Criterios de aceptación | Las pruebas pasan, con una nueva de activar; el recorrido en Chrome muestra el aviso y el foco en el título; mi prueba con Neon |
+
+**Comprobaciones y resultado:** la fila del 3 de diciembre en la sección 1 (capturas 05 y 06). Mi prueba con Neon: todo OK. Commit `9c21b00`.
+
+### Prompt 4 · el ensayo de reconstrucción de la base y Hasura (3 de diciembre de 2026)
+
+Texto exacto enviado:
 
 ```text
 Repuestas:
@@ -132,7 +339,7 @@ Repuestas:
 Gracias
 ```
 
-Durante el ensayo de reconstrucción (además de capturas de Neon y Hasura Cloud y la lista de reglas copiada del editor SQL):
+Durante el ensayo, paso a paso, además de capturas de Neon y Hasura Cloud que no se guardaron:
 
 ```text
 SI, ahora si me da como me dices.
@@ -190,7 +397,21 @@ Todo OK
 Listo, sigamos.
 ```
 
-Al día siguiente, después de la revisión de código del commit de la guía (seis puntos, uno importante: la comprobación del hash daba una falsa alarma en la segunda cuenta):
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: guía paso a paso, sin ver secretos |
+| Objetivo | Ensayar que la base y Hasura se pueden reconstruir desde el repositorio (punto 5 del paquete final) y dejar la guía al día |
+| Contexto | El manual ya aprobado por Katerin, según le conté; el push al final del día; las indicaciones del instructor, el 4 de diciembre |
+| Datos o archivos | Las migraciones y los datos de prueba de `infra/hasura/`, la metadata, `apps/core-service/.env` y `docs/guia-desarrollo.md` |
+| Restricciones | Claude Code no ve la cadena de conexión, el secreto ni el hash; al final, todo vuelve a la base de siempre |
+| Formato de salida | El ensayo con sus resultados y los tropiezos agregados a la guía |
+| Criterios de aceptación | Las tablas, las reglas y los datos esperados; la metadata consistente; ingresar en la web con la base nueva; la app de vuelta en la base de siempre |
+
+**Comprobaciones y resultado:** la fila del 3 de diciembre en la sección 1: todo OK, con tres tropiezos que pasaron a la guía.
+
+### Prompt 5 · las revisiones de código de la guía (4 de diciembre de 2026)
+
+Después de la primera `/code-review` del commit de la guía (`86571cd`):
 
 ```text
 Hagamos lo cambios ahora, solo quiero consultarte, si estas teniendo en cuenta que esta app que estamos desarrollando la estamos preparando para ser desplegada. Gracias
@@ -208,6 +429,8 @@ Si, hagamos una última en /code-review xhigh. Gracias
 Hagamos las dos cosas para estar más seguros. Gracias
 ```
 
+Antes del commit, una pregunta sobre la deuda técnica, y el commit:
+
 ```text
 Solo un punto antes, lo referente al backlog-futuro en la deuda técnica sobre el paquete principal de la web que mide 613 kB, debemos realizarlo o ya lo hicimos
 ```
@@ -223,6 +446,22 @@ Subamos todos los commits y el push lo hacemos al final del día. gracias
 ```text
 Dejemoslos para el final del día. Gracias
 ```
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: revisor y corrector de la guía de reconstrucción |
+| Objetivo | Corregir lo que encontraron cuatro revisiones de código de la guía, la última con esfuerzo xhigh, teniendo en cuenta que la app se prepara para publicarse |
+| Contexto | El ensayo del día anterior; la guía es la que servirá para montar la base de producción |
+| Datos o archivos | `docs/guia-desarrollo.md`, las migraciones, la evidencia de sesión 7 y `docs/backlog-futuro.md` |
+| Restricciones | Solo hechos comprobados; las consultas, probadas en un PostgreSQL temporal y aparte, borrado al terminar |
+| Formato de salida | La guía corregida y las notas de esta evidencia |
+| Criterios de aceptación | Cada punto de las revisiones resuelto; `npm run check` pasa |
+
+**Comprobaciones y resultado:** las filas del 4 de diciembre en la sección 1. Commits `1668daa`, `23016ea` y `86571cd`. El paquete principal de la web sigue sin dividir: se hará solo si el instructor pide publicar.
+
+### Prompt 6 · el estado del proyecto (4 de diciembre de 2026)
+
+Texto exacto enviado, en orden:
 
 ```text
 Recuerdame por favor el cambio que hicimos en el código con respecto a lo referente que si abriamos o recargabamos la app sin el servidor la dirección cambia a la página de ingreso. gracias
@@ -244,7 +483,21 @@ Si, quiero también que le des el estilo del proyecto que le hemos venido dando 
 Si, me gustó gracias.
 ```
 
-Mensajes de la conversación sobre el orden del proyecto:
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien resume el estado del proyecto |
+| Objetivo | Recordarme el cambio de la app sin respuesta del servidor, decirme cómo vamos frente a la cartilla y crear un tablero en PDF que se actualice cada vez que trabajemos |
+| Contexto | La cartilla del instructor, las evidencias y lo que falta antes del 17 de diciembre de 2026 |
+| Datos o archivos | Las evidencias, el índice, el contexto, el backlog futuro y la herramienta de los PDF |
+| Restricciones | El estilo de las evidencias entregadas; solo hechos comprobados |
+| Formato de salida | `Asesor_Técnico/Estado_del_proyecto/` con el Markdown y su PDF; el paso de actualizarlo en la skill `cerrar-sesion` |
+| Criterios de aceptación | El PDF revisado página por página; que me guste |
+
+**Resultado:** la fila del 4 de diciembre en la sección 1.
+
+### Prompt 7 · el orden del proyecto, en otra conversación (4 de diciembre de 2026)
+
+Texto exacto enviado, en orden:
 
 ```text
 Quiero organizar la carpeta asesor_técnico. Las sesiones están organizadas pero hay dos carpetas y un archivo que quiero ubicar. Recomiendame como hacerlo. Gracias
@@ -277,6 +530,22 @@ Disculpa, sigamos
 Listo
 ```
 
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien ordena el proyecto en local y en remoto |
+| Objetivo | Ubicar lo que estaba suelto en `Asesor_Técnico` y definir las reglas de orden, en AGENTS.md o en las skills que hicieran falta |
+| Contexto | `Asesor_Técnico` no está en GitHub; no tenía otra copia |
+| Datos o archivos | `Asesor_Técnico`, AGENTS.md, las skills de `.claude/skills/` y la configuración de la rama `main` en GitHub |
+| Restricciones | Sin borrar nada que sostenga una entrega; las reglas, sin historia |
+| Formato de salida | Las reglas en AGENTS.md, la skill `cerrar-dia` y la protección de `main` |
+| Criterios de aceptación | GitHub con las dos restricciones de `main`; `Asesor_Técnico` incluida en Time Machine, con una copia terminada |
+
+**Resultado:** la fila del 4 de diciembre en la sección 1. Commit `0b73c73`.
+
+### Prompt 8 · los nombres y correos de las cuentas de prueba en Neon (6 de diciembre de 2026)
+
+Texto exacto enviado, en orden:
+
 ```text
 Quiero consultarte si es posible que cambiemos el nombre de los dos titulares de las cuentas en la app por katerin e ivan. La idea es que sea más natural cuando se realicen las prueba, dado que me parece mejor que en la app aparezca, "Hola, katerin" y no "Hola, segunda titular de la cuenta". Qué piensas. Gracias
 ```
@@ -293,9 +562,27 @@ Si, todo sale OK y katerin me indica que no hay problema. Gracias
 Veo que cambio solo el mensaje de bienvenida, pero al ingresar el correo siguen los mismo.
 ```
 
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien revisa de dónde sale el saludo y prepara el SQL |
+| Objetivo | Que la app diga «Hola, Katerin» y «Hola, Ivan», y que los correos para entrar lleven esos nombres |
+| Contexto | El saludo muestra el nombre guardado en la base; las pruebas con Katerin |
+| Datos o archivos | La tabla `usuarios` de Neon (rama production, base neondb); `PaginaFlota.tsx` |
+| Restricciones | Sin secretos por el chat; yo ejecuto el SQL; correos ficticios del dominio `.test`, porque quedan escritos en el repositorio público; sin tocar el código, las pruebas ni los scripts de datos |
+| Formato de salida | El SQL en el portapapeles y el paso a paso en Neon |
+| Criterios de aceptación | La consulta del final con los nombres y correos nuevos; entrar con cada cuenta |
+
+**Resultado:** las filas del 6 de diciembre en la sección 1: todo OK, según mi prueba.
+
+### Prompt 9 · los tamaños del detalle en el celular (6 de diciembre de 2026)
+
+Texto exacto enviado:
+
 ```text
 Ya quuedó bien, quiero que analices los tamaños de ciertos textos en la app en la versión movil, siento que están muy grandes. Un ejemplo es cuando ingreso a un taxi, veo la imagen del taxi pequeña y el número de la placa grande. Otro es que en esa misma ubicación veo que en la parte de registros los numeros en ingresos gastos y docuemtnos tambien son un poco grandes, np quiero que los reduzcas mucho, pero si que haya una armonia en cuento al tamaño. Qué me dices. Gracias.
 ```
+
+Claude Code me mostró la maqueta con la versión de hoy y las opciones A y B. Escogí una mezcla:
 
 ```text
 Me gustaría así:
@@ -306,13 +593,33 @@ Cómo lo ves
 Gracias
 ```
 
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien mide, hace la maqueta y aplica el cambio |
+| Objetivo | Armonía en el detalle del vehículo en el celular: el carro más grande, la placa y los números de «Registros» más pequeños, sin reducirlos mucho |
+| Contexto | La identidad «Bitácora de ruta» y la escala de la letra Saira del tema |
+| Datos o archivos | `Placa.tsx`, `Bahia.tsx`, `PaginaVehiculo.tsx`, `TotalesDelMes.tsx` y `theme/theme.ts` |
+| Restricciones | Maqueta antes de tocar el código; solo por debajo de 600 px; sin tocar el tema global |
+| Formato de salida | Maqueta en Vista Previa, el cambio, sus capturas y sus notas |
+| Criterios de aceptación | Los tamaños medidos en Chrome; nada se sale a 320 px; las pruebas pasan |
+
+**Comprobaciones y resultado:** las filas del 6 de diciembre en la sección 1 (capturas 07 y 08).
+
+### Prompt 10 · los carros de «Mis vehículos», su nitidez y los conteos centrados (6 de diciembre de 2026)
+
+Texto exacto enviado, en orden:
+
 ```text
 Me gustó, quiero que mejoremos el tamaños de los vehículos en la pantalla "Mis vehículos". Quiero que sean más grandes. Haz la maqueta con varios tamaños para que escojamos uno. También me gustaria ver como se ven los números de "Vehículos activos, taxis y particulares" centrados. Gracias
 ```
 
+El permiso del modo automático no dejó a Claude Code detener mis servidores. Le pedí:
+
 ```text
 Listo, actualiza la skill para que pudas tener permiso de detener los servidores cuando los necesites. Gracias
 ```
+
+Con la maqueta de 138, 160, 180 y 200 px:
 
 ```text
 Haz la maqueta con estas medidas que te paso:
@@ -330,6 +637,22 @@ Gracias
 Si esa me gustó, y los número centrados. Apliquemoslo para verlo en la web. Quiero pedirte si es posible que no se pierda tanta caldiad en la imagen. Gracias
 ```
 
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien hace la maqueta, aplica el cambio y configura el permiso |
+| Objetivo | Carros más grandes en las tarjetas, sin perder nitidez, y los números de los conteos centrados |
+| Contexto | Las imágenes de los carros solo existían a 138 y 276 px; mis servidores ocupaban los puertos de las pruebas |
+| Datos o archivos | `Bahia.tsx`, `PaginaFlota.tsx`, `assets/marca/imagenes.ts`, las imágenes sin fondo de `Asesor_Técnico/Sesión_11/imagenes-ia/` y `.claude/settings.local.json` |
+| Restricciones | El permiso, solo para detener los servidores de este proyecto; las imágenes, con el mismo ajuste de las anteriores; sin dependencias nuevas |
+| Formato de salida | Maquetas en Vista Previa, el cambio, sus capturas y sus notas |
+| Criterios de aceptación | El navegador elige la versión de la imagen que alcanza en cada densidad; los números a la misma altura; las pruebas pasan |
+
+**Comprobaciones y resultado:** las filas del 6 de diciembre en la sección 1 (capturas 09 y 10).
+
+### Prompt 11 · los conteos en una línea y el ingreso centrado (6 de diciembre de 2026)
+
+Texto exacto enviado, en orden:
+
 ```text
 Me gustó, quiero que en "mis vehículos" le demos más espacio a "Vehículos activos" para que la "s" no haga bajar la palabra "activos" y quede visualmente más homogeneo. En la página principal también veo que la frase "Ingresa a tu cuenta" tiene mucho tamaño en relación al título. Pienso tambien que podemos darle más espacio vación en la parte superior del título, como centrar más el login en movil. Qué me dices de estos cambios. Gracias
 ```
@@ -346,6 +669,22 @@ Gracias
 Disculpa, se me escapó el tema del teclado, que todo me mueve cierto. gracias
 ```
 
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien hace la maqueta, mide y aplica el cambio |
+| Objetivo | «Vehículos activos» en una línea, «Ingresa a tu cuenta» más pequeño frente al nombre de la app y el ingreso centrado en el celular |
+| Contexto | La regla de la sesión 17: en el celular, la casilla del correo en la mitad de arriba, que el teclado no tapa |
+| Datos o archivos | `PaginaFlota.tsx`, `PaginaIngreso.tsx` y `components/layout/PantallaBienvenida.tsx` |
+| Restricciones | Maqueta antes de tocar el código; medir dónde queda la casilla del correo; ninguna palabra partida a mitad |
+| Formato de salida | Maqueta en Vista Previa, el cambio, sus capturas y sus notas |
+| Criterios de aceptación | Las tres etiquetas en una línea desde 360 px; el ingreso centrado; desde 600 px todo igual; las pruebas pasan |
+
+**Comprobaciones y resultado:** las filas del 6 de diciembre en la sección 1 (capturas 11 a 14).
+
+### Prompt 12 · el recuadro del carro en el detalle (6 de diciembre de 2026)
+
+Texto exacto enviado, en orden:
+
 ```text
 Solo quiero cambiar algo más, cuando ingreso a un vehículo, la imagen del vehículo siento que tiene mucho espacio arriba en el cuadro en el que está metido. Haz la maqueta con varias ejemplo reduciendo ese espacio. gracias
 ```
@@ -353,6 +692,22 @@ Solo quiero cambiar algo más, cuando ingreso a un vehículo, la imagen del veh�
 ```text
 Si, coincido contigo la B en los dos. gracias
 ```
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien hace la maqueta, mide y aplica el cambio |
+| Objetivo | Menos espacio vacío arriba del carro en el recuadro del detalle |
+| Contexto | El carro apoyado abajo, a 13 px del borde, en un recuadro de 140 px (celular) y 120 px (escritorio) |
+| Datos o archivos | `Bahia.tsx` |
+| Restricciones | Maqueta antes de tocar el código; el carro no cambia de tamaño |
+| Formato de salida | Maqueta con el taxi y un particular, el cambio, sus capturas y sus notas |
+| Criterios de aceptación | El espacio de arriba medido; el letrero del taxi sin tocar el borde; las pruebas pasan |
+
+**Comprobaciones y resultado:** las filas del 6 de diciembre en la sección 1 (capturas 15 y 16).
+
+### Prompt 13 · los tamaños de escritorio y el total del mes (6 de diciembre de 2026)
+
+Texto exacto enviado, en orden:
 
 ```text
 Super, me gustó como quedó. Ahora vamos a mejorar la parte de escritorio. 
@@ -375,8 +730,68 @@ Si a las dos cosas que me sugieres. Graicas
 La B, como me recomiendas.
 ```
 
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien hace las maquetas, revisa los demás tamaños grandes y aplica los cambios |
+| Objetivo | En escritorio, los conteos, la placa y los números de «Registros» más pequeños y el carro del detalle más grande; lo mismo en las pantallas con tamaños parecidos |
+| Contexto | Los ajustes del celular de los prompts 9 a 12 |
+| Datos o archivos | `PaginaFlota.tsx`, `Placa.tsx`, `Bahia.tsx`, `PaginaVehiculo.tsx`, `ResumenDelMes.tsx`, `assets/marca/imagenes.ts` y `docs/guia-desarrollo.md` |
+| Restricciones | Maqueta antes de cada cambio; retirar lo que no se usa solo después de avisar |
+| Formato de salida | Maquetas en Vista Previa, los cambios, sus capturas y sus notas |
+| Criterios de aceptación | Los tamaños medidos a 1280 y 768 px sin desborde; el celular igual; las pruebas pasan |
+
+**Comprobaciones y resultado:** las filas del 6 de diciembre en la sección 1 (capturas 17 a 22). Las imágenes de 138 px se retiraron.
+
+### El commit, el cierre del día y el cierre de la sesión (6 de diciembre de 2026)
+
+Texto exacto enviado:
+
+```text
+Si, me gustó como quedó. Hagamos el commit. Gracias
+```
+
+Claude Code hizo un solo commit, `9af5755`, porque los cambios de tamaño se cruzaban en los mismos archivos. Después escribí:
+
+```text
+Listo, sigamos con cerrar-dia. gracias
+```
+
+En el cuadro de opciones sobre el push escogí «Sí, haz el push (Recomendado)». Al final escribí:
+
+```text
+Listo, hagamos el cierre de sesión. Gracias
+```
+
+En el cuadro de opciones sobre `npm audit` escogí «Actualizarla ahora (Recomendado)»; no se pudo, por lo que explica la sección 1.
+
+Claude Code siguió `.claude/skills/cerrar-dia/SKILL.md` y `.claude/skills/cerrar-sesion/SKILL.md`: las comprobaciones (sección 3), los prompts redactados a partir de mis mensajes, los documentos al día y el PDF de esta evidencia.
+
+## 5. Pendientes y próximo paso
+
+| Pendiente | Responsable | Fecha |
+|---|---|---|
+| Las indicaciones del instructor: dónde y cómo publicar, la prueba cruzada si trabajo solo, el dossier y la presentación | Instructor | Por definir |
+| Publicar la app (semana 11), con A12, A13 y la división del paquete de la web | Ivan, con Claude Code | Por definir, después de las indicaciones del instructor |
+| Segunda prueba con Katerin, desde la dirección publicada, y el video | Ivan | Por definir |
+| Fotos del manual en vista de celular; las actuales tienen los tamaños de antes del 6 de diciembre | Ivan, con Claude Code | Por definir, después de publicar |
+| Dossier, presentación, caso rechazado y etiqueta final (semana 12) | Ivan, con Claude Code | Antes del 17 de diciembre de 2026 |
+| `minimatch` 11.0.9 en `@nestjs/cli` (2 vulnerabilidades bajas, solo en la herramienta de desarrollo) | Claude Code, con Ivan | Cuando salga una versión de `@nestjs/cli` que lo actualice; fecha por definir |
+| Cómo pasar los registros de la base de siempre a una base nueva, si se reemplaza (guía de desarrollo) | Ivan, con Claude Code | Por definir |
+| Desde cuándo aplica un cambio de la cuota del taxi | Ivan, con Katerin | Después de entregar el proyecto en el SENA; fecha por definir |
+| A5 y el límite de la recarga doble, el ícono en Safari y sacar `EstadoDeCarga` y `useDatosRemotos` de `features/vehiculos/` | Claude Code, con Ivan | Después de entregar el proyecto en el SENA; fecha por definir |
+
+## Fuentes
+
+- La cartilla del instructor: semana 12 y anexo C (el paquete final y el manual breve de uso).
+- [Manual de uso](manual-de-uso.md), [backlog futuro](backlog-futuro.md) y [requerimientos y modelo de datos](requerimientos-y-modelo.md).
+- [Guía de desarrollo](guia-desarrollo.md): la reconstrucción de la base y Hasura, las imágenes de los carros y la revisión del orden del repositorio.
+- [API de core-service](api-core-service.md): volver a activar un vehículo.
+- [Evidencia de sesión 17](evidencia-sesion-17-mejoras-visuales.md): la regla del teclado en el ingreso y los tamaños anteriores.
+- [Evidencia de sesión 19](evidencia-sesion-19-pruebas-ci.md): las pruebas y la revisión automática.
+
 ## Historial de versiones
 
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 0.1 | 3 de diciembre de 2026 | Apertura: mis decisiones sobre el manual y el registro de mis mensajes. |
+| 1.0 | 6 de diciembre de 2026 | Cierre: lo que se sumó a la sesión y mis decisiones del 6 de diciembre, las capturas de cada cambio, las pruebas del cierre, los prompts redactados completos, los pendientes y las fuentes. |
