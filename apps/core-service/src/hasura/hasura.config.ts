@@ -8,13 +8,21 @@ export const HASURA_CONFIG = Symbol('HASURA_CONFIG');
 
 const DEFAULT_TIMEOUT_MS = 5000;
 
-// Sin URL o sin secreto devuelve null: core-service arranca igual y el cliente
-// avisa que Hasura no está configurado cuando alguien lo usa. Un valor mal
-// escrito, en cambio, detiene el arranque para que se corrija.
+// En desarrollo, sin URL o sin secreto devuelve null: core-service arranca igual
+// y el cliente avisa que Hasura no está configurado cuando alguien lo usa.
+// Publicado (NODE_ENV=production), no arranca, para que la falta se vea al
+// desplegar y no cuando alguien intente ingresar. Un valor mal escrito también
+// detiene el arranque para que se corrija.
 export function readHasuraConfig(env: NodeJS.ProcessEnv): HasuraConfig | null {
   const url = env.HASURA_GRAPHQL_URL?.trim();
   const adminSecret = env.HASURA_ADMIN_SECRET?.trim();
   if (!url || !adminSecret) {
+    if (env.NODE_ENV === 'production') {
+      const faltan = [!url && 'HASURA_GRAPHQL_URL', !adminSecret && 'HASURA_ADMIN_SECRET'];
+      throw new Error(
+        `Falta ${faltan.filter(Boolean).join(' y ')}: en producción core-service no arranca sin la conexión a Hasura.`,
+      );
+    }
     return null;
   }
 

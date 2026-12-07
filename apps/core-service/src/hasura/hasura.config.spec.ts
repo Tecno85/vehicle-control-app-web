@@ -14,6 +14,19 @@ describe('readHasuraConfig', () => {
     ).toBeNull();
   });
 
+  it('en producción, detiene el arranque y dice qué variable falta, sin mostrar valores', () => {
+    const produccion = { NODE_ENV: 'production' };
+    expect(() => readHasuraConfig(produccion)).toThrow(
+      'Falta HASURA_GRAPHQL_URL y HASURA_ADMIN_SECRET: en producción core-service no arranca sin la conexión a Hasura.',
+    );
+    expect(() =>
+      readHasuraConfig({ ...produccion, HASURA_GRAPHQL_URL: URL_DE_PRUEBA }),
+    ).toThrow(/^Falta HASURA_ADMIN_SECRET:/);
+    expect(() =>
+      readHasuraConfig({ ...produccion, HASURA_ADMIN_SECRET: 'secreto' }),
+    ).toThrow(/^Falta HASURA_GRAPHQL_URL:/);
+  });
+
   it('usa 5000 ms de tiempo límite si no se indica otro', () => {
     expect(
       readHasuraConfig({

@@ -6,7 +6,7 @@ import request, { type Response, type Test as Peticion } from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { crearHashContrasena } from './../src/auth/contrasenas.js';
-import { configureApp, WEB_APP_ORIGIN } from './../src/configure-app.js';
+import { configureApp, readServidorConfig, WEB_APP_ORIGIN } from './../src/configure-app.js';
 import { HasuraService } from './../src/hasura/hasura.service.js';
 import { HasuraSimulado, type UsuarioSimulado, type VehiculoSimulado } from './hasura-simulado.js';
 
@@ -56,15 +56,22 @@ describe('acceso (e2e)', () => {
     vi.stubEnv('HASURA_GRAPHQL_URL', '');
     vi.stubEnv('HASURA_ADMIN_SECRET', '');
     hasura = new HasuraSimulado(usuarios(), vehiculos());
+    app = await crearApp();
+    respuestas = [];
+  });
+
+  // Sin variables queda como en desarrollo; las pruebas de la app publicada
+  // la vuelven a crear con las suyas.
+  async function crearApp(env: NodeJS.ProcessEnv = {}): Promise<INestApplication<App>> {
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(HasuraService)
       .useValue(hasura)
       .compile();
-    app = modulo.createNestApplication({ logger: false });
-    configureApp(app);
-    await app.init();
-    respuestas = [];
-  });
+    const nueva = modulo.createNestApplication<INestApplication<App>>({ logger: false });
+    configureApp(nueva, readServidorConfig(env));
+    await nueva.init();
+    return nueva;
+  }
 
   afterEach(async () => {
     // Ninguna respuesta lleva hashes, contraseñas ni tokens de renovación en el cuerpo.
@@ -185,6 +192,67 @@ describe('acceso (e2e)', () => {
       codigo: 'DEMASIADOS_INTENTOS',
       mensaje: 'Hiciste demasiados intentos. Espera un minuto y vuelve a intentarlo.',
     });
+  });
+
+  describe('publicada, detrás del reenvío de Vercel', () => {
+    const WEB_PUBLICADA = 'https://control-vehicular.example';
+
+    beforeEach(async () => {
+      await app.close();
+      app = await crearApp({ WEB_APP_ORIGIN: WEB_PUBLICADA, PROXIES_DE_CONFIANZA: '1' });
+    });
+
+    const ingresarDesde = (encabezados: Record<string, string>, contrasena = CONTRASENAS.titular) =>
+      servidor()
+        .post('/api/sesion')
+        .set(encabezados)
+        .send({ correo: 'titular@ejemplo.test', contrasena })
+        .then(registrar);
+
+    it('acepta el ingreso desde la web publicada y rechaza el origen de desarrollo', async () => {
+      // Con el reenvío, el navegador ve la web y la API en el mismo origen.
+      const mismoOrigen = await ingresarDesde({ Origin: WEB_PUBLICADA, 'Sec-Fetch-Site': 'same-origin' });
+      expect(mismoOrigen.status).toBe(200);
+      // Si el proxy no reenviara Sec-Fetch-Site, el origen de WEB_APP_ORIGIN sigue siendo de confianza.
+      const sinSecFetch = await ingresarDesde({ Origin: WEB_PUBLICADA });
+      expect(sinSecFetch.status).toBe(200);
+      expect(sinSecFetch.headers['access-control-allow-origin']).toBe(WEB_PUBLICADA);
+
+      const desdeDesarrollo = await ingresarDesde({ Origin: WEB_APP_ORIGIN, 'Sec-Fetch-Site': 'cross-site' });
+      expect(desdeDesarrollo.status).toBe(403);
+    });
+
+    it('cuenta los intentos por persona, y un X-Forwarded-For inventado no salta el límite', async () => {
+      // El proxy agrega al final la dirección real de quien se conecta; lo que
+      // venga antes lo pudo escribir cualquiera.
+      const desde = (real: string, inventada?: string) => ({
+        Origin: WEB_PUBLICADA,
+        'Sec-Fetch-Site': 'same-origin',
+        'X-Forwarded-For': inventada ? `${inventada}, ${real}` : real,
+      });
+      for (let intento = 1; intento <= 5; intento++) {
+        const respuesta = await ingresarDesde(desde('203.0.113.1', `198.51.100.${intento}`), 'otra-contrasena-equivocada');
+        expect(respuesta.status).toBe(401);
+      }
+      expect((await ingresarDesde(desde('203.0.113.1', '198.51.100.99'))).status).toBe(429);
+      // Otra persona, detrás del mismo proxy, sigue pudiendo ingresar.
+      expect((await ingresarDesde(desde('203.0.113.2'))).status).toBe(200);
+    });
+  });
+
+  it('sin proxies de confianza, todas las peticiones del proxy comparten el límite', async () => {
+    for (let intento = 1; intento <= 5; intento++) {
+      const respuesta = await desdeLaWeb(servidor().post('/api/sesion'))
+        .set('X-Forwarded-For', `203.0.113.${intento}`)
+        .send({ correo: 'titular@ejemplo.test', contrasena: 'otra-contrasena-equivocada' })
+        .then(registrar);
+      expect(respuesta.status).toBe(401);
+    }
+    const otraPersona = await desdeLaWeb(servidor().post('/api/sesion'))
+      .set('X-Forwarded-For', '203.0.113.50')
+      .send({ correo: 'titular@ejemplo.test', contrasena: CONTRASENAS.titular })
+      .then(registrar);
+    expect(otraPersona.status).toBe(429);
   });
 
   it('el perfil responde con un token válido y 401 sin token, con uno alterado o con uno vencido', async () => {

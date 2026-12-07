@@ -1,6 +1,6 @@
 # API de core-service
 
-core-service es la única puerta de la web-app a los datos: la web-app le habla por HTTP y core-service consulta la base de datos a través de Hasura. En desarrollo responde en http://localhost:3000/api. Cómo ejecutarlo y probarlo está en la [guía de desarrollo](guia-desarrollo.md).
+core-service es la única puerta de la web-app a los datos: la web-app le habla por HTTP y core-service consulta la base de datos a través de Hasura. En desarrollo responde en http://localhost:3000/api. Para publicarlo, la plataforma le indica con variables de entorno el puerto (`PORT`), la dirección de la web (`WEB_APP_ORIGIN`) y cuántos proxies hay delante (`PROXIES_DE_CONFIANZA`); con `NODE_ENV=production` no arranca si faltan `JWT_SECRET` o las variables de Hasura (sesión 22). Están explicadas en `apps/core-service/.env.example`. Cómo ejecutarlo y probarlo está en la [guía de desarrollo](guia-desarrollo.md).
 
 ## Salud
 
@@ -24,7 +24,7 @@ El detalle está en la [evidencia de sesión 9](evidencia-sesion-9-acceso.md).
 | Ruta | Quién puede usarla |
 |---|---|
 | `GET /api/health` | Cualquiera |
-| `POST /api/sesion` | Cualquiera, con un máximo de 5 intentos por minuto |
+| `POST /api/sesion` | Cualquiera, con un máximo de 5 intentos por minuto desde cada dirección |
 | `POST /api/sesion/renovar` y `DELETE /api/sesion` | El navegador con la cookie de renovación, y solo desde la web-app |
 | `GET /api/perfil` | Quien tiene sesión. Responde solo con los datos de su cuenta |
 | `GET /api/vehiculos` y `POST /api/vehiculos` | Quien tiene sesión. Lista y crea solo en su cuenta |
@@ -38,7 +38,7 @@ El detalle está en la [evidencia de sesión 9](evidencia-sesion-9-acceso.md).
 | `GET` y `POST /api/vehiculos/:id/documentos` | Quien tiene sesión, si el vehículo es de su cuenta. Lista y registra sus documentos |
 | `GET`, `PATCH` y `DELETE /api/documentos/:id` | Quien tiene sesión, si el documento es de un vehículo de su cuenta. Si no, responde 404 |
 
-Las rutas que exigen sesión también exigen que la cuenta siga activa. Los `POST`, `PATCH` y `DELETE` solo se aceptan desde la web-app: desde otro sitio responden 403 `ORIGEN_NO_PERMITIDO`.
+Las rutas que exigen sesión también exigen que la cuenta siga activa. Los `POST`, `PATCH` y `DELETE` solo se aceptan desde la web-app (en desarrollo, http://localhost:5173; publicada, la dirección de `WEB_APP_ORIGIN`): desde otro sitio responden 403 `ORIGEN_NO_PERMITIDO`.
 
 ## Errores
 

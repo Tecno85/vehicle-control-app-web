@@ -1,19 +1,19 @@
 import { existsSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { configureApp } from './configure-app.js';
+import { configureApp, readServidorConfig } from './configure-app.js';
 
 async function bootstrap() {
-  // La configuración de Hasura vive en apps/core-service/.env, que no se sube al
-  // repositorio. Los scripts arrancan core-service desde su carpeta. Sin ese
-  // archivo, core-service arranca igual y GET /api/health sigue respondiendo.
+  // En desarrollo, la configuración vive en apps/core-service/.env, que no se
+  // sube al repositorio; los scripts arrancan core-service desde su carpeta.
+  // Publicado, no hay .env: las variables las pone la plataforma.
   if (existsSync('.env')) {
     process.loadEnvFile('.env');
   }
 
+  const config = readServidorConfig(process.env);
   const app = await NestFactory.create(AppModule);
-  configureApp(app);
-  // Puerto fijo: la web-app y su VITE_API_URL apuntan a http://localhost:3000/api.
-  await app.listen(3000);
+  configureApp(app, config);
+  await app.listen(config.puerto);
 }
 await bootstrap();
