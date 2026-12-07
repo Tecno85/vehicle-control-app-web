@@ -2,7 +2,7 @@
 
 | Proyecto | Integrantes y versión |
 |---|---|
-| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 1.0 del 6 de diciembre de 2026. Cerrada el 6 de diciembre de 2026. |
+| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 1.1 del 7 de diciembre de 2026. Cerrada el 6 de diciembre de 2026. |
 
 **Por qué hago este trabajo.** El anexo C de la cartilla pide, en el paquete final de la semana 12, un «Manual breve de uso». El 3 de diciembre de 2026, después de cerrar la [sesión 19](evidencia-sesion-19-pruebas-ci.md), decidí empezar por el manual para Katerin. El guion de la presentación, el caso rechazado y el dossier esperan las indicaciones del instructor: primero creí que eran en la clase de ese día, y son el 4 de diciembre de 2026.
 
@@ -17,7 +17,9 @@
 **Mis decisiones del 6 de diciembre de 2026**, cada una después de ver una maqueta:
 - Las cuentas de prueba de Neon se llaman «Katerin» e «Ivan», con correos ficticios del dominio `.test`. Katerin está de acuerdo con que su nombre aparezca en la app y en las capturas.
 - La placa grande, el carro del detalle, los números de «Registros», los conteos de «Mis vehículos» y el total del mes con tamaños que guardan proporción entre sí, en el celular y en escritorio (sección 2).
-- El ingreso centrado también en el celular. Dejo la regla de la sesión 17 de que la casilla del correo quede en la mitad de arriba de la pantalla: al tocarla, el navegador la sube para que el teclado no la tape.
+- El ingreso centrado también en el celular. Retiro la regla de la sesión 17 de que la casilla del correo quede en la mitad de arriba de la pantalla: se espera que, al tocarla, el navegador la suba para que el teclado no la tape. Eso solo se comprobó en la emulación de Chrome; falta probarlo con el teclado de un celular real.
+
+**Mi decisión del 7 de diciembre de 2026.** Después de cerrar la sesión, lancé `/code-review` sobre los tamaños. Pedí corregir lo que encontró y ver en una maqueta la placa de los títulos de Ingresos, Gastos y Documentos a 30 px; al verla, decidí dejarla en 24 px. Las correcciones son la versión 1.1 de esta evidencia.
 
 **Autoría.** Escribo en primera persona lo que decidí, aprobé o pedí hacer. Claude Code (Claude Opus 5.5) redactó el manual, los documentos y esta evidencia, hizo las maquetas y ejecutó los cambios y las comprobaciones. No hubo borradores de prompt: mis mensajes son el texto de cada prompt. Las conversaciones del 3 y 4 de diciembre fueron otras conversaciones de Claude Code; sus notas quedaron en esta evidencia en su momento.
 
@@ -55,7 +57,7 @@
 | 6 dic 2026 | Cambié mi medida a 155 / 112 (carro de 155 px, espacio de 112 px de alto). Claude Code volvió a tomar la maqueta con esa medida en lugar de 145 / 112 | Sin desborde a 320 px. En escritorio, el carro sigue dentro de las líneas del parqueadero | `Asesor_Técnico/Sesión_20/maqueta-tamanos-movil/` |
 | 6 dic 2026 | Aprobé 155 / 112 y los números centrados, y pedí que la imagen no perdiera tanta calidad. Claude Code encontró la causa: las versiones del carro eran de 138 y 276 px, así que a 155 o 170 px un celular de 2× o 3× las agrandaba. Generó versiones de 340 y 510 px desde las imágenes sin fondo de la sesión 11, con el mismo ajuste (Lanczos y WebP con calidad 88), y cada bahía le dice al navegador cuánto mide (`sizes`), para que elija la versión que alcanza. Aplicó el carro de 155 px en las tarjetas (el espacio sigue en 112 px) y centró la etiqueta y el número de los conteos por debajo de 900 px, donde van en franja; en la columna de escritorio no cambian. Puso al día la guía de desarrollo | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. En Chrome, a 360 px: con 1× elige la versión de 276 px, con 2× la de 340 y con 3× la de 510, en la flota (155 px) y en la ficha (170 px). Los tres números quedan a la misma altura a 360 y 320 px, sin desborde | `apps/web-app/src/assets/marca/imagenes.ts` y 4 WebP nuevas (`taxi-340`, `taxi-510`, `particular-340`, `particular-510`; 95,6 kB entre las cuatro), `Bahia.tsx`, `PaginaFlota.tsx`, `docs/guia-desarrollo.md`, `docs/evidencia-sesion-20/capturas/flota-1280-claro.webp` y `flota-360-oscuro.webp`; fuera del repositorio, `Asesor_Técnico/Sesión_20/imagenes-bahia/procesar-340-510.py` |
 | 6 dic 2026 | Pedí más espacio para «Vehículos activos», un título de la tarjeta de ingreso más pequeño frente al nombre de la app y más espacio arriba en el ingreso del celular. Claude Code detuvo mis servidores con las reglas nuevas y tomó una maqueta: conteos con la primera columna más ancha, con menos margen y con las dos cosas; ingreso con el título de la tarjeta a 22 o 20 px (hoy 26, y el nombre de la app 28) y 56 px arriba o centrado como en escritorio. Midió si la casilla del correo queda en la mitad de arriba, la que el teclado no tapa (regla de la sesión 17) | Conteos: con las dos cosas, las tres etiquetas caben en una línea a 360 y 390 px; a 320 px, «Particulares» se parte a mitad de palabra, como ya pasa hoy a ese ancho, y con menos margen no se parte. Ingreso a 360 × 800: hoy la casilla termina en 394 px (mitad: 400); con 56 px arriba, en 415 a 418, y centrado, en 427 a 429. A 390 × 844 la mitad es 422: con 56 px arriba cabe y centrado no. A 360 × 640 ya hoy queda por debajo de la mitad | `Asesor_Técnico/Sesión_20/maqueta-ingreso-y-conteos/` |
-| 6 dic 2026 | Escogí: conteos con la primera columna más ancha y menos margen, el título de la tarjeta de ingreso a 20 px y el ingreso centrado también en el celular (opción D). Claude Code lo aplicó: en `PaginaFlota.tsx`, la franja de conteos con columnas 1,5 : 1 : 1 y 10 px de margen a los lados, y por debajo de 360 px columnas iguales con 8 px, para que «Particulares» no se parta a mitad de palabra; en `PaginaIngreso.tsx`, el título a 20 px por debajo de 600 px; en `PantallaBienvenida.tsx`, el reparto del espacio que sobra (40 % arriba y 60 % abajo) también en el celular. Así se deja la regla de la sesión 17 de que la casilla del correo quede en la mitad de arriba; al tocarla, el navegador la sube para que el teclado no la tape. Desde 600 px el ingreso no cambia | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. Medido en Chrome: a 360 × 800 el nombre baja de 28 a 68 px del borde y la casilla del correo termina en 428 (mitad: 400); a 390 × 844, el nombre en 94; a 360 × 640 y 320 × 568 no sobra alto y se ve como antes, sin desborde a lo ancho. Conteos en una línea, con los números a la misma altura, a 360, 390 y 600 px; a 320 px «Vehículos activos» baja a dos líneas y ninguna palabra se parte. A 1280 px el ingreso y los conteos siguen igual | `apps/web-app/src/features/vehiculos/PaginaFlota.tsx`, `apps/web-app/src/features/auth/PaginaIngreso.tsx`, `apps/web-app/src/components/layout/PantallaBienvenida.tsx`, `docs/evidencia-sesion-20/capturas/ingreso-*.webp` y `conteos-*.webp` |
+| 6 dic 2026 | Escogí: conteos con la primera columna más ancha y menos margen, el título de la tarjeta de ingreso a 20 px y el ingreso centrado también en el celular (opción D). Claude Code lo aplicó: en `PaginaFlota.tsx`, la franja de conteos con columnas 1,5 : 1 : 1 y 10 px de margen a los lados, y por debajo de 360 px columnas iguales con 8 px, para que «Particulares» no se parta a mitad de palabra; en `PaginaIngreso.tsx`, el título a 20 px por debajo de 600 px; en `PantallaBienvenida.tsx`, el reparto del espacio que sobra (40 % arriba y 60 % abajo) también en el celular. Así se deja de aplicar la regla de la sesión 17 de que la casilla del correo quede en la mitad de arriba; se espera que, al tocarla, el navegador la suba para que el teclado no la tape. Desde 600 px el ingreso no cambia | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. Medido en Chrome: a 360 × 800 el nombre baja de 28 a 68 px del borde y la casilla del correo termina en 428 (mitad: 400); a 390 × 844, el nombre en 94; a 360 × 640 y 320 × 568 no sobra alto y se ve como antes, sin desborde a lo ancho. Conteos en una línea, con los números a la misma altura, a 360, 390 y 600 px; a 320 px «Vehículos activos» baja a dos líneas y ninguna palabra se parte. A 1280 px el ingreso y los conteos siguen igual | `apps/web-app/src/features/vehiculos/PaginaFlota.tsx`, `apps/web-app/src/features/auth/PaginaIngreso.tsx`, `apps/web-app/src/components/layout/PantallaBienvenida.tsx`, `docs/evidencia-sesion-20/capturas/ingreso-*.webp` y `conteos-*.webp` |
 | 6 dic 2026 | Pedí menos espacio arriba del carro en el recuadro del detalle. Claude Code detuvo mis servidores y tomó una maqueta con el taxi y un particular, bajando el alto del recuadro sin cambiar el carro: en el celular, hoy 140 px, A 124, B 112 y C 100; en escritorio, hoy 120, A 108, B 100 y C 92 | Espacio arriba del carro en el celular (taxi / particular): hoy 51 / 40 px, A 35 / 24, B 23 / 12, C 11 / 0; abajo, 13 px en todas. En escritorio: hoy 46 / 36, A 34 / 24, B 26 / 16, C 18 / 8 | `Asesor_Técnico/Sesión_20/maqueta-bahia-detalle/` |
 | 6 dic 2026 | Escogí la B en el celular y en escritorio. Claude Code bajó en `Bahia.tsx` el alto del recuadro del carro en el detalle: de 140 a 112 px en el celular y de 120 a 100 px desde 600 px. El carro no cambia | `npm run check`, `npm run build`, `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. Medido en Chrome, espacio arriba del carro (taxi / particular): 23 / 12 px en el celular y 26 / 16 px en escritorio; abajo, 13 px | `apps/web-app/src/components/Bahia.tsx`, `docs/evidencia-sesion-20/capturas/detalle-1280-claro.webp` y `detalle-360-oscuro.webp` |
 | 6 dic 2026 | Pedí mejorar el escritorio: números de los conteos de «Mis vehículos» más pequeños y, en el detalle, la placa más pequeña, el carro más grande y los números de «Registros» más pequeños. Claude Code detuvo mis servidores y tomó una maqueta a 1280 px en modo claro: conteos a 30 (hoy), 24 y 22 px; detalle hoy (placa 30, carro 138 en 200 × 100, números 30), A (26, 160 en 220 × 108, 24), B (24, 170 en 240 × 112, 22: las medidas del celular) y C (24, 185 en 260 × 120, 22) | Sin desborde a 1280 ni a 768 px. Espacio arriba del taxi en el recuadro: 23 a 26 px en todas las opciones | `Asesor_Técnico/Sesión_20/maqueta-escritorio/` |
@@ -66,6 +68,9 @@
 | 6 dic 2026 | Revisé los cambios en mi equipo, me gustaron y pedí el commit. Claude Code hizo uno solo, porque los cambios de tamaño se cruzaban en los mismos archivos: commit `9af5755`, «fix: tamaños y proporciones en celular y escritorio», con el código, las imágenes, las capturas, la guía de desarrollo y estas notas. Sin push | El árbol de trabajo quedó limpio | — |
 | 6 dic 2026 | Le pedí seguir con `cerrar-dia`. Todos los cambios pendientes eran de esta conversación. Escogí hacer el push: Claude Code subió `9af5755` a `main`. Puso al día el estado del proyecto (versión 1.2) y su PDF | La revisión automática de GitHub ([47721544827](https://github.com/Tecno85/vehicle-control-app-web/actions/runs/47721544827)) terminó con «success». `Asesor_Técnico` sigue incluida en Time Machine (`[Included]`); la última copia fue a las 6:33 p. m. de ese día. El PDF del estado se generó sin imágenes, letras ni enlaces con error | `Asesor_Técnico/Estado_del_proyecto/` |
 | 6 dic 2026 | Le pedí cerrar la sesión. Claude Code corrió las comprobaciones del cierre (sección 3), la revisión del orden del repositorio, redactó los prompts a partir de mis mensajes y puso al día los documentos. `npm audit` encontró 2 vulnerabilidades bajas en `minimatch` 11.0.9, que solo usa `@nestjs/cli`. Escogí actualizarla, pero `npm audit fix` la bajó a 11.0.5, con 2 vulnerabilidades altas: Claude Code devolvió `package-lock.json` como estaba y corrió `npm ci`. `@nestjs/cli` 12.0.15, la versión más reciente, pide exactamente `minimatch` 11.0.9, así que la corrección espera una versión nueva de `@nestjs/cli` | Después de devolverlo: `minimatch` 11.0.9 y «2 low severity vulnerabilities», como al empezar. Las demás comprobaciones, en la sección 3 | `docs/evidencias.md`, `README.md`, `docs/contexto-proyecto.md`, `AGENTS.md` |
+| 7 dic 2026 | Lancé `/code-review xhigh` sobre el cierre y el commit de los tamaños (`9af5755`). Encontró 10 puntos: las líneas de la bahía cruzaban el carro del detalle; «Particulares» se partía con la letra del navegador más grande; los números de los conteos medían 22 px desde 600 px y no desde 900, donde empieza la columna de escritorio; el ancho del carro estaba escrito dos veces; algunos tamaños repetían a mano los del tema; la placa de los títulos de Ingresos, Gastos y Documentos (24 px) quedaba más pequeña que el texto del título; y cuatro puntos de documentos | `npm run check` pasó (228 pruebas) | — |
+| 7 dic 2026 | Pedí la maqueta de la placa de esos títulos a 30 px y corregir lo demás. Claude Code tomó la maqueta: hoy (24 px), A (30 px) y B (igual al título: 30 px en escritorio y 26 en el celular). Mientras la veía, corrigió en `Bahia.tsx` la posición de las líneas (al 22 % del borde, pero nunca a menos de 12 px del carro) y dejó el ancho del carro en una sola constante; en `PaginaFlota.tsx`, el límite de las tres columnas iguales en em (`22.49em`) y los números a 22 px solo desde 900 px; en `PaginaIngreso.tsx` y `PaginaVehiculo.tsx`, los tamaños con las variantes del tema (`h4`/`h2` y `h3`). Al ver la maqueta decidí dejar la placa en 24 px; Claude Code solo puso al día el comentario de `Placa.tsx` | Maqueta: a 1280 px el título no cambia de alto con 30 px; a 360 px, con la A, «Ingresos de XYZ789» baja a dos líneas. Medido en Chrome: las líneas quedan a 10–17 px del carro en la flota y a 11 px en el detalle, a 320, 360, 610, 768, 910 y 1280 px; conteos de 24 px hasta 768 px y de 22 px a 910 y 1280; título del ingreso de 20/26 px en el celular y 26/32 px desde 600; números de «Registros» de 22/28 px. Con la letra del navegador a 20 px, «Particulares» va en una línea de 360 a 599 px; a 320 px todavía se parte, porque la columna no le alcanza. `npm run check` (228 pruebas), `npm run build` (614,44 kB), `npm run test:e2e` (71 pruebas) y el recorrido de Playwright (1 prueba): todo pasó | `apps/web-app/src/components/Bahia.tsx`, `Placa.tsx`, `apps/web-app/src/features/vehiculos/PaginaFlota.tsx` y `PaginaVehiculo.tsx`, `apps/web-app/src/features/auth/PaginaIngreso.tsx`, `docs/evidencia-sesion-20/capturas/revision-detalle-*.webp`, `Asesor_Técnico/Sesión_20/maqueta-placa-titulos/` y `revision-codigo/` |
+| 7 dic 2026 | Claude Code corrigió los puntos de documentos: en el prompt 4 de esta evidencia, el commit `86571cd`, que estaba en el prompt 5; «dejo la regla» de la sesión 17 por «retiro la regla», aquí y en el contexto; que el navegador sube la casilla del correo, marcado como algo esperado y pendiente de probar en un celular real (también en el comentario de `PantallaBienvenida.tsx`); y una nota en la evidencia de sesión 10 sobre volver a activar un vehículo | `git diff --check` sin errores | `docs/evidencia-sesion-20-manual-de-uso.md`, `docs/contexto-proyecto.md`, `docs/evidencia-sesion-10-crud-vehiculos.md`, `docs/evidencias.md`, `apps/web-app/src/components/layout/PantallaBienvenida.tsx` |
 
 ## 2. Capturas
 
@@ -179,6 +184,18 @@ El primer ajuste: placa de 24 px, carro de 170 px y números de «Registros» de
 
 ![Lo mismo a 360 px en modo oscuro.](evidencia-sesion-20/capturas/total-mes-360-oscuro.webp)
 
+### La revisión de código (7 de diciembre)
+
+**Captura 23.** El detalle del taxi a 1280 px en modo claro, con las líneas de la bahía fuera del carro.
+
+![El detalle del taxi a 1280 px en modo claro, con las líneas de la bahía fuera del carro.](evidencia-sesion-20/capturas/revision-detalle-1280-claro.webp)
+
+**Captura 24.** Lo mismo a 360 px en modo oscuro.
+
+![Lo mismo a 360 px en modo oscuro.](evidencia-sesion-20/capturas/revision-detalle-360-oscuro.webp)
+
+La placa de los títulos no cambió: la maqueta está en `Asesor_Técnico/Sesión_20/maqueta-placa-titulos/`.
+
 **Las pantallas no cambiaron de flujo.** Esta sesión agregó «Activar» al detalle de un vehículo desactivado y ajustó tamaños, pero ninguna pantalla nueva ni ningún cambio de regreso o de acción principal: el mapa de pantallas y las fichas de la [evidencia de sesión 3](evidencia-sesion-3-diseno-pantallas.md) y de las sesiones siguientes siguen valiendo.
 
 ## 3. Pruebas del cierre
@@ -196,6 +213,8 @@ Con Node 24.22.2 y npm 12.2.3, el 6 de diciembre de 2026, sobre el commit `9af57
 | Revisión automática en GitHub | La corrida del commit `9af5755`, en la sección 1. El commit del cierre correrá la suya con el push |
 | Revisión del orden del repositorio (los comandos de la guía) | 56,8 MB confirmados (`docs/` 55,49 MB, `apps/` 0,82 MB, `infra/` 0,02 MB y el prototipo 0,23 MB). Sin citar: las mismas 31 capturas de las sesiones 3, 6 y 10, que sus evidencias describen como archivo, y las 18 de esta sesión que la sección 2 ahora cita. Sin importadores, solo `main.tsx` y `guia/main.tsx`, que son entradas de la app. Se retiraron `taxi-138.webp` y `particular-138.webp`, que ya no se usaban |
 | Recorridos de Chrome | Los de cada cambio, con sus mediciones, en la sección 1. Los anteriores de la sesión 17 no se repitieron: tienen fechas fijas de noviembre (pendiente de la sesión 19) |
+
+Las comprobaciones de la versión 1.1, del 7 de diciembre de 2026, están en la fila de ese día en la sección 1: todas pasaron.
 
 ## 4. Registro de prompts
 
@@ -407,7 +426,7 @@ Listo, sigamos.
 | Formato de salida | El ensayo con sus resultados y los tropiezos agregados a la guía |
 | Criterios de aceptación | Las tablas, las reglas y los datos esperados; la metadata consistente; ingresar en la web con la base nueva; la app de vuelta en la base de siempre |
 
-**Comprobaciones y resultado:** la fila del 3 de diciembre en la sección 1: todo OK, con tres tropiezos que pasaron a la guía.
+**Comprobaciones y resultado:** la fila del 3 de diciembre en la sección 1: todo OK, con tres tropiezos que pasaron a la guía. Commit `86571cd`.
 
 ### Prompt 5 · las revisiones de código de la guía (4 de diciembre de 2026)
 
@@ -457,7 +476,7 @@ Dejemoslos para el final del día. Gracias
 | Formato de salida | La guía corregida y las notas de esta evidencia |
 | Criterios de aceptación | Cada punto de las revisiones resuelto; `npm run check` pasa |
 
-**Comprobaciones y resultado:** las filas del 4 de diciembre en la sección 1. Commits `1668daa`, `23016ea` y `86571cd`. El paquete principal de la web sigue sin dividir: se hará solo si el instructor pide publicar.
+**Comprobaciones y resultado:** las filas del 4 de diciembre en la sección 1. Commits `23016ea` y `1668daa`. El paquete principal de la web sigue sin dividir: se hará solo si el instructor pide publicar.
 
 ### Prompt 6 · el estado del proyecto (4 de diciembre de 2026)
 
@@ -766,6 +785,34 @@ En el cuadro de opciones sobre `npm audit` escogí «Actualizarla ahora (Recomen
 
 Claude Code siguió `.claude/skills/cerrar-dia/SKILL.md` y `.claude/skills/cerrar-sesion/SKILL.md`: las comprobaciones (sección 3), los prompts redactados a partir de mis mensajes, los documentos al día y el PDF de esta evidencia.
 
+### Prompt 14 · la revisión de código de los tamaños (7 de diciembre de 2026)
+
+Texto exacto enviado, en orden:
+
+```text
+/code-review xhigh
+```
+
+```text
+Si, para el punto tres, cambia de 24px a 30px para títulos de Ingresos, Gastos y Documentos la placa. Si puedes realizar la maqueta para ver como se ven antes de aplicarlo seria mejor. Para lo demás hagamos lo que recomiendas. Gracias
+```
+
+```text
+No, dejemos el tamaño como estaba. Gracias
+```
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien revisa el código, hace la maqueta y aplica las correcciones |
+| Objetivo | Corregir lo que encontró la revisión de los tamaños y decidir, con una maqueta, el tamaño de la placa de los títulos |
+| Contexto | La sesión cerrada en su versión 1.0 y los cambios de tamaño del commit `9af5755` |
+| Datos o archivos | `Bahia.tsx`, `Placa.tsx`, `PaginaFlota.tsx`, `PaginaVehiculo.tsx`, `PaginaIngreso.tsx`, `PantallaBienvenida.tsx`, esta evidencia, el contexto y la evidencia de sesión 10 |
+| Restricciones | Maqueta antes de cambiar la placa; las evidencias anteriores no se reescriben, solo se les agrega una nota; un solo commit `fix` con el código y sus notas |
+| Formato de salida | La maqueta en Vista Previa, las correcciones, sus capturas y la versión 1.1 de esta evidencia |
+| Criterios de aceptación | Las líneas de la bahía no cruzan el carro; «Particulares» no se parte con letra grande en los anchos donde cabe; los tamaños medidos en Chrome; las pruebas pasan |
+
+**Comprobaciones y resultado:** las filas del 7 de diciembre en la sección 1 (capturas 23 y 24). La placa de los títulos se quedó en 24 px.
+
 ## 5. Pendientes y próximo paso
 
 | Pendiente | Responsable | Fecha |
@@ -775,6 +822,7 @@ Claude Code siguió `.claude/skills/cerrar-dia/SKILL.md` y `.claude/skills/cerra
 | Segunda prueba con Katerin, desde la dirección publicada, y el video | Ivan | Por definir |
 | Fotos del manual en vista de celular; las actuales tienen los tamaños de antes del 6 de diciembre | Ivan, con Claude Code | Por definir, después de publicar |
 | Dossier, presentación, caso rechazado y etiqueta final (semana 12) | Ivan, con Claude Code | Antes del 17 de diciembre de 2026 |
+| Probar en un celular real que el navegador sube la casilla del correo al tocarla en el ingreso | Ivan | Por definir |
 | `minimatch` 11.0.9 en `@nestjs/cli` (2 vulnerabilidades bajas, solo en la herramienta de desarrollo) | Claude Code, con Ivan | Cuando salga una versión de `@nestjs/cli` que lo actualice; fecha por definir |
 | Cómo pasar los registros de la base de siempre a una base nueva, si se reemplaza (guía de desarrollo) | Ivan, con Claude Code | Por definir |
 | Desde cuándo aplica un cambio de la cuota del taxi | Ivan, con Katerin | Después de entregar el proyecto en el SENA; fecha por definir |
@@ -795,3 +843,4 @@ Claude Code siguió `.claude/skills/cerrar-dia/SKILL.md` y `.claude/skills/cerra
 |---|---|---|
 | 0.1 | 3 de diciembre de 2026 | Apertura: mis decisiones sobre el manual y el registro de mis mensajes. |
 | 1.0 | 6 de diciembre de 2026 | Cierre: lo que se sumó a la sesión y mis decisiones del 6 de diciembre, las capturas de cada cambio, las pruebas del cierre, los prompts redactados completos, los pendientes y las fuentes. |
+| 1.1 | 7 de diciembre de 2026 | Las correcciones de la revisión de código: las líneas de la bahía, los conteos y los tamaños del tema, con las capturas 23 y 24; mi decisión de dejar la placa de los títulos en 24 px; el commit `86571cd` en el prompt 4; la regla retirada de la sesión 17; la casilla del correo como pendiente de probar en un celular real; y el prompt 14. |

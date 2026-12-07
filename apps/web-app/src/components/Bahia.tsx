@@ -13,6 +13,12 @@ interface BahiaProps {
 // El carro del tipo en su espacio de parqueo, con las dos líneas a los lados. Si el vehículo está
 // desactivado, el carro se ve en gris. Es decorativo: el tipo y el estado están escritos al lado.
 export function Bahia({ vehiculo, ficha = false }: BahiaProps) {
+  // En la ficha del detalle el carro mide 170 px y en las tarjetas de la flota, 155 (decisiones de
+  // Ivan del 6/12/2026).
+  const ancho = ficha ? 170 : 155
+  // Cada línea va al 22 % del borde, pero nunca a menos de 12 px del carro: en un recuadro angosto
+  // se acerca al borde para no cruzarlo.
+  const linea = `min(22%, calc(50% - ${ancho / 2 + 12}px))`
   return (
     <Box
       aria-hidden
@@ -35,20 +41,18 @@ export function Bahia({ vehiculo, ficha = false }: BahiaProps) {
           bgcolor: (theme.vars || theme).palette.inputBorder,
           opacity: 0.35,
         },
-        '&::before': { left: '22%' },
-        '&::after': { right: '22%' },
+        '&::before': { left: linea },
+        '&::after': { right: linea },
       })}
     >
       <Box
         component="img"
         {...imagenesVehiculo[vehiculo.tipo]}
-        sizes={ficha ? '170px' : '155px'}
+        sizes={`${ancho}px`}
         alt=""
         sx={{
           position: 'relative',
-          // En la ficha del detalle mide 170 px y en las tarjetas de la flota, 155 (decisiones de
-          // Ivan del 6/12/2026).
-          width: ficha ? 170 : 155,
+          width: ancho,
           height: 'auto',
           mb: 1.5,
           filter: `${vehiculo.activo ? '' : 'grayscale(1) '}drop-shadow(0 7px 4px rgba(0, 0, 0, 0.22))`,

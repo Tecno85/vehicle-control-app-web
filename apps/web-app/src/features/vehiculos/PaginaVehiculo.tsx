@@ -282,10 +282,7 @@ function Registro({ nombre, cantidad }: { nombre: string; cantidad: number }) {
         {nombre}
       </Typography>
       {/* Del tamaño del neto del mes, para que ningún número compita con él (6/12/2026). */}
-      <Typography
-        component="dd"
-        sx={{ m: 0, fontWeight: 700, fontSize: '1.375rem', lineHeight: '1.75rem' }}
-      >
+      <Typography component="dd" sx={{ m: 0, typography: 'h3' }}>
         {cantidad}
       </Typography>
     </Box>

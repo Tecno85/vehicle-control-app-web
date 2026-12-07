@@ -103,7 +103,7 @@ export function PaginaIngreso() {
       <Typography
         variant="h2"
         component="h1"
-        sx={{ textWrap: 'balance', mb: 2.5, fontSize: { xs: '1.25rem', sm: '1.625rem' }, lineHeight: { xs: '1.625rem', sm: '2rem' } }}
+        sx={{ textWrap: 'balance', mb: 2.5, typography: { xs: 'h4', sm: 'h2' } }}
       >
         Ingresa a tu cuenta
       </Typography>

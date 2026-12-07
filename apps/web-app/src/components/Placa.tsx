@@ -26,8 +26,10 @@ interface PlacaProps {
   placa: string
   tipo: TipoVehiculo
   // La grande es la de los títulos del vehículo y sus registros; la normal, la de las tarjetas de la
-  // flota. La grande mide 24 px, para guardar proporción con el carro y los títulos (decisión de
-  // Ivan del 6/12/2026, primero en el celular y después también en escritorio).
+  // flota. La grande mide 24 px, para guardar proporción con el carro del detalle (decisión de Ivan
+  // del 6/12/2026, primero en el celular y después también en escritorio). En los títulos de
+  // Ingresos, Gastos y Documentos se queda en 24 px, aunque el texto del título sea más grande: Ivan
+  // vio la maqueta con 30 px y prefirió dejarla así (7/12/2026).
   grande?: boolean
 }
 

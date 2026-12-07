@@ -86,12 +86,13 @@ function ContenidoFlota({ flota }: { flota: Flota }) {
             display: 'grid',
             // En la franja, la primera columna es más ancha para que «Vehículos activos» quepa en una
             // línea (decisión de Ivan del 6/12/2026). Por debajo de 360 px no cabe igual, y las tres
-            // columnas iguales evitan que «Particulares» se parta a mitad de palabra.
+            // columnas iguales evitan que «Particulares» se parta a mitad de palabra. Ese límite va en
+            // em para que también se aplique cuando la letra del navegador es más grande.
             gridTemplateColumns: {
               xs: 'minmax(0, 1.5fr) repeat(2, minmax(0, 1fr))',
               md: 'minmax(0, 1fr)',
             },
-            '@media (max-width: 359.95px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
+            '@media (max-width: 22.49em)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
             // En la columna, las tres filas se reparten el alto de la tarjeta.
             gridAutoRows: { md: '1fr' },
           }}
@@ -149,7 +150,7 @@ function Conteo({ etiqueta, valor }: { etiqueta: string; valor: number }) {
         py: { xs: 1.5, sm: 1.75, md: 1.25 },
         // En el celular, menos margen a los lados deja más espacio a las etiquetas.
         px: { xs: '10px', sm: 2.5 },
-        '@media (max-width: 359.95px)': { px: 1 },
+        '@media (max-width: 22.49em)': { px: 1 },
         // Una línea entre cada conteo: a la izquierda en la franja y arriba en la columna.
         borderStyle: 'solid',
         borderColor: 'divider',
@@ -175,10 +176,9 @@ function Conteo({ etiqueta, valor }: { etiqueta: string; valor: number }) {
       >
         {etiqueta}
       </Typography>
-      <Typography
-        component="dd"
-        sx={{ m: 0, fontWeight: 700, fontSize: { xs: '1.5rem', sm: '1.375rem' }, lineHeight: { xs: '2rem', sm: '1.75rem' } }}
-      >
+      {/* En la franja (celular y tableta), 24 px; en la columna de escritorio, 22 px (decisión de
+          Ivan del 6/12/2026). */}
+      <Typography component="dd" sx={{ m: 0, fontWeight: 700, fontSize: '1.5rem', lineHeight: '2rem', typography: { md: 'h3' } }}>
         {valor}
       </Typography>
     </Box>

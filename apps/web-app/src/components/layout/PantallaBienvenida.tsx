@@ -20,8 +20,9 @@ const VIA_TARJETA = 'clamp(14px, 5.335dvh - 20.5px, 30px)'
 // tarjeta, queda un poco por encima del centro (opción 2 de la maqueta del centrado, decisión de
 // Ivan del 30/11/2026). Desde el 6/12/2026 también en el celular, por decisión de Ivan: hasta ese
 // día no crecía allí, para que la casilla del correo quedara en la mitad de arriba, que el teclado
-// no tapa. Centrado, en un celular alto la casilla queda un poco por debajo de esa mitad; al
-// tocarla, el navegador la sube para que se vea.
+// no tapa. Centrado, en un celular alto la casilla queda un poco por debajo de esa mitad; se espera
+// que al tocarla el navegador la suba para que se vea, pero solo se comprobó en la emulación de
+// Chrome, no con el teclado de un celular real.
 export function PantallaBienvenida({ children }: { children: ReactNode }) {
   return (
     <Box

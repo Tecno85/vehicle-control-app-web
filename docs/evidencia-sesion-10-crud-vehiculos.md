@@ -840,6 +840,8 @@ La carpeta tiene un `LEEME.md` que explica cada script y cómo usarlo.
 | Si se puede reactivar un vehículo | Ivan | Por definir |
 | Desde cuándo aplica una cuota nueva del taxi | Ivan | Por definir |
 
+**Nota posterior (7 de diciembre de 2026).** Volver a activar un vehículo se decidió y se hizo el 3 de diciembre de 2026, en la [sesión 20](evidencia-sesion-20-manual-de-uso.md): el detalle de un vehículo desactivado tiene el botón «Activar», sin confirmación. Desde cuándo aplica una cuota nueva del taxi queda para después de entregar el proyecto en el SENA; fecha por definir.
+
 ## Fuentes
 
 - «Cartilla de acompañamiento técnico» del instructor: semana 7, «CRUD completo a través del core service», páginas 18 y 19. También la página 4 (estructura del monorepo) y la semana 8, páginas 20 y 21, para decidir dónde van A1 y A5.
