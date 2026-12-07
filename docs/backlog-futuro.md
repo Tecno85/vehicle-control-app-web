@@ -6,7 +6,7 @@ Estado al 7 de diciembre de 2026: la primera versión funciona en desarrollo loc
 
 ## 1. Defectos conocidos
 
-Ninguno impide completar el recorrido principal. La recarga doble, que podía cerrar la sesión, se resolvió el 7 de diciembre de 2026 con un margen de gracia en core-service ([evidencia de sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md)).
+Ninguno impide completar el recorrido principal. La recarga doble, que podía cerrar la sesión, se resolvió el 7 de diciembre de 2026 con un margen de gracia en core-service, y desde ese mismo día, si una pantalla falla al dibujarse, la app muestra un aviso con «Recargar la página» en vez de quedar en blanco ([evidencia de sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md)).
 
 | Defecto | Qué pasa | Qué se hará | Fecha |
 |---|---|---|---|
@@ -36,7 +36,6 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 |---|---|---|
 | El paquete principal de la web mide unos 614 kB (614,20 kB en la compilación del 3 de diciembre de 2026) | Vite avisa cuando pasa de 500 kB. Dividirlo haría más rápida la primera carga, sobre todo en el celular | Por definir |
 | Pruebas de la web-app | Hay un recorrido del navegador en el repositorio (Playwright), pero no pruebas de cada pantalla ni pruebas unitarias de la web: la revisión de código del 7 de diciembre de 2026 propuso empezar por los validadores de los formularios. Las pruebas visuales viven fuera del repositorio, y cuatro de ellas usan fechas fijas de noviembre de 2026 | Por definir; las fechas, solo si se vuelven a cambiar pantallas |
-| Un aviso cuando una pantalla falla | Si una pantalla tiene un error al dibujarse, la app queda en blanco, sin mensaje: no hay un componente que atrape ese error y ofrezca recargar. No hay ningún error así conocido (revisión de código del 7 de diciembre de 2026) | Con la publicación; por definir |
 | Retirar el prototipo de la sesión 3 | Ya no guía el trabajo; queda guardado en la etiqueta `sesion-3-prototipo` | Después de entregar el proyecto en el SENA (decidido el 1 de diciembre de 2026, cuando la entrega era el 17 de diciembre); por definir |
 
 ## 5. Restricciones conocidas

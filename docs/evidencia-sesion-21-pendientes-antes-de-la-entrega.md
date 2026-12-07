@@ -23,8 +23,17 @@
 | 7 dic 2026 | Claude Code repitió en Chrome la prueba de la recarga doble de la sesión 9, con el Hasura falso tardando 250 ms en cada consulta, como Hasura Cloud. Para comprobar que la prueba detecta la falla, la corrió también con el código de antes del cambio | Con el cambio: la sesión siguió en los seis casos (100, 300, 500, 700, 900 y 1200 ms), sin avisos de reutilización; a 300 y 500 ms core-service entregó el mismo token siguiente. Con el código anterior: se perdió la sesión a 300 y 500 ms, con un aviso de reutilización en cada caso | Fuera del repositorio, `Asesor_Técnico/Sesión_21/scripts-recarga-doble/` (`doble-recarga.mjs` y `resultado-con-margen.txt`) |
 | 7 dic 2026 | Claude Code puso al día los documentos que daban la recarga doble como límite conocido: la API, la guía de desarrollo, el backlog futuro, AGENTS.md, el contexto y una nota en la evidencia de la sesión 9 | `git diff --check` sin errores | `docs/api-core-service.md`, `docs/guia-desarrollo.md`, `docs/backlog-futuro.md`, `AGENTS.md`, `docs/contexto-proyecto.md`, `docs/evidencia-sesion-9-acceso.md`, `docs/evidencias.md` |
 | 7 dic 2026 | Le pedí seguir. Claude Code sacó de `features/vehiculos/` lo que usan todos los dominios: `EstadoDeCarga` pasó a `components/` y `useDatosRemotos` a `utils/`, los dos con `git mv` para conservar su historia; `comoApiError` pasó a `api/api-client.ts`, junto a `ApiError`; y `useVehiculo`, que es solo de vehículos, quedó en `features/vehiculos/useVehiculo.ts`. Cambiaron solo los imports de 21 archivos, no el comportamiento. Lo quitó del backlog futuro y de AGENTS.md | `npm run check` (237 pruebas), `npm run build`, `npm run test:e2e` (76 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. En Chrome, con el Hasura falso, las 10 páginas que usan estos archivos cargaron con su título y `/vehiculos/999` con su aviso de error, sin errores en la consola (`Asesor_Técnico/Sesión_21/scripts-orden/`) | `apps/web-app/src/components/EstadoDeCarga.tsx`, `apps/web-app/src/utils/useDatosRemotos.ts`, `apps/web-app/src/api/api-client.ts`, `apps/web-app/src/features/vehiculos/useVehiculo.ts` y los imports de `features/`; `docs/backlog-futuro.md`, `AGENTS.md` |
+| 7 dic 2026 | Para el aviso cuando una pantalla falla, Claude Code hizo una maqueta con dos opciones, armadas con las clases de la app real en Chrome con el Hasura falso: A, dentro de la app, con el encabezado, «Cerrar sesión», «Recargar la página» e «Ir a Mis vehículos»; y B, en la pantalla de bienvenida, como la de ingreso, con «Recargar la página». Recomendó A, con B de respaldo para lo que falle fuera de las páginas con sesión. Escogí esa recomendación | Comparación a 1280 px en modo claro y a 360 px en modo oscuro | Fuera del repositorio, `Asesor_Técnico/Sesión_21/maqueta-aviso-de-error/` |
+| 7 dic 2026 | Claude Code lo aplicó. `AtraparError` es el componente que atrapa el error al dibujar (React solo lo permite con un componente de clase). En `RutaProtegida`, si una página con sesión falla, se ve el aviso A; cambia con cada dirección, así que al ir a otra página se vuelve a intentar. En la flota, el aviso no ofrece ir a la flota. En `App.tsx`, el aviso B atrapa lo demás, como la página de ingreso. Los errores de las peticiones no cambian: cada pantalla los sigue mostrando con su mensaje | `npm run check` (237 pruebas), `npm run build`, `npm run test:e2e` (76 pruebas) y el recorrido de Playwright (1 prueba): todo pasó. En Chrome, con el Hasura falso, el script intercepta el archivo de una página que sirve Vite y le agrega un error, sin tocar el código del repositorio: 14 comprobaciones bien a 1280 y a 360 px (los dos avisos, «Ir a Mis vehículos» que muestra la flota, «Recargar la página» que muestra la página, el aviso de la flota sin el botón a la flota) y sin otros errores en la consola | `apps/web-app/src/components/AtraparError.tsx`, `apps/web-app/src/features/auth/RutaProtegida.tsx`, `apps/web-app/src/App.tsx`; fuera del repositorio, `Asesor_Técnico/Sesión_21/prueba-aviso-de-error/prueba.mjs` |
 
-**Sin capturas.** La recarga doble no cambia ninguna pantalla: la prueba es el resultado de `doble-recarga.mjs` de la fila anterior.
+**Capturas del aviso cuando una pantalla falla.** Tomadas por el script de la fila anterior, con el error agregado solo en Chrome.
+
+| Aviso | 1280 px, modo claro | 360 px, modo oscuro |
+|---|---|---|
+| A: una página con sesión (el detalle del taxi) | ![Aviso dentro de la app a 1280 px](evidencia-sesion-21/capturas/aviso-error-app-1280-claro.webp) | ![Aviso dentro de la app a 360 px](evidencia-sesion-21/capturas/aviso-error-app-360-oscuro.webp) |
+| B: la página de ingreso | ![Aviso en la pantalla de bienvenida a 1280 px](evidencia-sesion-21/capturas/aviso-error-ingreso-1280-claro.webp) | ![Aviso en la pantalla de bienvenida a 360 px](evidencia-sesion-21/capturas/aviso-error-ingreso-360-oscuro.webp) |
+
+**Sin capturas de la recarga doble.** La recarga doble no cambia ninguna pantalla: la prueba es el resultado de `doble-recarga.mjs` de la fila anterior.
 
 ## 2. Registro de prompts
 
@@ -42,14 +51,13 @@ Si, gracias.
 Sigamos, gracias
 ```
 
-En el cuadro de opciones escogí «Mismo token siguiente (Recomendado)», «10 segundos (Recomendado)» y «Derivada de JWT_SECRET (Recomendado)».
+En el cuadro de opciones escogí «Mismo token siguiente (Recomendado)», «10 segundos (Recomendado)» y «Derivada de JWT_SECRET (Recomendado)». Para el aviso cuando una pantalla falla, escogí «A, con B de respaldo (Recomendado)».
 
 ## 3. Pendientes y próximo paso
 
 | Pendiente | Responsable | Fecha |
 |---|---|---|
 | Probar la recarga doble con Neon y Hasura Cloud, en mi equipo | Ivan | Por definir |
-| Un aviso cuando una pantalla falla, en vez de dejar la app en blanco, con maqueta del mensaje | Ivan, con Claude Code | Por definir, en esta sesión |
 | Revisar el ícono en Safari | Ivan | Por definir |
 | La fecha exacta de la entrega, en la primera semana de febrero de 2027 | Instructor | Por definir |
 
@@ -65,4 +73,4 @@ En el cuadro de opciones escogí «Mismo token siguiente (Recomendado)», «10 s
 
 | Versión | Fecha | Cambios |
 |---|---|---|
-| 0.1 | 7 de diciembre de 2026 | Apertura: la nueva fecha de entrega, mis decisiones sobre la recarga doble, el cambio con sus pruebas y el registro de mis mensajes. |
+| 0.1 | 7 de diciembre de 2026 | Apertura: la nueva fecha de entrega, mis decisiones sobre la recarga doble, el cambio con sus pruebas y el registro de mis mensajes. Después, el orden de `EstadoDeCarga` y `useDatosRemotos`, y el aviso cuando una pantalla falla, con su maqueta, sus pruebas y sus capturas. |
