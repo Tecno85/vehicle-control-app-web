@@ -35,7 +35,7 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 | Qué | Por qué importa | Fecha |
 |---|---|---|
 | El paquete principal de la web mide unos 614 kB (614,20 kB en la compilación del 3 de diciembre de 2026) | Vite avisa cuando pasa de 500 kB. Dividirlo haría más rápida la primera carga, sobre todo en el celular | Por definir |
-| Pruebas de la web-app | Hay un recorrido del navegador en el repositorio (Playwright), pero no pruebas de cada pantalla ni pruebas unitarias de la web: la revisión de código del 7 de diciembre de 2026 propuso empezar por los validadores de los formularios. Las pruebas visuales viven fuera del repositorio, y cuatro de ellas usan fechas fijas de noviembre de 2026 | Por definir; las fechas, solo si se vuelven a cambiar pantallas |
+| Pruebas de la web-app | Hay un recorrido del navegador en el repositorio (Playwright) y, desde el 7 de diciembre de 2026, pruebas unitarias de las reglas de los formularios ([evidencia de sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md)), pero no pruebas de cada pantalla. Las pruebas visuales viven fuera del repositorio, y cuatro de ellas usan fechas fijas de noviembre de 2026 | Por definir; las fechas, solo si se vuelven a cambiar pantallas |
 | Retirar el prototipo de la sesión 3 | Ya no guía el trabajo; queda guardado en la etiqueta `sesion-3-prototipo` | Después de entregar el proyecto en el SENA (decidido el 1 de diciembre de 2026, cuando la entrega era el 17 de diciembre); por definir |
 
 ## 5. Restricciones conocidas

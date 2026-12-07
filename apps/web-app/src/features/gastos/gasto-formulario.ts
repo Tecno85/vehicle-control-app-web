@@ -1,5 +1,5 @@
 import type { Categoria, DatosGasto, Gasto } from '../../types/gasto.ts'
-import { fechaHoy } from '../../utils/fechas.ts'
+import { esFechaValida, fechaHoy } from '../../utils/fechas.ts'
 import { ordenarCategorias } from './categoria-formulario.ts'
 import { ENTERO_MAXIMO, formatearMiles, sinSeparadores } from '../../utils/formato.ts'
 
@@ -57,7 +57,7 @@ export function unirCategorias(cargadas: Categoria[], creadas: Categoria[]): Cat
 export function validarCampo(campo: CampoGasto, valores: ValoresGasto): string | undefined {
   switch (campo) {
     case 'fecha':
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(valores.fecha)) return 'Escribe una fecha válida.'
+      if (!esFechaValida(valores.fecha)) return 'Escribe una fecha válida.'
       if (valores.fecha > fechaHoy()) return 'La fecha no puede ser posterior a hoy.'
       return undefined
     case 'valor': {

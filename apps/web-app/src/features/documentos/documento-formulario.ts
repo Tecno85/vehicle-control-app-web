@@ -1,4 +1,5 @@
 import type { DatosDocumento, Documento, TipoDocumento } from '../../types/documento.ts'
+import { esFechaValida } from '../../utils/fechas.ts'
 
 // Estado del formulario de documento y sus reglas. Son las mismas de
 // core-service, con sus mensajes, para avisar antes de enviar; core-service las
@@ -21,14 +22,6 @@ export const LARGO_NOMBRE_DOCUMENTO = 80
 export function valoresIniciales(documento?: Documento): ValoresDocumento {
   if (!documento) return { tipo: '', nombre: '', vencimiento: '' }
   return { tipo: documento.tipo, nombre: documento.nombre, vencimiento: documento.vencimiento }
-}
-
-// Una fecha AAAA-MM-DD que existe: «2027-02-30» no pasa.
-function esFechaValida(texto: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false
-  const [ano, mes, dia] = texto.split('-').map(Number)
-  const fecha = new Date(Date.UTC(ano, mes - 1, dia))
-  return fecha.getUTCFullYear() === ano && fecha.getUTCMonth() === mes - 1 && fecha.getUTCDate() === dia
 }
 
 // Un vencimiento ya pasado es válido: así se anota un documento que ya venció.

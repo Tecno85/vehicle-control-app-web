@@ -24,6 +24,14 @@ export function fechaHoy(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date())
 }
 
+// Una fecha AAAA-MM-DD que existe, como la exige core-service: «2027-02-30» no pasa.
+export function esFechaValida(texto: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false
+  const [ano, mes, dia] = texto.split('-').map(Number)
+  const fecha = new Date(Date.UTC(ano, mes - 1, dia))
+  return fecha.getUTCFullYear() === ano && fecha.getUTCMonth() === mes - 1 && fecha.getUTCDate() === dia
+}
+
 // «2026-11» de «2026-11-26».
 export function mesDe(fecha: string): string {
   return fecha.slice(0, 7)

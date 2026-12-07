@@ -977,7 +977,7 @@ Listo, hagamos lo que me recomiendas. Gracias
 | Desde cuándo aplica un cambio de la cuota del taxi | Ivan, con Katerin | Después de entregar el proyecto en el SENA; fecha por definir |
 | A5 y el límite de la recarga doble, el ícono en Safari y sacar `EstadoDeCarga` y `useDatosRemotos` de `features/vehiculos/` | Claude Code, con Ivan | Después de entregar el proyecto en el SENA; fecha por definir |
 
-**Nota posterior (7 de diciembre de 2026).** Con la nueva fecha de entrega, en la [sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md) se resolvieron la recarga doble (A5), el orden de `EstadoDeCarga` y `useDatosRemotos` y el aviso cuando una pantalla falla.
+**Nota posterior (7 de diciembre de 2026).** Con la nueva fecha de entrega, en la [sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md) se resolvieron la recarga doble (A5), el orden de `EstadoDeCarga` y `useDatosRemotos`, el aviso cuando una pantalla falla y las pruebas unitarias de los formularios de la web.
 
 ## Fuentes
 

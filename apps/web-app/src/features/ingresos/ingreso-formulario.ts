@@ -1,6 +1,6 @@
 import type { DatosIngreso, Ingreso, TipoIngreso } from '../../types/vehiculo.ts'
 import { ENTERO_MAXIMO, formatearMiles, sinSeparadores } from '../../utils/formato.ts'
-import { fechaHoy } from '../../utils/fechas.ts'
+import { esFechaValida, fechaHoy } from '../../utils/fechas.ts'
 
 // Estado del formulario de ingreso y sus reglas. Son las mismas de
 // core-service, con sus mensajes, para avisar antes de enviar; core-service
@@ -58,7 +58,7 @@ export function exigeMotivo(valores: ValoresIngreso, reglas: ReglasIngreso): boo
 export function validarCampo(campo: CampoIngreso, valores: ValoresIngreso, reglas: ReglasIngreso): string | undefined {
   switch (campo) {
     case 'fecha':
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(valores.fecha)) return 'Escribe una fecha válida.'
+      if (!esFechaValida(valores.fecha)) return 'Escribe una fecha válida.'
       if (valores.fecha > fechaHoy()) return 'La fecha no puede ser posterior a hoy.'
       return undefined
     case 'valor': {

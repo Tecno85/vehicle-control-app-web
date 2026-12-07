@@ -1,0 +1,105 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  datosParaEnviar,
+  erroresDelServidor,
+  primerCampoConError,
+  validar,
+  validarCampo,
+  type ReglasIngreso,
+  type ValoresIngreso,
+} from './ingreso-formulario.ts'
+
+const taxi: ReglasIngreso = { tipo: 'TAXI', cuotaReferencia: 70000 }
+const indrive: ReglasIngreso = { tipo: 'INDRIVE', cuotaReferencia: null }
+const valores = (cambios: Partial<ValoresIngreso> = {}): ValoresIngreso => ({
+  fecha: '2026-12-07',
+  valor: '70.000',
+  motivo: '',
+  nota: '',
+  ...cambios,
+})
+
+// Hoy, en Bogotá, es el 7 de diciembre de 2026.
+beforeEach(() => vi.useFakeTimers({ now: new Date('2026-12-07T15:00:00Z') }))
+afterEach(() => vi.useRealTimers())
+
+describe('fecha del ingreso', () => {
+  it('acepta hoy y un día atrasado', () => {
+    expect(validarCampo('fecha', valores(), taxi)).toBeUndefined()
+    expect(validarCampo('fecha', valores({ fecha: '2026-11-30' }), taxi)).toBeUndefined()
+  })
+
+  it('rechaza una fecha mal escrita o que no existe, como core-service', () => {
+    expect(validarCampo('fecha', valores({ fecha: '7/12/2026' }), taxi)).toBe('Escribe una fecha válida.')
+    expect(validarCampo('fecha', valores({ fecha: '2026-02-30' }), taxi)).toBe('Escribe una fecha válida.')
+  })
+
+  it('rechaza mañana, con la fecha de Bogotá', () => {
+    expect(validarCampo('fecha', valores({ fecha: '2026-12-08' }), taxi)).toBe('La fecha no puede ser posterior a hoy.')
+  })
+})
+
+describe('valor del ingreso', () => {
+  it('acepta cero y el valor con puntos o con el signo de pesos', () => {
+    for (const valor of ['0', '70000', '70.000', '$ 70.000']) {
+      expect(validarCampo('valor', valores({ valor }), indrive)).toBeUndefined()
+    }
+  })
+
+  it('explica cada valor que no sirve', () => {
+    expect(validarCampo('valor', valores({ valor: '' }), indrive)).toBe('Escribe el valor recibido. Puede ser 0.')
+    expect(validarCampo('valor', valores({ valor: '-5.000' }), indrive)).toBe('El valor no puede ser negativo.')
+    expect(validarCampo('valor', valores({ valor: '70000,5' }), indrive)).toBe('Escribe el valor recibido en pesos, sin decimales.')
+    expect(validarCampo('valor', valores({ valor: '2147483648' }), indrive)).toBe('El valor es demasiado alto.')
+  })
+})
+
+describe('motivo del taxi', () => {
+  it('se exige si el valor es distinto de la cuota, también si es cero', () => {
+    const mensaje = 'Escribe el motivo porque el valor recibido es distinto de la cuota.'
+    expect(validarCampo('motivo', valores({ valor: '50.000' }), taxi)).toBe(mensaje)
+    expect(validarCampo('motivo', valores({ valor: '0', motivo: '   ' }), taxi)).toBe(mensaje)
+    expect(validarCampo('motivo', valores({ valor: '0', motivo: 'No trabajó' }), taxi)).toBeUndefined()
+  })
+
+  it('no se exige si el valor es la cuota', () => {
+    expect(validarCampo('motivo', valores(), taxi)).toBeUndefined()
+  })
+
+  it('tiene hasta 500 caracteres, como la nota', () => {
+    expect(validarCampo('motivo', valores({ motivo: 'a'.repeat(501) }), taxi)).toBe('El motivo tiene hasta 500 caracteres.')
+    expect(validarCampo('nota', valores({ nota: 'a'.repeat(501) }), taxi)).toBe('La nota tiene hasta 500 caracteres.')
+    expect(validarCampo('nota', valores({ nota: `  ${'a'.repeat(500)}  ` }), taxi)).toBeUndefined()
+  })
+})
+
+describe('el formulario completo', () => {
+  it('inDrive no tiene motivo: no se revisa ni se envía', () => {
+    expect(validar(valores({ valor: '45.000' }), indrive)).toEqual({})
+    expect(datosParaEnviar(valores({ valor: '45.000', motivo: 'viejo' }), indrive)).toEqual({ fecha: '2026-12-07', valor: 45000, nota: '' })
+  })
+
+  it('el taxi envía el motivo y la nota sin espacios de más', () => {
+    expect(datosParaEnviar(valores({ valor: '$ 50.000', motivo: ' Llovió ', nota: ' ok ' }), taxi)).toEqual({
+      fecha: '2026-12-07',
+      valor: 50000,
+      motivo: 'Llovió',
+      nota: 'ok',
+    })
+  })
+
+  it('el foco va al primer campo con error, en el orden de la pantalla', () => {
+    const errores = validar(valores({ fecha: '', valor: '50.000' }), taxi)
+    expect(Object.keys(errores)).toEqual(['fecha', 'motivo'])
+    expect(primerCampoConError(errores)).toBe('fecha')
+  })
+
+  it('los mensajes de core-service van debajo de su campo, si está en pantalla', () => {
+    expect(erroresDelServidor({ valor: 'El valor es demasiado alto.' }, taxi)).toEqual({
+      errores: { valor: 'El valor es demasiado alto.' },
+      sinCampo: false,
+    })
+    expect(erroresDelServidor({ motivo: 'x' }, indrive)).toEqual({ errores: {}, sinCampo: true })
+    expect(erroresDelServidor(undefined, taxi)).toEqual({ errores: {}, sinCampo: false })
+  })
+})

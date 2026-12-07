@@ -25,7 +25,7 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | Comando | Qué hace |
 |---|---|
 | `npm run build` | Compila las dos apps |
-| `npm test` | Pruebas unitarias de core-service: acceso, vehículos, ingresos, gastos, categorías y documentos |
+| `npm test` | Pruebas unitarias de core-service (acceso, vehículos, ingresos, gastos, categorías y documentos) y de la web (las reglas de los formularios de vehículos, ingresos, gastos, categorías y documentos). Las de la web van junto a su archivo, en `*.spec.ts` dentro de `apps/web-app/src/` |
 | `npm run test:e2e` | Pruebas de core-service con un Hasura simulado: salud, ingreso, renovación, cierre, vehículos, ingresos, gastos, categorías y documentos con sus reglas |
 | `npm run lint` | Revisión de estilo con oxlint en las dos apps |
 | `npm run check` | El lint, los tipos y las pruebas unitarias juntos, en unos 4 segundos: la comprobación rápida después de cada cambio. La compilación y las e2e se corren aparte |
