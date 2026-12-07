@@ -73,6 +73,7 @@
 | 7 dic 2026 | Claude Code corrigió los puntos de documentos: en el prompt 4 de esta evidencia, el commit `86571cd`, que estaba en el prompt 5; «dejo la regla» de la sesión 17 por «retiro la regla», aquí y en el contexto; que el navegador sube la casilla del correo, marcado como algo esperado y pendiente de probar en un celular real (también en el comentario de `PantallaBienvenida.tsx`); y una nota en la evidencia de sesión 10 sobre volver a activar un vehículo | `git diff --check` sin errores | `docs/evidencia-sesion-20-manual-de-uso.md`, `docs/contexto-proyecto.md`, `docs/evidencia-sesion-10-crud-vehiculos.md`, `docs/evidencias.md`, `apps/web-app/src/components/layout/PantallaBienvenida.tsx` |
 | 7 dic 2026 | Le pasé a Claude Code el prompt de otro agente revisor, con seis puntos, y le pedí validar cuáles podemos aplicar, sin cambiar nada. Claude Code confirmó los seis en el código: (1) el ingreso no tenía valor máximo, aunque la columna es `integer`, y 3.000.000.000 pasaba la validación; (2) ingresos y gastos aceptaban `2026-02-31` y fechas con hora, que la base rechaza con un 503 genérico, aunque la API dice `AAAA-MM-DD`; (3) la web no tiene pruebas unitarias; (4) `npm run check` no revisa los tipos de la web; (5) el origen y el puerto están fijos (A12 y A13); (6) el paquete de 614 kB, `npm audit`, la falta de un aviso cuando una pantalla falla, la validación repetida a propósito y el peso de `docs/`. Recomendó aplicar ahora el 1, el 2 y el 4, y dejar el resto para después | Comprobado con `class-validator` sobre los DTO compilados: el ingreso aceptaba 3.000.000.000, `2026-02-31` y `2026-12-01T23:00:00Z`; el gasto, las dos fechas; el documento rechazaba `2026-02-31`. `tsc -b` de la web: 1,2 s, sin errores. `docs/` 54 MB y `.git` 51 MB | — |
 | 7 dic 2026 | Aprobé lo recomendado. Claude Code dejó el límite de las columnas `integer` en una sola constante, `ENTERO_MAXIMO` de `common/ids.ts` (antes estaba repetido en `crear-gasto.dto.ts`, `crear-vehiculo.dto.ts` e `ids.ts`); agregó a `CrearIngresoDto` el valor máximo, con el mensaje «El valor es demasiado alto.», como el gasto; y en ingresos y gastos exigió la fecha como `AAAA-MM-DD` y que exista en el calendario, como el vencimiento de un documento. Editar un ingreso o un gasto toma las mismas reglas. Sumó al backlog futuro las pruebas unitarias de la web y el aviso cuando una pantalla falla | `npm run check` (228 pruebas), `npm run test:e2e` (72 pruebas: una nueva para ingresos y más casos en la de gastos; responden 400 con el campo marcado, sin llegar a Hasura), `npm run build` y el recorrido de Playwright (1 prueba): todo pasó. La primera vez, la prueba nueva falló porque revisaba consultas anteriores del mismo caso; se ajustó para revisar solo las suyas | `apps/core-service/src/common/ids.ts`, `apps/core-service/src/vehiculos/dto/crear-ingreso.dto.ts`, `crear-gasto.dto.ts` y `crear-vehiculo.dto.ts`, `apps/core-service/test/vehiculos.e2e-spec.ts`, `docs/backlog-futuro.md`, `docs/api-core-service.md` |
+| 7 dic 2026 | Claude Code hizo que `npm run check` revise también los tipos de la web: en `apps/web-app/package.json`, `typecheck` corre `tsc -b` antes del recorrido del navegador. Hasta ese día los revisaba solo la compilación. Puso al día la guía de desarrollo | `npm run check` pasó en 4,1 s (228 pruebas) y `npm run build` pasó. Con un error de tipos puesto a propósito en `main.tsx`, `npm run typecheck` lo encontró (`TS2322`); después se quitó | `apps/web-app/package.json`, `docs/guia-desarrollo.md` |
 
 ## 2. Capturas
 
@@ -815,6 +816,150 @@ No, dejemos el tamaño como estaba. Gracias
 
 **Comprobaciones y resultado:** las filas del 7 de diciembre en la sección 1 (capturas 23 y 24). La placa de los títulos se quedó en 24 px.
 
+### Prompt 15 · la validación de la otra revisión de código (7 de diciembre de 2026)
+
+Texto exacto enviado, en orden. Con el primer mensaje pegué el prompt de otro agente revisor, que va completo debajo de él.
+
+```text
+Antes quiero que valides de las sugerencias que nos hace el agente revisor que podemos aplicar. Gracias
+```
+
+````text
+Actúa como revisor de código senior de VehicleControlApp Web. Antes de empezar, lee `AGENTS.md` y respeta sus reglas.
+
+## Objetivo
+
+Evaluar los hallazgos de una revisión de código previa, confirmar cuáles son reales en el commit actual y proponer cuáles conviene aplicar antes de la entrega del SENA. En este paso no debes implementar nada: solo verificar, clasificar y proponer un plan para que Ivan decida.
+
+## Contexto
+
+- Repositorio: VehicleControlApp Web, monorepo con `apps/web-app` (React 19, TypeScript, Vite 8, Material UI 9) y `apps/core-service` (NestJS 12, TypeScript 6).
+- Commit revisado: `ef16775 docs: cerrar la sesión 20 en su versión 1.0`.
+- `git status` estaba limpio al hacer la revisión.
+- La revisión concluyó que no hay fallas críticas ni altas. El proyecto está sólido en sesión, seguridad, integridad de datos, accesibilidad y documentación.
+- La aplicación no está publicada: todo se probó en desarrollo local.
+- Comprobaciones que pasaron en la revisión: `npm run check` (228 pruebas), `npm run test:e2e` (71 pruebas), `npm run build` y `npm run test:navegador` (1 recorrido).
+- No reabras como hallazgos nuevos la deuda ya documentada: recarga doble de sesión, ícono en Safari, mover `EstadoDeCarga` y `useDatosRemotos` fuera de `features/vehiculos/`, almacenamiento de archivos, resumen mensual y registro automático del ahorro para la prima.
+
+## Hallazgos que debes verificar
+
+### 1. Media — Falta el límite superior del valor en el ingreso
+
+- Archivo: `apps/core-service/src/vehiculos/dto/crear-ingreso.dto.ts:11-13`.
+- `valor` tiene `@IsInt` y `@Min(0)`, pero no `@Max(2_147_483_647)`.
+- La columna `ingresos.valor` es `integer` de PostgreSQL.
+- Un valor como `3_000_000_000` pasa el DTO y falla en la base; el error de Hasura se traduce como 503 en `apps/core-service/src/common/errores.filter.ts:63`, no como un 400 con mensaje de campo.
+- `ActualizarIngresoDto` hereda el mismo hueco.
+- La web-app sí lo bloquea en `apps/web-app/src/features/ingresos/ingreso-formulario.ts:69`, pero el API queda inconsistente.
+- Gastos y vehículos sí tienen `@Max`: `crear-gasto.dto.ts:17` y `crear-vehiculo.dto.ts:71`.
+- Evidencia de la revisión: `CrearIngresoDto` aceptó `3_000_000_000` al validarlo directamente con `class-validator`.
+
+### 2. Baja — Fechas no estrictas en ingresos y gastos
+
+- Archivos: `apps/core-service/src/vehiculos/dto/crear-ingreso.dto.ts:8`, `crear-gasto.dto.ts:12` y `apps/core-service/src/common/fechas.ts:17-22`.
+- `@IsDateString({})` acepta una fecha calendario inválida como `2026-02-31` y también una marca de tiempo como `2026-12-07T23:00:00Z`.
+- `revisarFechaNoFutura` compara cadenas, así que el resultado depende del formato recibido.
+- Si llega `2026-02-31`, PostgreSQL la rechaza y el cliente recibe un 503 genérico.
+- Documentos ya lo resuelve bien: `crear-documento.dto.ts:24-25` exige `@Matches(/^\d{4}-\d{2}-\d{2}$/)` y `@IsDateString({ strict: true })`.
+- Evidencia de la revisión: el DTO de ingreso aceptó `2026-02-31`; el DTO de documento lo rechazó.
+
+### 3. Baja — El frontend no tiene pruebas unitarias
+
+- La web-app solo tiene un recorrido de Playwright: `apps/web-app/e2e/recorrido.spec.ts:6`.
+- No hay pruebas de los validadores de formularios, de `AccesoProvider`, del cliente API ni de los cálculos de fechas y totales.
+- `apps/web-app/package.json` no tiene script `test`; solo `test:navegador`.
+- Los e2e de core-service cubren las reglas del servidor, pero un cambio futuro en el frontend puede romper algo sin que el CI lo note.
+
+### 4. Baja — `npm run check` no revisa los tipos de la web
+
+- `apps/web-app/package.json:10` define `typecheck` solo para `e2e/tsconfig.json`.
+- Los tipos de `src` se revisan en `npm run build` con `tsc -b`, no en la comprobación rápida.
+- La guía de desarrollo lo explica, así que puede ser una decisión consciente de velocidad; evalúa si vale la pena cambiarla.
+
+### 5. Baja — Configuración de publicación fija
+
+- `apps/core-service/src/configure-app.ts:6,12,18` fija el origen `http://localhost:5173` y el CORS.
+- `apps/core-service/src/main.ts:17` fija el puerto 3000.
+- Es correcto para desarrollo local y está documentado. No es un defecto de la entrega actual; solo importa si se publica.
+
+### 6. Observaciones menores
+
+- El build de Vite avisa de un chunk principal de 600 kB.
+- `npm audit` reporta 2 vulnerabilidades bajas, solo en desarrollo, por `@nestjs/cli` → `minimatch`; en producción hay 0.
+- No hay `ErrorBoundary`: un error de render no controlado dejaría la pantalla en blanco.
+- Las reglas de validación están duplicadas entre cliente y servidor de forma deliberada y comentada; no lo cambies sin motivo.
+- `docs/` ocupa 54 MB y `.git` 51 MB, con capturas PNG antiguas de más de 300 kB. La regla permite conservar las antiguas; solo conviene vigilar el crecimiento.
+
+## Qué debes hacer
+
+1. Comprobar que el repositorio sigue en `ef16775` y que `git status` está limpio. Si cambió, dilo y adapta el análisis.
+2. Leer el código señalado y verificar cada hallazgo. No lo aceptes por lo que dice este prompt: confírmalo, descártalo o márcalo como parcial, con archivo y línea.
+3. Clasificar cada punto como defecto, inconsistencia, mejora o falso positivo.
+4. Estimar esfuerzo (bajo/medio/alto), riesgo de romper algo y si entra en el alcance de la primera versión.
+5. Recomendar: aplicar ahora, aplicar después de entregar o no aplicar.
+6. Para lo que recomiendes aplicar ahora, escribir el plan mínimo: archivos, cambio concreto, pruebas que se añaden o ajustan y comando de verificación.
+7. Si un hallazgo no se confirma, dilo con la evidencia y no propongas arreglarlo.
+8. Si necesitas una decisión de Ivan, haz solo las preguntas imprescindibles y marca el resto como pendiente.
+
+## Restricciones
+
+- No modifiques archivos, no hagas commits y no hagas push en este paso.
+- No toques el prototipo de la sesión 3 ni su CSS.
+- No cambies la arquitectura, la sesión ni la organización de carpetas para atender estos puntos.
+- No inventes usuarios, fechas, resultados de pruebas ni decisiones.
+- Mantén el alcance de la primera versión y las reglas de `AGENTS.md`.
+- Puedes ejecutar comandos de solo lectura y las pruebas existentes; no generes archivos versionados.
+- Responde en español, con lenguaje sencillo y sin relleno.
+
+## Formato de salida
+
+### 1. Veredicto de triaje
+Dos o tres líneas: qué está confirmado, qué no y qué prioridad tiene.
+
+### 2. Tabla de hallazgos
+
+| # | Hallazgo | ¿Confirmado? | Tipo | Severidad | Esfuerzo | Riesgo | Recomendación | Motivo |
+|---|---|---|---|---|---|---|---|---|
+
+Usa como recomendación una de estas: **Aplicar ahora**, **Aplicar después**, **No aplicar**.
+
+### 3. Plan mínimo de lo que recomiendes aplicar ahora
+Para cada punto: archivos, cambio exacto, pruebas y verificación. Sin escribir el código completo; solo el plan.
+
+### 4. Orden propuesto
+Si hay varios cambios, el orden de commits y si conviene agruparlos o separarlos, según `AGENTS.md`.
+
+### 5. Decisiones que necesito de Ivan
+Solo las preguntas reales, con las opciones y tu recomendación.
+
+### 6. Lo que no haría ahora y por qué
+Incluye los falsos positivos y las observaciones que no justifican un cambio antes de la entrega.
+
+## Criterios de aceptación
+
+- Cada hallazgo queda marcado como confirmado, no confirmado o parcial, con archivo y línea.
+- Cada recomendación distingue defecto, consistencia y mejora.
+- No se propone ninguna refactorización grande ni cambio de alcance.
+- No se modificó ningún archivo, no se hizo commit y no se hizo push.
+- El análisis es verificable con el código actual, no con suposiciones.
+````
+
+```text
+Listo, hagamos lo que me recomiendas. Gracias
+```
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: revisor que verifica los hallazgos de otro agente y, después, aplica lo aprobado |
+| Objetivo | Confirmar en el código los seis puntos de la otra revisión, recomendar qué aplicar antes de la entrega y aplicarlo |
+| Contexto | La revisión decía que no había fallas críticas ni altas. La app no está publicada; la deuda ya documentada no se reabre |
+| Datos o archivos | Los DTO de ingresos, gastos, documentos y vehículos, `common/fechas.ts`, `common/ids.ts`, `errores.filter.ts`, las e2e, `apps/web-app/package.json`, la guía de desarrollo, la API y el backlog futuro |
+| Restricciones | En el primer paso, sin cambiar archivos ni hacer commits; sin refactorizaciones grandes ni cambios de alcance; un commit `fix` y uno `chore`, según AGENTS.md |
+| Formato de salida | Veredicto, tabla de hallazgos, plan mínimo, orden de commits, decisiones y lo que no se hace ahora; después, los cambios con sus pruebas y notas |
+| Criterios de aceptación | Cada punto confirmado con archivo y línea; core-service responde 400 con el campo marcado para un valor o una fecha que la base no acepta; `npm run check` revisa los tipos de la web; las pruebas pasan |
+
+**Comprobaciones y resultado:** las tres últimas filas del 7 de diciembre en la sección 1. Los seis puntos se confirmaron. Se aplicaron el 1, el 2 y el 4; las pruebas de la web y el aviso cuando una pantalla falla pasaron a los pendientes; A12, A13, el paquete de 614 kB y `npm audit` ya estaban anotados.
+
 ## 5. Pendientes y próximo paso
 
 | Pendiente | Responsable | Fecha |
@@ -847,4 +992,4 @@ No, dejemos el tamaño como estaba. Gracias
 |---|---|---|
 | 0.1 | 3 de diciembre de 2026 | Apertura: mis decisiones sobre el manual y el registro de mis mensajes. |
 | 1.0 | 6 de diciembre de 2026 | Cierre: lo que se sumó a la sesión y mis decisiones del 6 de diciembre, las capturas de cada cambio, las pruebas del cierre, los prompts redactados completos, los pendientes y las fuentes. |
-| 1.1 | 7 de diciembre de 2026 | Las correcciones de la revisión de código: las líneas de la bahía, los conteos y los tamaños del tema, con las capturas 23 y 24; mi decisión de dejar la placa de los títulos en 24 px; el commit `86571cd` en el prompt 4; la regla retirada de la sesión 17; la casilla del correo como pendiente de probar en un celular real; y el prompt 14. |
+| 1.1 | 7 de diciembre de 2026 | Las correcciones de la revisión de código: las líneas de la bahía, los conteos y los tamaños del tema, con las capturas 23 y 24; mi decisión de dejar la placa de los títulos en 24 px; el commit `86571cd` en el prompt 4; la regla retirada de la sesión 17; la casilla del correo como pendiente de probar en un celular real; y el prompt 14. La validación de la otra revisión de código: el valor máximo y las fechas estrictas en ingresos y gastos, los tipos de la web en `npm run check`, dos pendientes nuevos y el prompt 15. |

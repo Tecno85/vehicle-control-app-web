@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "typecheck": "tsc -p e2e/tsconfig.json",
+    "typecheck": "tsc -b && tsc -p e2e/tsconfig.json",
     "test:navegador": "playwright test",
     "preview": "vite preview"
   },

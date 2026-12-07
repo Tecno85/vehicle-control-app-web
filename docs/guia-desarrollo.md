@@ -28,8 +28,8 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | `npm test` | Pruebas unitarias de core-service: acceso, vehículos, ingresos, gastos, categorías y documentos |
 | `npm run test:e2e` | Pruebas de core-service con un Hasura simulado: salud, ingreso, renovación, cierre, vehículos, ingresos, gastos, categorías y documentos con sus reglas |
 | `npm run lint` | Revisión de estilo con oxlint en las dos apps |
-| `npm run check` | El lint, los tipos y las pruebas unitarias juntos, en unos 3 segundos: la comprobación rápida después de cada cambio. La compilación y las e2e se corren aparte |
-| `npm run typecheck` | Revisa los tipos de core-service, incluidas sus pruebas, y los del recorrido del navegador, que la compilación no revisa. Los de la web los revisa su compilación (`tsc -b`) |
+| `npm run check` | El lint, los tipos y las pruebas unitarias juntos, en unos 4 segundos: la comprobación rápida después de cada cambio. La compilación y las e2e se corren aparte |
+| `npm run typecheck` | Revisa los tipos de core-service, incluidas sus pruebas, los de la web (`tsc -b`, como en su compilación) y los del recorrido del navegador, que la compilación no revisa |
 | `npm run test:navegador` | El recorrido del navegador con Playwright: ingresar, recargar sin perder la sesión y registrar un ingreso. Ver «Recorrido del navegador y revisión automática» |
 
 **Notas:**
