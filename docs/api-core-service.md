@@ -98,7 +98,7 @@ Desde la sesión 12, core-service registra y consulta los ingresos de un vehícu
 | Método y ruta | Body | Respuesta |
 |---|---|---|
 | `GET /api/vehiculos/:id/ingresos` | — | 200 con los ingresos del vehículo, del más reciente al más antiguo |
-| `POST /api/vehiculos/:id/ingresos` | `fecha` (`AAAA-MM-DD`), `valor` entero en pesos, `motivo` opcional y `nota` opcional | 201 con el ingreso guardado |
+| `POST /api/vehiculos/:id/ingresos` | `fecha` (`AAAA-MM-DD`, sin hora y que exista en el calendario), `valor` entero en pesos, de 0 a 2.147.483.647, `motivo` opcional y `nota` opcional | 201 con el ingreso guardado |
 | `GET /api/ingresos/:id` | — | 200 con el ingreso y `"vehiculo": { "id", "placa", "tipo", "activo" }` |
 | `PATCH /api/ingresos/:id` | Los mismos campos que al registrar, todos opcionales. `motivo` y `nota` aceptan `null` o texto vacío para borrarlos | 200 con el ingreso actualizado |
 | `DELETE /api/ingresos/:id` | — | 204, sin cuerpo. La eliminación es definitiva |
@@ -114,7 +114,7 @@ Desde la sesión 12, core-service registra y consulta los ingresos de un vehícu
 
 | Estado y código | Cuándo |
 |---|---|
-| 400 `DATOS_INVALIDOS` | Falta un campo, llega un campo no permitido o la fecha/valor no tiene el formato esperado. Trae `campos` |
+| 400 `DATOS_INVALIDOS` | Falta un campo, llega un campo no permitido, la fecha no existe o no tiene la forma `AAAA-MM-DD`, o el valor no es un entero entre 0 y 2.147.483.647. Trae `campos` |
 | 400 `DATOS_INVALIDOS` sin `campos` | El número del ingreso en la ruta no es válido |
 | 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta, al registrar o al listar. Hasta la sesión 15, la lista respondía 503 en este caso |
 | 404 `INGRESO_NO_ENCONTRADO` | El ingreso no existe o es de un vehículo de otra cuenta |
@@ -132,7 +132,7 @@ Desde la sesión 15, core-service registra, consulta, edita y elimina los gastos
 | Método y ruta | Body | Respuesta |
 |---|---|---|
 | `GET /api/vehiculos/:id/gastos` | — | 200 con los gastos del vehículo, del más reciente al más antiguo |
-| `POST /api/vehiculos/:id/gastos` | `fecha` (`AAAA-MM-DD`), `valor` entero en pesos, `descripcion` y `categoria_id` | 201 con el gasto guardado |
+| `POST /api/vehiculos/:id/gastos` | `fecha` (`AAAA-MM-DD`, sin hora y que exista en el calendario), `valor` entero en pesos, de 1 a 2.147.483.647, `descripcion` y `categoria_id` | 201 con el gasto guardado |
 | `GET /api/gastos/:id` | — | 200 con el gasto y `"vehiculo": { "id", "placa", "tipo", "activo" }` |
 | `PATCH /api/gastos/:id` | Los mismos campos que al registrar, todos opcionales. Ninguno acepta `null` | 200 con el gasto actualizado |
 | `DELETE /api/gastos/:id` | — | 204, sin cuerpo. La eliminación es definitiva |

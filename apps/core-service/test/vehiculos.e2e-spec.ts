@@ -205,6 +205,23 @@ describe('vehículos (e2e)', () => {
       expect(hasura.consultas).not.toContain('ActualizarIngreso');
     });
 
+    it('rechaza un valor más grande que el de la base y una fecha que no existe o con hora', async () => {
+      const casos: Array<[object, Record<string, string>]> = [
+        [{ fecha: '2026-11-26', valor: 3_000_000_000 }, { valor: 'El valor es demasiado alto.' }],
+        [{ fecha: '2026-02-31', valor: 60000 }, { fecha: 'Escribe una fecha válida.' }],
+        [{ fecha: '2026-11-26T23:00:00Z', valor: 60000 }, { fecha: 'Escribe una fecha válida.' }],
+      ];
+      const antes = hasura.consultas.length;
+      for (const [body, campos] of casos) {
+        for (const respuesta of [await registrarIngreso(1, body), await editarIngreso(1, body)]) {
+          expect(respuesta.status).toBe(400);
+          expect(respuesta.body).toEqual({ codigo: 'DATOS_INVALIDOS', mensaje: 'Revisa los datos marcados.', campos });
+        }
+      }
+      expect(hasura.consultas.slice(antes)).not.toContain('CrearIngreso');
+      expect(hasura.consultas.slice(antes)).not.toContain('ActualizarIngreso');
+    });
+
     it('un vehículo desactivado no recibe ingresos nuevos, pero los suyos se editan y se eliminan', async () => {
       expect((await editar(1, { activo: false })).status).toBe(200);
       await expect(registrarIngreso(1, { fecha: '2026-11-26', valor: 60000 })).resolves.toMatchObject({ status: 409, body: { codigo: 'VEHICULO_INACTIVO' } });
@@ -538,6 +555,14 @@ describe('vehículos (e2e)', () => {
         descripcion: 'La descripción tiene hasta 120 caracteres.',
         categoria_id: 'Elige una categoría.',
       });
+      for (const fecha of ['2026-02-31', '2026-11-20T23:00:00Z']) {
+        const respuesta = await registrarGasto(1, { fecha, valor: 1000, descripcion: 'Lavado', categoria_id: 2 });
+        expect(respuesta.status).toBe(400);
+        expect(respuesta.body.campos).toEqual({ fecha: 'Escribe una fecha válida.' });
+        const editado = await editarGasto(2, { fecha });
+        expect(editado.status).toBe(400);
+        expect(editado.body.campos).toEqual({ fecha: 'Escribe una fecha válida.' });
+      }
       expect(hasura.consultas).not.toContain('VehiculoParaGasto');
     });
 

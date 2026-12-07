@@ -1,15 +1,15 @@
 import { Transform } from 'class-transformer';
-import { IsDateString, IsInt, IsNotEmpty, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsInt, IsNotEmpty, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
+import { ENTERO_MAXIMO } from '../../common/ids.js';
 
 const recortado = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 
-// Mayor valor de una columna integer de PostgreSQL, como el valor y los id.
-const ENTERO_MAXIMO = 2_147_483_647;
-
 // Un gasto nuevo (S04). El vehículo sale de la ruta y la cuenta, de la sesión.
 export class CrearGastoDto {
-  @IsDateString({}, { message: 'Escribe una fecha válida.' })
+  // Solo la fecha, sin hora, y que exista en el calendario, como el vencimiento de un documento.
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Escribe una fecha válida.' })
+  @IsDateString({ strict: true }, { message: 'Escribe una fecha válida.' })
   fecha!: string;
 
   @IsInt({ message: 'Escribe el valor en pesos, sin decimales.' })

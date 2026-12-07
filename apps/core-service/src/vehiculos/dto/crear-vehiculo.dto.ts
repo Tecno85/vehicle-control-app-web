@@ -12,12 +12,10 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
+import { ENTERO_MAXIMO } from '../../common/ids.js';
 
 export const TIPOS_VEHICULO = ['TAXI', 'PARTICULAR'] as const;
 export type TipoVehiculo = (typeof TIPOS_VEHICULO)[number];
-
-// Mayor valor de una columna integer de PostgreSQL, como cuota_diaria.
-const ENTERO_MAXIMO = 2_147_483_647;
 
 const sinEspaciosEnMayusculas = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.replace(/\s/g, '').toUpperCase() : value;
