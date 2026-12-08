@@ -2,7 +2,7 @@
 
 Lo que la primera versión no hace todavía, lo que conviene mejorar en el código y los límites que hay que conocer antes de usarla. Ninguna de estas cosas está terminada. Las decisiones con su fecha están en el [contexto del proyecto](contexto-proyecto.md), y el detalle, en la evidencia de cada sesión ([índice](evidencias.md)).
 
-Estado al 7 de diciembre de 2026: la primera versión funciona en desarrollo local, conectada a Neon y Hasura Cloud con datos ficticios. No está publicada.
+Estado al 8 de diciembre de 2026: la primera versión está publicada en Vercel y Railway, con una base y un Hasura de producción, aparte de los de desarrollo, que usan datos ficticios.
 
 ## 1. Defectos conocidos
 
@@ -36,7 +36,7 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 
 ## 5. Restricciones conocidas
 
-- **Sin publicar.** La app se probó en desarrollo local. Desde la sesión 22, core-service toma de variables de entorno el puerto y la dirección de la web, y cuenta los intentos de ingreso por correo, porque publicado no puede saber la dirección de cada persona; publicado, no arranca si falta `JWT_SECRET` o la conexión a Hasura (A12 y A13, en el código). La cookie de la sesión exige servir la web y core-service desde el mismo sitio: Vercel reenviará `/api` a Railway. Los intentos se siguen contando en la memoria de un solo proceso, así que core-service debe correr en una sola instancia. La publicación está en curso en la [sesión 22](evidencia-sesion-22-despliegue.md).
+- **Publicada en una sola instancia.** Desde la [sesión 22](evidencia-sesion-22-despliegue.md), la web está en Vercel y core-service en Railway. core-service toma de variables de entorno el puerto y la dirección de la web, y cuenta los intentos de ingreso por correo, porque publicado no puede saber la dirección de cada persona; publicado, no arranca si falta `JWT_SECRET` o la conexión a Hasura (A12 y A13, en el código). La cookie de la sesión exige servir la web y core-service desde el mismo sitio: Vercel reenvía `/api` a Railway. Los intentos se siguen contando en la memoria de un solo proceso, así que core-service debe correr en una sola instancia. Volver a una versión anterior está escrito en la guía de desarrollo, sin ensayar.
 - **Una cuenta, una flota.** Cada cuenta ve solo sus vehículos y no hay roles para compartirlos.
 - **El ícono en Safari.** En modo oscuro, la pestaña de Safari muestra el ícono sin su borde gris, porque Safari no le dice al ícono que está en modo oscuro; en Chrome y Edge sí sale. El carro y la línea amarilla se siguen viendo. Lo revisé el 7 de diciembre de 2026 y decidí dejarlo así ([evidencia de sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md)).
 - **Lo que se revisa a mano.** La configuración de Hasura Cloud y de Neon no tiene prueba automática; se comprueba a mano, como en la [evidencia de sesión 18](evidencia-sesion-18-concurrencia.md).

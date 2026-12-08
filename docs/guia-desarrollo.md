@@ -33,10 +33,10 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | `npm run test:navegador` | El recorrido del navegador con Playwright: ingresar, recargar sin perder la sesión y registrar un ingreso. Ver «Recorrido del navegador y revisión automática» |
 
 **Notas:**
-- **core-service** lee `apps/core-service/.env` si existe. Sin ese archivo arranca igual, pero no se conecta con Hasura ni permite ingresar. Siempre usa el puerto 3000.
+- **core-service** lee `apps/core-service/.env` si existe. Sin ese archivo arranca igual, pero no se conecta con Hasura ni permite ingresar. En desarrollo usa el puerto 3000; publicado, el que le asigna la plataforma en `PORT`.
 - **web-app** lee `VITE_API_URL` de `apps/web-app/.env`.
 - **Archivos `.env`.** No se suben al repositorio; solo se suben los `.env.example`.
-- **CORS.** core-service solo acepta peticiones del navegador desde http://localhost:5173, así que la web se abre con `localhost` y no con `127.0.0.1`.
+- **CORS.** En desarrollo, core-service solo acepta peticiones del navegador desde http://localhost:5173, así que la web se abre con `localhost` y no con `127.0.0.1`. Publicado, acepta las de la dirección que tenga en `WEB_APP_ORIGIN`.
 - **Puerto de Vite.** Usa `strictPort`: si el 5173 está ocupado, se detiene en lugar de pasar a otro puerto.
 
 ### Solución de problemas
@@ -141,6 +141,39 @@ La web-app pide correo y contraseña. core-service busca la cuenta en la base a 
 4. **Ingresar.** Reinicia core-service (`npm run dev:api`), arranca la web (`npm run dev:web`) y abre http://localhost:5173. Ingresa con el correo y la contraseña de una cuenta: verás «Hola», su nombre y la página «Mis vehículos», con los vehículos de esa cuenta.
 
 Cómo se comporta la sesión, qué permite cada ruta y qué errores responde core-service está en la [API de core-service](api-core-service.md).
+
+## Publicar en Railway y Vercel
+
+La app publicada está en https://vehicle-control-flax.vercel.app. La web vive en Vercel y core-service en Railway; los dos consultan una base de Neon y un proyecto de Hasura Cloud de producción, aparte de los de desarrollo. Vercel reenvía `/api` a core-service (`apps/web-app/vercel.json`): para el navegador, la web y la API son un solo sitio, y así guarda la cookie de renovación, también en Safari. La publiqué y comprobé el 8 de diciembre de 2026 con la cuenta de demostración ([evidencia de sesión 22](evidencia-sesion-22-despliegue.md)).
+
+**Publicar un cambio.** Cada push a `main` publica solo: Vercel compila la web, y Railway despliega core-service cuando cambian `apps/core-service/`, `package.json`, `package-lock.json` o `.node-version`, después de que pase la revisión de GitHub. Como `main` es la app que usa la gente, antes de subir corre `npm run check`, la compilación, las e2e y el recorrido del navegador. Hay tres cosas que no se publican solas:
+- **Una variable que cambia.** En Railway, pulsa **Deploy** después de cambiarla. En Vercel, vuelve a publicar (**Redeploy**): `VITE_API_URL` queda fija al compilar.
+- **Una migración.** Ejecuta su `up.sql` en el SQL Editor de Neon del proyecto `control-vehicular-produccion`, y si cambia la metadata, impórtala en el Hasura de producción, **antes** de subir el código que la necesita.
+- **La dirección de Railway.** Está escrita en `vercel.json`; si cambia, hay que cambiarla ahí.
+
+**Configuración.** Los valores secretos solo están en las variables de Railway y en mi gestor de contraseñas.
+
+| Dónde | Qué |
+|---|---|
+| Railway, servicio `core-service` | Root Directory vacío (la raíz del repositorio); build `npm run build --workspace apps/core-service`; start `npm run start:prod --workspace apps/core-service`; Watch Paths `/apps/core-service/**`, `/package.json`, `/package-lock.json` y `/.node-version`; healthcheck `/api/health`; «Wait for CI» activado; región US East |
+| Railway, variables | `NODE_ENV=production`, `HASURA_GRAPHQL_URL`, `HASURA_ADMIN_SECRET`, `HASURA_TIMEOUT_MS=5000`, `JWT_SECRET` (propia de producción) y `WEB_APP_ORIGIN=https://vehicle-control-flax.vercel.app`, sin barra al final. Con `NODE_ENV=production`, core-service no arranca si falta una de las demás |
+| Vercel, proyecto `vehicle-control` | Importado con «Import single project» en `apps/web-app`: Root Directory `apps/web-app`, preset Vite y los comandos que propone. Variable `VITE_API_URL=/api` |
+| GitHub | Railway y Vercel tienen acceso solo a este repositorio |
+
+**Volver a una versión anterior.** Si un cambio publicado falla, en Vercel abre **Deployments**, elige el despliegue anterior y usa **Instant Rollback**; en Railway, en **Deployments** de core-service, abre el menú ⋮ del despliegue anterior y vuelve a desplegarlo. Después corrige en el código y sube el arreglo. Estos dos pasos no se han ensayado.
+
+**Respaldo y restauración.** En Neon, **Backup & Restore** del proyecto `control-vehicular-produccion` guarda copias manuales: el plan gratuito permite una, así que para hacer otra se borra la anterior. Para recuperar, **Restore → Multi-step restore** crea una rama con la copia sin tocar `production`; revísala en el SQL Editor (elige la rama arriba a la izquierda) y, si está bien, finaliza la restauración para que reemplace a `production`. **One-step restore** lo hace de una vez y guarda la base anterior como `production (old)`. Neon también guarda la historia de las últimas 6 horas, que se restaura desde la misma página. Quien recupera soy yo, desde la consola de Neon. Lo ensayé el 8 de diciembre de 2026 con Multi-step restore, sin finalizar.
+
+**Costos** (revisados el 8 de diciembre de 2026, todos en plan gratuito):
+
+| Servicio | Plan | Para tener en cuenta |
+|---|---|---|
+| Railway | Prueba: 5 dólares de crédito, una sola vez, o 30 días | Vence hacia el 6 de enero de 2027: antes hay que pasar al plan Free (0 dólares, 5 dólares de uso al mes, el servicio puede dormirse sin uso) o a Hobby (5 dólares al mes). Si no, Railway apaga core-service |
+| Vercel | Hobby | Para uso personal, no comercial |
+| Neon | Free | 1 GB de almacenamiento y una copia manual; la base se apaga sin uso y la primera consulta tarda un poco más |
+| Hasura Cloud | Free | Hasta 3 proyectos, 100 MB de datos y 3 millones de peticiones al mes |
+
+**Cuentas.** GitHub y Vercel tienen verificación en dos pasos; a Railway entro con GitHub, y a Neon y Hasura Cloud con Google, que también la tiene.
 
 ## Vehículos en la web
 

@@ -2,7 +2,7 @@
 
 Control Vehicular te ayuda a llevar las cuentas de tus vehículos: lo que recibes cada día, lo que gastas y los vencimientos del SOAT y de la tecnomecánica.
 
-**Dirección de la app:** te la doy cuando esté publicada.
+**Dirección de la app:** https://vehicle-control-flax.vercel.app. Funciona en el computador y en el celular.
 
 ## 1. Entrar y salir
 

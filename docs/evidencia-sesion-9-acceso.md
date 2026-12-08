@@ -691,6 +691,8 @@ Texto exacto enviado:
 
 **Nota posterior (7 de diciembre de 2026).** A1 se resolvió en la [sesión 18](evidencia-sesion-18-concurrencia.md). La recarga doble (A5) se resolvió en la [sesión 21](evidencia-sesion-21-pendientes-antes-de-la-entrega.md): con un margen de gracia de 10 segundos, core-service entrega otra vez el mismo token siguiente, calculado a partir del anterior, en lugar de un token hermano (hallazgo A11). Cerrar sesión ahora cierra todo el ingreso.
 
+**Nota posterior (8 de diciembre de 2026).** Al publicar la app en la [sesión 22](evidencia-sesion-22-despliegue.md), el límite de intentos de ingreso (5 por minuto desde la misma dirección) no se activaba: Railway reemplaza la dirección de quien llama, y detrás del reenvío de Vercel llegaría la de Vercel. Decidí contarlos por correo: 5 intentos por minuto para cada correo, vengan de donde vengan. Los demás valores de la tabla del apartado 3 siguen igual.
+
 ## Fuentes
 
 - «Cartilla de acompañamiento técnico» del instructor: semana 6, «Login y autorización en el core service», páginas 16 y 17. Para la validación también se revisaron las páginas 3 y 4, las semanas 7, 10 y 11 y los anexos A y C.
