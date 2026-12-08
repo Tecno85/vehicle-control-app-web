@@ -19,6 +19,7 @@ import {
 } from './cookie-renovacion.js';
 import { LimiteIngresoGuard } from './limite-ingreso.guard.js';
 import { Publico } from './publico.decorator.js';
+import { normalizarCorreo } from './sesion.reglas.js';
 import { SesionService, type SesionAbierta, type Titular } from './sesion.service.js';
 
 // Largo de la columna usuarios.correo, y un tope para la contraseña que evita
@@ -109,8 +110,7 @@ function leerCredenciales(cuerpo: unknown): {
   const { correo, contrasena } = (
     typeof cuerpo === 'object' && cuerpo !== null ? cuerpo : {}
   ) as Record<string, unknown>;
-  const correoNormalizado =
-    typeof correo === 'string' ? correo.trim().toLowerCase() : '';
+  const correoNormalizado = normalizarCorreo(correo);
   if (
     !correoNormalizado ||
     correoNormalizado.length > LARGO_MAXIMO_CORREO ||

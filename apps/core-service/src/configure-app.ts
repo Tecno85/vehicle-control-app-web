@@ -1,6 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
-import type { Express } from 'express';
 import { crearValidationPipe } from './common/validacion.js';
 
 // Origen de la web-app en desarrollo. Publicada, el suyo va en WEB_APP_ORIGIN.
@@ -11,7 +10,6 @@ const PUERTO_LOCAL = 3000;
 export interface ServidorConfig {
   puerto: number;
   webAppOrigin: string;
-  proxiesDeConfianza: number;
 }
 
 // Sin estas variables, core-service queda como en desarrollo. Un valor mal
@@ -32,12 +30,7 @@ export function readServidorConfig(env: NodeJS.ProcessEnv): ServidorConfig {
     );
   }
 
-  const proxiesDeConfianza = leerEntero(env.PROXIES_DE_CONFIANZA, 0);
-  if (proxiesDeConfianza === null || proxiesDeConfianza < 0) {
-    throw new Error('PROXIES_DE_CONFIANZA debe ser un número entero de 0 en adelante.');
-  }
-
-  return { puerto, webAppOrigin, proxiesDeConfianza };
+  return { puerto, webAppOrigin };
 }
 
 function leerEntero(texto: string | undefined, porDefecto: number): number | null {
@@ -51,11 +44,6 @@ export function configureApp(
   config: ServidorConfig = readServidorConfig(process.env),
 ): void {
   app.setGlobalPrefix('api');
-  // Publicada, cada petición pasa por los proxies de Vercel y Railway antes de
-  // llegar aquí. Sin esto, el límite de intentos de ingreso vería la dirección
-  // del proxy y no la de cada persona, y todas compartirían el mismo límite.
-  const servidor = app.getHttpAdapter().getInstance() as Express;
-  servidor.set('trust proxy', config.proxiesDeConfianza);
   // Con credenciales, el navegador puede enviar la cookie de renovación.
   app.enableCors({ origin: config.webAppOrigin, credentials: true });
   // CORS no impide que otro sitio envíe un POST o un DELETE: solo le impide leer

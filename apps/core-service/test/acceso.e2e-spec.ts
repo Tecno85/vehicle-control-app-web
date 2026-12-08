@@ -199,7 +199,7 @@ describe('acceso (e2e)', () => {
 
     beforeEach(async () => {
       await app.close();
-      app = await crearApp({ WEB_APP_ORIGIN: WEB_PUBLICADA, PROXIES_DE_CONFIANZA: '1' });
+      app = await crearApp({ WEB_APP_ORIGIN: WEB_PUBLICADA });
     });
 
     const ingresarDesde = (encabezados: Record<string, string>, contrasena = CONTRASENAS.titular) =>
@@ -222,37 +222,35 @@ describe('acceso (e2e)', () => {
       expect(desdeDesarrollo.status).toBe(403);
     });
 
-    it('cuenta los intentos por persona, y un X-Forwarded-For inventado no salta el límite', async () => {
-      // El proxy agrega al final la dirección real de quien se conecta; lo que
-      // venga antes lo pudo escribir cualquiera.
-      const desde = (real: string, inventada?: string) => ({
+    it('cuenta los intentos por correo: cambiar la dirección no salta el límite y otra cuenta sigue ingresando', async () => {
+      // Railway reemplaza X-Forwarded-For y X-Real-IP, y detrás de Vercel llega la
+      // dirección de Vercel: el límite no puede depender de ellas.
+      const desde = (direccion: string) => ({
         Origin: WEB_PUBLICADA,
         'Sec-Fetch-Site': 'same-origin',
-        'X-Forwarded-For': inventada ? `${inventada}, ${real}` : real,
+        'X-Forwarded-For': direccion,
+        'X-Real-IP': direccion,
       });
+      // El mismo correo escrito de otra forma es la misma cuenta.
+      const correos = ['titular@ejemplo.test', ' TITULAR@ejemplo.test', 'Titular@Ejemplo.Test '];
       for (let intento = 1; intento <= 5; intento++) {
-        const respuesta = await ingresarDesde(desde('203.0.113.1', `198.51.100.${intento}`), 'otra-contrasena-equivocada');
+        const respuesta = await servidor()
+          .post('/api/sesion')
+          .set(desde(`198.51.100.${intento}`))
+          .send({ correo: correos[intento % correos.length], contrasena: 'otra-contrasena-equivocada' })
+          .then(registrar);
         expect(respuesta.status).toBe(401);
       }
-      expect((await ingresarDesde(desde('203.0.113.1', '198.51.100.99'))).status).toBe(429);
-      // Otra persona, detrás del mismo proxy, sigue pudiendo ingresar.
-      expect((await ingresarDesde(desde('203.0.113.2'))).status).toBe(200);
-    });
-  });
+      expect((await ingresarDesde(desde('198.51.100.99'))).status).toBe(429);
 
-  it('sin proxies de confianza, todas las peticiones del proxy comparten el límite', async () => {
-    for (let intento = 1; intento <= 5; intento++) {
-      const respuesta = await desdeLaWeb(servidor().post('/api/sesion'))
-        .set('X-Forwarded-For', `203.0.113.${intento}`)
-        .send({ correo: 'titular@ejemplo.test', contrasena: 'otra-contrasena-equivocada' })
+      // La otra cuenta, desde la misma dirección, sigue pudiendo ingresar.
+      const otraCuenta = await servidor()
+        .post('/api/sesion')
+        .set(desde('198.51.100.99'))
+        .send({ correo: 'segunda.prueba@example.com', contrasena: CONTRASENAS.segunda })
         .then(registrar);
-      expect(respuesta.status).toBe(401);
-    }
-    const otraPersona = await desdeLaWeb(servidor().post('/api/sesion'))
-      .set('X-Forwarded-For', '203.0.113.50')
-      .send({ correo: 'titular@ejemplo.test', contrasena: CONTRASENAS.titular })
-      .then(registrar);
-    expect(otraPersona.status).toBe(429);
+      expect(otraCuenta.status).toBe(200);
+    });
   });
 
   it('el perfil responde con un token válido y 401 sin token, con uno alterado o con uno vencido', async () => {
