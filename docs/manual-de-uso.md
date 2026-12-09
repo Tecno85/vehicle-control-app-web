@@ -14,7 +14,7 @@ Tu cuenta la creo yo. Si olvidas la contraseña, escríbeme: la app todavía no 
 
 ## 2. Tus vehículos
 
-En «Mis vehículos» ves todos tus carros y, arriba, los **próximos vencimientos**: los documentos vencidos y los que vencen en los próximos 15 días. Al tocar uno, vas a los documentos de ese vehículo.
+En «Mis vehículos» ves todos tus carros y, arriba, los **documentos por renovar**: los vencidos y los que vencen en los próximos 15 días. Al tocar uno, vas a los documentos de ese vehículo. Los vehículos desactivados aparecen al final, en su propio grupo.
 
 - **Agregar un vehículo:** pulsa «Agregar vehículo», escribe la placa, la marca y el modelo, y escoge el tipo.
   - **Taxi:** escribe su cuota diaria. El conductor es opcional.
@@ -23,7 +23,7 @@ En «Mis vehículos» ves todos tus carros y, arriba, los **próximos vencimient
 - **Cambiar sus datos:** en el vehículo, pulsa «Editar». Si ya tiene ingresos, no puede cambiar de tipo.
 - **Quitarlo:** si no tiene registros, puedes **eliminarlo**. Si ya tiene registros, solo puedes **desactivarlo**: deja de contar en tu flota y no recibe registros nuevos, pero puedes seguir viendo, corrigiendo y eliminando los que tiene. Cuando vuelva a trabajar, por ejemplo al salir del taller, pulsa «Activar» en el vehículo. Mientras esté desactivado no recibe gastos: los de la reparación los registras al activarlo, con su fecha real.
 
-![«Mis vehículos», con los próximos vencimientos arriba.](evidencia-sesion-20/capturas/mis-vehiculos.webp)
+![«Mis vehículos», con los documentos por renovar arriba.](evidencia-sesion-20/capturas/mis-vehiculos.webp)
 
 ## 3. Ingresos del día
 

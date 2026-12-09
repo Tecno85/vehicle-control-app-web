@@ -17,7 +17,7 @@ Aquí van las reglas vigentes. La historia de las decisiones (fechas, cambios de
 
 ## Estado actual
 
-- La primera versión está completa en desarrollo local (sesión 16) y la última sesión cerrada es la 22, despliegue (semana 11). La fila de cada sesión y su estado están en `docs/evidencias.md`.
+- La primera versión está completa en desarrollo local (sesión 16) y la última sesión cerrada es la 23, pulido visual (fuera de la cartilla). La fila de cada sesión y su estado están en `docs/evidencias.md`.
 - Monorepo con `apps/web-app` (React, TypeScript, Vite y Material UI) y `apps/core-service` (NestJS). La web-app solo habla con core-service, y core-service consulta Hasura Cloud (sobre Neon, con datos ficticios) con un cliente interno para el ingreso, la sesión, el perfil, los vehículos, los ingresos, los gastos, las categorías y los documentos de la cuenta con sesión. `GET /api/health` es la prueba de salud. No hay servicios para archivos.
 - La app está publicada: la web en Vercel y core-service en Railway, con una base de Neon y un Hasura Cloud de producción, aparte de los de desarrollo. Se comprobó con la cuenta de demostración, y Katerin la usó con su cuenta en la validación con dos usuarios de la sesión 22; no le atribuir otros usos ni aprobaciones que no estén registrados. Cada push a `main` publica: comprobar antes de subir. Cómo se publica, se recupera y cuánto cuesta está en `docs/guia-desarrollo.md`.
 - Sin respuesta del servidor al abrir o cargar una página, la web lleva a la página de ingreso; al guardar, el formulario conserva lo escrito. Si una página falla al dibujarse, la web muestra un aviso con «Recargar la página».
@@ -29,8 +29,8 @@ Aquí van las reglas vigentes. La historia de las decisiones (fechas, cambios de
 - El estilo vigente es «Bitácora de ruta»: tinta, papel y amarillo de ruta, con modo claro y oscuro y contraste según WCAG. Saira es la única letra de la app.
 - El amarillo de ruta solo rellena el botón principal, la línea de ruta y los marcadores; nunca es texto ni borde, y sobre él va siempre la tinta oscura.
 - El ícono de la pestaña y del encabezado es un dibujo: el carro de lado sobre la línea de ruta, en un cuadro de tinta, con borde gris en modo oscuro. Las imágenes del sedán y el taxi las generó Ivan con IA, sin logos ni nombres de fabricantes. Las etiquetas de los campos van fijas encima de su casilla. En el celular, «Cerrar sesión» va solo con ícono.
-- Katerin vio la app con los cambios de la sesión 17 el 30 de noviembre de 2026 y los aprobó. No presentar como revisado por Katerin lo que no se le ha mostrado.
-- La parte visual puede apoyarse en la skill Modern Web Guidance, con consultas que no incluyan nombres del proyecto ni de personas. Material UI y la identidad vigente mandan cuando una guía choque con ellas.
+- Katerin aprobó la app con los cambios de la sesión 17, que vio el 30 de noviembre de 2026, y con los de la sesión 23 (papel gris en modo claro y nuevo orden de «Mis vehículos»), cuya fecha no quedó registrada. No presentar como revisado por Katerin lo que no se le ha mostrado.
+- La parte visual puede apoyarse en la skill Modern Web Guidance, con consultas que no incluyan nombres del proyecto ni de personas, y en las skills `impeccable`, `mobile-native` y `break-ui`, instaladas solo en el equipo de Ivan: sin hook, con la telemetría apagada y sin archivos en el repositorio. Material UI y la identidad vigente mandan cuando una guía choque con ellas.
 
 ## Fuentes y precisión
 
