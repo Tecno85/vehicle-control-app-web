@@ -14,7 +14,7 @@ import {
   FLOTA_DE_LA_CUENTA,
   TOTALES_DEL_MES,
   VEHICULO_DE_LA_CUENTA,
-} from './graphql/vehiculos.graphql.js';
+} from './vehiculos.graphql.js';
 
 export interface Vehiculo {
   id: number;

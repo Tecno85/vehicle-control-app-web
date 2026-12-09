@@ -10,7 +10,7 @@ import {
   FLOTA_DE_LA_CUENTA,
   TOTALES_DEL_MES,
   VEHICULO_DE_LA_CUENTA,
-} from './graphql/vehiculos.graphql.js';
+} from './vehiculos.graphql.js';
 import { mesActual } from '../common/fechas.js';
 import { DOCUMENTOS_DE_LA_FLOTA, DOCUMENTOS_DEL_VEHICULO } from './documentos.graphql.js';
 import { DocumentosService } from './documentos.service.js';

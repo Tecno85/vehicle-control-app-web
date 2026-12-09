@@ -5,7 +5,7 @@ VehicleControlApp Web es la versión web, para escritorio y celular, de VehicleC
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/ingreso-oscuro.png">
-    <img src="docs/imagenes/ingreso-claro.png" width="440" alt="Pantalla de ingreso de Control Vehicular: el nombre de la app, un sedán y un taxi sobre una vía, y la tarjeta «Ingresa a tu cuenta» con el correo, la contraseña y el botón «Ingresar».">
+    <img src="docs/imagenes/ingreso-claro.webp" width="440" alt="Pantalla de ingreso de Control Vehicular: el nombre de la app, un sedán y un taxi sobre una vía, y la tarjeta «Ingresa a tu cuenta» con el correo, la contraseña y el botón «Ingresar».">
   </picture>
 </p>
 
