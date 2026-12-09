@@ -21,7 +21,14 @@ export function readServidorConfig(env: NodeJS.ProcessEnv): ServidorConfig {
     throw new Error('PORT debe ser un número entero entre 1 y 65535.');
   }
 
-  const webAppOrigin = env.WEB_APP_ORIGIN?.trim() || WEB_APP_ORIGIN;
+  // Publicado, sin la dirección de la web quedaría la de desarrollo, y la protección
+  // de origen rechazaría a la web real cuando el navegador no envía Sec-Fetch-Site.
+  // Igual que JWT_SECRET y las variables de Hasura: en producción no arranca sin ella.
+  const origenRecibido = env.WEB_APP_ORIGIN?.trim();
+  if (!origenRecibido && env.NODE_ENV === 'production') {
+    throw new Error('Falta WEB_APP_ORIGIN: en producción core-service no arranca sin ella.');
+  }
+  const webAppOrigin = origenRecibido || WEB_APP_ORIGIN;
   // El navegador envía el origen sin barra ni ruta al final; si no es igual,
   // CORS rechazaría todas las peticiones de la web.
   if (!URL.canParse(webAppOrigin) || new URL(webAppOrigin).origin !== webAppOrigin) {

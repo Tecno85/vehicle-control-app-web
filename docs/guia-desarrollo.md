@@ -36,7 +36,7 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 - **core-service** lee `apps/core-service/.env` si existe. Sin ese archivo arranca igual, pero no se conecta con Hasura ni permite ingresar. En desarrollo usa el puerto 3000; publicado, el que le asigna la plataforma en `PORT`.
 - **web-app** lee `VITE_API_URL` de `apps/web-app/.env`.
 - **Archivos `.env`.** No se suben al repositorio; solo se suben los `.env.example`.
-- **CORS.** En desarrollo, core-service solo acepta peticiones del navegador desde http://localhost:5173, así que la web se abre con `localhost` y no con `127.0.0.1`. Publicado, acepta las de la dirección que tenga en `WEB_APP_ORIGIN`.
+- **CORS.** En desarrollo, core-service solo acepta peticiones del navegador desde http://localhost:5173, así que la web se abre con `localhost` y no con `127.0.0.1`. Publicado, acepta las de la dirección que tenga en `WEB_APP_ORIGIN`, y sin ella no arranca.
 - **Puerto de Vite.** Usa `strictPort`: si el 5173 está ocupado, se detiene en lugar de pasar a otro puerto.
 
 ### Solución de problemas

@@ -22,6 +22,17 @@ describe('readServidorConfig', () => {
     }
   });
 
+  it('en producción no arranca sin el origen de la web', () => {
+    for (const WEB_APP_ORIGIN of [undefined, '', '   ']) {
+      expect(() => readServidorConfig({ NODE_ENV: 'production', WEB_APP_ORIGIN })).toThrow(
+        'Falta WEB_APP_ORIGIN',
+      );
+    }
+    expect(
+      readServidorConfig({ NODE_ENV: 'production', WEB_APP_ORIGIN: 'https://mi-app.vercel.app' }),
+    ).toEqual({ puerto: 3000, webAppOrigin: 'https://mi-app.vercel.app' });
+  });
+
   it('detiene el arranque si el puerto está mal escrito', () => {
     for (const PORT of ['tres mil', '0', '70000', '80.5']) {
       expect(() => readServidorConfig({ PORT })).toThrow('PORT debe ser un número entero');

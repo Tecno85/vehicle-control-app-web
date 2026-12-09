@@ -1,6 +1,6 @@
 # API de core-service
 
-core-service es la única puerta de la web-app a los datos: la web-app le habla por HTTP y core-service consulta la base de datos a través de Hasura. En desarrollo responde en http://localhost:3000/api. Para publicarlo, la plataforma le indica con variables de entorno el puerto (`PORT`) y la dirección de la web (`WEB_APP_ORIGIN`); con `NODE_ENV=production` no arranca si faltan `JWT_SECRET` o las variables de Hasura (sesión 22). Están explicadas en `apps/core-service/.env.example`. Cómo ejecutarlo y probarlo está en la [guía de desarrollo](guia-desarrollo.md).
+core-service es la única puerta de la web-app a los datos: la web-app le habla por HTTP y core-service consulta la base de datos a través de Hasura. En desarrollo responde en http://localhost:3000/api. Para publicarlo, la plataforma le indica con variables de entorno el puerto (`PORT`) y la dirección de la web (`WEB_APP_ORIGIN`); con `NODE_ENV=production` no arranca si faltan `JWT_SECRET` o las variables de Hasura (sesión 22), ni sin `WEB_APP_ORIGIN` (sesión 24). Están explicadas en `apps/core-service/.env.example`. Cómo ejecutarlo y probarlo está en la [guía de desarrollo](guia-desarrollo.md).
 
 ## Salud
 
