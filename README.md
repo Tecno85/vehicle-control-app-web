@@ -75,8 +75,9 @@ Si algo falla, la guía de desarrollo tiene una tabla de «Solución de problema
 │   └── evidencia-sesion-N/    # Capturas y recursos de cada evidencia
 ├── infra/hasura/              # Migraciones, datos de prueba y metadata de Hasura
 ├── prototipo-web-sesion-3/    # Prototipo de revisión, con su propio npm
-├── .github/workflows/         # Publicación manual del prototipo en Pages
+├── .github/workflows/         # Revisión automática y publicación manual del prototipo
 ├── .node-version              # Node 24 para el monorepo
+├── LICENSE                    # Licencia MIT
 └── package.json               # Workspaces de npm y atajos del monorepo
 ```
 

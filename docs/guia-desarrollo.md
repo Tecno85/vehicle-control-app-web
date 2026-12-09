@@ -164,6 +164,12 @@ La app publicada está en https://vehicle-control-flax.vercel.app. La web vive e
 
 **Respaldo y restauración.** En Neon, **Backup & Restore** del proyecto `control-vehicular-produccion` guarda copias manuales: el plan gratuito permite una, así que para hacer otra se borra la anterior. Para recuperar, **Restore → Multi-step restore** crea una rama con la copia sin tocar `production`; revísala en el SQL Editor (elige la rama arriba a la izquierda) y, si está bien, finaliza la restauración para que reemplace a `production`. **One-step restore** lo hace de una vez y guarda la base anterior como `production (old)`. Neon también guarda la historia de las últimas 6 horas, que se restaura desde la misma página. Quien recupera soy yo, desde la consola de Neon. Lo ensayé el 8 de diciembre de 2026 con Multi-step restore, sin finalizar.
 
+**Sesiones viejas.** Cada renovación de la sesión agrega una fila a `sesiones` y anula la anterior, y nada las borra. Con el uso de la primera versión son pocas filas al día, así que no hay limpieza automática. Si algún día conviene limpiar, en el SQL Editor de Neon se borran las de los ingresos que ya no pueden renovarse, porque pasaron su límite de 30 días:
+
+```sql
+delete from sesiones where familia_vence_en < now() - interval '1 day';
+```
+
 **Costos** (revisados el 8 de diciembre de 2026, todos en plan gratuito):
 
 | Servicio | Plan | Para tener en cuenta |
@@ -260,7 +266,7 @@ La publicación no se ejecuta automáticamente al subir cambios. En GitHub, abre
 
 ## Versiones y referencias
 
-El monorepo se ejecuta con Node 24 LTS. Lo comprobé con Node 24.22.2, npm 12.2.3 y NestJS 12.4.0. Hasta el 19 de noviembre de 2026 usé npm 11.19.1. El 19 de noviembre de 2026, Hasura Cloud estaba en la versión v2.51.8-cloud.2 y Neon usaba PostgreSQL 18.7. Esos dos servicios actualizan sus versiones por su cuenta.
+El monorepo se ejecuta con Node 24 LTS. Lo comprobé con Node 24.22.2, npm 12.2.3 y NestJS 12.4.0. Las dos apps usan versiones distintas de TypeScript a propósito: la web, la 7, que es la estable recomendada; core-service, la 6, porque `@nestjs/cli`, que compila core-service, exige `~6.0.2`. Cuando una versión nueva del CLI acepte la 7, se puede unificar (sesión 24). Hasta el 19 de noviembre de 2026 usé npm 11.19.1. El 19 de noviembre de 2026, Hasura Cloud estaba en la versión v2.51.8-cloud.2 y Neon usaba PostgreSQL 18.7. Esos dos servicios actualizan sus versiones por su cuenta.
 
 El modelo de datos está cargado en PostgreSQL en Neon, y Hasura Cloud lo expone. core-service se conecta a Hasura con su cliente interno: desde la sesión 9, para el ingreso y la sesión, desde la sesión 10, para leer y guardar vehículos, desde las sesiones 12 y 13, para los ingresos, desde la sesión 15, para los gastos y las categorías, y desde la sesión 16, para los documentos. La validación de los datos que llegan a core-service usa class-validator y class-transformer, y `@nestjs/mapped-types` para que editar reutilice las reglas de crear.
 
