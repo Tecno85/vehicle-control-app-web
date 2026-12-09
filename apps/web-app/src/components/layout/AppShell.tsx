@@ -63,7 +63,9 @@ export function AppShell({ children, acciones }: AppShellProps) {
               Control Vehicular
             </Typography>
           </Stack>
-          <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexShrink: 0 }}>
+          {/* En el celular, «Cerrar sesión» es solo un ícono junto al botón de modo: 16 px entre los
+              dos evitan cerrar la sesión por un toque equivocado (revisión de la sesión 23). */}
+          <Stack direction="row" sx={{ alignItems: 'center', gap: { xs: 2, sm: 1 }, flexShrink: 0 }}>
             {acciones}
             <ColorModeToggle />
           </Stack>

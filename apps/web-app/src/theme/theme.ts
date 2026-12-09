@@ -108,6 +108,9 @@ export const theme = createTheme({
           fontSizeAdjust: 'from-font',
           // Todos los números con el mismo ancho, para que los valores en pesos queden alineados.
           fontVariantNumeric: 'tabular-nums lining-nums',
+          // Sin el destello azul del navegador al tocar en el celular: los botones y las tarjetas
+          // ya responden con su propia onda.
+          WebkitTapHighlightColor: 'transparent',
         },
       },
     },

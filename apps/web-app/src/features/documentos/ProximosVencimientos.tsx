@@ -4,6 +4,7 @@ import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
 import { Link } from 'react-router'
+import { IndicadorEnlace } from '../../components/IndicadorEnlace.tsx'
 import { Placa } from '../../components/Placa.tsx'
 import type { Vencimiento } from '../../types/documento.ts'
 import type { TipoVehiculo } from '../../types/vehiculo.ts'
@@ -19,17 +20,19 @@ interface ProximosVencimientosProps {
 // Los próximos vencimientos de «Mis vehículos» (pantalla 08 de la evidencia de
 // sesión 3): los documentos vencidos y los que vencen en 15 días o menos, en el
 // orden en que los manda core-service, el más atrasado primero. Cada aviso lleva
-// a los documentos de su vehículo, donde se registra el nuevo.
+// a los documentos de su vehículo, donde se registra el nuevo. El título dice «por renovar»
+// porque la lista también trae los vencidos, y el texto vacío habla solo de lo registrado,
+// porque un SOAT que nunca se registró no sale aquí (decisión de Ivan del 8/12/2026).
 export function ProximosVencimientos({ vencimientos, tipos }: ProximosVencimientosProps) {
   const idTitulo = useId()
   return (
     <Card component="section" aria-labelledby={idTitulo} sx={{ p: { xs: 2, sm: 2.5 } }}>
       <Typography component="h2" variant="h3" id={idTitulo}>
-        Próximos vencimientos
+        Documentos por renovar
       </Typography>
       {vencimientos.length === 0 ? (
         <Typography color="text.secondary" sx={{ mt: 1 }}>
-          Ningún documento vence en los próximos 15 días.
+          Ninguno de los documentos que registraste vence en los próximos 15 días.
         </Typography>
       ) : (
         // role="list": Safari quita el significado de lista a un <ul> sin viñetas.
@@ -51,7 +54,8 @@ export function ProximosVencimientos({ vencimientos, tipos }: ProximosVencimient
                   px: 1,
                   borderRadius: 1,
                   textAlign: 'left',
-                  '&:hover': { bgcolor: 'action.hover' },
+                  // Solo con mouse: en el celular, el fondo se quedaba marcado después de tocar.
+                  '@media (hover: hover)': { '&:hover': { bgcolor: 'action.hover' } },
                 }}
               >
                 <Placa placa={vencimiento.vehiculo.placa} tipo={tipos[vencimiento.vehiculo.id] ?? 'PARTICULAR'} />
@@ -59,6 +63,7 @@ export function ProximosVencimientos({ vencimientos, tipos }: ProximosVencimient
                   {NOMBRE_TIPO[vencimiento.tipo]}
                 </Typography>
                 <EstadoConIcono estado={vencimiento.estado}>{textoPlazo(vencimiento.dias)}</EstadoConIcono>
+                <IndicadorEnlace />
               </ButtonBase>
             </Box>
           ))}

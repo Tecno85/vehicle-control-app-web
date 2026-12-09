@@ -1,7 +1,9 @@
 // Colores del estilo «Bitácora de ruta» (sesión 14): tinta, papel y amarillo de ruta.
 // El amarillo solo rellena: en modo claro, sobre el papel, da 1,6:1 y no sirve como texto ni
 // como borde. Encima del amarillo siempre va la tinta oscura (9,8:1 en claro y 11,6:1 en oscuro).
-// Los contrastes de cada color están en la sección 3 de la evidencia de sesión 14.
+// Los contrastes de cada color están en la sección 3 de la evidencia de sesión 14. En la sesión 23,
+// el papel claro dejó el crema por un gris que sale de la tinta (decisión de Ivan del 8/12/2026);
+// los contrastes nuevos están en esa evidencia.
 
 export interface ColorSet {
   paper: string
@@ -32,12 +34,12 @@ export interface ColorSet {
 }
 
 export const lightColors: ColorSet = {
-  paper: '#F6F3EC',
-  surface: '#FFFDF8',
+  paper: '#F1F2F4',
+  surface: '#FFFFFF',
   ink: '#14181F',
   inkSecondary: '#5A5F6A',
-  border: '#E3DED2',
-  inputBorder: '#8B8578',
+  border: '#DDE0E5',
+  inputBorder: '#7E838D',
   route: '#F2B705',
   onRoute: '#14181F',
   success: '#0E7A4A',
@@ -48,8 +50,8 @@ export const lightColors: ColorSet = {
   errorSoft: '#FBE9E6',
   infoSoft: '#E4E8EE',
   warningSoft: '#FCEFDF',
-  bay: '#EEE9DE',
-  chip: '#EFEADF',
+  bay: '#E8EAEE',
+  chip: '#E8EAEE',
   road: '#2B3039',
 }
 
