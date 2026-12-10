@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { errorApi } from '../common/errores.js';
+import { errorApi, vehiculoNoEncontrado } from '../common/errores.js';
 import { revisarFechaNoFutura } from '../common/fechas.js';
 import { esRechazoPor, formatoInesperado } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
@@ -95,6 +95,5 @@ export class GastosService {
   }
 }
 
-function vehiculoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'VEHICULO_NO_ENCONTRADO', 'No encontramos ese vehículo en tu cuenta.'); }
 function vehiculoInactivo() { return errorApi(HttpStatus.CONFLICT, 'VEHICULO_INACTIVO', 'Este vehículo está desactivado y no recibe nuevos gastos.'); }
 function gastoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'GASTO_NO_ENCONTRADO', 'No encontramos ese gasto en tu cuenta.'); }

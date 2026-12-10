@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { errorApi } from '../common/errores.js';
+import { errorApi, vehiculoNoEncontrado } from '../common/errores.js';
 import type { RangoDelMes } from '../common/fechas.js';
 import { esRechazoPor, formatoInesperado } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
@@ -116,7 +116,7 @@ export class VehiculosService {
     }
     const guardado = vehiculos[0];
     if (!guardado) {
-      throw noEncontrado();
+      throw vehiculoNoEncontrado();
     }
     const { ingresos_aggregate, gastos_aggregate, documentos_aggregate, ...vehiculo } = guardado;
     return {
@@ -221,7 +221,7 @@ export class VehiculosService {
       // 0 filas: el vehículo se eliminó entre la consulta y el cambio.
       const actualizado = resultado.returning[0];
       if (resultado.affected_rows === 0 || !actualizado) {
-        throw noEncontrado();
+        throw vehiculoNoEncontrado();
       }
       return actualizado;
     } catch (error) {
@@ -248,7 +248,7 @@ export class VehiculosService {
         throw formatoInesperado();
       }
       if (resultado.affected_rows === 0) {
-        throw noEncontrado();
+        throw vehiculoNoEncontrado();
       }
     } catch (error) {
       // Segunda barrera: si llegó un registro después de contarlos, la base
@@ -342,14 +342,5 @@ function conRegistros() {
     HttpStatus.CONFLICT,
     'VEHICULO_CON_REGISTROS',
     'Este vehículo tiene ingresos, gastos o documentos. Desactívalo para conservarlos.',
-  );
-}
-
-// 404 y no 403: así no se revela que el vehículo existe en otra cuenta.
-function noEncontrado() {
-  return errorApi(
-    HttpStatus.NOT_FOUND,
-    'VEHICULO_NO_ENCONTRADO',
-    'No encontramos ese vehículo en tu cuenta.',
   );
 }

@@ -13,14 +13,13 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { ENTERO_MAXIMO } from '../../common/ids.js';
+import { recortado } from '../../common/validacion.js';
 
 export const TIPOS_VEHICULO = ['TAXI', 'PARTICULAR'] as const;
 export type TipoVehiculo = (typeof TIPOS_VEHICULO)[number];
 
 const sinEspaciosEnMayusculas = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.replace(/\s/g, '').toUpperCase() : value;
-const recortado = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
 // Un conductor en blanco quiere decir «sin conductor».
 const recortadoOVacioANulo = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() || null : value;

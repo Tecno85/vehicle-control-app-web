@@ -1,9 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsDateString, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 import { ENTERO_MAXIMO } from '../../common/ids.js';
-
-const recortado = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
+import { recortado } from '../../common/validacion.js';
 
 export class CrearIngresoDto {
   // Solo la fecha, sin hora, y que exista en el calendario, como el vencimiento de un documento.

@@ -1,7 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch } from '@nestjs/common';
 import { CuentaActual } from '../auth/cuenta-actual.decorator.js';
-import { errorApi } from '../common/errores.js';
-import { leerId } from '../common/ids.js';
+import { idDeLaRuta } from '../common/ids.js';
 import { ActualizarGastoDto } from './dto/actualizar-gasto.dto.js';
 import { GastosService, type Gasto, type GastoConVehiculo } from './gastos.service.js';
 
@@ -28,8 +27,4 @@ export class GastosController {
   }
 }
 
-function idDeGasto(texto: string): number {
-  const id = leerId(texto);
-  if (id === null) throw errorApi(HttpStatus.BAD_REQUEST, 'DATOS_INVALIDOS', 'El número del gasto no es válido.');
-  return id;
-}
+const idDeGasto = (texto: string) => idDeLaRuta(texto, 'El número del gasto no es válido.');

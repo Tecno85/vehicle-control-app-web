@@ -1,8 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsDateString, IsIn, IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
-
-const recortado = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
+import { recortado } from '../../common/validacion.js';
 
 export const TIPOS_DOCUMENTO = ['SOAT', 'TECNOMECANICA'] as const;
 export type TipoDocumento = (typeof TIPOS_DOCUMENTO)[number];

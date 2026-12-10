@@ -1,9 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsDateString, IsInt, IsNotEmpty, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 import { ENTERO_MAXIMO } from '../../common/ids.js';
-
-const recortado = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
+import { recortado } from '../../common/validacion.js';
 
 // Un gasto nuevo (S04). El vehículo sale de la ruta y la cuenta, de la sesión.
 export class CrearGastoDto {

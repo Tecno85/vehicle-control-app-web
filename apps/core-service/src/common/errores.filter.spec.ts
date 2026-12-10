@@ -109,7 +109,7 @@ describe('ErroresFilter', () => {
     });
   });
 
-  it('responde 500 ERROR_INTERNO a un error inesperado y registra solo su tipo', () => {
+  it('responde 500 ERROR_INTERNO a un error inesperado y registra su tipo y su pila, sin el mensaje', () => {
     const interno = {
       estado: 500,
       cuerpo: { codigo: 'ERROR_INTERNO', mensaje: 'Algo falló en core-service. Intenta de nuevo en unos minutos.' },
@@ -117,6 +117,10 @@ describe('ErroresFilter', () => {
 
     expect(responder(new TypeError('dato-privado-de-la-solicitud'))).toEqual(interno);
     expect(responder('un texto lanzado como error')).toEqual(interno);
-    expect(errores.mock.calls).toEqual([['Error inesperado: TypeError'], ['Error inesperado: string']]);
+    expect(errores.mock.calls).toEqual([
+      ['Error inesperado: TypeError', expect.stringMatching(/^\s+at .*errores\.filter\.spec\.ts/)],
+      ['Error inesperado: string'],
+    ]);
+    expect(JSON.stringify(errores.mock.calls)).not.toContain('dato-privado');
   });
 });

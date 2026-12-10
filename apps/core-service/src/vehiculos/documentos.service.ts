@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { errorApi } from '../common/errores.js';
+import { errorApi, vehiculoNoEncontrado } from '../common/errores.js';
 import { diasEntre, fechaHoy } from '../common/fechas.js';
 import { esRechazoPor, formatoInesperado } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
@@ -168,6 +168,5 @@ function conEstado(documento: DocumentoGuardado, delVehiculo: Marca[], hoy: stri
   return { id, vehiculo_id, tipo, nombre, vencimiento, ...estadoDelDocumento(documento, delVehiculo, hoy) };
 }
 
-function vehiculoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'VEHICULO_NO_ENCONTRADO', 'No encontramos ese vehículo en tu cuenta.'); }
 function vehiculoInactivo() { return errorApi(HttpStatus.CONFLICT, 'VEHICULO_INACTIVO', 'Este vehículo está desactivado y no recibe nuevos documentos.'); }
 function documentoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'DOCUMENTO_NO_ENCONTRADO', 'No encontramos ese documento en tu cuenta.'); }

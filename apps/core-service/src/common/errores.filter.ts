@@ -47,6 +47,14 @@ const ERROR_INTERNO: ErrorApi = {
   mensaje: 'Algo falló en core-service. Intenta de nuevo en unos minutos.',
 };
 
+// Las líneas «at …» de la pila: dicen el archivo y la línea. La primera línea de la
+// pila repite el mensaje, así que no va.
+function pilaSinMensaje(error: unknown): string[] {
+  const lineas = error instanceof Error ? (error.stack?.split('\n') ?? []) : [];
+  const pila = lineas.filter((linea) => /^\s+at /.test(linea)).join('\n');
+  return pila ? [pila] : [];
+}
+
 // Da a toda respuesta de error la forma { codigo, mensaje } (y `campos` en los
 // de validación), para que la web-app los trate a todos igual.
 @Catch()
@@ -75,9 +83,10 @@ export class ErroresFilter implements ExceptionFilter {
     }
 
     if (!(error instanceof HttpException)) {
-      // Solo el tipo: el mensaje o la pila podrían llevar datos de la solicitud.
+      // El tipo y dónde pasó, sin el mensaje, que podría llevar datos de la solicitud
+      // (decisión de Ivan del 10/12/2026, hallazgo LOW-6 de la auditoría de la sesión 25).
       const tipo = error instanceof Error ? error.name : typeof error;
-      this.logger.error(`Error inesperado: ${tipo}`);
+      this.logger.error(`Error inesperado: ${tipo}`, ...pilaSinMensaje(error));
       return [HttpStatus.INTERNAL_SERVER_ERROR, ERROR_INTERNO];
     }
 

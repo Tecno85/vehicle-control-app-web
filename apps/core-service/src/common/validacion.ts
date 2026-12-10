@@ -8,6 +8,10 @@ import { errorApi } from './errores.js';
 
 const CAMPO_NO_PERMITIDO = 'Este campo no está permitido.';
 
+// Para @Transform de los DTO: un texto llega sin espacios al principio ni al final.
+export const recortado = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
+
 // Valida los cuerpos que llegan como DTO (una clase con reglas de
 // class-validator). Los que se reciben como `unknown`, como el del ingreso, no
 // pasan por aquí: su controlador los revisa.

@@ -1,8 +1,7 @@
 import { Body, Controller, Get, HttpStatus, Param, Patch, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { CuentaActual } from '../auth/cuenta-actual.decorator.js';
-import { errorApi } from '../common/errores.js';
-import { leerId } from '../common/ids.js';
+import { idDeLaRuta } from '../common/ids.js';
 import { CategoriasService, type Categoria } from './categorias.service.js';
 import { ActualizarCategoriaDto } from './dto/actualizar-categoria.dto.js';
 import { CrearCategoriaDto } from './dto/crear-categoria.dto.js';
@@ -40,8 +39,4 @@ export class CategoriasController {
   }
 }
 
-function idDeCategoria(texto: string): number {
-  const id = leerId(texto);
-  if (id === null) throw errorApi(HttpStatus.BAD_REQUEST, 'DATOS_INVALIDOS', 'El número de la categoría no es válido.');
-  return id;
-}
+const idDeCategoria = (texto: string) => idDeLaRuta(texto, 'El número de la categoría no es válido.');

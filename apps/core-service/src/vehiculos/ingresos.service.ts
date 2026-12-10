@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { errorApi } from '../common/errores.js';
+import { errorApi, vehiculoNoEncontrado } from '../common/errores.js';
 import { revisarFechaNoFutura } from '../common/fechas.js';
 import { esRechazoPor, formatoInesperado } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
@@ -38,7 +38,8 @@ export class IngresosService {
 
   async crear(vehiculoId: number, dto: CrearIngresoDto, cuentaId: number): Promise<Ingreso> {
     const { vehiculos } = await this.hasura.request<{ vehiculos?: VehiculoIngreso[] }>(VEHICULO_PARA_INGRESO, { id: vehiculoId, usuarioId: cuentaId });
-    const vehiculo = vehiculos?.[0];
+    if (!Array.isArray(vehiculos)) throw formatoInesperado();
+    const vehiculo = vehiculos[0];
     if (!vehiculo) throw vehiculoNoEncontrado();
     if (!vehiculo.activo) throw vehiculoInactivo();
     const taxi = vehiculo.tipo === 'TAXI';
@@ -110,5 +111,4 @@ function fechaRepetidaOError(error: unknown): unknown {
 
 function vehiculoInactivo() { return errorApi(HttpStatus.CONFLICT, 'VEHICULO_INACTIVO', 'Este vehículo está desactivado y no recibe nuevos ingresos.'); }
 
-function vehiculoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'VEHICULO_NO_ENCONTRADO', 'No encontramos ese vehículo en tu cuenta.'); }
 function ingresoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'INGRESO_NO_ENCONTRADO', 'No encontramos ese ingreso en tu cuenta.'); }

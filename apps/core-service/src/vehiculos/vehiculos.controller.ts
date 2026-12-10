@@ -13,7 +13,7 @@ import {
 import { CuentaActual } from '../auth/cuenta-actual.decorator.js';
 import { errorApi } from '../common/errores.js';
 import { leerMes, mesActual } from '../common/fechas.js';
-import { leerId } from '../common/ids.js';
+import { idDeLaRuta } from '../common/ids.js';
 import { ActualizarVehiculoDto } from './dto/actualizar-vehiculo.dto.js';
 import { CrearVehiculoDto } from './dto/crear-vehiculo.dto.js';
 import { CrearDocumentoDto } from './dto/crear-documento.dto.js';
@@ -118,14 +118,4 @@ export class VehiculosController {
   }
 }
 
-function idDeVehiculo(texto: string): number {
-  const id = leerId(texto);
-  if (id === null) {
-    throw errorApi(
-      HttpStatus.BAD_REQUEST,
-      'DATOS_INVALIDOS',
-      'El número del vehículo no es válido.',
-    );
-  }
-  return id;
-}
+const idDeVehiculo = (texto: string) => idDeLaRuta(texto, 'El número del vehículo no es válido.');
