@@ -1,5 +1,11 @@
 import type { DatosVehiculo, TipoVehiculo, Vehiculo } from '../../types/vehiculo.ts'
-import { ENTERO_MAXIMO, formatearMiles, sinSeparadores } from '../../utils/formato.ts'
+import {
+  ENTERO_MAXIMO,
+  formatearMiles,
+  MENSAJE_PUNTOS_MAL_PUESTOS,
+  puntosMalPuestos,
+  sinSeparadores,
+} from '../../utils/formato.ts'
 
 // Estado del formulario de vehículo y sus reglas. Son las mismas de
 // core-service, con sus mensajes, para avisar antes de enviar; core-service
@@ -82,6 +88,7 @@ export function validarCampo(campo: CampoVehiculo, valores: ValoresVehiculo): st
     case 'cuota': {
       const cuota = sinSeparadores(valores.cuota)
       if (!cuota) return 'Escribe la cuota diaria del taxi.'
+      if (puntosMalPuestos(valores.cuota)) return MENSAJE_PUNTOS_MAL_PUESTOS
       if (/^-\d+$/.test(cuota)) return 'La cuota no puede ser negativa.'
       if (!/^\d+$/.test(cuota)) return 'Escribe la cuota en pesos, sin decimales.'
       if (Number(cuota) > ENTERO_MAXIMO) return 'La cuota es demasiado alta.'

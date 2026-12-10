@@ -1,7 +1,13 @@
 import type { Categoria, DatosGasto, Gasto } from '../../types/gasto.ts'
 import { esFechaValida, fechaHoy } from '../../utils/fechas.ts'
 import { ordenarCategorias } from './categoria-formulario.ts'
-import { ENTERO_MAXIMO, formatearMiles, sinSeparadores } from '../../utils/formato.ts'
+import {
+  ENTERO_MAXIMO,
+  formatearMiles,
+  MENSAJE_PUNTOS_MAL_PUESTOS,
+  puntosMalPuestos,
+  sinSeparadores,
+} from '../../utils/formato.ts'
 
 // Estado del formulario de gasto y sus reglas. Son las mismas de core-service,
 // con sus mensajes, para avisar antes de enviar; core-service las vuelve a
@@ -63,6 +69,7 @@ export function validarCampo(campo: CampoGasto, valores: ValoresGasto): string |
     case 'valor': {
       const valor = sinSeparadores(valores.valor)
       if (!valor) return 'Escribe el valor del gasto.'
+      if (puntosMalPuestos(valores.valor)) return MENSAJE_PUNTOS_MAL_PUESTOS
       if (/^-?0*$/.test(valor) || /^-\d+$/.test(valor)) return 'El valor debe ser mayor que cero.'
       if (!/^\d+$/.test(valor)) return 'Escribe el valor en pesos, sin decimales.'
       if (Number(valor) > ENTERO_MAXIMO) return 'El valor es demasiado alto.'

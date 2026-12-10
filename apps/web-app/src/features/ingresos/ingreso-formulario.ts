@@ -1,5 +1,11 @@
 import type { DatosIngreso, Ingreso, TipoIngreso } from '../../types/vehiculo.ts'
-import { ENTERO_MAXIMO, formatearMiles, sinSeparadores } from '../../utils/formato.ts'
+import {
+  ENTERO_MAXIMO,
+  formatearMiles,
+  MENSAJE_PUNTOS_MAL_PUESTOS,
+  puntosMalPuestos,
+  sinSeparadores,
+} from '../../utils/formato.ts'
 import { esFechaValida, fechaHoy } from '../../utils/fechas.ts'
 
 // Estado del formulario de ingreso y sus reglas. Son las mismas de
@@ -45,7 +51,7 @@ export function camposVisibles(reglas: ReglasIngreso): CampoIngreso[] {
 // El valor como número, o null si todavía no es un valor válido.
 function valorNumerico(valor: string): number | null {
   const limpio = sinSeparadores(valor)
-  return /^\d+$/.test(limpio) && Number(limpio) <= ENTERO_MAXIMO ? Number(limpio) : null
+  return !puntosMalPuestos(valor) && /^\d+$/.test(limpio) && Number(limpio) <= ENTERO_MAXIMO ? Number(limpio) : null
 }
 
 // En el taxi, el motivo es obligatorio si el valor es distinto de la cuota.
@@ -64,6 +70,7 @@ export function validarCampo(campo: CampoIngreso, valores: ValoresIngreso, regla
     case 'valor': {
       const valor = sinSeparadores(valores.valor)
       if (!valor) return 'Escribe el valor recibido. Puede ser 0.'
+      if (puntosMalPuestos(valores.valor)) return MENSAJE_PUNTOS_MAL_PUESTOS
       if (/^-\d+$/.test(valor)) return 'El valor no puede ser negativo.'
       if (!/^\d+$/.test(valor)) return 'Escribe el valor recibido en pesos, sin decimales.'
       if (Number(valor) > ENTERO_MAXIMO) return 'El valor es demasiado alto.'

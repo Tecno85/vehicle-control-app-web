@@ -40,6 +40,10 @@ describe('campos del gasto', () => {
     }
     expect(validarCampo('valor', valores({ valor: '85000,5' }))).toBe('Escribe el valor en pesos, sin decimales.')
     expect(validarCampo('valor', valores({ valor: '2147483648' }))).toBe('El valor es demasiado alto.')
+    for (const valor of ['85.5', '8.5000']) {
+      expect(validarCampo('valor', valores({ valor }))).toBe('Escribe la cifra en pesos, como 70.000.')
+    }
+    expect(validarCampo('valor', valores({ valor: '$ 85.000' }))).toBeUndefined()
   })
 
   it('pide la categoría y la descripción, hasta 120 caracteres', () => {

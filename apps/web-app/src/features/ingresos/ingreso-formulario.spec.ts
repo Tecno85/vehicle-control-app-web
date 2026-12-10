@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   datosParaEnviar,
   erroresDelServidor,
+  exigeMotivo,
   primerCampoConError,
   validar,
   validarCampo,
@@ -51,6 +52,15 @@ describe('valor del ingreso', () => {
     expect(validarCampo('valor', valores({ valor: '-5.000' }), indrive)).toBe('El valor no puede ser negativo.')
     expect(validarCampo('valor', valores({ valor: '70000,5' }), indrive)).toBe('Escribe el valor recibido en pesos, sin decimales.')
     expect(validarCampo('valor', valores({ valor: '2147483648' }), indrive)).toBe('El valor es demasiado alto.')
+  })
+
+  it('rechaza los puntos que no van de mil en mil, que cambiarían la cifra sin avisar', () => {
+    for (const valor of ['70.5', '6.0000', '1.20.000', '.70000', '70000.']) {
+      expect(validarCampo('valor', valores({ valor }), indrive)).toBe('Escribe la cifra en pesos, como 70.000.')
+    }
+    expect(validarCampo('valor', valores({ valor: '1.200.000' }), indrive)).toBeUndefined()
+    // Un valor así tampoco cuenta como distinto de la cuota mientras no se corrija.
+    expect(exigeMotivo(valores({ valor: '7.0000' }), taxi)).toBe(false)
   })
 })
 

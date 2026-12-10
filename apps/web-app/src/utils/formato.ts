@@ -30,3 +30,13 @@ export const ENTERO_MAXIMO = 2_147_483_647
 export function sinSeparadores(cifra: string): string {
   return cifra.replace(/[.\s$]/g, '')
 }
+
+export const MENSAJE_PUNTOS_MAL_PUESTOS = 'Escribe la cifra en pesos, como 70.000.'
+
+// Los puntos van de mil en mil («70.000», «1.200.000») o no van. Uno en otro lugar, como en
+// «70.5» o «6.0000», cambiaría la cifra sin avisar al quitarlos (hallazgo LOW-5 de la auditoría
+// de la sesión 25, decisión de Ivan del 10/12/2026).
+export function puntosMalPuestos(cifra: string): boolean {
+  const sinMoneda = cifra.replace(/[\s$]/g, '')
+  return sinMoneda.includes('.') && !/^-?\d{1,3}(\.\d{3})+$/.test(sinMoneda)
+}

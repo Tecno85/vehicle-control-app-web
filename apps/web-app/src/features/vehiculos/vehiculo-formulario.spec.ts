@@ -56,6 +56,7 @@ describe('cuota del taxi', () => {
     expect(validarCampo('cuota', taxi({ cuota: '70000,5' }))).toBe('Escribe la cuota en pesos, sin decimales.')
     expect(validarCampo('cuota', taxi({ cuota: '2147483648' }))).toBe('La cuota es demasiado alta.')
     expect(validarCampo('cuota', taxi({ cuota: '2.147.483.647' }))).toBeUndefined()
+    expect(validarCampo('cuota', taxi({ cuota: '7.0000' }))).toBe('Escribe la cifra en pesos, como 70.000.')
   })
 })
 
