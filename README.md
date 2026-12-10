@@ -44,7 +44,7 @@ Necesitas Node.js 24 LTS y npm 12. Si usas fnm, `fnm use` toma la versión del a
 | Comando | Qué hace |
 |---|---|
 | `npm run build` | Compila las dos apps |
-| `npm test` | Pruebas unitarias de las dos apps: las reglas de core-service y las de los formularios de la web |
+| `npm test` | Pruebas unitarias de las dos apps: las reglas de core-service y, en la web, las de los formularios y el acceso |
 | `npm run test:e2e` | Pruebas de core-service con un Hasura simulado |
 | `npm run lint` | Revisión de estilo con oxlint en las dos apps |
 | `npm run check` | El lint, los tipos y las pruebas unitarias de las dos apps juntos, en unos segundos |

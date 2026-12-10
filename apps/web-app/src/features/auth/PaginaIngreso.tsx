@@ -12,14 +12,8 @@ import { Navigate, useSearchParams } from 'react-router'
 import { ApiError } from '../../api/api-client.ts'
 import { PantallaBienvenida } from '../../components/layout/PantallaBienvenida.tsx'
 import { useAcceso } from './acceso-context.ts'
+import { destinoDe } from './acceso-reglas.ts'
 import { CargandoSesion } from './CargandoSesion.tsx'
-
-// Página a la que se vuelve al ingresar o al reintentar. Solo rutas de esta app: nunca otro sitio
-// («//…») ni la misma página de ingreso.
-function destinoDe(volver: string | null): string {
-  if (!volver?.startsWith('/') || volver.startsWith('//') || volver.startsWith('/ingresar')) return '/'
-  return volver
-}
 
 interface CamposVacios {
   correo?: boolean

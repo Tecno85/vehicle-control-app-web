@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ApiError } from '../../api/api-client.ts'
 import {
   cerrarSesion as cerrarSesionApi,
   ingresar as ingresarApi,
@@ -7,6 +6,7 @@ import {
 } from '../../api/sesion.api.ts'
 import type { SesionIniciada, Titular } from '../../types/sesion.ts'
 import { AccesoContext, type Acceso, type EstadoAcceso } from './acceso-context.ts'
+import { conRenovacion, esNoAutorizado } from './acceso-reglas.ts'
 
 const SESION_TERMINADA = 'Tu sesión terminó. Vuelve a ingresar.'
 const LLAVE_SESION = 'control-vehicular-sesion'
@@ -16,16 +16,6 @@ const LLAVE_SESION = 'control-vehicular-sesion'
 function enOrden<T>(tarea: () => Promise<T>): Promise<T> {
   if (!('locks' in navigator)) return tarea()
   return navigator.locks.request(LLAVE_SESION, () => tarea())
-}
-
-function esNoAutorizado(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 401
-}
-
-// El 401 del guard de core-service, que rechaza el token antes de hacer nada.
-// Solo ese se puede repetir sin riesgo de hacer dos veces la misma acción.
-function esSesionRequerida(error: unknown): boolean {
-  return esNoAutorizado(error) && (error as ApiError).codigo === 'SESION_REQUERIDA'
 }
 
 export function AccesoProvider({ children }: { children: ReactNode }) {
@@ -89,22 +79,8 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
   const perderConexion = useCallback(() => setEstado('sin-conexion'), [])
 
   const conSesion = useCallback(
-    async <T,>(peticion: (token: string) => Promise<T>): Promise<T> => {
-      if (token.current) {
-        try {
-          return await peticion(token.current)
-        } catch (error) {
-          if (!esSesionRequerida(error)) throw error
-        }
-      }
-      // El token de acceso dura 15 minutos: si venció, se renueva una vez y se repite.
-      try {
-        return await peticion(await renovar())
-      } catch (error) {
-        if (esNoAutorizado(error)) terminar(SESION_TERMINADA)
-        throw error
-      }
-    },
+    <T,>(peticion: (token: string) => Promise<T>): Promise<T> =>
+      conRenovacion(peticion, token.current, renovar, () => terminar(SESION_TERMINADA)),
     [renovar, terminar],
   )
 

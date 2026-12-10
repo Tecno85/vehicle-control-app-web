@@ -27,3 +27,15 @@ test('ingresa, sigue dentro al recargar y registra el ingreso del día', async (
   await expect(page.getByText('Ingreso guardado.')).toBeVisible()
   await expect(page.locator('main ul li').filter({ hasText: '60.000' })).toHaveCount(1)
 })
+
+// Hallazgo LOW-1 de la auditoría de la sesión 25: un destino disfrazado («/\otro.sitio», que el
+// navegador lee como «//otro.sitio») dejaba la pantalla «Algo falló» después de ingresar.
+test('con un destino de otro sitio en «volver», al ingresar va a Mis vehículos', async ({ page }) => {
+  await page.goto('/ingresar?volver=/%5Cotro.sitio/vehiculos')
+  await page.getByLabel('Correo').fill(CORREO)
+  await page.getByLabel('Contraseña', { exact: true }).fill(process.env.CONTRASENA_E2E ?? '')
+  await page.getByRole('button', { name: 'Ingresar' }).click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Mis vehículos' })).toBeVisible()
+  await expect(page).toHaveURL('http://localhost:5173/vehiculos')
+})

@@ -25,12 +25,12 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | Comando | Qué hace |
 |---|---|
 | `npm run build` | Compila las dos apps |
-| `npm test` | Pruebas unitarias de core-service (acceso, vehículos, ingresos, gastos, categorías y documentos) y de la web (las reglas de los formularios de vehículos, ingresos, gastos, categorías y documentos). Las de la web van junto a su archivo, en `*.spec.ts` dentro de `apps/web-app/src/` |
+| `npm test` | Pruebas unitarias de core-service (acceso, vehículos, ingresos, gastos, categorías y documentos) y de la web (las reglas de los formularios de vehículos, ingresos, gastos, categorías y documentos, las del acceso y el cliente HTTP). Las de la web van junto a su archivo, en `*.spec.ts` dentro de `apps/web-app/src/` |
 | `npm run test:e2e` | Pruebas de core-service con un Hasura simulado: salud, ingreso, renovación, cierre, vehículos, ingresos, gastos, categorías y documentos con sus reglas |
 | `npm run lint` | Revisión de estilo con oxlint en las dos apps |
 | `npm run check` | El lint, los tipos y las pruebas unitarias juntos, en unos 4 segundos: la comprobación rápida después de cada cambio. La compilación y las e2e se corren aparte |
 | `npm run typecheck` | Revisa los tipos de core-service, incluidas sus pruebas, los de la web (`tsc -b`, como en su compilación) y los del recorrido del navegador, que la compilación no revisa |
-| `npm run test:navegador` | El recorrido del navegador con Playwright: ingresar, recargar sin perder la sesión y registrar un ingreso. Ver «Recorrido del navegador y revisión automática» |
+| `npm run test:navegador` | El recorrido del navegador con Playwright: ingresar, recargar sin perder la sesión y registrar un ingreso, y que un destino de otro sitio en `volver` lleve a «Mis vehículos». Ver «Recorrido del navegador y revisión automática» |
 
 **Notas:**
 - **core-service** lee `apps/core-service/.env` si existe. Sin ese archivo arranca igual, pero no se conecta con Hasura ni permite ingresar. En desarrollo usa el puerto 3000; publicado, el que le asigna la plataforma en `PORT`.
@@ -66,7 +66,7 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 
 ## Recorrido del navegador y revisión automática
 
-**El recorrido** (`apps/web-app/e2e/`) abre Chromium y hace lo que haría Katerin: ingresa, recarga sin volver a escribir la contraseña y registra el ingreso del día de su taxi. No usa Neon ni los `.env`:
+**El recorrido** (`apps/web-app/e2e/`) abre Chromium y hace lo que haría Katerin: ingresa, recarga sin volver a escribir la contraseña y registra el ingreso del día de su taxi. Una segunda prueba ingresa con un destino de otro sitio en `volver` y comprueba que llega a «Mis vehículos». No usa Neon ni los `.env`:
 - enciende un Hasura falso en el puerto 8099, con el Hasura simulado de las pruebas de core-service, datos ficticios y una contraseña nueva en cada corrida;
 - compila y arranca core-service desde `apps/web-app/e2e/`, una carpeta sin `.env`;
 - compila la web y la sirve en el puerto 5173.
