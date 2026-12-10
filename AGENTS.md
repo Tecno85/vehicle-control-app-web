@@ -17,7 +17,7 @@ Aquí van las reglas vigentes. La historia de las decisiones (fechas, cambios de
 
 ## Estado actual
 
-- La primera versión está completa en desarrollo local (sesión 16) y la última sesión cerrada es la 24, diagnóstico técnico (fuera de la cartilla). La fila de cada sesión y su estado están en `docs/evidencias.md`.
+- La primera versión está completa en desarrollo local (sesión 16) y la última sesión cerrada es la 25, mejoras de una auditoría técnica (fuera de la cartilla). La fila de cada sesión y su estado están en `docs/evidencias.md`.
 - Monorepo con `apps/web-app` (React, TypeScript, Vite y Material UI) y `apps/core-service` (NestJS). La web-app solo habla con core-service, y core-service consulta Hasura Cloud (sobre Neon, con datos ficticios) con un cliente interno para el ingreso, la sesión, el perfil, los vehículos, los ingresos, los gastos, las categorías y los documentos de la cuenta con sesión. `GET /api/health` es la prueba de salud. No hay servicios para archivos.
 - La app está publicada: la web en Vercel y core-service en Railway, con una base de Neon y un Hasura Cloud de producción, aparte de los de desarrollo. Se comprobó con la cuenta de demostración, y Katerin la usó con su cuenta en la validación con dos usuarios de la sesión 22; no le atribuir otros usos ni aprobaciones que no estén registrados. Cada push a `main` publica: comprobar antes de subir. Cómo se publica, se recupera y cuánto cuesta está en `docs/guia-desarrollo.md`.
 - Sin respuesta del servidor al abrir o cargar una página, la web lleva a la página de ingreso; al guardar, el formulario conserva lo escrito. Si una página falla al dibujarse, la web muestra un aviso con «Recargar la página».
