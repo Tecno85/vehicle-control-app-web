@@ -3,6 +3,10 @@ export const DURACION_ACCESO_SEGUNDOS = 15 * 60;
 export const DURACION_RENOVACION_MS = 7 * 24 * 60 * 60 * 1000;
 export const LIMITE_TOTAL_MS = 30 * 24 * 60 * 60 * 1000;
 export const INTENTOS_INGRESO_POR_MINUTO = 5;
+// Tope para todos los correos juntos (decisión de Ivan del 10/12/2026, hallazgo MEDIUM-1 de la
+// auditoría de la sesión 25). Cada intento calcula un Argon2id, también con un correo que no
+// existe; sin este tope, cambiar de correo en cada intento haría calcular sin límite.
+export const INTENTOS_INGRESO_TOTALES_POR_MINUTO = 30;
 
 // La misma forma del correo sirve para buscar la cuenta y para contar sus
 // intentos de ingreso: «Katerin@…» y « katerin@… » son la misma cuenta.

@@ -5,10 +5,14 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { HasuraModule } from '../hasura/hasura.module.js';
 import { AUTH_CONFIG, readAuthConfig } from './auth.config.js';
 import { CuentasActivasService } from './cuentas-activas.service.js';
+import { TODOS_LOS_INGRESOS } from './limite-ingreso.guard.js';
 import { PerfilController } from './perfil.controller.js';
 import { SesionController } from './sesion.controller.js';
 import { SesionGuard } from './sesion.guard.js';
-import { INTENTOS_INGRESO_POR_MINUTO } from './sesion.reglas.js';
+import {
+  INTENTOS_INGRESO_POR_MINUTO,
+  INTENTOS_INGRESO_TOTALES_POR_MINUTO,
+} from './sesion.reglas.js';
 import { SesionService } from './sesion.service.js';
 import { TokenAccesoService } from './token-acceso.service.js';
 
@@ -18,9 +22,16 @@ import { TokenAccesoService } from './token-acceso.service.js';
     // Sin secreto aquí: TokenAccesoService lo pasa en cada firma, porque puede
     // faltar en el .env.
     JwtModule.register({}),
-    // Solo el ingreso usa este límite, con LimiteIngresoGuard.
+    // Solo el ingreso usa estos límites, con LimiteIngresoGuard: el primero cuenta por
+    // correo (getTracker del guard) y el segundo, todos los intentos juntos.
     ThrottlerModule.forRoot([
-      { ttl: 60_000, limit: INTENTOS_INGRESO_POR_MINUTO },
+      { name: 'por-correo', ttl: 60_000, limit: INTENTOS_INGRESO_POR_MINUTO },
+      {
+        name: 'total',
+        ttl: 60_000,
+        limit: INTENTOS_INGRESO_TOTALES_POR_MINUTO,
+        getTracker: () => TODOS_LOS_INGRESOS,
+      },
     ]),
   ],
   controllers: [SesionController, PerfilController],

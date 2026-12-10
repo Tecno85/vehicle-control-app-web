@@ -194,6 +194,20 @@ describe('acceso (e2e)', () => {
     });
   });
 
+  it('con un correo distinto en cada intento, el 31 en un minuto responde 429, también para la titular', async () => {
+    // Cada correo inventado calcula igual un Argon2id: el límite total evita calcular sin tope.
+    for (let intento = 1; intento <= 30; intento++) {
+      expect((await ingresar(`inventado${intento}@ejemplo.test`, 'otra-contrasena-equivocada')).status).toBe(401);
+    }
+
+    const titular = await ingresar('titular@ejemplo.test', CONTRASENAS.titular);
+    expect(titular.status).toBe(429);
+    expect(titular.body).toEqual({
+      codigo: 'DEMASIADOS_INTENTOS',
+      mensaje: 'Hay demasiados intentos de ingreso en este momento. Espera un minuto y vuelve a intentarlo.',
+    });
+  });
+
   describe('publicada, detrás del reenvío de Vercel', () => {
     const WEB_PUBLICADA = 'https://control-vehicular.example';
 

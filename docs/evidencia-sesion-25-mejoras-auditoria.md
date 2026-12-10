@@ -1,0 +1,106 @@
+# Evidencia de sesión 25: mejoras de una auditoría técnica
+
+| Proyecto | Integrantes y versión |
+|---|---|
+| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.1 del 10 de diciembre de 2026. En curso. |
+
+**Por qué hago este trabajo.** Le pedí a Claude Code una auditoría técnica completa del repositorio, sin cambiar nada: errores lógicos, seguridad, arquitectura, calidad, rendimiento, manejo de errores, pruebas y dependencias, con cada hallazgo comprobado antes de reportarlo. Después le pedí aplicar las mejoras que sugirió, en su orden. Es trabajo fuera de la cartilla.
+
+**Lo que encontró la auditoría.** Ningún problema crítico ni grave. Un hallazgo importante (MEDIUM-1) y siete mejoras recomendadas (LOW-1 a LOW-7), además de trece sospechas que comprobó y descartó, entre ellas una redirección abierta en la página de ingreso: react-router 8 la bloquea. Al empezar a aplicarlas, Claude Code revisó las evidencias anteriores y corrigió dos puntos de su propia auditoría: LOW-4 (limpiar `sesiones`) ya lo decidí en la sesión 24, y en LOW-7 las dos versiones de TypeScript tienen motivo (sesión 24) y `npm audit fix` ya se intentó en la sesión 20.
+
+**Mis decisiones del 10 de diciembre de 2026.**
+- Aplicar las mejoras en el orden de la auditoría.
+- Además del límite de 5 intentos por minuto por correo, un límite total de 30 intentos por minuto para el ingreso.
+- Agregar a la revisión automática una prueba de las reglas de la base con PostgreSQL real.
+- Rechazar las cifras con puntos mal puestos, con el mensaje «Escribe la cifra en pesos, como 70.000.».
+- Registrar la pila de un error inesperado, sin su mensaje.
+
+## 1. Registro de trabajo real
+
+| Fecha real | Trabajo realizado | Comprobación o resultado | Archivos |
+|---|---|---|---|
+| 10 dic 2026 | Le pedí a Claude Code una auditoría técnica del repositorio, sin modificar archivos. Leyó core-service completo, las migraciones y la metadata de Hasura, la configuración de Vercel y de la revisión automática, y el acceso, la API y la carga de datos de la web | `npm run check`: lint y tipos sin errores; 244 pruebas de core-service y 40 de la web. `npm audit`: «2 low severity vulnerabilities» en `minimatch`, el pendiente de la sesión 20. Comprobó en Chromium que `history.replaceState` con `/\evil.example/x` lanza `SecurityError` (el navegador lo lee como `http://evil.example/x`), y en el código de react-router 8.5.2 que `validateNavigationTarget` rechaza la navegación externa | — |
+| 10 dic 2026 | Le pedí aplicar las mejoras en su orden. Claude Code revisó las evidencias 20 y 24 y me corrigió LOW-4 y LOW-7; respondí sus cuatro preguntas (sección 2) | — | — |
+| 10 dic 2026 | MEDIUM-1: un segundo límite para el ingreso, de 30 intentos por minuto entre todos los correos, junto al de 5 por correo. Usa los límites con nombre de `@nestjs/throttler` 6.8.0, cada uno con su forma de contar. Con el total, el mensaje no le atribuye los intentos a la titular: «Hay demasiados intentos de ingreso en este momento. Espera un minuto y vuelve a intentarlo.» Una prueba e2e nueva hace 30 intentos con correos inventados y comprueba que el de la titular, con su contraseña correcta, recibe ese 429 | `test/acceso.e2e-spec.ts`: 20 pruebas, todas pasaron (la del límite por correo sigue igual). Lint, tipos y 244 pruebas unitarias de core-service, sin errores | `apps/core-service/src/auth/sesion.reglas.ts`, `limite-ingreso.guard.ts` y `auth.module.ts`, `apps/core-service/test/acceso.e2e-spec.ts`, `docs/api-core-service.md`, `docs/guia-desarrollo.md` |
+
+## 2. Hallazgos de la auditoría y lo que decidí
+
+| ID | Hallazgo | Decisión |
+|---|---|---|
+| MEDIUM-1 | El ingreso cuenta los intentos solo por correo: con correos distintos, cada petición calcula un Argon2id sin tope | Límite total de 30 intentos por minuto |
+| LOW-1 | `volver=/\…` pasa el filtro de la página de ingreso y deja la pantalla «Algo falló» | Corregir |
+| LOW-2 | La web no tiene pruebas unitarias del acceso | Agregarlas |
+| LOW-3 | La revisión automática no prueba las reglas de la base con PostgreSQL real | Agregar la prueba ahora |
+| LOW-4 | `sesiones` crece sin limpieza | Ya decidido en la sesión 24: limpieza manual en la guía de desarrollo |
+| LOW-5 | Un punto mal puesto cambia la cifra sin avisar | Rechazar con mensaje |
+| LOW-6 | Duplicaciones pequeñas, una comprobación distinta en ingresos y el registro de errores sin la pila | Unificar y registrar la pila sin el mensaje |
+| LOW-7 | Dependencias | Actualizar las versiones menores. TypeScript y `minimatch` siguen como se decidió en las sesiones 24 y 20 |
+
+Las respuestas que escogí en el cuadro de preguntas de Claude Code: «30 por minuto (Recomendado)», «Sí, ahora (Recomendado)», «Rechazar con mensaje (Recomendado)» y «Sí, la pila sin el mensaje (Recomendado)».
+
+## 3. Registro de prompts
+
+Notas para redactar al cierre.
+
+### Prompt 1 · la auditoría técnica (10 de diciembre de 2026)
+
+Mensaje enviado (texto exacto):
+
+```text
+Actúa como un Senior Software Engineer especializado
+en auditoría y revisión de proyectos de software.
+
+Realiza una revisión exhaustiva del repositorio actual.
+
+OBJETIVOS:
+
+1. Detectar errores lógicos y bugs.
+2. Identificar vulnerabilidades de seguridad.
+3. Evaluar la arquitectura del proyecto.
+4. Revisar calidad y mantenibilidad del código.
+5. Detectar problemas de rendimiento.
+6. Revisar manejo de excepciones.
+7. Evaluar pruebas y cobertura.
+8. Identificar dependencias problemáticas.
+
+REGLAS:
+
+- Inspecciona primero la estructura del proyecto.
+- Analiza las relaciones entre módulos.
+- Utiliza Git diff cuando corresponda.
+- No modifiques ningún archivo.
+- No inventes vulnerabilidades.
+- Comprueba cada hallazgo antes de reportarlo.
+- Evita señalar problemas puramente estilísticos
+  como errores críticos.
+
+CLASIFICACIÓN:
+
+CRITICAL: vulnerabilidad o error crítico.
+HIGH: problema grave.
+MEDIUM: problema importante.
+LOW: mejora recomendada.
+
+INFORME FINAL:
+
+- Resumen ejecutivo.
+- Problemas encontrados.
+- Archivo y línea afectados.
+- Evidencia del problema.
+- Impacto potencial.
+- Solución recomendada.
+- Falsos positivos descartados.
+- Evaluación general del proyecto.
+```
+
+### Prompt 2 · aplicar las mejoras (10 de diciembre de 2026)
+
+Mensaje enviado (texto exacto entre comillas):
+
+- «Listo, apliquemos las mejoras que me sugieres en su orden. Gracias»
+
+## Historial de versiones
+
+| Versión | Fecha | Cambios |
+|---|---|---|
+| 0.1 | 10 de diciembre de 2026 | Apertura: la auditoría, mis decisiones, MEDIUM-1 programado y probado, y las notas de los dos prompts |
