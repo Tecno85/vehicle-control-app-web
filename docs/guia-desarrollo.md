@@ -75,7 +75,9 @@ La primera vez, descarga su Chromium (unos 100 MB, en la caché de tu usuario, n
 
 Si los puertos 3000, 5173 u 8099 están ocupados, por ejemplo por `npm run dev:api` o `npm run dev:web`, el recorrido se detiene sin usarlos: apaga esos servidores antes. No guarda capturas; si algo falla, deja la captura y el rastro en `apps/web-app/test-results/`, que Git no sube. Para ver el rastro: `npx playwright show-trace <archivo>.zip` desde `apps/web-app`.
 
-**La revisión automática** (`.github/workflows/revision.yml`) corre en GitHub en cada push a `main` y en cada pull request: instala con `npm ci`, y corre el lint, los tipos, las pruebas unitarias, las e2e de core-service, la compilación y el recorrido del navegador. No usa secretos. Si el recorrido falla, su captura y su rastro quedan 7 días en la pestaña **Actions** de GitHub, en la corrida que falló.
+**La revisión automática** (`.github/workflows/revision.yml`) corre en GitHub en cada push a `main` y en cada pull request: instala con `npm ci`, y corre el lint, los tipos, las pruebas unitarias, las e2e de core-service, la compilación y el recorrido del navegador. En paralelo, otro trabajo aplica las migraciones en un PostgreSQL 18 vacío y corre `infra/hasura/prueba-reglas.sql`, que comprueba que la base rechace cada regla con el nombre que espera core-service. No usa secretos. Si el recorrido falla, su captura y su rastro quedan 7 días en la pestaña **Actions** de GitHub, en la corrida que falló.
+
+Para correr esa prueba en tu equipo, en una base vacía y con un usuario administrador: aplica cada `up.sql` en orden y después `psql -v ON_ERROR_STOP=1 -f infra/hasura/prueba-reglas.sql`. Termina con «Las reglas de la base rechazaron los 14 casos con el nombre que espera core-service.» Nunca la corras en Neon: crea datos de prueba.
 
 ## Conectar core-service con Hasura
 

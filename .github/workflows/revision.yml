@@ -1,7 +1,8 @@
 # Revisión automática (sesión 19, semana 10 de la cartilla): en cada cambio
 # instala, revisa el código y los tipos, corre las pruebas y el recorrido del
 # navegador, y compila. No usa Neon, Hasura Cloud ni secretos: las pruebas
-# corren contra un Hasura simulado con datos ficticios.
+# corren contra un Hasura simulado con datos ficticios, y las reglas de la base,
+# contra un PostgreSQL temporal (sesión 25).
 name: Revisión
 
 on:
@@ -69,3 +70,39 @@ jobs:
             apps/web-app/test-results/
             apps/web-app/playwright-report/
           retention-days: 7
+
+  # Las reglas de la base con PostgreSQL real (sesión 25): aplica las migraciones en una base
+  # vacía y comprueba que cada regla rechace con el nombre que espera core-service. Corre en
+  # paralelo con la revisión de arriba. La contraseña solo sirve para esta base temporal.
+  reglas-de-la-base:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # La misma versión mayor de Neon.
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: solo-para-esta-prueba
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: solo-para-esta-prueba
+      PGDATABASE: postgres
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+
+      - name: Aplicar las migraciones en orden
+        run: |
+          for migracion in infra/hasura/migrations/default/*/up.sql; do
+            psql -v ON_ERROR_STOP=1 -f "$migracion"
+          done
+
+      - name: Probar las reglas de la base
+        run: psql -v ON_ERROR_STOP=1 -f infra/hasura/prueba-reglas.sql
