@@ -4,7 +4,6 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
-import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 import InputAdornment from '@mui/material/InputAdornment'
 import MenuItem from '@mui/material/MenuItem'
@@ -16,6 +15,7 @@ import { MemoryRouter } from 'react-router'
 import icono from '../assets/marca/icono.svg'
 import { BackButton } from '../components/BackButton.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
+import { Cargando } from '../components/EstadoDeCarga.tsx'
 import { SectionCard } from '../components/SectionCard.tsx'
 import { Bahia } from '../components/Bahia.tsx'
 import { Asiento, Bitacora } from '../components/Bitacora.tsx'
@@ -106,10 +106,7 @@ export function GuiaVisual() {
             <Alert severity="error">
               No se pudo guardar el gasto. Revisa tu conexión y vuelve a intentarlo.
             </Alert>
-            <Stack role="status" direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-              <CircularProgress size={20} aria-hidden="true" />
-              <Typography>Cargando gastos…</Typography>
-            </Stack>
+            <Cargando texto="Cargando gastos…" />
           </Stack>
         </GuideSection>
         <GuideSection title="Campos de formulario">

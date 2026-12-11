@@ -24,6 +24,7 @@ import { Dato } from './Dato.tsx'
 import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
+import { saludoSegunHora } from '../../utils/fechas.ts'
 
 // Pantalla 08 de la evidencia de sesión 3: los conteos, los próximos vencimientos
 // de los documentos y una tarjeta por vehículo.
@@ -42,7 +43,7 @@ export function PaginaFlota() {
       >
         <Box sx={{ minWidth: 0 }}>
           <Typography color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
-            Hola, {titular?.nombre}
+            {saludoSegunHora()}, {titular?.nombre}
           </Typography>
           <Typography variant="h1">Mis vehículos</Typography>
           {carga.datos && carga.datos.conteos.vehiculos > 0 && <LineaConteos conteos={carga.datos.conteos} />}

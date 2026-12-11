@@ -186,10 +186,6 @@ export const theme = createTheme({
         root: { fontWeight: 600, borderRadius: 999 },
       },
     },
-    // Los indicadores de carga toman el color del texto que los rodea, no el amarillo.
-    MuiCircularProgress: {
-      defaultProps: { color: 'inherit' },
-    },
     // La marca de las casillas y opciones elegidas va en tinta: el amarillo no llega a 3:1.
     MuiCheckbox: {
       styleOverrides: {

@@ -1,6 +1,4 @@
-import Box from '@mui/material/Box'
-import CircularProgress from '@mui/material/CircularProgress'
-import Typography from '@mui/material/Typography'
+import { Cargando } from '../../components/EstadoDeCarga.tsx'
 import { PantallaBienvenida } from '../../components/layout/PantallaBienvenida.tsx'
 
 // Se ve un instante al abrir la página, mientras se comprueba si hay sesión. Si el servidor no
@@ -8,10 +6,7 @@ import { PantallaBienvenida } from '../../components/layout/PantallaBienvenida.t
 export function CargandoSesion() {
   return (
     <PantallaBienvenida>
-      <Box role="status" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, py: 2 }}>
-        <CircularProgress size={28} aria-hidden />
-        <Typography>Comprobando tu sesión…</Typography>
-      </Box>
+      <Cargando texto="Comprobando tu sesión…" centrado />
     </PantallaBienvenida>
   )
 }

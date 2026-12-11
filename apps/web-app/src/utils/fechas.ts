@@ -1,6 +1,6 @@
-// Fechas y meses de los registros (ingresos y gastos). Las fechas llegan como
-// «2026-11-26», sin hora: se formatean en UTC para que la zona del navegador no
-// cambie el día.
+// Fechas y meses de los registros (ingresos y gastos), y la hora del saludo. Las
+// fechas llegan como «2026-11-26», sin hora: se formatean en UTC para que la zona
+// del navegador no cambie el día.
 
 const fechaLarga = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const fechaConDia = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
@@ -22,6 +22,14 @@ function conMayuscula(texto: string): string {
 // Hoy en Colombia, como lo calcula core-service: «2026-11-27».
 export function fechaHoy(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date())
+}
+
+// El saludo de «Mis vehículos» según la hora en Colombia (cortes que confirmó Ivan en la sesión 27).
+export function saludoSegunHora(ahora = new Date()): string {
+  const hora = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Bogota', hour: 'numeric', hourCycle: 'h23' }).format(ahora))
+  if (hora >= 5 && hora < 12) return 'Buenos días'
+  if (hora >= 12 && hora < 19) return 'Buenas tardes'
+  return 'Buenas noches'
 }
 
 // Una fecha AAAA-MM-DD que existe, como la exige core-service: «2027-02-30» no pasa.
