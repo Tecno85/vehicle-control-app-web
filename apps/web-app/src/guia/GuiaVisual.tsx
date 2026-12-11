@@ -13,6 +13,7 @@ import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 import { MemoryRouter } from 'react-router'
 import icono from '../assets/marca/icono.svg'
+import { AvisoSellado } from '../components/AvisoExito.tsx'
 import { BackButton } from '../components/BackButton.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { Cargando } from '../components/EstadoDeCarga.tsx'
@@ -102,7 +103,7 @@ export function GuiaVisual() {
         </GuideSection>
         <GuideSection title="Mensajes">
           <Stack spacing={2}>
-            <Alert severity="success">Gasto guardado.</Alert>
+            <AvisoSellado>Gasto guardado.</AvisoSellado>
             <Alert severity="error">
               No se pudo guardar el gasto. Revisa tu conexión y vuelve a intentarlo.
             </Alert>

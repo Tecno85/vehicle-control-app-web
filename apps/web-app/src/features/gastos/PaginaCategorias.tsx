@@ -10,6 +10,7 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useLocation, useNavigate } from 'react-router'
+import { AvisoSellado } from '../../components/AvisoExito.tsx'
 import { BackButton } from '../../components/BackButton.tsx'
 import { StatusChip } from '../../components/StatusChip.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
@@ -159,11 +160,7 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
   return (
     <Stack spacing={3}>
       <Box role="status">
-        {aviso && (
-          <Alert severity="success" role="none">
-            {aviso}
-          </Alert>
-        )}
+        {aviso && <AvisoSellado>{aviso}</AvisoSellado>}
       </Box>
       {errorGeneral && <Alert severity="error">{errorGeneral}</Alert>}
 

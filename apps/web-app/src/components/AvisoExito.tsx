@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import Alert from '@mui/material/Alert'
+import type { SxProps, Theme } from '@mui/material/styles'
 import Box from '@mui/material/Box'
 import { useLocation, useNavigate } from 'react-router'
 
@@ -25,11 +26,14 @@ export function AvisoExito() {
   const navigate = useNavigate()
   const avisoNuevo = avisoDe(state)
   const [aviso, setAviso] = useState<string | null>(null)
+  // Cuenta los avisos para que el sello vuelva a caer al guardar otra vez, aunque el texto se repita.
+  const [vez, setVez] = useState(0)
 
   useEffect(() => {
     if (!avisoNuevo) return
     const espera = setTimeout(() => {
       setAviso(avisoNuevo)
+      setVez((anterior) => anterior + 1)
       // Se borra de la navegación para que no se repita al recargar la página.
       // La dirección se conserva, con su ?mes= si lo tiene.
       navigate({ pathname, search }, { replace: true, state: null })
@@ -40,10 +44,39 @@ export function AvisoExito() {
   return (
     <Box role="status">
       {aviso && (
-        <Alert severity="success" role="none" sx={{ mb: 2 }}>
+        <AvisoSellado key={vez} sx={{ mb: 2 }}>
           {aviso}
-        </Alert>
+        </AvisoSellado>
       )}
     </Box>
+  )
+}
+
+// El aviso de éxito con el sello: el ✓ cae como un sello de tinta sobre el papel y se queda
+// quieto. Es corto (0,4 s) y sin «reducir movimiento»; con él, el aviso aparece sin moverse.
+// Va dentro de una región role="status", que es la que anuncia el texto.
+export function AvisoSellado({ children, sx }: { children: ReactNode; sx?: SxProps<Theme> }) {
+  return (
+    <Alert
+      severity="success"
+      role="none"
+      sx={[
+        {
+          '@keyframes sellar': {
+            from: { opacity: 0, transform: 'scale(1.9) rotate(-16deg)' },
+            '55%': { opacity: 1, transform: 'scale(0.9) rotate(-3deg)' },
+            to: { opacity: 1, transform: 'none' },
+          },
+          '@keyframes aparecer': { from: { opacity: 0 }, to: { opacity: 1 } },
+          '@media (prefers-reduced-motion: no-preference)': {
+            animation: 'aparecer 180ms ease-out both',
+            '& .MuiAlert-icon': { animation: 'sellar 400ms cubic-bezier(0.2, 0.7, 0.3, 1) both' },
+          },
+        },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    >
+      {children}
+    </Alert>
   )
 }
