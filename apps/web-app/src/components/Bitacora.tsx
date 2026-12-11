@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import Box from '@mui/material/Box'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
 
 // La lista como bitácora: una línea de ruta discontinua a la izquierda y un marcador amarillo con
 // borde de tinta en cada asiento. La línea y los marcadores son decorativos: el amarillo sobre el
@@ -58,5 +60,25 @@ export function Asiento({ children }: { children: ReactNode }) {
     >
       {children}
     </Box>
+  )
+}
+
+// La fecha y el valor de un asiento. En el celular, el valor va debajo de la fecha: lado a lado,
+// la fecha se partía en dos líneas casi siempre y el valor más alto se salía a 320 px (maqueta 7
+// de la sesión 27, opción B). Desde 600 px van en la misma línea.
+export function CabezaAsiento({ fecha, valor }: { fecha: string; valor: string }) {
+  return (
+    <Stack
+      sx={{
+        flexDirection: { xs: 'column', sm: 'row' },
+        justifyContent: 'space-between',
+        alignItems: { xs: 'flex-start', sm: 'baseline' },
+        columnGap: 2,
+        rowGap: 0.25,
+      }}
+    >
+      <Typography sx={{ fontWeight: 700, fontSize: '1.125rem', lineHeight: '1.5rem' }}>{fecha}</Typography>
+      <Typography sx={{ fontWeight: 700, fontSize: '1.25rem', lineHeight: '1.5rem', whiteSpace: 'nowrap' }}>{valor}</Typography>
+    </Stack>
   )
 }

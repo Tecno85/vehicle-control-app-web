@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { BackButton } from '../../components/BackButton.tsx'
-import { Asiento, Bitacora } from '../../components/Bitacora.tsx'
+import { Asiento, Bitacora, CabezaAsiento } from '../../components/Bitacora.tsx'
 import { FiltroMes } from '../../components/FiltroMes.tsx'
 import { ResumenDelMes } from '../../components/ResumenDelMes.tsx'
 import { Placa } from '../../components/Placa.tsx'
@@ -234,14 +234,7 @@ function FilaIngreso({ ingreso, conAno, onEliminar }: FilaIngresoProps) {
 
   return (
     <Asiento>
-      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline', gap: 2 }}>
-        <Typography sx={{ fontWeight: 700, fontSize: '1.125rem', lineHeight: '1.5rem' }}>
-          {formatearFechaConDia(ingreso.fecha, conAno)}
-        </Typography>
-        <Typography sx={{ fontWeight: 700, fontSize: '1.25rem', lineHeight: '1.5rem', whiteSpace: 'nowrap' }}>
-          {formatearPesos(ingreso.valor)}
-        </Typography>
-      </Stack>
+      <CabezaAsiento fecha={formatearFechaConDia(ingreso.fecha, conAno)} valor={formatearPesos(ingreso.valor)} />
       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
         {detalle}
       </Typography>
