@@ -10,6 +10,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { errorApi } from '../common/errores.js';
 import {
@@ -18,6 +19,7 @@ import {
   leerCookieRenovacion,
 } from './cookie-renovacion.js';
 import { LimiteIngresoGuard } from './limite-ingreso.guard.js';
+import { LIMITE_SESION, LimiteSesionGuard } from './limite-sesion.guard.js';
 import { Publico } from './publico.decorator.js';
 import { normalizarCorreo } from './sesion.reglas.js';
 import { SesionService, type SesionAbierta, type Titular } from './sesion.service.js';
@@ -26,6 +28,9 @@ import { SesionService, type SesionAbierta, type Titular } from './sesion.servic
 // calcular hashes de textos enormes.
 const LARGO_MAXIMO_CORREO = 120;
 const LARGO_MAXIMO_CONTRASENA = 256;
+
+// Renovar y cerrar la sesión no cuentan en los límites del ingreso (auth.module.ts).
+const LIMITES_DEL_INGRESO = { 'por-correo': true, total: true };
 
 export interface RespuestaSesion {
   token_acceso: string;
@@ -43,6 +48,7 @@ export class SesionController {
   @Post()
   @HttpCode(HttpStatus.OK)
   @UseGuards(LimiteIngresoGuard)
+  @SkipThrottle({ [LIMITE_SESION]: true })
   async ingresar(
     @Body() cuerpo: unknown,
     @Res({ passthrough: true }) respuesta: Response,
@@ -55,6 +61,8 @@ export class SesionController {
   @Publico()
   @Post('renovar')
   @HttpCode(HttpStatus.OK)
+  @UseGuards(LimiteSesionGuard)
+  @SkipThrottle(LIMITES_DEL_INGRESO)
   async renovar(
     @Req() solicitud: Request,
     @Res({ passthrough: true }) respuesta: Response,
@@ -80,6 +88,8 @@ export class SesionController {
   @Publico()
   @Delete()
   @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(LimiteSesionGuard)
+  @SkipThrottle(LIMITES_DEL_INGRESO)
   async cerrar(
     @Req() solicitud: Request,
     @Res({ passthrough: true }) respuesta: Response,

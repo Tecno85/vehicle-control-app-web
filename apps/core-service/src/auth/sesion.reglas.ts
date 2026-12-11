@@ -7,6 +7,11 @@ export const INTENTOS_INGRESO_POR_MINUTO = 5;
 // auditoría de la sesión 25). Cada intento calcula un Argon2id, también con un correo que no
 // existe; sin este tope, cambiar de correo en cada intento haría calcular sin límite.
 export const INTENTOS_INGRESO_TOTALES_POR_MINUTO = 30;
+// Tope para renovar y cerrar la sesión, entre todas las cuentas (decisión de Ivan del 10/12/2026,
+// hallazgo LOW-1 de la segunda auditoría). Cualquier texto con la forma del token hace consultar
+// la base; sin tope, un script la consultaría sin límite. El uso real es mucho menor: la web renueva
+// al abrir o recargar la página y cada 15 minutos.
+export const RENOVACIONES_Y_CIERRES_POR_MINUTO = 60;
 
 // La misma forma del correo sirve para buscar la cuenta y para contar sus
 // intentos de ingreso: «Katerin@…» y « katerin@… » son la misma cuenta.

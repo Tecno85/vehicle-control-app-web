@@ -25,7 +25,7 @@ El detalle está en la [evidencia de sesión 9](evidencia-sesion-9-acceso.md).
 |---|---|
 | `GET /api/health` | Cualquiera |
 | `POST /api/sesion` | Cualquiera, con un máximo de 5 intentos por minuto para cada correo, vengan de donde vengan, y de 30 por minuto entre todos los correos |
-| `POST /api/sesion/renovar` y `DELETE /api/sesion` | El navegador con la cookie de renovación, y solo desde la web-app |
+| `POST /api/sesion/renovar` y `DELETE /api/sesion` | El navegador con la cookie de renovación, y solo desde la web-app, con un máximo de 60 por minuto entre las dos rutas y todas las cuentas |
 | `GET /api/perfil` | Quien tiene sesión. Responde solo con los datos de su cuenta |
 | `GET /api/vehiculos` y `POST /api/vehiculos` | Quien tiene sesión. Lista y crea solo en su cuenta |
 | `GET`, `PATCH` y `DELETE /api/vehiculos/:id` | Quien tiene sesión, si el vehículo es de su cuenta. Si no, responde 404 |

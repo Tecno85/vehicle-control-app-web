@@ -208,6 +208,27 @@ describe('acceso (e2e)', () => {
     });
   });
 
+  it('con 60 renovaciones y cierres en un minuto, el siguiente responde 429, sin afectar el ingreso', async () => {
+    const { renovacion } = await ingresarComo('titular');
+    // Tokens inventados con la forma correcta: cada uno hace consultar la base, y el tope lo evita.
+    for (let intento = 1; intento <= 60; intento++) {
+      const inventado = `inventado${intento}`.padEnd(43, 'x');
+      const respuesta = await (intento % 2 ? renovar(inventado) : cerrar(inventado));
+      expect(respuesta.status).toBe(intento % 2 ? 401 : 204);
+    }
+
+    for (const respuesta of [await renovar(renovacion), await cerrar(renovacion)]) {
+      expect(respuesta.status).toBe(429);
+      expect(respuesta.body).toEqual({
+        codigo: 'DEMASIADOS_INTENTOS',
+        mensaje: 'Hay demasiadas solicitudes en este momento. Espera un minuto y vuelve a intentarlo.',
+      });
+      // El tope no borra la cookie: pasado el minuto, la sesión sigue.
+      expect(cookieRenovacion(respuesta)).toBe('');
+    }
+    expect((await ingresar('titular@ejemplo.test', CONTRASENAS.titular)).status).toBe(200);
+  });
+
   describe('publicada, detrás del reenvío de Vercel', () => {
     const WEB_PUBLICADA = 'https://control-vehicular.example';
 
