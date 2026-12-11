@@ -1,6 +1,6 @@
 # Requerimientos y modelo de datos de la primera versión
 
-Qué quedó hecho de cada historia de usuario, dónde se ve en la app y qué prueba lo protege, y cómo es hoy la base de datos. Estado al 3 de diciembre de 2026, en desarrollo local; la app no está publicada.
+Qué quedó hecho de cada historia de usuario, dónde se ve en la app y qué prueba lo protege, y cómo es hoy la base de datos. Estado al 3 de diciembre de 2026, en desarrollo local. Desde el 8 de diciembre de 2026 la app está publicada: la web en Vercel y core-service en Railway.
 
 Los demás documentos que pide el paquete final:
 - Las historias originales, con sus criterios BDD: [evidencia de sesión 2](evidencia-sesion-2-requerimientos-backlog.md), registro histórico.

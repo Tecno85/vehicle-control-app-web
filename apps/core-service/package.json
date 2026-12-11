@@ -1,10 +1,7 @@
 {
   "name": "core-service",
   "version": "0.0.1",
-  "description": "",
-  "author": "",
   "private": true,
-  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "build": "nest build",
