@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
-import { IsDateString, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsInt, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
 import { ENTERO_MAXIMO } from '../../common/ids.js';
-import { recortado } from '../../common/validacion.js';
+import { LargoMaximo, recortado } from '../../common/validacion.js';
 
 export class CrearIngresoDto {
   // Solo la fecha, sin hora, y que exista en el calendario, como el vencimiento de un documento.
@@ -16,13 +16,13 @@ export class CrearIngresoDto {
 
   @IsOptional()
   @IsString({ message: 'Escribe un motivo válido.' })
-  @MaxLength(500, { message: 'El motivo tiene hasta 500 caracteres.' })
+  @LargoMaximo(500, { message: 'El motivo tiene hasta 500 caracteres.' })
   @Transform(recortado)
   motivo?: string;
 
   @IsOptional()
   @IsString({ message: 'Escribe una nota válida.' })
-  @MaxLength(500, { message: 'La nota tiene hasta 500 caracteres.' })
+  @LargoMaximo(500, { message: 'La nota tiene hasta 500 caracteres.' })
   @Transform(recortado)
   nota?: string;
 }

@@ -4,6 +4,7 @@ import {
   type HttpException,
   type ValidationError,
 } from '@nestjs/common';
+import { ValidateBy, type ValidationOptions } from 'class-validator';
 import { errorApi } from './errores.js';
 
 const CAMPO_NO_PERMITIDO = 'Este campo no está permitido.';
@@ -11,6 +12,20 @@ const CAMPO_NO_PERMITIDO = 'Este campo no está permitido.';
 // Para @Transform de los DTO: un texto llega sin espacios al principio ni al final.
 export const recortado = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
+
+// Como @MaxLength, pero cuenta los caracteres como PostgreSQL en varchar(n). @MaxLength no cuenta
+// algunos signos que van pegados a un emoji (como el de «❤️»): un texto podía pasar aquí y la base
+// lo rechazaba después, con un 503 en lugar del mensaje del campo. Por eso cuenta puntos de código
+// (Array.from), no lo que una persona ve como una letra.
+export function LargoMaximo(maximo: number, opciones: ValidationOptions): PropertyDecorator {
+  return ValidateBy(
+    {
+      name: 'largoMaximo',
+      validator: { validate: (valor) => typeof valor === 'string' && Array.from(valor).length <= maximo },
+    },
+    opciones,
+  );
+}
 
 // Valida los cuerpos que llegan como DTO (una clase con reglas de
 // class-validator). Los que se reciben como `unknown`, como el del ingreso, no

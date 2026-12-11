@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
-import { IsDateString, IsInt, IsNotEmpty, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsInt, IsNotEmpty, IsString, Matches, Max, Min } from 'class-validator';
 import { ENTERO_MAXIMO } from '../../common/ids.js';
-import { recortado } from '../../common/validacion.js';
+import { LargoMaximo, recortado } from '../../common/validacion.js';
 
 // Un gasto nuevo (S04). El vehículo sale de la ruta y la cuenta, de la sesión.
 export class CrearGastoDto {
@@ -17,7 +17,7 @@ export class CrearGastoDto {
 
   @IsString({ message: 'Escribe la descripción del gasto.' })
   @IsNotEmpty({ message: 'Escribe la descripción del gasto.' })
-  @MaxLength(120, { message: 'La descripción tiene hasta 120 caracteres.' })
+  @LargoMaximo(120, { message: 'La descripción tiene hasta 120 caracteres.' })
   @Transform(recortado)
   descripcion!: string;
 

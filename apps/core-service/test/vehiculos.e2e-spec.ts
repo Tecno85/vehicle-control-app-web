@@ -429,6 +429,8 @@ describe('vehículos (e2e)', () => {
         [{ nombre: '   ' }, { nombre: 'Escribe el nombre de la categoría.' }],
         [{ nombre: null }, { nombre: 'Escribe el nombre de la categoría.' }],
         [{ nombre: 'x'.repeat(41) }, { nombre: 'El nombre tiene hasta 40 caracteres.' }],
+        // 42 caracteres para la base, que lo rechazaría con un 503 si pasara de aquí.
+        [{ nombre: '❤️'.repeat(21) }, { nombre: 'El nombre tiene hasta 40 caracteres.' }],
         [{ nombre: 'Peajes', usuario_id: 2, activo: false }, { usuario_id: 'Este campo no está permitido.', activo: 'Este campo no está permitido.' }],
       ] as const) {
         const respuesta = await crearCategoria(body);
@@ -681,7 +683,7 @@ describe('vehículos (e2e)', () => {
 
     it('un mes mal escrito responde 400 sin consultar Hasura, y la otra cuenta recibe 404', async () => {
       const antes = hasura.consultas.length;
-      for (const mes of ['2026-13', '2026-1', 'noviembre', '', '2026-11&mes=2026-10']) {
+      for (const mes of ['2026-13', '2026-1', '0000-01', 'noviembre', '', '2026-11&mes=2026-10']) {
         const respuesta = await desdeLaWeb(servidor().get(`/api/vehiculos/1?mes=${mes}`));
         expect(respuesta.status).toBe(400);
         expect(respuesta.body).toEqual({ codigo: 'DATOS_INVALIDOS', mensaje: 'Escribe el mes como AAAA-MM.', campos: { mes: 'Escribe el mes como AAAA-MM.' } });

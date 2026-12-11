@@ -8,12 +8,11 @@ import {
   IsString,
   Matches,
   Max,
-  MaxLength,
   Min,
   ValidateIf,
 } from 'class-validator';
 import { ENTERO_MAXIMO } from '../../common/ids.js';
-import { recortado } from '../../common/validacion.js';
+import { LargoMaximo, recortado } from '../../common/validacion.js';
 
 export const TIPOS_VEHICULO = ['TAXI', 'PARTICULAR'] as const;
 export type TipoVehiculo = (typeof TIPOS_VEHICULO)[number];
@@ -38,13 +37,13 @@ export class CrearVehiculoDto {
 
   @IsString({ message: 'Escribe la marca.' })
   @IsNotEmpty({ message: 'Escribe la marca.' })
-  @MaxLength(60, { message: 'La marca tiene hasta 60 caracteres.' })
+  @LargoMaximo(60, { message: 'La marca tiene hasta 60 caracteres.' })
   @Transform(recortado)
   marca!: string;
 
   @IsString({ message: 'Escribe el modelo.' })
   @IsNotEmpty({ message: 'Escribe el modelo.' })
-  @MaxLength(60, { message: 'El modelo tiene hasta 60 caracteres.' })
+  @LargoMaximo(60, { message: 'El modelo tiene hasta 60 caracteres.' })
   @Transform(recortado)
   modelo!: string;
 
@@ -58,7 +57,7 @@ export class CrearVehiculoDto {
 
   @IsOptional()
   @IsString({ message: 'Escribe el nombre del conductor.' })
-  @MaxLength(80, { message: 'El nombre del conductor tiene hasta 80 caracteres.' })
+  @LargoMaximo(80, { message: 'El nombre del conductor tiene hasta 80 caracteres.' })
   @Transform(recortadoOVacioANulo)
   conductor?: string | null;
 

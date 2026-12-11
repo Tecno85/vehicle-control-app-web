@@ -29,9 +29,10 @@ export interface RangoDelMes {
   hasta: string;
 }
 
-// Lee un mes escrito como AAAA-MM (S06). Devuelve null si no tiene esa forma.
+// Lee un mes escrito como AAAA-MM (S06). Devuelve null si no tiene esa forma. El año 0000 no
+// existe para PostgreSQL: con él, la consulta fallaba con un 503.
 export function leerMes(texto: unknown): RangoDelMes | null {
-  if (typeof texto !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(texto)) {
+  if (typeof texto !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(texto) || texto.startsWith('0000')) {
     return null;
   }
   const [ano, mes] = texto.split('-').map(Number);

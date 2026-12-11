@@ -1,10 +1,10 @@
 import { HttpException, type ValidationError } from '@nestjs/common';
-import { IsString, MaxLength } from 'class-validator';
-import { crearValidationPipe, erroresDeValidacion } from './validacion.js';
+import { IsString } from 'class-validator';
+import { crearValidationPipe, erroresDeValidacion, LargoMaximo } from './validacion.js';
 
 class PlacaDePrueba {
   @IsString({ message: 'Escribe la placa.' })
-  @MaxLength(10, { message: 'La placa tiene hasta 10 caracteres.' })
+  @LargoMaximo(10, { message: 'La placa tiene hasta 10 caracteres.' })
   placa!: string;
 }
 
@@ -55,6 +55,16 @@ describe('validación de los DTO', () => {
 
     expect(cuerpo).toMatchObject({ campos: { placa: 'La placa tiene hasta 10 caracteres.' } });
     expect(JSON.stringify(cuerpo)).not.toContain(valor);
+  });
+
+  it('cuenta los caracteres como PostgreSQL, también los signos pegados a un emoji', async () => {
+    // «❤️» son dos caracteres para PostgreSQL (el corazón y un signo invisible); @MaxLength contaba uno.
+    expect((await rechazo({ placa: '❤️'.repeat(6) })).cuerpo).toMatchObject({
+      campos: { placa: 'La placa tiene hasta 10 caracteres.' },
+    });
+    await expect(pipe.transform({ placa: '❤️'.repeat(5) }, comoCuerpo(PlacaDePrueba))).resolves.toBeInstanceOf(
+      PlacaDePrueba,
+    );
   });
 
   it('nombra los campos internos con su ruta, separada por puntos', () => {

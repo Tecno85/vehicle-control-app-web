@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
-import { IsDateString, IsIn, IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
-import { recortado } from '../../common/validacion.js';
+import { IsDateString, IsIn, IsNotEmpty, IsString, Matches } from 'class-validator';
+import { LargoMaximo, recortado } from '../../common/validacion.js';
 
 export const TIPOS_DOCUMENTO = ['SOAT', 'TECNOMECANICA'] as const;
 export type TipoDocumento = (typeof TIPOS_DOCUMENTO)[number];
@@ -14,7 +14,7 @@ export class CrearDocumentoDto {
 
   @IsString({ message: 'Escribe el nombre del documento.' })
   @IsNotEmpty({ message: 'Escribe el nombre del documento.' })
-  @MaxLength(80, { message: 'El nombre tiene hasta 80 caracteres.' })
+  @LargoMaximo(80, { message: 'El nombre tiene hasta 80 caracteres.' })
   @Transform(recortado)
   nombre!: string;
 
