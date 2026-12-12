@@ -1,0 +1,52 @@
+// La oferta de instalar la app (Chrome, Edge y Samsung Internet, en Android y en el computador). El
+// navegador avisa con `beforeinstallprompt` cuando la app se puede instalar, a veces antes de que
+// aparezca la página de ingreso; por eso se escucha desde que carga este archivo. Safari y Firefox no
+// tienen ese aviso, así que allí no se ofrece (el iPhone queda para más adelante, decisión de Ivan).
+
+// No está en los tipos de TypeScript: solo lo tienen los navegadores basados en Chromium.
+interface EventoInstalar extends Event {
+  prompt(): Promise<void>
+}
+
+// Si la persona toca «Ahora no», no se le vuelve a ofrecer en ese navegador (maqueta 12, opción B).
+const CLAVE_AHORA_NO = 'instalar-ahora-no'
+
+let pendiente: EventoInstalar | null = null
+const oyentes = new Set<() => void>()
+const avisar = () => oyentes.forEach((oyente) => oyente())
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (evento) => {
+    // Sin esto, Chrome en Android muestra su propia franja de instalar, además del aviso de la app.
+    evento.preventDefault()
+    pendiente = evento as EventoInstalar
+    avisar()
+  })
+  window.addEventListener('appinstalled', () => {
+    pendiente = null
+    avisar()
+  })
+}
+
+export function suscribirInstalar(oyente: () => void) {
+  oyentes.add(oyente)
+  return () => oyentes.delete(oyente)
+}
+
+export function sePuedeInstalar() {
+  return pendiente !== null && localStorage.getItem(CLAVE_AHORA_NO) === null
+}
+
+// Abre la ventana de instalar del navegador. El aviso del navegador sirve una sola vez.
+export async function instalar() {
+  const evento = pendiente
+  if (!evento) return
+  pendiente = null
+  avisar()
+  await evento.prompt()
+}
+
+export function ahoraNo() {
+  localStorage.setItem(CLAVE_AHORA_NO, '1')
+  avisar()
+}

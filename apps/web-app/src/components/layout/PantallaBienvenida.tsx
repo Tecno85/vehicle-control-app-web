@@ -23,7 +23,8 @@ const VIA_TARJETA = 'clamp(14px, 5.335dvh - 20.5px, 30px)'
 // no tapa. Centrado, en un celular alto la casilla queda un poco por debajo de esa mitad; se espera
 // que al tocarla el navegador la suba para que se vea, pero solo se comprobó en la emulación de
 // Chrome, no con el teclado de un celular real.
-export function PantallaBienvenida({ children }: { children: ReactNode }) {
+// `antes`: lo que va encima de la tarjeta, como el aviso para instalar la app en el ingreso.
+export function PantallaBienvenida({ children, antes }: { children: ReactNode; antes?: ReactNode }) {
   return (
     <Box
       sx={{
@@ -108,6 +109,7 @@ export function PantallaBienvenida({ children }: { children: ReactNode }) {
           pb: { xs: 4, sm: `calc(24px + ${VIA_TARJETA})` },
         }}
       >
+        {antes}
         {/* Un borde apenas visible y una sombra suave la separan de la vía y del papel. */}
         <Card
           sx={(theme) => ({
