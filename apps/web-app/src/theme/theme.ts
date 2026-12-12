@@ -101,7 +101,25 @@ export const theme = createTheme({
   shape: { borderRadius: 12 },
   components: {
     MuiCssBaseline: {
-      styleOverrides: {
+      styleOverrides: (theme) => ({
+        // El texto seleccionado se pinta con el amarillo de ruta y la tinta oscura encima, como un
+        // resaltador (maqueta 8 de la sesión 27). El amarillo sigue siendo solo relleno.
+        '::selection': {
+          backgroundColor: (theme.vars || theme).palette.primary.main,
+          color: (theme.vars || theme).palette.primary.contrastText,
+        },
+        // Fundido corto al cambiar de página (opción A de la maqueta 8): lo arma `ViewTransition`
+        // en AppRoutes. El fondo de la página (root) dura lo mismo, para que el paso no tarde más.
+        // Con «reducir movimiento», la página cambia de golpe.
+        '::view-transition-group(.fundido), ::view-transition-old(.fundido), ::view-transition-new(.fundido), ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root)': {
+          animationDuration: '150ms',
+          animationTimingFunction: 'ease-out',
+        },
+        '@media (prefers-reduced-motion: reduce)': {
+          '::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*)': {
+            animation: 'none',
+          },
+        },
         body: {
           // Ajusta la letra de respaldo a la altura de Saira, para que el texto no cambie de
           // tamaño si Saira tarda en cargar. Donde el navegador no lo soporta, no cambia nada.
@@ -112,7 +130,7 @@ export const theme = createTheme({
           // ya responden con su propia onda.
           WebkitTapHighlightColor: 'transparent',
         },
-      },
+      }),
     },
     MuiButtonBase: {
       styleOverrides: {
@@ -144,11 +162,15 @@ export const theme = createTheme({
               props: { color: 'primary', variant: 'outlined' },
               style: { color: (theme.vars || theme).palette.text.primary },
             },
+            // Solo con mouse: en el celular, el navegador deja el «mouse encima» pegado al último
+            // botón que se tocó, y se quedaba sombreado (maqueta 8 de la sesión 27).
             {
               props: { color: 'primary' },
               style: {
-                '&:not(.MuiButton-contained):hover': {
-                  backgroundColor: theme.alpha((theme.vars || theme).palette.text.primary, 0.06),
+                '@media (hover: hover)': {
+                  '&:not(.MuiButton-contained):hover': {
+                    backgroundColor: theme.alpha((theme.vars || theme).palette.text.primary, 0.06),
+                  },
                 },
               },
             },

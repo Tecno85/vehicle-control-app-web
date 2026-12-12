@@ -92,9 +92,12 @@ export function ColorModeToggle({ flotante = false }: { flotante?: boolean }) {
               // pinta este contorno, para que el botón siga teniendo su forma (decisión de Ivan del
               // 30/11/2026, después de la revisión de código).
               outline: '1px solid transparent',
-              '&:hover': {
-                bgcolor: 'background.paper',
-                boxShadow: `0 4px 12px ${theme.alpha((theme.vars || theme).palette.text.primary, 0.18)}, 0 1px 2px ${theme.alpha((theme.vars || theme).palette.text.primary, 0.1)}`,
+              // Solo con mouse: en el celular la sombra grande se quedaba pegada después de tocarlo.
+              '@media (hover: hover)': {
+                '&:hover': {
+                  bgcolor: 'background.paper',
+                  boxShadow: `0 4px 12px ${theme.alpha((theme.vars || theme).palette.text.primary, 0.18)}, 0 1px 2px ${theme.alpha((theme.vars || theme).palette.text.primary, 0.1)}`,
+                },
               },
             }
           : { border: 1, borderColor: 'divider' }),
