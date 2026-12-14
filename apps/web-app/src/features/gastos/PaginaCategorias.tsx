@@ -12,7 +12,6 @@ import Typography from '@mui/material/Typography'
 import { useLocation, useNavigate } from 'react-router'
 import { AvisoSellado } from '../../components/AvisoExito.tsx'
 import { BackButton } from '../../components/BackButton.tsx'
-import { StatusChip } from '../../components/StatusChip.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { activarCategoria, crearCategoria, listarCategorias, renombrarCategoria } from '../../api/gastos.api.ts'
 import type { Categoria } from '../../types/gasto.ts'
@@ -157,6 +156,10 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
     avisoPendiente.current = null
   }
 
+  // Primero las activas y al final las desactivadas, cada grupo por nombre (el orden es estable).
+  const ordenadas = [...categorias].sort((a, b) => Number(b.activo) - Number(a.activo))
+  const primeraDesactivada = ordenadas.find((categoria) => !categoria.activo)?.id
+
   return (
     <Stack spacing={3}>
       <Box role="status">
@@ -184,13 +187,31 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
           <Typography component="h2" variant="h3" id={ids.lista} sx={{ mb: 1 }}>
             Tus categorías
           </Typography>
+          {/* Las desactivadas van al final, bajo su título, en la misma lista: así, al desactivar una,
+              su fila se mueve sin volver a crearse y el foco regresa a su botón, que ya dice «Activar»
+              (revisión visual de la sesión 27). */}
           <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
-            {categorias.map((categoria) => (
+            {ordenadas.map((categoria) => (
               <Box
                 component="li"
                 key={categoria.id}
-                sx={{ py: 2, borderTop: 1, borderColor: 'divider', '&:first-of-type': { borderTop: 0 } }}
+                sx={{
+                  py: 2,
+                  borderTop: 1,
+                  borderColor: 'divider',
+                  '&:first-of-type': { borderTop: 0 },
+                  ...(categoria.id === primeraDesactivada && { borderTop: 0, pt: 3 }),
+                }}
               >
+                {categoria.id === primeraDesactivada && (
+                  <Typography
+                    component="h3"
+                    variant="overline"
+                    sx={{ display: 'block', color: 'text.secondary', pb: 1, mb: 2, borderBottom: 1, borderColor: 'divider' }}
+                  >
+                    Desactivadas
+                  </Typography>
+                )}
                 {editando === categoria.id ? (
                   <Renombrar
                     categoria={categoria}
@@ -230,22 +251,34 @@ interface FilaCategoriaProps {
   onActivar: () => void
 }
 
+// El nombre y sus botones, sin borde para no repetir un recuadro en cada fila. Desde 600 px van en la
+// misma línea; una desactivada lleva el nombre en gris, bajo el título «Desactivadas».
 function FilaCategoria({ categoria, refRenombrar, onRenombrar, onDesactivar, onActivar }: FilaCategoriaProps) {
   const nombre = nombreDeLaCategoria(categoria)
   return (
-    <>
-      <Stack direction="row" useFlexGap sx={{ alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
-        <Typography sx={{ fontWeight: 700, fontSize: '1.125rem', overflowWrap: 'anywhere', minWidth: 0 }}>
-          {categoria.nombre}
-        </Typography>
-        <StatusChip label={categoria.activo ? 'Activa' : 'Desactivada'} apagado={!categoria.activo} />
-      </Stack>
-      {/* Cada botón nombra su categoría para el lector de pantalla; el nombre empieza con el texto visible. */}
-      <Stack direction="row" useFlexGap sx={{ gap: 1, mt: 1, flexWrap: 'wrap' }}>
+    <Stack
+      direction={{ xs: 'column', sm: 'row' }}
+      useFlexGap
+      sx={{ alignItems: { sm: 'center' }, justifyContent: 'space-between', columnGap: 2, rowGap: 0.5 }}
+    >
+      <Typography
+        sx={{
+          fontWeight: 700,
+          fontSize: '1.125rem',
+          overflowWrap: 'anywhere',
+          minWidth: 0,
+          color: categoria.activo ? 'text.primary' : 'text.secondary',
+        }}
+      >
+        {categoria.nombre}
+      </Typography>
+      {/* Cada botón nombra su categoría para el lector de pantalla; el nombre empieza con el texto visible.
+          El margen negativo alinea el ícono con el nombre en el celular y el borde derecho desde 600 px. */}
+      <Stack direction="row" useFlexGap sx={{ gap: 0.5, flexWrap: 'wrap', flexShrink: 0, ml: { xs: -1.5, sm: 0 }, mr: { sm: -1.5 } }}>
         <Button
           ref={refRenombrar}
           size="small"
-          variant="outlined"
+          variant="text"
           startIcon={<EditOutlined />}
           aria-label={`Renombrar ${nombre}`}
           onClick={onRenombrar}
@@ -255,7 +288,7 @@ function FilaCategoria({ categoria, refRenombrar, onRenombrar, onDesactivar, onA
         {/* Un solo botón que cambia: al cerrar el diálogo, el foco vuelve a él y ya dice «Activar». */}
         <Button
           size="small"
-          variant="outlined"
+          variant="text"
           startIcon={categoria.activo ? <BlockOutlined /> : <CheckCircleOutlined />}
           aria-label={`${categoria.activo ? 'Desactivar' : 'Activar'} ${nombre}`}
           onClick={categoria.activo ? onDesactivar : onActivar}
@@ -263,7 +296,7 @@ function FilaCategoria({ categoria, refRenombrar, onRenombrar, onDesactivar, onA
           {categoria.activo ? 'Desactivar' : 'Activar'}
         </Button>
       </Stack>
-    </>
+    </Stack>
   )
 }
 

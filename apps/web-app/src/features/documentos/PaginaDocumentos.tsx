@@ -179,13 +179,15 @@ function FilaDocumento({ documento, onEliminar }: { documento: Documento; onElim
   const nombre = nombreDelDocumento(documento)
   return (
     <AsientoDocumento documento={documento}>
-      {/* Cada botón nombra su documento para el lector de pantalla; el nombre empieza con el texto visible. */}
-      <Stack direction="row" sx={{ gap: 1, mt: 1, flexWrap: 'wrap' }}>
+      {/* Cada botón nombra su documento para el lector de pantalla; el nombre empieza con el texto visible. Van
+         sin borde para no repetir un recuadro en cada asiento; el margen negativo alinea el ícono con
+         el texto de arriba (revisión visual de la sesión 27). */}
+      <Stack direction="row" sx={{ gap: 1, mt: 1, ml: -1.5, flexWrap: 'wrap' }}>
         <Button
           component={Link}
           to={`/documentos/${documento.id}/editar`}
           size="small"
-          variant="outlined"
+          variant="text"
           startIcon={<EditOutlined />}
           aria-label={`Editar ${nombre}`}
         >
@@ -194,7 +196,7 @@ function FilaDocumento({ documento, onEliminar }: { documento: Documento; onElim
         <Button
           onClick={onEliminar}
           size="small"
-          variant="outlined"
+          variant="text"
           color="error"
           startIcon={<DeleteOutlined />}
           aria-label={`Eliminar ${nombre}`}

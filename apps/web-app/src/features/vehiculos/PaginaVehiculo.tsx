@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import BlockOutlined from '@mui/icons-material/BlockOutlined'
 import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
@@ -67,6 +67,7 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
   const [activando, setActivando] = useState(false)
   const [errorActivar, setErrorActivar] = useState<string | null>(null)
   const titulo = useRef<HTMLHeadingElement>(null)
+  const idOpciones = useId()
   // El estado que debe tener el vehículo para pasar el foco al título, o null.
   const enfocarCuando = useRef<boolean | null>(null)
 
@@ -157,14 +158,6 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         <Button component={Link} to={`/vehiculos/${vehiculo.id}/documentos`} variant="outlined">
           {vehiculo.activo ? 'Registrar documento' : 'Ver documentos'}
         </Button>
-        <Button
-          component={Link}
-          to={`/vehiculos/${vehiculo.id}/editar`}
-          variant="outlined"
-          startIcon={<EditOutlined />}
-        >
-          Editar
-        </Button>
         {!vehiculo.activo && (
           <Button
             variant="outlined"
@@ -175,16 +168,11 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
             {activando ? 'Activando…' : 'Activar'}
           </Button>
         )}
-        {accion && (
-          <Button
-            variant="outlined"
-            color={accion === 'eliminar' ? 'error' : 'primary'}
-            startIcon={accion === 'eliminar' ? <DeleteOutlined /> : <BlockOutlined />}
-            onClick={() => setDialogoAbierto(true)}
-          >
-            {accion === 'eliminar' ? 'Eliminar' : 'Desactivar'}
-          </Button>
-        )}
+        {/* Desde 600 px, editar y desactivar van a la derecha y sin borde, aparte de los registros
+            del día a día; en el celular bajan al final de la página (revisión visual de la sesión 27). */}
+        <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 1, ml: 'auto' }}>
+          <OpcionesDelVehiculo vehiculoId={vehiculo.id} accion={accion} variante="text" onQuitar={() => setDialogoAbierto(true)} />
+        </Box>
       </Stack>
 
       {errorActivar && <Alert severity="error">{errorActivar}</Alert>}
@@ -236,17 +224,30 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
             <Registro nombre="Gastos" cantidad={gastos} />
             <Registro nombre="Documentos" cantidad={documentos} />
           </Box>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-            {!tieneRegistros
-              ? 'Aún no tiene ingresos, gastos ni documentos: se puede eliminar.'
-              : vehiculo.activo
-                ? `Tiene ${contar(totalRegistros, 'registro', 'registros')}: se puede desactivar para ${totalRegistros === 1 ? 'conservarlo' : 'conservarlos'}, pero no eliminar.`
-                : `Tiene ${contar(totalRegistros, 'registro', 'registros')}: por eso no se puede eliminar.`}
-          </Typography>
           <Box sx={{ mt: 2.5, pt: 2, borderTop: 1, borderColor: 'divider' }}>
             <TotalesDelMes totales={vehiculo.totales} />
           </Box>
         </SectionCard>
+      </Box>
+
+      {/* En el celular, editar y desactivar van aquí, con la razón de desactivar en lugar de eliminar.
+          Desde 600 px están arriba y el diálogo ya da esa razón. */}
+      <Box
+        component="section"
+        aria-labelledby={idOpciones}
+        sx={{ display: { xs: 'flex', sm: 'none' }, flexDirection: 'column', gap: 1.5, pt: 2.5, borderTop: 1, borderColor: 'divider' }}
+      >
+        <Typography component="h2" variant="overline" id={idOpciones} sx={{ display: 'block', color: 'text.secondary' }}>
+          Opciones del vehículo
+        </Typography>
+        <OpcionesDelVehiculo vehiculoId={vehiculo.id} accion={accion} variante="outlined" onQuitar={() => setDialogoAbierto(true)} />
+        <Typography variant="body2" color="text.secondary">
+          {!tieneRegistros
+            ? 'Aún no tiene ingresos, gastos ni documentos: se puede eliminar.'
+            : vehiculo.activo
+              ? `Tiene ${contar(totalRegistros, 'registro', 'registros')}: se puede desactivar para ${totalRegistros === 1 ? 'conservarlo' : 'conservarlos'}, pero no eliminar.`
+              : `Tiene ${contar(totalRegistros, 'registro', 'registros')}: por eso no se puede eliminar.`}
+        </Typography>
       </Box>
 
       {accion && (
@@ -259,6 +260,34 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         />
       )}
     </Stack>
+  )
+}
+
+interface OpcionesDelVehiculoProps {
+  vehiculoId: number
+  accion: AccionQuitar | null
+  variante: 'text' | 'outlined'
+  onQuitar: () => void
+}
+
+// Editar y desactivar (o eliminar, si no tiene registros): lo que se hace pocas veces.
+function OpcionesDelVehiculo({ vehiculoId, accion, variante, onQuitar }: OpcionesDelVehiculoProps) {
+  return (
+    <>
+      <Button component={Link} to={`/vehiculos/${vehiculoId}/editar`} variant={variante} startIcon={<EditOutlined />}>
+        Editar
+      </Button>
+      {accion && (
+        <Button
+          variant={variante}
+          color={accion === 'eliminar' ? 'error' : 'primary'}
+          startIcon={accion === 'eliminar' ? <DeleteOutlined /> : <BlockOutlined />}
+          onClick={onQuitar}
+        >
+          {accion === 'eliminar' ? 'Eliminar' : 'Desactivar'}
+        </Button>
+      )}
+    </>
   )
 }
 

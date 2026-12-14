@@ -247,6 +247,13 @@ export const theme = createTheme({
         },
       },
     },
+    // El texto de ayuda va al ras de la casilla, como la etiqueta de arriba: con la sangría de
+    // Material UI quedaba corrido 14 px (revisión visual de la sesión 27).
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: { marginLeft: 0, marginRight: 0 },
+      },
+    },
     MuiOutlinedInput: {
       // Sin el hueco en el borde que dejaba espacio a la etiqueta flotante.
       defaultProps: { notched: false },

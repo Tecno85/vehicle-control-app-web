@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import Add from '@mui/icons-material/Add'
+import Tune from '@mui/icons-material/Tune'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
@@ -84,10 +85,18 @@ export function NuevaCategoria({ onCreada }: NuevaCategoriaProps) {
   }
 
   return (
-    <Box>
-      <Stack direction="row" useFlexGap sx={{ gap: 1, flexWrap: 'wrap', ml: -1 }}>
+    // Pegado a la casilla de categoría y, desde 360 px, en una sola línea: los dos botones apilados
+    // cortaban el formulario entre «Categoría» y «Descripción» (revisión visual de la sesión 27).
+    // «&&» gana al espacio que el formulario deja entre sus campos.
+    <Box sx={{ '&&': { mt: 0.5 } }}>
+      <Stack
+        direction="row"
+        useFlexGap
+        sx={{ gap: 0.5, flexWrap: 'wrap', ml: -1.5, '& .MuiButton-root': { fontSize: '0.875rem', whiteSpace: 'nowrap' } }}
+      >
         <Button
           ref={botonAbrir}
+          size="small"
           startIcon={<Add />}
           aria-expanded={abierta}
           aria-controls={idPanel}
@@ -96,8 +105,15 @@ export function NuevaCategoria({ onCreada }: NuevaCategoriaProps) {
           Nueva categoría
         </Button>
         {/* Para renombrar o desactivar; «Volver» en esa página regresa aquí. */}
-        <Button component={Link} to="/gastos/categorias" state={{ volverA: pathname + search } satisfies EstadoCategorias}>
-          Administrar categorías
+        <Button
+          component={Link}
+          to="/gastos/categorias"
+          state={{ volverA: pathname + search } satisfies EstadoCategorias}
+          size="small"
+          startIcon={<Tune />}
+          aria-label="Administrar categorías"
+        >
+          Administrar
         </Button>
       </Stack>
       {/* La línea de la izquierda muestra que el campo es de «Nueva categoría», no del gasto. */}

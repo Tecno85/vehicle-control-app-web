@@ -84,6 +84,13 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
     )
   }
 
+  // Desde el aviso de un mes vacío: el botón desaparece al cambiar de mes, así que el foco pasa al
+  // título de la lista.
+  function verMes(nuevo: string) {
+    setParametros({ mes: nuevo }, { replace: true })
+    tituloLista.current?.focus()
+  }
+
   function alGuardar(guardado: Gasto) {
     // La lista pasa al mes del gasto guardado, para que se vea.
     mostrarMes(mesDe(guardado.fecha), 'Gasto guardado.')
@@ -143,7 +150,8 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
             direction={{ xs: 'column', sm: 'row' }}
             sx={{
               justifyContent: 'space-between',
-              alignItems: { sm: 'flex-end' },
+              // Arriba: así «Mes» queda a la altura del título de la lista (revisión visual de la sesión 27).
+              alignItems: { sm: 'flex-start' },
               gap: 2,
               pb: 2,
               borderBottom: 1,
@@ -169,6 +177,8 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
                   plural="gastos"
                   total={total}
                   vacio={sinGastos}
+                  fechas={gastos.map((gasto) => gasto.fecha)}
+                  onVerMes={verMes}
                 />
               )}
             </Box>
@@ -248,13 +258,15 @@ function FilaGasto({ gasto, conAno, onEliminar }: FilaGastoProps) {
   const nombre = nombreDelGasto(gasto)
   return (
     <AsientoGasto gasto={gasto} conAno={conAno}>
-      {/* Cada botón nombra su gasto para el lector de pantalla; el nombre empieza con el texto visible. */}
-      <Stack direction="row" sx={{ gap: 1, mt: 1, flexWrap: 'wrap' }}>
+      {/* Cada botón nombra su gasto para el lector de pantalla; el nombre empieza con el texto visible. Van
+         sin borde para no repetir un recuadro en cada asiento; el margen negativo alinea el ícono con
+         el texto de arriba (revisión visual de la sesión 27). */}
+      <Stack direction="row" sx={{ gap: 1, mt: 1, ml: -1.5, flexWrap: 'wrap' }}>
         <Button
           component={Link}
           to={`/gastos/${gasto.id}/editar`}
           size="small"
-          variant="outlined"
+          variant="text"
           startIcon={<EditOutlined />}
           aria-label={`Editar ${nombre}`}
         >
@@ -263,7 +275,7 @@ function FilaGasto({ gasto, conAno, onEliminar }: FilaGastoProps) {
         <Button
           onClick={onEliminar}
           size="small"
-          variant="outlined"
+          variant="text"
           color="error"
           startIcon={<DeleteOutlined />}
           aria-label={`Eliminar ${nombre}`}

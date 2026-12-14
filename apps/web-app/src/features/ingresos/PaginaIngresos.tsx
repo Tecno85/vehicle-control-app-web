@@ -90,6 +90,13 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
     )
   }
 
+  // Desde el aviso de un mes vacío: el botón desaparece al cambiar de mes, así que el foco pasa al
+  // título de la lista.
+  function verMes(nuevo: string) {
+    setParametros({ mes: nuevo }, { replace: true })
+    tituloLista.current?.focus()
+  }
+
   async function registrar(datos: DatosIngreso) {
     const guardado = await conSesion((token) => crearIngreso(vehiculo.id, datos, token))
     setFormulario((anterior) => anterior + 1)
@@ -161,7 +168,8 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
             direction={{ xs: 'column', sm: 'row' }}
             sx={{
               justifyContent: 'space-between',
-              alignItems: { sm: 'flex-end' },
+              // Arriba: así «Mes» queda a la altura del título de la lista (revisión visual de la sesión 27).
+              alignItems: { sm: 'flex-start' },
               gap: 2,
               pb: 2,
               borderBottom: 1,
@@ -187,6 +195,8 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
                   plural="ingresos"
                   total={total}
                   vacio={sinIngresos}
+                  fechas={ingresos.map((ingreso) => ingreso.fecha)}
+                  onVerMes={verMes}
                 />
               )}
             </Box>
@@ -248,13 +258,15 @@ function FilaIngreso({ ingreso, conAno, onEliminar }: FilaIngresoProps) {
           <strong>Nota:</strong> {ingreso.nota}
         </Typography>
       )}
-      {/* Cada botón nombra su ingreso para el lector de pantalla; el nombre empieza con el texto visible. */}
-      <Stack direction="row" sx={{ gap: 1, mt: 1, flexWrap: 'wrap' }}>
+      {/* Cada botón nombra su ingreso para el lector de pantalla; el nombre empieza con el texto visible. Van
+         sin borde para no repetir un recuadro en cada asiento; el margen negativo alinea el ícono con
+         el texto de arriba (revisión visual de la sesión 27). */}
+      <Stack direction="row" sx={{ gap: 1, mt: 1, ml: -1.5, flexWrap: 'wrap' }}>
         <Button
           component={Link}
           to={`/ingresos/${ingreso.id}/editar`}
           size="small"
-          variant="outlined"
+          variant="text"
           startIcon={<EditOutlined />}
           aria-label={`Editar el ingreso del ${fecha}`}
         >
@@ -263,7 +275,7 @@ function FilaIngreso({ ingreso, conAno, onEliminar }: FilaIngresoProps) {
         <Button
           onClick={onEliminar}
           size="small"
-          variant="outlined"
+          variant="text"
           color="error"
           startIcon={<DeleteOutlined />}
           aria-label={`Eliminar el ingreso del ${fecha}`}

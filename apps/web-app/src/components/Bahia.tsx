@@ -4,7 +4,9 @@ import type { Vehiculo } from '../types/vehiculo.ts'
 
 interface BahiaProps {
   vehiculo: Pick<Vehiculo, 'tipo' | 'activo'>
-  // En la ficha del detalle es un recuadro; en las tarjetas de la flota ocupa todo el ancho de arriba.
+  // En la ficha del detalle es un recuadro; en las tarjetas de la flota ocupa todo el ancho de arriba
+  // y, en el celular, una columna de 96 px a la izquierda, angosta para que la placa quepa entera a
+  // 320 px (revisión visual de la sesión 27).
   // El recuadro mide 112 px de alto, para que el carro no tenga mucho espacio vacío arriba, y desde
   // 600 px, 240 px de ancho (decisiones de Ivan del 6/12/2026).
   ficha?: boolean
@@ -31,7 +33,15 @@ export function Bahia({ vehiculo, ficha = false }: BahiaProps) {
         bgcolor: (theme.vars || theme).palette.bay,
         ...(ficha
           ? { width: { xs: '100%', sm: 240 }, height: 112, flexShrink: 0, borderRadius: '10px', border: 1, borderColor: 'divider' }
-          : { height: 112, borderBottom: 1, borderColor: 'divider' }),
+          : {
+              height: { xs: 'auto', sm: 112 },
+              width: { xs: 96, sm: 'auto' },
+              flexShrink: 0,
+              alignItems: { xs: 'center', sm: 'flex-end' },
+              // El color va dentro del borde: un borde que cambia con el ancho reinicia el color a la tinta.
+              borderBottom: { xs: 'none', sm: `1px solid ${(theme.vars || theme).palette.divider}` },
+              borderRight: { xs: `1px solid ${(theme.vars || theme).palette.divider}`, sm: 'none' },
+            }),
         '&::before, &::after': {
           content: '""',
           position: 'absolute',
@@ -40,6 +50,8 @@ export function Bahia({ vehiculo, ficha = false }: BahiaProps) {
           width: 2,
           bgcolor: (theme.vars || theme).palette.inputBorder,
           opacity: 0.35,
+          // En la columna angosta del celular las líneas tocarían el carro.
+          ...(!ficha && { display: { xs: 'none', sm: 'block' } }),
         },
         '&::before': { left: linea },
         '&::after': { right: linea },
@@ -48,13 +60,13 @@ export function Bahia({ vehiculo, ficha = false }: BahiaProps) {
       <Box
         component="img"
         {...imagenesVehiculo[vehiculo.tipo]}
-        sizes={`${ancho}px`}
+        sizes={ficha ? `${ancho}px` : `(max-width: 599.95px) 80px, ${ancho}px`}
         alt=""
         sx={{
           position: 'relative',
-          width: ancho,
+          width: ficha ? ancho : { xs: 80, sm: ancho },
           height: 'auto',
-          mb: 1.5,
+          mb: ficha ? 1.5 : { xs: 0, sm: 1.5 },
           filter: `${vehiculo.activo ? '' : 'grayscale(1) '}drop-shadow(0 7px 4px rgba(0, 0, 0, 0.22))`,
           opacity: vehiculo.activo ? 1 : 0.7,
         }}

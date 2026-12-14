@@ -170,24 +170,30 @@ function ListaVehiculos({ vehiculos }: { vehiculos: Vehiculo[] }) {
   )
 }
 
-// Toda la tarjeta es un enlace al detalle: arriba el carro en su bahía y abajo sus datos.
+// Toda la tarjeta es un enlace al detalle: arriba el carro en su bahía y abajo sus datos. En el
+// celular, el carro va a la izquierda y los datos a la derecha, para que la lista sea más corta
+// (revisión visual de la sesión 27).
 function TarjetaVehiculo({ vehiculo }: { vehiculo: Vehiculo }) {
   return (
     <Card sx={{ height: '100%' }}>
       <CardActionArea
         component={Link}
         to={`/vehiculos/${vehiculo.id}`}
-        sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start' }}
+        sx={{ height: '100%', display: 'flex', flexDirection: { xs: 'row', sm: 'column' }, alignItems: 'stretch', justifyContent: 'flex-start' }}
       >
         <Bahia vehiculo={vehiculo} />
-        <Stack spacing={1.25} sx={{ p: 2, flex: 1, minWidth: 0 }}>
+        <Stack spacing={1.25} sx={{ p: { xs: 1.5, sm: 2 }, flex: 1, minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography component="h3" sx={{ m: 0 }}>
               <Placa placa={vehiculo.placa} tipo={vehiculo.tipo} />
             </Typography>
             <IndicadorEnlace />
           </Box>
-          <Typography color="text.secondary" noWrap>
+          {/* En la columna angosta del celular se parte en dos líneas en lugar de cortarse. */}
+          <Typography
+            color="text.secondary"
+            sx={{ overflowWrap: 'anywhere', whiteSpace: { sm: 'nowrap' }, overflow: { sm: 'hidden' }, textOverflow: { sm: 'ellipsis' } }}
+          >
             {vehiculo.marca} · {vehiculo.modelo}
           </Typography>
           <EtiquetasVehiculo vehiculo={vehiculo} />
@@ -196,9 +202,9 @@ function TarjetaVehiculo({ vehiculo }: { vehiculo: Vehiculo }) {
               component="dl"
               sx={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
                 columnGap: 2,
-                rowGap: 1.5,
+                rowGap: { xs: 1, sm: 1.5 },
                 m: 0,
                 pt: 1.5,
                 borderTop: 1,

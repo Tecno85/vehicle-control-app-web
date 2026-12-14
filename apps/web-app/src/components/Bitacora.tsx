@@ -32,12 +32,14 @@ export function Bitacora({ children }: { children: ReactNode }) {
 }
 
 // Un asiento de la bitácora. El marcador usa borde y no sombra, para que se vea también cuando
-// Windows fuerza sus propios colores.
-export function Asiento({ children }: { children: ReactNode }) {
+// Windows fuerza sus propios colores. Uno apagado (un documento renovado, que ya es historial)
+// lleva el marcador hueco, con borde discontinuo gris, como su etiqueta; el relleno del color de la
+// tarjeta tapa la línea de ruta que pasa por detrás.
+export function Asiento({ children, apagado = false }: { children: ReactNode; apagado?: boolean }) {
   return (
     <Box
       component="li"
-      sx={{
+      sx={(theme) => ({
         position: 'relative',
         py: 2.25,
         pl: 4.5,
@@ -52,11 +54,12 @@ export function Asiento({ children }: { children: ReactNode }) {
           width: 20,
           height: 20,
           borderRadius: '50%',
-          bgcolor: 'primary.main',
           border: '2px solid',
-          borderColor: 'text.primary',
+          ...(apagado
+            ? { bgcolor: (theme.vars || theme).palette.background.paper, borderStyle: 'dashed', borderColor: 'text.secondary' }
+            : { bgcolor: 'primary.main', borderColor: 'text.primary' }),
         },
-      }}
+      })}
     >
       {children}
     </Box>

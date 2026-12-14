@@ -40,6 +40,15 @@ export function textoEstadoActual(documento: Documento | null): string {
   return textoPlazo(documento.dias)
 }
 
+// Lo que dice la bitácora de documentos: la misma frase del detalle del vehículo, con la fecha
+// para no tener que calcularla: «Vence en 9 días, el 22 de diciembre de 2026». Uno renovado ya es
+// historial y solo dice cuándo vencía.
+export function textoEstadoEnLista(documento: Documento): string {
+  if (documento.estado === 'RENOVADO') return textoVencimiento(documento)
+  if (documento.estado === 'VIGENTE') return `Vigente hasta el ${formatearFecha(documento.vencimiento)}`
+  return `${textoPlazo(documento.dias)}, el ${formatearFecha(documento.vencimiento)}`
+}
+
 // «Vence el 15 de enero de 2027» o, si ya pasó, «Venció el 25 de noviembre de 2026».
 export function textoVencimiento(documento: Pick<Documento, 'vencimiento' | 'dias'>): string {
   return `${documento.dias < 0 ? 'Venció' : 'Vence'} el ${formatearFecha(documento.vencimiento)}`
