@@ -12,7 +12,6 @@ import { Navigate, useSearchParams } from 'react-router'
 import { ApiError } from '../../api/api-client.ts'
 import { PantallaBienvenida } from '../../components/layout/PantallaBienvenida.tsx'
 import { useAcceso } from './acceso-context.ts'
-import { AvisoInstalar } from './AvisoInstalar.tsx'
 import { destinoDe } from './acceso-reglas.ts'
 import { CargandoSesion } from './CargandoSesion.tsx'
 
@@ -91,7 +90,7 @@ export function PaginaIngreso() {
   }
 
   return (
-    <PantallaBienvenida antes={<AvisoInstalar alCerrar={(conTeclado) => conTeclado && campoCorreo.current?.focus()} />}>
+    <PantallaBienvenida>
       <title>Ingresar · Control Vehicular</title>
       {/* En el celular, 20 px: bastante más pequeño que el nombre de la app, que mide 28 (decisión de
           Ivan del 6/12/2026). */}
