@@ -9,6 +9,9 @@ import { ColorModeToggle } from './ColorModeToggle.tsx'
 // Ancho del contenido y del encabezado en pantallas grandes, como en la maqueta «Bitácora de ruta».
 const columna = { maxWidth: 1120, px: { xs: 2, sm: 3 } }
 
+// Celulares de menos de 360 px, como los de 320: ahí el nombre no cabe en una línea con su tamaño de celular.
+const angosto = '@media (max-width: 359.95px)'
+
 interface AppShellProps {
   children: ReactNode
   // Botones extra del encabezado, junto al de modo; por ejemplo, «Cerrar sesión».
@@ -50,14 +53,21 @@ export function AppShell({ children, acciones }: AppShellProps) {
         >
           <Stack direction="row" sx={{ alignItems: 'center', gap: { xs: 1, sm: 1.25 }, minWidth: 0 }}>
             {/* Decorativo: el nombre ya está escrito al lado. */}
-            <Box component="img" src={icono} alt="" sx={{ width: { xs: 32, sm: 36 }, height: { xs: 32, sm: 36 }, flexShrink: 0 }} />
-            {/* En el celular el nombre se achica para caber en una línea junto al ícono y los botones. */}
+            <Box
+              component="img"
+              src={icono}
+              alt=""
+              sx={{ width: { xs: 32, sm: 36 }, height: { xs: 32, sm: 36 }, flexShrink: 0, [angosto]: { width: 28, height: 28 } }}
+            />
+            {/* En el celular el nombre se achica para caber en una línea junto al ícono y los botones;
+                en los más angostos, un poco más (revisión visual de la sesión 27). */}
             <Typography
               component="p"
               sx={{
                 fontWeight: 700,
                 fontSize: { xs: '1.125rem', sm: '1.375rem' },
                 lineHeight: { xs: '1.5rem', sm: '1.75rem' },
+                [angosto]: { fontSize: '1rem', whiteSpace: 'nowrap' },
               }}
             >
               Control Vehicular

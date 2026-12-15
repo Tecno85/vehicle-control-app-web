@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Alert from '@mui/material/Alert'
 import type { SxProps, Theme } from '@mui/material/styles'
 import Box from '@mui/material/Box'
@@ -28,6 +28,7 @@ export function AvisoExito() {
   const [aviso, setAviso] = useState<string | null>(null)
   // Cuenta los avisos para que el sello vuelva a caer al guardar otra vez, aunque el texto se repita.
   const [vez, setVez] = useState(0)
+  const region = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!avisoNuevo) return
@@ -41,8 +42,17 @@ export function AvisoExito() {
     return () => clearTimeout(espera)
   }, [avisoNuevo, navigate, pathname, search])
 
+  // En el celular, al guardar desde el botón de abajo, el aviso queda arriba, fuera de la vista:
+  // la página sube hasta él (revisión visual de la sesión 27). Si ya se ve, no se mueve nada.
+  useEffect(() => {
+    const caja = region.current
+    if (vez === 0 || !caja || caja.getBoundingClientRect().top >= 0) return
+    const suave = window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+    caja.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' })
+  }, [vez])
+
   return (
-    <Box role="status">
+    <Box role="status" ref={region} sx={{ scrollMarginTop: 16 }}>
       {aviso && (
         <AvisoSellado key={vez} sx={{ mb: 2 }}>
           {aviso}

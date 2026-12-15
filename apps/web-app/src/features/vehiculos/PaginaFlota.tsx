@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { Fragment, useId } from 'react'
 import Add from '@mui/icons-material/Add'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -135,9 +135,17 @@ function LineaConteos({ conteos }: { conteos: Flota['conteos'] }) {
     `${conteos.taxis} ${conteos.taxis === 1 ? 'taxi' : 'taxis'}`,
     `${conteos.particulares} ${conteos.particulares === 1 ? 'particular' : 'particulares'}`,
   ]
+  // Cada parte se queda entera: en 320 px, «2 particulares» no se parte en dos líneas.
   return (
     <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-      {partes.join(' · ')}
+      {partes.map((parte, i) => (
+        <Fragment key={parte}>
+          {i > 0 && ' · '}
+          <Box component="span" sx={{ whiteSpace: 'nowrap' }}>
+            {parte}
+          </Box>
+        </Fragment>
+      ))}
     </Typography>
   )
 }
@@ -173,9 +181,15 @@ function ListaVehiculos({ vehiculos }: { vehiculos: Vehiculo[] }) {
 
 // Toda la tarjeta es un enlace al detalle: arriba el carro en su bahía y abajo sus datos. En el
 // celular, el carro va a la izquierda y los datos a la derecha, para que la lista sea más corta
-// (revisión visual de la sesión 27). Si el vehículo recibe ingresos, al pie va «Registrar ingreso»,
-// fuera del enlace: un botón no puede ir dentro de otro enlace.
+// (revisión visual de la sesión 27). Si el vehículo está activo, al pie va un atajo, fuera del
+// enlace: un botón no puede ir dentro de otro enlace.
 function TarjetaVehiculo({ vehiculo }: { vehiculo: Vehiculo }) {
+  // «Registrar ingreso» si el vehículo recibe ingresos; si no, «Registrar gasto», que es lo que se
+  // le registra, y así ninguna tarjeta de la fila queda con un hueco al pie (los dos los aprobó
+  // Katerin en la sesión 27).
+  const atajo = recibeIngresos(vehiculo)
+    ? { ruta: 'ingresos', texto: 'Registrar ingreso' }
+    : { ruta: 'gastos', texto: 'Registrar gasto' }
   return (
     <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <CardActionArea
@@ -221,19 +235,19 @@ function TarjetaVehiculo({ vehiculo }: { vehiculo: Vehiculo }) {
           )}
         </Stack>
       </CardActionArea>
-      {/* Para el registro del día sin pasar por la ficha (lo aprobó Katerin en la sesión 27). Con
-          borde y no en amarillo: el amarillo es de «Agregar vehículo». */}
-      {vehiculo.activo && recibeIngresos(vehiculo) && (
+      {/* Para registrar sin pasar por la ficha. Con borde y no en amarillo: el amarillo es de
+          «Agregar vehículo». */}
+      {vehiculo.activo && (
         <Box sx={{ px: { xs: 1.5, sm: 2 }, pt: 1.5, pb: 2, borderTop: 1, borderColor: 'divider' }}>
           <Button
             component={Link}
-            to={`/vehiculos/${vehiculo.id}/ingresos`}
+            to={`/vehiculos/${vehiculo.id}/${atajo.ruta}`}
             variant="outlined"
             fullWidth
             startIcon={<Add />}
-            aria-label={`Registrar ingreso de ${vehiculo.placa}`}
+            aria-label={`${atajo.texto} de ${vehiculo.placa}`}
           >
-            Registrar ingreso
+            {atajo.texto}
           </Button>
         </Box>
       )}
