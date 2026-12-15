@@ -17,7 +17,7 @@ import { Cifra } from '../../components/Cifra.tsx'
 import { Placa } from '../../components/Placa.tsx'
 import { SectionCard } from '../../components/SectionCard.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
-import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
+import type { FichaVehiculo } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { TarjetaDocumentos } from '../documentos/TarjetaDocumentos.tsx'
@@ -28,17 +28,18 @@ import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
 import { TotalesDelMes } from './TotalesDelMes.tsx'
 import { comoApiError } from '../../api/api-client.ts'
-import { useVehiculo } from './useVehiculo.ts'
+import { useFichaVehiculo } from './useVehiculo.ts'
 import { contar } from '../../utils/formato.ts'
 import { nombreTipo } from './vehiculo-formato.ts'
 
 // Pantallas 11 y 12 de la evidencia de sesión 3: los datos del vehículo, cuántos
-// registros tiene, los totales del mes actual, cómo están su SOAT y su tecnomecánica,
-// y los caminos a sus ingresos, gastos y documentos.
+// registros tiene, los totales del mes actual (o del anterior si este aún está
+// vacío), cómo están su SOAT y su tecnomecánica, y los caminos a sus ingresos,
+// gastos y documentos.
 export function PaginaVehiculo() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
-  const carga = useVehiculo(id)
+  const carga = useFichaVehiculo(id)
   const vehiculo = carga.datos
 
   return (
@@ -56,7 +57,7 @@ export function PaginaVehiculo() {
 }
 
 interface DetalleVehiculoProps {
-  vehiculo: VehiculoConRegistros
+  vehiculo: FichaVehiculo
   recargar: () => void
 }
 
@@ -225,7 +226,10 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
             <Registro nombre="Documentos" cantidad={documentos} />
           </Box>
           <Box sx={{ mt: 2.5, pt: 2, borderTop: 1, borderColor: 'divider' }}>
-            <TotalesDelMes totales={vehiculo.totales} />
+            <TotalesDelMes
+              totales={vehiculo.totalesAnteriores ?? vehiculo.totales}
+              mesVacio={vehiculo.totalesAnteriores ? vehiculo.totales.mes : undefined}
+            />
           </Box>
         </SectionCard>
       </Box>

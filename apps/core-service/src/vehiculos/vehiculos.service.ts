@@ -38,12 +38,14 @@ export interface VehiculoConRegistros extends Vehiculo {
   registros: Registros;
 }
 
-// El neto es ingresos menos gastos: puede ser negativo.
+// El neto es ingresos menos gastos: puede ser negativo. `registros` dice cuántos ingresos y gastos
+// tiene el mes: un ingreso de 0 suma 0, pero el mes ya no está vacío.
 export interface TotalesDelMes {
   mes: string;
   ingresos: number;
   gastos: number;
   neto: number;
+  registros: { ingresos: number; gastos: number };
 }
 
 export interface DetalleDelVehiculo extends VehiculoConRegistros {
@@ -142,7 +144,7 @@ export class VehiculosService {
 
   private async totalesDelMes(id: number, cuentaId: number, rango: RangoDelMes): Promise<TotalesDelMes> {
     const { vehiculos } = await this.hasura.request<{
-      vehiculos?: Array<{ ingresos_aggregate?: Suma; gastos_aggregate?: Suma }>;
+      vehiculos?: Array<{ ingresos_aggregate?: Suma & Conteo; gastos_aggregate?: Suma & Conteo }>;
     }>(TOTALES_DEL_MES, { id, usuarioId: cuentaId, desde: rango.desde, hasta: rango.hasta });
     if (!Array.isArray(vehiculos)) {
       throw formatoInesperado();
@@ -150,11 +152,12 @@ export class VehiculosService {
     const fila = vehiculos[0];
     // Sin vehículo, obtener ya responde 404 VEHICULO_NO_ENCONTRADO.
     if (!fila) {
-      return { mes: rango.mes, ingresos: 0, gastos: 0, neto: 0 };
+      return { mes: rango.mes, ingresos: 0, gastos: 0, neto: 0, registros: { ingresos: 0, gastos: 0 } };
     }
     const ingresos = sumar(fila.ingresos_aggregate);
     const gastos = sumar(fila.gastos_aggregate);
-    return { mes: rango.mes, ingresos, gastos, neto: ingresos - gastos };
+    const registros = { ingresos: contar(fila.ingresos_aggregate), gastos: contar(fila.gastos_aggregate) };
+    return { mes: rango.mes, ingresos, gastos, neto: ingresos - gastos, registros };
   }
 
   async crear(dto: CrearVehiculoDto, cuentaId: number): Promise<Vehiculo> {

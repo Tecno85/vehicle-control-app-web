@@ -30,6 +30,8 @@ export interface TotalesMes {
   ingresos: number
   gastos: number
   neto: number
+  // Cuántos ingresos y gastos tiene el mes: uno de $0 cuenta, aunque no sume.
+  registros: { ingresos: number; gastos: number }
 }
 
 export interface VehiculoConRegistros extends Vehiculo {
@@ -38,6 +40,12 @@ export interface VehiculoConRegistros extends Vehiculo {
   totales: TotalesMes
   // Desde la sesión 16: el SOAT y la tecnomecánica más recientes.
   documentos: DocumentosActuales
+}
+
+// La ficha del vehículo: si el mes actual aún no tiene ingresos ni gastos,
+// trae también los totales del mes anterior (null si no hace falta o está vacío).
+export interface FichaVehiculo extends VehiculoConRegistros {
+  totalesAnteriores: TotalesMes | null
 }
 
 export interface Flota {

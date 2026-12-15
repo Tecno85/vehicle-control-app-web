@@ -37,7 +37,7 @@ interface FormularioIngresoProps {
 
 // Pantallas 17, 18 y 31 de la evidencia de sesión 3: registrar y editar un ingreso.
 export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioIngresoProps) {
-  const [valores, setValores] = useState(() => valoresIniciales(ingreso))
+  const [valores, setValores] = useState(() => valoresIniciales(ingreso, reglas.cuotaReferencia))
   const [errores, setErrores] = useState<ErroresIngreso>({})
   const [editados, setEditados] = useState<ReadonlySet<CampoIngreso>>(new Set())
   const [enviando, setEnviando] = useState(false)
@@ -124,9 +124,12 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
     }
   }
 
-  const ayudaValor = esTaxi && reglas.cuotaReferencia !== null
-    ? `Cuota de referencia: ${formatearPesos(reglas.cuotaReferencia)}. Guardar un valor distinto no cambia la cuota.`
-    : 'En pesos, sin decimales. Puede ser 0.'
+  // En un ingreso nuevo del taxi el valor ya trae la cuota; al editar, se recuerda la cuota de ese día.
+  const ayudaValor = !esTaxi || reglas.cuotaReferencia === null
+    ? 'En pesos, sin decimales. Puede ser 0.'
+    : ingreso
+      ? `Cuota de referencia: ${formatearPesos(reglas.cuotaReferencia)}. Guardar un valor distinto no cambia la cuota.`
+      : 'Es la cuota diaria. Si hoy recibiste otro valor, cámbialo y cuenta el motivo.'
 
   return (
     <Stack component="form" spacing={2.5} onSubmit={enviar} noValidate aria-labelledby={idTitulo}>

@@ -118,7 +118,7 @@ describe('vehículos (e2e)', () => {
     expect(visto.body).toEqual({
       ...creado.body,
       registros: { ingresos: 0, gastos: 0, documentos: 0 },
-      totales: { mes: mesActual(), ingresos: 0, gastos: 0, neto: 0 },
+      totales: { mes: mesActual(), ingresos: 0, gastos: 0, neto: 0, registros: { ingresos: 0, gastos: 0 } },
       documentos: { SOAT: null, TECNOMECANICA: null },
     });
 
@@ -668,16 +668,16 @@ describe('vehículos (e2e)', () => {
     });
 
     it('suma solo los registros del mes pedido; el neto puede ser negativo', async () => {
-      expect(await totales(1, '2026-11')).toEqual({ mes: '2026-11', ingresos: 60000, gastos: 155000, neto: -95000 });
-      expect(await totales(1, '2026-10')).toEqual({ mes: '2026-10', ingresos: 60000, gastos: 20000, neto: 40000 });
+      expect(await totales(1, '2026-11')).toEqual({ mes: '2026-11', ingresos: 60000, gastos: 155000, neto: -95000, registros: { ingresos: 1, gastos: 2 } });
+      expect(await totales(1, '2026-10')).toEqual({ mes: '2026-10', ingresos: 60000, gastos: 20000, neto: 40000, registros: { ingresos: 1, gastos: 1 } });
       // Los cambios se ven al consultar otra vez: no se guardan totales.
       expect((await eliminarGasto(3)).status).toBe(204);
-      expect(await totales(1, '2026-11')).toEqual({ mes: '2026-11', ingresos: 60000, gastos: 5000, neto: 55000 });
+      expect(await totales(1, '2026-11')).toEqual({ mes: '2026-11', ingresos: 60000, gastos: 5000, neto: 55000, registros: { ingresos: 1, gastos: 1 } });
     });
 
     it('un mes sin registros suma cero, y sin mes son los del mes actual', async () => {
-      expect(await totales(1, '2026-09')).toEqual({ mes: '2026-09', ingresos: 0, gastos: 0, neto: 0 });
-      expect(await totales(2, '2026-11')).toEqual({ mes: '2026-11', ingresos: 0, gastos: 0, neto: 0 });
+      expect(await totales(1, '2026-09')).toEqual({ mes: '2026-09', ingresos: 0, gastos: 0, neto: 0, registros: { ingresos: 0, gastos: 0 } });
+      expect(await totales(2, '2026-11')).toEqual({ mes: '2026-11', ingresos: 0, gastos: 0, neto: 0, registros: { ingresos: 0, gastos: 0 } });
       expect((await ver(1)).body.totales.mes).toBe(mesActual());
     });
 

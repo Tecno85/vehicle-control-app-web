@@ -44,10 +44,11 @@ const PARTICULAR: Vehiculo = {
 };
 
 // Como responde Hasura a TotalesDelMes: un mes sin registros suma null.
+// Las sumas del mes; el conteo es 1 si hay suma y 0 si no (como PostgreSQL, ninguna fila suma null).
 function sumas(ingresos: unknown, gastos: unknown) {
   return { vehiculos: [{
-    ingresos_aggregate: { aggregate: { sum: { valor: ingresos } } },
-    gastos_aggregate: { aggregate: { sum: { valor: gastos } } },
+    ingresos_aggregate: { aggregate: { count: ingresos === null ? 0 : 1, sum: { valor: ingresos } } },
+    gastos_aggregate: { aggregate: { count: gastos === null ? 0 : 1, sum: { valor: gastos } } },
   }] };
 }
 
@@ -135,7 +136,7 @@ describe('vehículos', () => {
       await expect(controller.obtener('1', undefined, 7)).resolves.toEqual({
         ...TAXI,
         registros: { ingresos: 3, gastos: 2, documentos: 1 },
-        totales: { mes: mesActual(), ingresos: 0, gastos: 0, neto: 0 },
+        totales: { mes: mesActual(), ingresos: 0, gastos: 0, neto: 0, registros: { ingresos: 0, gastos: 0 } },
         documentos: { SOAT: null, TECNOMECANICA: null },
       });
       expect(request).toHaveBeenCalledWith(DOCUMENTOS_DEL_VEHICULO, { id: 1, usuarioId: 7 });
@@ -192,6 +193,16 @@ describe('vehículos', () => {
       conSumas('1800000', null);
       await expect(controller.obtener('1', '2026-11', 7)).resolves.toMatchObject({
         totales: { mes: '2026-11', ingresos: 1800000, gastos: 0, neto: 1800000 },
+      });
+    });
+
+    it('cuenta los ingresos y gastos del mes: un ingreso de 0 suma 0, pero el mes ya tiene un registro', async () => {
+      responderDetalle(
+        { vehiculos: [{ ingresos_aggregate: { aggregate: { count: 1, sum: { valor: 0 } } }, gastos_aggregate: { aggregate: { count: 0, sum: { valor: null } } } }] },
+        guardado(TAXI),
+      );
+      await expect(controller.obtener('1', '2026-12', 7)).resolves.toMatchObject({
+        totales: { mes: '2026-12', ingresos: 0, gastos: 0, neto: 0, registros: { ingresos: 1, gastos: 0 } },
       });
     });
 

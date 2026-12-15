@@ -48,7 +48,10 @@ function esTotales(data: unknown): data is TotalesMes {
     /^\d{4}-\d{2}$/.test(data.mes) &&
     Number.isInteger(data.ingresos) &&
     Number.isInteger(data.gastos) &&
-    Number.isInteger(data.neto)
+    Number.isInteger(data.neto) &&
+    esObjeto(data.registros) &&
+    Number.isInteger(data.registros.ingresos) &&
+    Number.isInteger(data.registros.gastos)
   )
 }
 
@@ -90,8 +93,10 @@ export async function listarVehiculos(token: string): Promise<Flota> {
   return data
 }
 
-export async function obtenerVehiculo(id: string, token: string): Promise<VehiculoConRegistros> {
-  const data = await requestJson(`/vehiculos/${encodeURIComponent(id)}`, { token })
+// Sin mes, los totales son del mes actual; con mes (AAAA-MM), los de ese mes.
+export async function obtenerVehiculo(id: string, token: string, mes?: string): Promise<VehiculoConRegistros> {
+  const consulta = mes ? `?mes=${mes}` : ''
+  const data = await requestJson(`/vehiculos/${encodeURIComponent(id)}${consulta}`, { token })
   const detalle = data as Partial<VehiculoConRegistros>
   if (
     !esVehiculo(data) ||

@@ -6,6 +6,7 @@ import {
   primerCampoConError,
   validar,
   validarCampo,
+  valoresIniciales,
   type ReglasIngreso,
   type ValoresIngreso,
 } from './ingreso-formulario.ts'
@@ -111,5 +112,20 @@ describe('el formulario completo', () => {
     })
     expect(erroresDelServidor({ motivo: 'x' }, indrive)).toEqual({ errores: {}, sinCampo: true })
     expect(erroresDelServidor(undefined, taxi)).toEqual({ errores: {}, sinCampo: false })
+  })
+})
+
+describe('valoresIniciales', () => {
+  it('un ingreso nuevo del taxi empieza con la cuota escrita', () => {
+    expect(valoresIniciales(undefined, 65000).valor).toBe('65.000')
+  })
+
+  it('un ingreso nuevo sin cuota (inDrive) empieza vacío', () => {
+    expect(valoresIniciales(undefined, null).valor).toBe('')
+  })
+
+  it('al editar se conserva el valor guardado, no la cuota', () => {
+    const ingreso = { id: 1, vehiculo_id: 1, tipo: 'TAXI', fecha: '2026-11-25', valor: 40000, cuota_referencia: 60000, motivo: 'Pico y placa', nota: null } as const
+    expect(valoresIniciales(ingreso, 65000).valor).toBe('40.000')
   })
 })

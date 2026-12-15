@@ -25,6 +25,7 @@ import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
 import { saludoSegunHora } from '../../utils/fechas.ts'
+import { recibeIngresos } from './vehiculo-formato.ts'
 
 // Pantalla 08 de la evidencia de sesión 3: los conteos, los próximos vencimientos
 // de los documentos y una tarjeta por vehículo.
@@ -172,14 +173,15 @@ function ListaVehiculos({ vehiculos }: { vehiculos: Vehiculo[] }) {
 
 // Toda la tarjeta es un enlace al detalle: arriba el carro en su bahía y abajo sus datos. En el
 // celular, el carro va a la izquierda y los datos a la derecha, para que la lista sea más corta
-// (revisión visual de la sesión 27).
+// (revisión visual de la sesión 27). Si el vehículo recibe ingresos, al pie va «Registrar ingreso»,
+// fuera del enlace: un botón no puede ir dentro de otro enlace.
 function TarjetaVehiculo({ vehiculo }: { vehiculo: Vehiculo }) {
   return (
-    <Card sx={{ height: '100%' }}>
+    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <CardActionArea
         component={Link}
         to={`/vehiculos/${vehiculo.id}`}
-        sx={{ height: '100%', display: 'flex', flexDirection: { xs: 'row', sm: 'column' }, alignItems: 'stretch', justifyContent: 'flex-start' }}
+        sx={{ flex: 1, display: 'flex', flexDirection: { xs: 'row', sm: 'column' }, alignItems: 'stretch', justifyContent: 'flex-start' }}
       >
         <Bahia vehiculo={vehiculo} />
         <Stack spacing={1.25} sx={{ p: { xs: 1.5, sm: 2 }, flex: 1, minWidth: 0 }}>
@@ -219,6 +221,22 @@ function TarjetaVehiculo({ vehiculo }: { vehiculo: Vehiculo }) {
           )}
         </Stack>
       </CardActionArea>
+      {/* Para el registro del día sin pasar por la ficha (lo aprobó Katerin en la sesión 27). Con
+          borde y no en amarillo: el amarillo es de «Agregar vehículo». */}
+      {vehiculo.activo && recibeIngresos(vehiculo) && (
+        <Box sx={{ px: { xs: 1.5, sm: 2 }, pt: 1.5, pb: 2, borderTop: 1, borderColor: 'divider' }}>
+          <Button
+            component={Link}
+            to={`/vehiculos/${vehiculo.id}/ingresos`}
+            variant="outlined"
+            fullWidth
+            startIcon={<Add />}
+            aria-label={`Registrar ingreso de ${vehiculo.placa}`}
+          >
+            Registrar ingreso
+          </Button>
+        </Box>
+      )}
     </Card>
   )
 }

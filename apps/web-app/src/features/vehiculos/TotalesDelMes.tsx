@@ -7,9 +7,14 @@ import { nombreMes } from '../../utils/fechas.ts'
 
 // Lo que el vehículo recibió y gastó en el mes, y la diferencia (el neto), con
 // los montos alineados a la derecha. Lo calcula core-service al consultar.
-export function TotalesDelMes({ totales }: { totales: TotalesMes }) {
+// Con mesVacio, avisa que ese mes aún no tiene ingresos ni gastos y los totales
+// son los del mes anterior.
+export function TotalesDelMes({ totales, mesVacio }: { totales: TotalesMes; mesVacio?: string }) {
   return (
     <Box>
+      {mesVacio && (
+        <Typography sx={{ mb: 2 }}>Aún no hay ingresos ni gastos en {nombreMes(mesVacio, false, false)}.</Typography>
+      )}
       <Typography component="h3" variant="overline" sx={{ display: 'block', color: 'text.secondary' }}>
         Totales de {nombreMes(totales.mes)}
       </Typography>

@@ -22,6 +22,7 @@ import { AvisoExito, type EstadoConAviso } from '../../components/AvisoExito.tsx
 import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
 import { useVehiculo } from '../vehiculos/useVehiculo.ts'
+import { recibeIngresos } from '../vehiculos/vehiculo-formato.ts'
 import { formatearPesos } from '../../utils/formato.ts'
 import { DialogoEliminarIngreso } from './DialogoEliminarIngreso.tsx'
 import { FormularioIngreso } from './FormularioIngreso.tsx'
@@ -69,7 +70,6 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
   const mes = mesDelFiltro(parametros.get('mes'))
   const todos = mes === TODOS_LOS_MESES
 
-  const recibeIngresos = vehiculo.tipo === 'TAXI' || vehiculo.habilitado_indrive
   const reglas: ReglasIngreso = vehiculo.tipo === 'TAXI'
     ? { tipo: 'TAXI', cuotaReferencia: vehiculo.cuota_diaria }
     : { tipo: 'INDRIVE', cuotaReferencia: null }
@@ -143,7 +143,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
           <Alert severity="info">
             Este vehículo está desactivado: puedes consultar, editar y eliminar sus ingresos, pero no registrar nuevos.
           </Alert>
-        ) : !recibeIngresos ? (
+        ) : !recibeIngresos(vehiculo) ? (
           <Alert severity="info">
             Este particular no está habilitado para inDrive, así que no registra ingresos.
           </Alert>

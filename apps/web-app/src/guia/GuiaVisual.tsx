@@ -454,7 +454,7 @@ function PiecesSection() {
             Totales del mes, con el neto negativo
           </Typography>
           <Card sx={{ p: 2.5 }}>
-            <TotalesDelMes totales={{ mes: '2026-11', ingresos: 60000, gastos: 155000, neto: -95000 }} />
+            <TotalesDelMes totales={{ mes: '2026-11', ingresos: 60000, gastos: 155000, neto: -95000, registros: { ingresos: 1, gastos: 3 } }} />
           </Card>
         </Box>
       </Stack>

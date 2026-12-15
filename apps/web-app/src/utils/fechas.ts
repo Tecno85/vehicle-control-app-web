@@ -6,6 +6,7 @@ const fechaLarga = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'lo
 const fechaConDia = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
 const fechaConDiaYAno = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const mesLargo = new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const mesSinAno = new Intl.DateTimeFormat('es-CO', { month: 'long', timeZone: 'UTC' })
 
 // Valor del filtro que muestra todos los meses.
 export const TODOS_LOS_MESES = 'todos'
@@ -63,10 +64,17 @@ export function formatearFechaConDia(fecha: string, conAno: boolean): string {
   return conMayuscula((conAno ? fechaConDiaYAno : fechaConDia).format(comoFecha(fecha)))
 }
 
-// «noviembre de 2026»; con mayúscula al empezar una frase.
-export function nombreMes(mes: string, mayuscula = false): string {
-  const nombre = mesLargo.format(comoFecha(mes))
+// «noviembre de 2026»; con mayúscula al empezar una frase; sin el año, «noviembre».
+export function nombreMes(mes: string, mayuscula = false, conAno = true): string {
+  const nombre = (conAno ? mesLargo : mesSinAno).format(comoFecha(mes))
   return mayuscula ? conMayuscula(nombre) : nombre
+}
+
+// «2026-12» de «2027-01».
+export function mesAnterior(mes: string): string {
+  const fecha = comoFecha(mes)
+  fecha.setUTCMonth(fecha.getUTCMonth() - 1)
+  return fecha.toISOString().slice(0, 7)
 }
 
 // El mes que muestra una lista: el de la dirección (?mes=) si está bien escrito,

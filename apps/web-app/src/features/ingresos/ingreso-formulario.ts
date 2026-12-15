@@ -34,8 +34,11 @@ export interface ReglasIngreso {
 const ORDEN: CampoIngreso[] = ['fecha', 'valor', 'motivo', 'nota']
 const LARGO_MAXIMO = 500
 
-export function valoresIniciales(ingreso?: Ingreso): ValoresIngreso {
-  if (!ingreso) return { fecha: fechaHoy(), valor: '', motivo: '', nota: '' }
+// Un ingreso nuevo del taxi empieza con la cuota escrita: el día normal se guarda con un toque y, si
+// ese día recibió otro valor, se cambia y se cuenta el motivo (lo aprobó Katerin en la sesión 27).
+// inDrive no tiene cuota y empieza vacío. Al editar, se conserva lo guardado.
+export function valoresIniciales(ingreso?: Ingreso, cuota: number | null = null): ValoresIngreso {
+  if (!ingreso) return { fecha: fechaHoy(), valor: cuota === null ? '' : formatearMiles(cuota), motivo: '', nota: '' }
   return {
     fecha: ingreso.fecha,
     valor: formatearMiles(ingreso.valor),

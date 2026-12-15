@@ -44,7 +44,7 @@ export const ELIMINAR_VEHICULO = `mutation EliminarVehiculo($id: Int!, $usuarioI
 // de $desde (incluido) a $hasta (sin incluir).
 export const TOTALES_DEL_MES = `query TotalesDelMes($id: Int!, $usuarioId: Int!, $desde: date!, $hasta: date!) {
   vehiculos(where: { id: { _eq: $id }, usuario_id: { _eq: $usuarioId } }) {
-    ingresos_aggregate(where: { fecha: { _gte: $desde, _lt: $hasta } }) { aggregate { sum { valor } } }
-    gastos_aggregate(where: { fecha: { _gte: $desde, _lt: $hasta } }) { aggregate { sum { valor } } }
+    ingresos_aggregate(where: { fecha: { _gte: $desde, _lt: $hasta } }) { aggregate { count sum { valor } } }
+    gastos_aggregate(where: { fecha: { _gte: $desde, _lt: $hasta } }) { aggregate { count sum { valor } } }
   }
 }`;

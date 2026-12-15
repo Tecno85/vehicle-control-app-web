@@ -378,9 +378,9 @@ export class HasuraSimulado {
           .filter((x) => x.usuario_id === v.usuarioId && x.activo)
           .map((x) => ({ id: x.id, placa: x.placa, documentos: this.documentosDelVehiculo(x.id) })) };
       case 'TotalesDelMes': {
-        // Como PostgreSQL: la suma de ninguna fila es null, no 0.
+        // Como PostgreSQL: la suma de ninguna fila es null, no 0; el conteo sí es 0.
         const delMes = (x: { vehiculo_id: number; fecha: string }) => x.fecha >= v.desde && x.fecha < v.hasta;
-        const sumar = (filas: { valor: number }[]) => ({ aggregate: { sum: { valor: filas.length ? filas.reduce((t, x) => t + x.valor, 0) : null } } });
+        const sumar = (filas: { valor: number }[]) => ({ aggregate: { count: filas.length, sum: { valor: filas.length ? filas.reduce((t, x) => t + x.valor, 0) : null } } });
         return { vehiculos: this.deLaCuenta(v.id as number, v.usuarioId as number).map((vehiculo) => ({
           ingresos_aggregate: sumar(this.ingresos.filter((x) => x.vehiculo_id === vehiculo.id && delMes(x))),
           gastos_aggregate: sumar(this.gastos.filter((x) => x.vehiculo_id === vehiculo.id && delMes(x))),
