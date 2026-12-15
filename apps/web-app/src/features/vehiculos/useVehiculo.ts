@@ -10,7 +10,8 @@ export function useVehiculo(id: string): DatosRemotos<VehiculoConRegistros> {
   return useDatosRemotos(cargar)
 }
 
-const sinRegistros = (totales: TotalesMes) => totales.registros.ingresos + totales.registros.gastos === 0
+// Sin el conteo (core-service anterior) no se sabe si el mes está vacío: se toma como que no.
+const sinRegistros = ({ registros }: TotalesMes) => registros !== undefined && registros.ingresos + registros.gastos === 0
 
 // La ficha: al empezar el mes, los totales en $0 no dicen nada, así que también
 // pide los del mes anterior (lo aprobó Katerin en la sesión 27). Solo si el

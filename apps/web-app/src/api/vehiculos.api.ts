@@ -49,9 +49,10 @@ function esTotales(data: unknown): data is TotalesMes {
     Number.isInteger(data.ingresos) &&
     Number.isInteger(data.gastos) &&
     Number.isInteger(data.neto) &&
-    esObjeto(data.registros) &&
-    Number.isInteger(data.registros.ingresos) &&
-    Number.isInteger(data.registros.gastos)
+    (data.registros === undefined ||
+      (esObjeto(data.registros) &&
+        Number.isInteger(data.registros.ingresos) &&
+        Number.isInteger(data.registros.gastos)))
   )
 }
 

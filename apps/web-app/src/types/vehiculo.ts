@@ -31,7 +31,9 @@ export interface TotalesMes {
   gastos: number
   neto: number
   // Cuántos ingresos y gastos tiene el mes: uno de $0 cuenta, aunque no sume.
-  registros: { ingresos: number; gastos: number }
+  // Falta si responde un core-service anterior a la sesión 27, por ejemplo
+  // mientras se publica: entonces la ficha muestra el mes actual, como antes.
+  registros?: { ingresos: number; gastos: number }
 }
 
 export interface VehiculoConRegistros extends Vehiculo {
