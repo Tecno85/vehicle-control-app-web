@@ -13,6 +13,7 @@ import { Asiento, Bitacora, CabezaAsiento } from '../../components/Bitacora.tsx'
 import { FiltroMes } from '../../components/FiltroMes.tsx'
 import { ResumenDelMes } from '../../components/ResumenDelMes.tsx'
 import { Placa } from '../../components/Placa.tsx'
+import { TituloConPlaca } from '../../components/TituloConPlaca.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { crearIngreso, listarIngresos } from '../../api/vehiculos.api.ts'
 import type { DatosIngreso, Ingreso, VehiculoConRegistros } from '../../types/vehiculo.ts'
@@ -126,9 +127,9 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h1" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1.75, rowGap: 1 }}>
+      <TituloConPlaca>
         Ingresos de <Placa placa={vehiculo.placa} tipo={vehiculo.tipo} grande />
-      </Typography>
+      </TituloConPlaca>
 
       {/* Desde unos 900 px, el formulario a la izquierda y la bitácora a la derecha. */}
       <Box

@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { useLocation } from 'react-router'
 import icono from '../../assets/marca/icono.svg'
 import { ColorModeToggle } from './ColorModeToggle.tsx'
 
@@ -21,6 +22,34 @@ interface AppShellProps {
 // Estructura común de las páginas: el encabezado con el nombre y sus botones, y el contenido.
 // El encabezado ocupa todo el ancho, con un borde abajo y la línea de ruta discontinua.
 export function AppShell({ children, acciones }: AppShellProps) {
+  const principal = useRef<HTMLElement>(null)
+  const { key } = useLocation()
+  const llegada = useRef(key)
+
+  // Al llegar desde otra página, el foco pasa a su título: así el teclado y el lector de pantalla
+  // empiezan por la página nueva y no otra vez por el encabezado (revisión visual de la sesión 27).
+  // Al abrir la app («default» es la primera dirección) no se mueve. El título puede llegar después
+  // de cargar los datos, así que se espera a que aparezca; si la página ya movió el foco, se respeta.
+  useEffect(() => {
+    const main = principal.current
+    if (llegada.current === 'default' || !main) return
+    const enfocarTitulo = () => {
+      const titulo = main.querySelector('h1')
+      if (!titulo) return false
+      if (!main.contains(document.activeElement)) {
+        if (!titulo.hasAttribute('tabindex')) titulo.setAttribute('tabindex', '-1')
+        titulo.focus({ preventScroll: true })
+      }
+      return true
+    }
+    if (enfocarTitulo()) return
+    const observador = new MutationObserver(() => {
+      if (enfocarTitulo()) observador.disconnect()
+    })
+    observador.observe(main, { childList: true, subtree: true })
+    return () => observador.disconnect()
+  }, [])
+
   return (
     <>
       <Box
@@ -81,7 +110,18 @@ export function AppShell({ children, acciones }: AppShellProps) {
           </Stack>
         </Container>
       </Box>
-      <Container component="main" maxWidth={false} sx={{ ...columna, py: { xs: 2, sm: 3 } }}>
+      <Container
+        component="main"
+        ref={principal}
+        maxWidth={false}
+        sx={{
+          ...columna,
+          py: { xs: 2, sm: 3 },
+          // El título recibe el foco para que la lectura empiece ahí, pero no es un control: sin el
+          // borde azul del navegador. El siguiente Tab va al primer botón o enlace, que sí lo muestra.
+          '& h1[tabindex="-1"]:focus': { outline: 'none' },
+        }}
+      >
         {children}
       </Container>
     </>

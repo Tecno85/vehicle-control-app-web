@@ -4,7 +4,9 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import { keyframes } from '@mui/material/styles'
+import { Link } from 'react-router'
 import type { DatosRemotos } from '../utils/useDatosRemotos.ts'
+import { EmptyState } from './EmptyState.tsx'
 
 interface EstadoDeCargaProps {
   carga: Pick<DatosRemotos<unknown>, 'estado' | 'error' | 'recargar'>
@@ -24,6 +26,21 @@ export function EstadoDeCarga({ carga, textoCargando, children }: EstadoDeCargaP
   useEffect(() => {
     if (estado === 'error' && reintento.current) botonReintentar.current?.focus()
   }, [estado])
+
+  // El vehículo o el registro no existe (se eliminó o la dirección quedó mal): no es una falla, así
+  // que va en el recuadro de los estados vacíos, con un camino para seguir (revisión visual de la
+  // sesión 27). role="alert" lo anuncia como antes el aviso rojo.
+  if (estado === 'error' && error?.status === 404) {
+    return (
+      <Box role="alert">
+        <EmptyState title={error.message} description="Puede que se haya eliminado o que la dirección esté incompleta.">
+          <Button component={Link} to="/vehiculos" variant="outlined" sx={{ mt: 1.5 }}>
+            Ir a Mis vehículos
+          </Button>
+        </EmptyState>
+      </Box>
+    )
+  }
 
   if (estado === 'error' && error) {
     // Sin respuesta o con el servicio caído vale la pena reintentar; si el

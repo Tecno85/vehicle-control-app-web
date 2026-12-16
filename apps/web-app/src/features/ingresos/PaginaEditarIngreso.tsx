@@ -2,9 +2,10 @@ import { useCallback, useId } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
-import Typography from '@mui/material/Typography'
 import { Link, useNavigate, useParams } from 'react-router'
 import { BackButton } from '../../components/BackButton.tsx'
+import { Placa } from '../../components/Placa.tsx'
+import { TituloConPlaca } from '../../components/TituloConPlaca.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { actualizarIngreso, obtenerIngreso } from '../../api/vehiculos.api.ts'
 import type { DatosIngreso } from '../../types/vehiculo.ts'
@@ -46,9 +47,15 @@ export function PaginaEditarIngreso() {
       <Box sx={{ mb: 2, ml: -1 }}>
         <BackButton onClick={() => navigate(lista)} />
       </Box>
-      <Typography variant="h1" id={idTitulo} sx={{ mb: 3, overflowWrap: 'anywhere' }}>
-        {ingreso ? `Editar ingreso de ${ingreso.vehiculo.placa}` : 'Editar ingreso'}
-      </Typography>
+      <TituloConPlaca id={idTitulo} mb={3}>
+        {ingreso ? (
+          <>
+            Editar ingreso de <Placa placa={ingreso.vehiculo.placa} tipo={ingreso.vehiculo.tipo} grande />
+          </>
+        ) : (
+          'Editar ingreso'
+        )}
+      </TituloConPlaca>
       <EstadoDeCarga carga={carga} textoCargando="Cargando el ingreso…">
         {ingreso && (
           <Card sx={{ p: { xs: 2, sm: 3 }, maxWidth: 560 }}>

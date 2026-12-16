@@ -11,6 +11,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { BackButton } from '../../components/BackButton.tsx'
 import { Bitacora } from '../../components/Bitacora.tsx'
 import { Placa } from '../../components/Placa.tsx'
+import { TituloConPlaca } from '../../components/TituloConPlaca.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { crearDocumento, listarDocumentos } from '../../api/documentos.api.ts'
 import type { DatosDocumento, Documento } from '../../types/documento.ts'
@@ -100,9 +101,9 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h1" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1.75, rowGap: 1 }}>
+      <TituloConPlaca>
         Documentos de <Placa placa={vehiculo.placa} tipo={vehiculo.tipo} grande />
-      </Typography>
+      </TituloConPlaca>
 
       {/* Desde unos 900 px, el formulario a la izquierda y la lista a la derecha. */}
       <Box

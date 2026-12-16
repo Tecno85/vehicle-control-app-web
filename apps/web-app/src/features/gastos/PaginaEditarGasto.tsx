@@ -3,9 +3,10 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
-import Typography from '@mui/material/Typography'
 import { Link, useNavigate, useParams } from 'react-router'
 import { BackButton } from '../../components/BackButton.tsx'
+import { Placa } from '../../components/Placa.tsx'
+import { TituloConPlaca } from '../../components/TituloConPlaca.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { actualizarGasto, listarCategorias, obtenerGasto } from '../../api/gastos.api.ts'
 import type { DatosGasto } from '../../types/gasto.ts'
@@ -56,9 +57,15 @@ export function PaginaEditarGasto() {
       <Box sx={{ mb: 2, ml: -1 }}>
         <BackButton onClick={() => navigate(lista)} />
       </Box>
-      <Typography variant="h1" id={idTitulo} sx={{ mb: 3, overflowWrap: 'anywhere' }}>
-        {gasto ? `Editar gasto de ${gasto.vehiculo.placa}` : 'Editar gasto'}
-      </Typography>
+      <TituloConPlaca id={idTitulo} mb={3}>
+        {gasto ? (
+          <>
+            Editar gasto de <Placa placa={gasto.vehiculo.placa} tipo={gasto.vehiculo.tipo} grande />
+          </>
+        ) : (
+          'Editar gasto'
+        )}
+      </TituloConPlaca>
       <EstadoDeCarga carga={carga} textoCargando="Cargando el gasto…">
         {gasto && (
           <Card sx={{ p: { xs: 2, sm: 3 }, maxWidth: 560 }}>

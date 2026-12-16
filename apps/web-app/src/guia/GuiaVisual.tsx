@@ -11,7 +11,6 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
-import { MemoryRouter } from 'react-router'
 import icono from '../assets/marca/icono.svg'
 import { AvisoSellado } from '../components/AvisoExito.tsx'
 import { BackButton } from '../components/BackButton.tsx'
@@ -485,12 +484,10 @@ function DocumentsSection() {
           <TarjetaDocumentos documentos={{ SOAT: soatDeEjemplo, TECNOMECANICA: null }} />
           <TarjetaDocumentos documentos={{ SOAT: soatVencido, TECNOMECANICA: tecnomecanicaPorVencer }} />
         </Box>
-        <MemoryRouter>
-          <Stack spacing={2} sx={{ maxWidth: 560 }}>
-            <ProximosVencimientos vencimientos={vencimientosDeEjemplo} tipos={{ 1: 'TAXI', 3: 'PARTICULAR' }} />
-            <ProximosVencimientos vencimientos={[]} tipos={{}} />
-          </Stack>
-        </MemoryRouter>
+        <Stack spacing={2} sx={{ maxWidth: 560 }}>
+          <ProximosVencimientos vencimientos={vencimientosDeEjemplo} tipos={{ 1: 'TAXI', 3: 'PARTICULAR' }} />
+          <ProximosVencimientos vencimientos={[]} tipos={{}} />
+        </Stack>
       </Stack>
     </GuideSection>
   )

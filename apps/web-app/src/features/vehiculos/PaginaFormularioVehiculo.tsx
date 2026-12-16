@@ -2,6 +2,8 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { useNavigate, useParams } from 'react-router'
 import { BackButton } from '../../components/BackButton.tsx'
+import { Placa } from '../../components/Placa.tsx'
+import { TituloConPlaca } from '../../components/TituloConPlaca.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
@@ -39,9 +41,15 @@ export function PaginaEditarVehiculo() {
       <Box sx={{ mb: 2, ml: -1 }}>
         <BackButton onClick={() => navigate(`/vehiculos/${encodeURIComponent(id)}`)} />
       </Box>
-      <Typography variant="h1" sx={{ mb: 3, overflowWrap: 'anywhere' }}>
-        {vehiculo ? `Editar ${vehiculo.placa}` : 'Editar vehículo'}
-      </Typography>
+      <TituloConPlaca mb={3}>
+        {vehiculo ? (
+          <>
+            Editar <Placa placa={vehiculo.placa} tipo={vehiculo.tipo} grande />
+          </>
+        ) : (
+          'Editar vehículo'
+        )}
+      </TituloConPlaca>
       <EstadoDeCarga carga={carga} textoCargando="Cargando el vehículo…">
         {vehiculo && <FormularioVehiculo key={vehiculo.id} vehiculo={vehiculo} />}
       </EstadoDeCarga>

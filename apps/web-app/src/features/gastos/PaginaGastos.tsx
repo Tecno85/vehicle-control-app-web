@@ -12,6 +12,7 @@ import { BackButton } from '../../components/BackButton.tsx'
 import { Bitacora } from '../../components/Bitacora.tsx'
 import { FiltroMes } from '../../components/FiltroMes.tsx'
 import { Placa } from '../../components/Placa.tsx'
+import { TituloConPlaca } from '../../components/TituloConPlaca.tsx'
 import { ResumenDelMes } from '../../components/ResumenDelMes.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { crearGasto, listarCategorias, listarGastos } from '../../api/gastos.api.ts'
@@ -118,9 +119,9 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h1" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1.75, rowGap: 1 }}>
+      <TituloConPlaca>
         Gastos de <Placa placa={vehiculo.placa} tipo={vehiculo.tipo} grande />
-      </Typography>
+      </TituloConPlaca>
 
       {/* Desde unos 900 px, el formulario a la izquierda y la bitácora a la derecha. */}
       <Box
