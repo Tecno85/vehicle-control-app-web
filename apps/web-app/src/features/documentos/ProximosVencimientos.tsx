@@ -63,21 +63,6 @@ export function ProximosVencimientos({ vencimientos, tipos }: ProximosVencimient
                   {NOMBRE_TIPO[vencimiento.tipo]}
                 </Typography>
                 <EstadoConIcono estado={vencimiento.estado}>{textoPlazo(vencimiento.dias)}</EstadoConIcono>
-                {/* Desde 600 px, una línea punteada lleva del texto a la flecha, que queda lejos en
-                    pantallas anchas (opción A de la maqueta de la sesión 27). En el celular la flecha
-                    ya va junto al texto. */}
-                <Box
-                  component="span"
-                  aria-hidden
-                  sx={{
-                    display: { xs: 'none', sm: 'block' },
-                    flex: 1,
-                    minWidth: 24,
-                    mx: 0.5,
-                    borderBottom: '2px dotted',
-                    borderColor: 'divider',
-                  }}
-                />
                 <IndicadorEnlace />
               </ButtonBase>
             </Box>

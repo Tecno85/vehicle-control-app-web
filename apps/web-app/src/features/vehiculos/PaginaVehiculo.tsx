@@ -30,7 +30,7 @@ import { TotalesDelMes } from './TotalesDelMes.tsx'
 import { comoApiError } from '../../api/api-client.ts'
 import { useFichaVehiculo } from './useVehiculo.ts'
 import { contar } from '../../utils/formato.ts'
-import { nombreTipo } from './vehiculo-formato.ts'
+import { recibeIngresos } from './vehiculo-formato.ts'
 
 // Pantallas 11 y 12 de la evidencia de sesión 3: los datos del vehículo, cuántos
 // registros tiene, los totales del mes actual (o del anterior si este aún está
@@ -77,6 +77,17 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
   const tieneRegistros = totalRegistros > 0
   // Con registros se desactiva para conservarlos; sin registros se puede eliminar.
   const accion: AccionQuitar | null = tieneRegistros ? (vehiculo.activo ? 'desactivar' : null) : 'eliminar'
+  // Los caminos a los registros. Un vehículo desactivado no recibe registros nuevos, pero los suyos
+  // se pueden consultar. Como en las tarjetas de «Mis vehículos», el que no recibe ingresos empieza
+  // por el gasto, y solo ofrece ver ingresos si tiene de antes (revisión visual de la sesión 27).
+  const { activo } = vehiculo
+  const conIngresos = recibeIngresos(vehiculo)
+  const enlaces = [
+    ...(conIngresos ? [{ ruta: 'ingresos', texto: activo ? 'Registrar ingreso' : 'Ver ingresos' }] : []),
+    { ruta: 'gastos', texto: activo ? 'Registrar gasto' : 'Ver gastos' },
+    { ruta: 'documentos', texto: activo ? 'Registrar documento' : 'Ver documentos' },
+    ...(!conIngresos && ingresos > 0 ? [{ ruta: 'ingresos', texto: 'Ver ingresos' }] : []),
+  ]
 
   // Al desactivarlo o activarlo desaparece el botón que tenía el foco: el foco
   // pasa al título cuando llega el vehículo actualizado.
@@ -149,16 +160,12 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
       </Card>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} useFlexGap sx={{ gap: 1.5, flexWrap: 'wrap' }}>
-        {/* Un vehículo desactivado no recibe registros nuevos, pero los suyos se pueden consultar. */}
-        <Button component={Link} to={`/vehiculos/${vehiculo.id}/ingresos`} variant="contained">
-          {vehiculo.activo ? 'Registrar ingreso' : 'Ver ingresos'}
-        </Button>
-        <Button component={Link} to={`/vehiculos/${vehiculo.id}/gastos`} variant="outlined">
-          {vehiculo.activo ? 'Registrar gasto' : 'Ver gastos'}
-        </Button>
-        <Button component={Link} to={`/vehiculos/${vehiculo.id}/documentos`} variant="outlined">
-          {vehiculo.activo ? 'Registrar documento' : 'Ver documentos'}
-        </Button>
+        {/* El primero es la acción principal. */}
+        {enlaces.map(({ ruta, texto }, i) => (
+          <Button key={ruta} component={Link} to={`/vehiculos/${vehiculo.id}/${ruta}`} variant={i === 0 ? 'contained' : 'outlined'}>
+            {texto}
+          </Button>
+        ))}
         {!vehiculo.activo && (
           <Button
             variant="outlined"
@@ -195,15 +202,13 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         }}
       >
         <Stack spacing={2}>
+          {/* Sin tipo, marca ni modelo: ya están arriba, en la ficha (revisión visual de la sesión 27). */}
           <SectionCard title="Datos del vehículo">
             <Box
               component="dl"
               sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 2, rowGap: 2.25, m: 0 }}
             >
-              <Dato nombre="Tipo">{nombreTipo(vehiculo.tipo)}</Dato>
               <Dato nombre="Estado">{vehiculo.activo ? 'Activo' : 'Desactivado'}</Dato>
-              <Dato nombre="Marca">{vehiculo.marca}</Dato>
-              <Dato nombre="Modelo">{vehiculo.modelo}</Dato>
               {vehiculo.tipo === 'TAXI' ? (
                 <>
                   <Dato nombre="Conductor">{vehiculo.conductor ?? 'Sin conductor'}</Dato>
@@ -220,6 +225,10 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         </Stack>
 
         <SectionCard title="Registros">
+          {/* Los conteos son de toda la historia; los totales de abajo, de un solo mes (sesión 27). */}
+          <Typography component="h3" variant="overline" sx={{ display: 'block', color: 'text.secondary', mb: 1.5 }}>
+            Todos los meses
+          </Typography>
           <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', m: 0 }}>
             <Registro nombre="Ingresos" cantidad={ingresos} />
             <Registro nombre="Gastos" cantidad={gastos} />

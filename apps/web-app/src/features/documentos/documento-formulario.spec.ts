@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { datosParaEnviar, erroresDelServidor, validar, validarCampo, type ValoresDocumento } from './documento-formulario.ts'
+import { datosParaEnviar, erroresDelServidor, validar, validarCampo, valoresIniciales, type ValoresDocumento } from './documento-formulario.ts'
 
 const valores = (cambios: Partial<ValoresDocumento> = {}): ValoresDocumento => ({
   tipo: 'SOAT',
@@ -32,5 +32,12 @@ describe('documento', () => {
 
   it('los mensajes de core-service van debajo de su campo', () => {
     expect(erroresDelServidor({ vencimiento: 'x', archivo: 'y' })).toEqual({ errores: { vencimiento: 'x' }, sinCampo: true })
+  })
+})
+
+describe('valoresIniciales', () => {
+  it('un documento nuevo empieza vacío, o con el tipo del que se renueva', () => {
+    expect(valoresIniciales()).toEqual({ tipo: '', nombre: '', vencimiento: '' })
+    expect(valoresIniciales(undefined, 'TECNOMECANICA')).toEqual({ tipo: 'TECNOMECANICA', nombre: '', vencimiento: '' })
   })
 })

@@ -19,8 +19,9 @@ export type ErroresDocumento = Partial<Record<CampoDocumento, string>>
 const ORDEN: CampoDocumento[] = ['tipo', 'nombre', 'vencimiento']
 export const LARGO_NOMBRE_DOCUMENTO = 80
 
-export function valoresIniciales(documento?: Documento): ValoresDocumento {
-  if (!documento) return { tipo: '', nombre: '', vencimiento: '' }
+// Al renovar, el formulario nuevo empieza con el tipo del documento que se renueva.
+export function valoresIniciales(documento?: Documento, tipo: '' | TipoDocumento = ''): ValoresDocumento {
+  if (!documento) return { tipo, nombre: '', vencimiento: '' }
   return { tipo: documento.tipo, nombre: documento.nombre, vencimiento: documento.vencimiento }
 }
 

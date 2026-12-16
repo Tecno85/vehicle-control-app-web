@@ -4,7 +4,7 @@ import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import type { DatosDocumento, Documento } from '../../types/documento.ts'
+import type { DatosDocumento, Documento, TipoDocumento } from '../../types/documento.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import { NOMBRE_TIPO } from './documento-formato.ts'
 import {
@@ -22,6 +22,8 @@ import {
 interface FormularioDocumentoProps {
   // Sin `documento` registra uno nuevo; con él, lo edita.
   documento?: Documento
+  // Al renovar un documento: su tipo ya viene elegido y el foco empieza en el nombre.
+  tipoInicial?: TipoDocumento
   // Nombre del formulario para el lector de pantalla: el id de su título.
   idTitulo: string
   textoGuardar: string
@@ -35,8 +37,8 @@ interface FormularioDocumentoProps {
 // editar un documento. Funciona como los formularios de ingreso y gasto: revisa
 // cada campo al salir de él y, si algo falla al guardar, lleva el foco al primer
 // campo con error.
-export function FormularioDocumento({ documento, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioDocumentoProps) {
-  const [valores, setValores] = useState(() => valoresIniciales(documento))
+export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioDocumentoProps) {
+  const [valores, setValores] = useState(() => valoresIniciales(documento, tipoInicial))
   const [errores, setErrores] = useState<ErroresDocumento>({})
   const [editados, setEditados] = useState<ReadonlySet<CampoDocumento>>(new Set())
   const [enviando, setEnviando] = useState(false)
@@ -52,6 +54,11 @@ export function FormularioDocumento({ documento, idTitulo, textoGuardar, onGuard
     if (destino === 'aviso') aviso.current?.focus()
     else if (destino) campos.current[destino]?.focus()
   }, [pedidosDeFoco])
+
+  // Sin desplazar la página: la que renueva ya lleva el formulario a la vista.
+  useEffect(() => {
+    if (tipoInicial) campos.current.nombre?.focus({ preventScroll: true })
+  }, [tipoInicial])
 
   // El foco se mueve después de pintar, cuando el campo o el aviso ya existen.
   function enfocar(destino: CampoDocumento | 'aviso') {

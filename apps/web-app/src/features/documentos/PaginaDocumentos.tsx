@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import AutorenewOutlined from '@mui/icons-material/AutorenewOutlined'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import EditOutlined from '@mui/icons-material/EditOutlined'
 import Alert from '@mui/material/Alert'
@@ -14,7 +15,7 @@ import { Placa } from '../../components/Placa.tsx'
 import { TituloConPlaca } from '../../components/TituloConPlaca.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { crearDocumento, listarDocumentos } from '../../api/documentos.api.ts'
-import type { DatosDocumento, Documento } from '../../types/documento.ts'
+import type { DatosDocumento, Documento, TipoDocumento } from '../../types/documento.ts'
 import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
@@ -59,8 +60,10 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
   const cargar = useCallback((token: string) => listarDocumentos(vehiculo.id, token), [vehiculo.id])
   const carga = useDatosRemotos(cargar)
   const [aEliminar, setAEliminar] = useState<Documento | null>(null)
-  // Cambia después de guardar, para que el formulario vuelva a empezar vacío.
-  const [formulario, setFormulario] = useState(0)
+  // Cambia después de guardar, para que el formulario vuelva a empezar vacío, y al pulsar
+  // «Renovar», para que empiece con el tipo del documento que se renueva.
+  const [formulario, setFormulario] = useState<{ vez: number; tipo?: TipoDocumento }>({ vez: 0 })
+  const seccionRegistrar = useRef<HTMLElement>(null)
   const tituloLista = useRef<HTMLHeadingElement>(null)
   const enfocarLista = useRef(false)
   const ids = { registrar: useId(), lista: useId() }
@@ -80,9 +83,16 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
 
   async function registrar(datos: DatosDocumento) {
     await conSesion((token) => crearDocumento(vehiculo.id, datos, token))
-    setFormulario((anterior) => anterior + 1)
+    setFormulario((anterior) => ({ vez: anterior.vez + 1 }))
     avisar('Documento guardado.')
     carga.recargar()
+  }
+
+  // En el celular el formulario queda arriba de la lista: se lleva a la vista.
+  function renovar(documento: Documento) {
+    setFormulario((anterior) => ({ vez: anterior.vez + 1, tipo: documento.tipo }))
+    const suave = window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+    seccionRegistrar.current?.scrollIntoView({ block: 'nearest', behavior: suave ? 'smooth' : 'auto' })
   }
 
   function alEliminar(documento: Documento) {
@@ -115,12 +125,18 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
         }}
       >
         {vehiculo.activo ? (
-          <Card component="section" aria-labelledby={ids.registrar} sx={{ p: { xs: 2, sm: 2.5 } }}>
+          <Card
+            component="section"
+            ref={seccionRegistrar}
+            aria-labelledby={ids.registrar}
+            sx={{ p: { xs: 2, sm: 2.5 }, scrollMarginTop: 16 }}
+          >
             <Typography component="h2" variant="h3" id={ids.registrar} sx={{ mb: 2 }}>
               Registrar documento
             </Typography>
             <FormularioDocumento
-              key={formulario}
+              key={formulario.vez}
+              tipoInicial={formulario.tipo}
               idTitulo={ids.registrar}
               textoGuardar="Guardar documento"
               onGuardar={registrar}
@@ -161,7 +177,12 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
                 {documentos.length > 0 && (
                   <Bitacora>
                     {documentos.map((documento) => (
-                      <FilaDocumento key={documento.id} documento={documento} onEliminar={() => setAEliminar(documento)} />
+                      <FilaDocumento
+                        key={documento.id}
+                        documento={documento}
+                        onRenovar={vehiculo.activo ? () => renovar(documento) : undefined}
+                        onEliminar={() => setAEliminar(documento)}
+                      />
                     ))}
                   </Bitacora>
                 )}
@@ -176,14 +197,28 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
   )
 }
 
-function FilaDocumento({ documento, onEliminar }: { documento: Documento; onEliminar: () => void }) {
+interface FilaDocumentoProps {
+  documento: Documento
+  // Solo en un vehículo activo, que puede recibir el documento nuevo.
+  onRenovar?: () => void
+  onEliminar: () => void
+}
+
+function FilaDocumento({ documento, onRenovar, onEliminar }: FilaDocumentoProps) {
   const nombre = nombreDelDocumento(documento)
+  const porRenovar = documento.estado === 'VENCIDO' || documento.estado === 'POR_VENCER'
   return (
     <AsientoDocumento documento={documento}>
       {/* Cada botón nombra su documento para el lector de pantalla; el nombre empieza con el texto visible. Van
          sin borde para no repetir un recuadro en cada asiento; el margen negativo alinea el ícono con
-         el texto de arriba (revisión visual de la sesión 27). */}
+         el texto de arriba (revisión visual de la sesión 27). «Eliminar» va en gris para que el único rojo
+         sea el del documento vencido; el diálogo que confirma sí va en rojo. */}
       <Stack direction="row" sx={{ gap: 1, mt: 1, ml: -1.5, flexWrap: 'wrap' }}>
+        {onRenovar && porRenovar && (
+          <Button onClick={onRenovar} size="small" variant="text" startIcon={<AutorenewOutlined />} aria-label={`Renovar ${nombre}`}>
+            Renovar
+          </Button>
+        )}
         <Button
           component={Link}
           to={`/documentos/${documento.id}/editar`}
@@ -198,9 +233,10 @@ function FilaDocumento({ documento, onEliminar }: { documento: Documento; onElim
           onClick={onEliminar}
           size="small"
           variant="text"
-          color="error"
+          color="inherit"
           startIcon={<DeleteOutlined />}
           aria-label={`Eliminar ${nombre}`}
+          sx={{ color: 'text.secondary' }}
         >
           Eliminar
         </Button>
