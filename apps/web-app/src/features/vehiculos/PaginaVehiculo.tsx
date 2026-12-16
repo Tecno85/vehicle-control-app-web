@@ -77,17 +77,23 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
   const tieneRegistros = totalRegistros > 0
   // Con registros se desactiva para conservarlos; sin registros se puede eliminar.
   const accion: AccionQuitar | null = tieneRegistros ? (vehiculo.activo ? 'desactivar' : null) : 'eliminar'
-  // Los caminos a los registros. Un vehículo desactivado no recibe registros nuevos, pero los suyos
-  // se pueden consultar. Como en las tarjetas de «Mis vehículos», el que no recibe ingresos empieza
-  // por el gasto, y solo ofrece ver ingresos si tiene de antes (revisión visual de la sesión 27).
+  // Los caminos a los registros. Como en las tarjetas de «Mis vehículos», el que no recibe ingresos
+  // empieza por el gasto. Un vehículo desactivado no recibe registros nuevos: solo ofrece ver los
+  // tipos de registro que tiene, y su acción principal es «Activar» (revisión visual de la sesión 27).
   const { activo } = vehiculo
   const conIngresos = recibeIngresos(vehiculo)
-  const enlaces = [
-    ...(conIngresos ? [{ ruta: 'ingresos', texto: activo ? 'Registrar ingreso' : 'Ver ingresos' }] : []),
-    { ruta: 'gastos', texto: activo ? 'Registrar gasto' : 'Ver gastos' },
-    { ruta: 'documentos', texto: activo ? 'Registrar documento' : 'Ver documentos' },
-    ...(!conIngresos && ingresos > 0 ? [{ ruta: 'ingresos', texto: 'Ver ingresos' }] : []),
-  ]
+  const enlaces = activo
+    ? [
+        ...(conIngresos ? [{ ruta: 'ingresos', texto: 'Registrar ingreso' }] : []),
+        { ruta: 'gastos', texto: 'Registrar gasto' },
+        { ruta: 'documentos', texto: 'Registrar documento' },
+        ...(!conIngresos && ingresos > 0 ? [{ ruta: 'ingresos', texto: 'Ver ingresos' }] : []),
+      ]
+    : [
+        ...(ingresos > 0 ? [{ ruta: 'ingresos', texto: 'Ver ingresos' }] : []),
+        ...(gastos > 0 ? [{ ruta: 'gastos', texto: 'Ver gastos' }] : []),
+        ...(documentos > 0 ? [{ ruta: 'documentos', texto: 'Ver documentos' }] : []),
+      ]
 
   // Al desactivarlo o activarlo desaparece el botón que tenía el foco: el foco
   // pasa al título cuando llega el vehículo actualizado.
@@ -159,38 +165,38 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         </Stack>
       </Card>
 
+      {!activo && (
+        <Alert severity="info">
+          Este vehículo está desactivado: no cuenta en tu flota ni recibe registros nuevos.
+          {tieneRegistros && ' Puedes consultar lo que ya tiene.'}
+          <Box sx={{ mt: 1.5 }}>
+            <Button variant="contained" startIcon={<CheckCircleOutlined />} onClick={() => void activar()} disabled={activando}>
+              {activando ? 'Activando…' : 'Activar'}
+            </Button>
+          </Box>
+        </Alert>
+      )}
+
+      {errorActivar && <Alert severity="error">{errorActivar}</Alert>}
+
       <Stack direction={{ xs: 'column', sm: 'row' }} useFlexGap sx={{ gap: 1.5, flexWrap: 'wrap' }}>
-        {/* El primero es la acción principal. */}
+        {/* En un vehículo activo, el primero es la acción principal. */}
         {enlaces.map(({ ruta, texto }, i) => (
-          <Button key={ruta} component={Link} to={`/vehiculos/${vehiculo.id}/${ruta}`} variant={i === 0 ? 'contained' : 'outlined'}>
+          <Button
+            key={ruta}
+            component={Link}
+            to={`/vehiculos/${vehiculo.id}/${ruta}`}
+            variant={activo && i === 0 ? 'contained' : 'outlined'}
+          >
             {texto}
           </Button>
         ))}
-        {!vehiculo.activo && (
-          <Button
-            variant="outlined"
-            startIcon={<CheckCircleOutlined />}
-            onClick={() => void activar()}
-            disabled={activando}
-          >
-            {activando ? 'Activando…' : 'Activar'}
-          </Button>
-        )}
         {/* Desde 600 px, editar y desactivar van a la derecha y sin borde, aparte de los registros
             del día a día; en el celular bajan al final de la página (revisión visual de la sesión 27). */}
         <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 1, ml: 'auto' }}>
           <OpcionesDelVehiculo vehiculoId={vehiculo.id} accion={accion} variante="text" onQuitar={() => setDialogoAbierto(true)} />
         </Box>
       </Stack>
-
-      {errorActivar && <Alert severity="error">{errorActivar}</Alert>}
-
-      {!vehiculo.activo && (
-        <Alert severity="info">
-          Este vehículo está desactivado: no cuenta en tu flota ni recibe registros nuevos. Cuando vuelva a
-          trabajar, pulsa «Activar».
-        </Alert>
-      )}
 
       {/* Desde la tableta, dos columnas: a la izquierda los datos y los documentos; a la derecha, los registros. */}
       <Box

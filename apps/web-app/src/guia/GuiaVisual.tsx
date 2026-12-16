@@ -74,7 +74,7 @@ export function GuiaVisual() {
             <StatusChip label="Taxi" punto="TAXI" />
             <StatusChip label="Particular" punto="PARTICULAR" />
             <StatusChip label="inDrive" />
-            <StatusChip label="Inactivo" apagado />
+            <StatusChip label="Desactivado" apagado />
           </Stack>
           <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap', mt: 1.5 }}>
             <StatusChip label="Vigente" />

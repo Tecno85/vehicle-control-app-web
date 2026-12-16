@@ -248,10 +248,11 @@ export const theme = createTheme({
       },
     },
     // El texto de ayuda va al ras de la casilla, como la etiqueta de arriba: con la sangría de
-    // Material UI quedaba corrido 14 px (revisión visual de la sesión 27).
+    // Material UI quedaba corrido 14 px. Va a 14 px, como los demás textos secundarios: a 12 px, la
+    // ayuda y los errores costaban en el celular (revisión visual de la sesión 27).
     MuiFormHelperText: {
       styleOverrides: {
-        root: { marginLeft: 0, marginRight: 0 },
+        root: { marginLeft: 0, marginRight: 0, fontSize: '0.875rem', lineHeight: '1.25rem' },
       },
     },
     MuiOutlinedInput: {
@@ -273,8 +274,9 @@ export const theme = createTheme({
           },
           '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderWidth: 2 },
           // Con error, el borde sigue rojo y el foco lo marca un contorno de tinta por fuera; sin él,
-          // solo quedaba el anillo suave y casi no se notaba (decisión de Ivan del 30/11/2026).
-          '&.Mui-focused.Mui-error': { outlineColor: (theme.vars || theme).palette.text.primary },
+          // solo quedaba el anillo suave y casi no se notaba (decisión de Ivan del 30/11/2026). El
+          // anillo suave se quita: con los otros dos se veían tres líneas (sesión 27).
+          '&.Mui-focused.Mui-error': { outlineColor: (theme.vars || theme).palette.text.primary, boxShadow: 'none' },
         }),
         // El borde en reposo. Al pasar el mouse, Material UI lo oscurece a tinta.
         notchedOutline: ({ theme }) => ({
