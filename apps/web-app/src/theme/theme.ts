@@ -220,11 +220,12 @@ export const theme = createTheme({
       },
     },
     // Las etiquetas de las casillas y los títulos de grupo, como «Tipo», comparten tamaño y peso.
-    // Con foco no cambian a amarillo; con error van en rojo.
+    // Con foco no cambian a amarillo; con error van en rojo. Van a 16 px, como lo escrito adentro, y las
+    // distingue la negrita: a 14 px quedaban más pequeñas que el valor (sesión 27).
     MuiFormLabel: {
       styleOverrides: {
         root: ({ theme }) => ({
-          ...theme.typography.body2,
+          ...theme.typography.body1,
           fontWeight: 600,
           color: (theme.vars || theme).palette.text.primary,
           '&.Mui-focused': { color: (theme.vars || theme).palette.text.primary },
@@ -245,6 +246,13 @@ export const theme = createTheme({
           whiteSpace: 'normal',
           marginBottom: 6,
         },
+      },
+    },
+    // El título de los diálogos: con el h6 de Material UI medía 15 px, menos que el texto de abajo
+    // (16 px). A 18 px se distingue sin competir con el título de la página (sesión 27).
+    MuiDialogTitle: {
+      styleOverrides: {
+        root: { fontSize: '1.125rem', lineHeight: '1.5rem', fontWeight: 700 },
       },
     },
     // El texto de ayuda va al ras de la casilla, como la etiqueta de arriba: con la sangría de

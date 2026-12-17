@@ -149,14 +149,15 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
         )}
 
         <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 } }}>
-          <Box sx={{ pb: 2, borderBottom: 1, borderColor: 'divider' }}>
+          {/* La línea separa la cabecera de los documentos: sin documentos quedaba suelta (sesión 27). */}
+          <Box sx={documentos.length > 0 ? { pb: 2, borderBottom: 1, borderColor: 'divider' } : undefined}>
             <Typography
               component="h2"
-              variant="overline"
+              variant="h3"
               id={ids.lista}
               ref={tituloLista}
               tabIndex={-1}
-              sx={{ display: 'block', color: 'text.secondary' }}
+              sx={{ display: 'block' }}
             >
               Documentos registrados
             </Typography>

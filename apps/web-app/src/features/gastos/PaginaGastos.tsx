@@ -154,19 +154,18 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
               // Arriba: así «Mes» queda a la altura del título de la lista (revisión visual de la sesión 27).
               alignItems: { sm: 'flex-start' },
               gap: 2,
-              pb: 2,
-              borderBottom: 1,
-              borderColor: 'divider',
+              // La línea separa la cabecera de los registros: sin registros quedaba suelta (sesión 27).
+              ...(visibles.length > 0 && { pb: 2, borderBottom: 1, borderColor: 'divider' }),
             }}
           >
             <Box sx={{ minWidth: 0 }}>
               <Typography
                 component="h2"
-                variant="overline"
+                variant="h3"
                 id={ids.lista}
                 ref={tituloLista}
                 tabIndex={-1}
-                sx={{ display: 'block', color: 'text.secondary' }}
+                sx={{ display: 'block' }}
               >
                 Gastos registrados
               </Typography>

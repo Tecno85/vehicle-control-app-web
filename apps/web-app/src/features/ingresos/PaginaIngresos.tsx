@@ -124,6 +124,9 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
   const meses = mesesDelFiltro(ingresos.map((ingreso) => ingreso.fecha), mes)
   const etiquetaMes = todos ? 'Todos los meses' : nombreMes(mes, true)
   const sinIngresos = todos ? 'Aún no hay ingresos para este vehículo.' : `No hay ingresos en ${nombreMes(mes)}.`
+  // Un particular sin inDrive que nunca tuvo ingresos: la lista vacía y el filtro no le sirven, así
+  // que solo queda el aviso. Si tuvo ingresos cuando estaba en inDrive, la lista sigue (sesión 27).
+  const sinLista = !recibeIngresos(vehiculo) && carga.estado !== 'error' && ingresos.length === 0
 
   return (
     <Stack spacing={3}>
@@ -135,7 +138,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 380px) minmax(0, 1fr)' },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: sinLista ? 'minmax(0, 1fr)' : 'minmax(0, 380px) minmax(0, 1fr)' },
           gap: 3,
           alignItems: 'start',
         }}
@@ -147,6 +150,11 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
         ) : !recibeIngresos(vehiculo) ? (
           <Alert severity="info">
             Este particular no está habilitado para inDrive, así que no registra ingresos.
+            <Box sx={{ mt: 1.5 }}>
+              <Button component={Link} to={`/vehiculos/${vehiculo.id}/gastos`} variant="contained">
+                Registrar gasto
+              </Button>
+            </Box>
           </Alert>
         ) : (
           <Card component="section" aria-labelledby={ids.registrar} sx={{ p: { xs: 2, sm: 2.5 } }}>
@@ -163,63 +171,64 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
           </Card>
         )}
 
-        <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 } }}>
-          {/* El medidor: el título, el resumen del mes con el total en grande y el filtro. */}
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            sx={{
-              justifyContent: 'space-between',
-              // Arriba: así «Mes» queda a la altura del título de la lista (revisión visual de la sesión 27).
-              alignItems: { sm: 'flex-start' },
-              gap: 2,
-              pb: 2,
-              borderBottom: 1,
-              borderColor: 'divider',
-            }}
-          >
-            <Box sx={{ minWidth: 0 }}>
-              <Typography
-                component="h2"
-                variant="overline"
-                id={ids.lista}
-                ref={tituloLista}
-                tabIndex={-1}
-                sx={{ display: 'block', color: 'text.secondary' }}
-              >
-                Ingresos registrados
-              </Typography>
-              {carga.datos && (
-                <ResumenDelMes
-                  etiquetaMes={etiquetaMes}
-                  cantidad={visibles.length}
-                  singular="ingreso"
-                  plural="ingresos"
-                  total={total}
-                  vacio={sinIngresos}
-                  fechas={ingresos.map((ingreso) => ingreso.fecha)}
-                  onVerMes={verMes}
-                />
-              )}
-            </Box>
-            <FiltroMes mes={mes} meses={meses} onCambiar={(nuevo) => setParametros({ mes: nuevo }, { replace: true })} />
-          </Stack>
-
-          {/* Con los datos cargados, el contenido nunca está vacío: un mes sin ingresos no debe volver a
-              mostrar «Cargando los ingresos…». El resumen ya dice que no hay ingresos. */}
-          <EstadoDeCarga carga={carga} textoCargando="Cargando los ingresos…">
-            {carga.datos && (
-              <>
-                {visibles.length > 0 && (
-                  <Bitacora>
-                    {visibles.map((ingreso) => (
-                      <FilaIngreso key={ingreso.id} ingreso={ingreso} conAno={todos} onEliminar={() => setAEliminar(ingreso)} />
-                    ))}
-                  </Bitacora>
+        {!sinLista && (
+          <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 } }}>
+            {/* El medidor: el título, el resumen del mes con el total en grande y el filtro. */}
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              sx={{
+                justifyContent: 'space-between',
+                // Arriba: así «Mes» queda a la altura del título de la lista (revisión visual de la sesión 27).
+                alignItems: { sm: 'flex-start' },
+                gap: 2,
+                // La línea separa la cabecera de los registros: sin registros quedaba suelta (sesión 27).
+                ...(visibles.length > 0 && { pb: 2, borderBottom: 1, borderColor: 'divider' }),
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <Typography
+                  component="h2"
+                  variant="h3"
+                  id={ids.lista}
+                  ref={tituloLista}
+                  tabIndex={-1}
+                  sx={{ display: 'block' }}
+                >
+                  Ingresos registrados
+                </Typography>
+                {carga.datos && (
+                  <ResumenDelMes
+                    etiquetaMes={etiquetaMes}
+                    cantidad={visibles.length}
+                    singular="ingreso"
+                    plural="ingresos"
+                    total={total}
+                    vacio={sinIngresos}
+                    fechas={ingresos.map((ingreso) => ingreso.fecha)}
+                    onVerMes={verMes}
+                  />
                 )}
-              </>
-            )}
-          </EstadoDeCarga>
-        </Card>
+              </Box>
+              <FiltroMes mes={mes} meses={meses} onCambiar={(nuevo) => setParametros({ mes: nuevo }, { replace: true })} />
+            </Stack>
+
+            {/* Con los datos cargados, el contenido nunca está vacío: un mes sin ingresos no debe volver a
+                mostrar «Cargando los ingresos…». El resumen ya dice que no hay ingresos. */}
+            <EstadoDeCarga carga={carga} textoCargando="Cargando los ingresos…">
+              {carga.datos && (
+                <>
+                  {visibles.length > 0 && (
+                    <Bitacora>
+                      {visibles.map((ingreso) => (
+                        <FilaIngreso key={ingreso.id} ingreso={ingreso} conAno={todos} onEliminar={() => setAEliminar(ingreso)} />
+                      ))}
+                    </Bitacora>
+                  )}
+                </>
+              )}
+            </EstadoDeCarga>
+          </Card>
+        )}
       </Box>
 
       <DialogoEliminarIngreso ingreso={aEliminar} onCerrar={alCerrarDialogo} onHecho={alEliminar} />
