@@ -1,4 +1,4 @@
-# Guía de desarrollo de VehicleControlApp Web
+# Guía de desarrollo de Control Vehicular
 
 Cómo ejecutar y probar el proyecto en mi equipo. El [README](../README.md) tiene lo esencial para empezar; aquí está el detalle. Las rutas y los contratos de core-service están en la [API de core-service](api-core-service.md).
 

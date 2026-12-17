@@ -1,6 +1,6 @@
 # Evidencias
 
-Índice de las evidencias de VehicleControlApp Web: una fila por sesión, con la semana de la cartilla del instructor que corresponde, la fecha y el estado. Cada evidencia tiene el registro de su sesión, con sus prompts y comprobaciones. La presentación del proyecto y cómo ejecutarlo están en el [README](../README.md).
+Índice de las evidencias de Control Vehicular: una fila por sesión, con la semana de la cartilla del instructor que corresponde, la fecha y el estado. Cada evidencia tiene el registro de su sesión, con sus prompts y comprobaciones. La presentación del proyecto y cómo ejecutarlo están en el [README](../README.md).
 
 | Sesión | Semana de la cartilla | Evidencia | Fecha | Estado |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
 ---
 name: cerrar-dia
-description: Procedimiento para terminar un día de trabajo en VehicleControlApp Web - revisar los cambios pendientes, hacer el commit y el push si Ivan los pide, comprobar GitHub y la copia de seguridad, y actualizar el estado del proyecto. Usar cuando Ivan diga que terminó por hoy o pida el push del final del día.
+description: Procedimiento para terminar un día de trabajo en Control Vehicular - revisar los cambios pendientes, hacer el commit y el push si Ivan los pide, comprobar GitHub y la copia de seguridad, y actualizar el estado del proyecto. Usar cuando Ivan diga que terminó por hoy o pida el push del final del día.
 ---
 
 # Cerrar el día

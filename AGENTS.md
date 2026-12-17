@@ -4,7 +4,7 @@ Aquí van las reglas vigentes. La historia de las decisiones (fechas, cambios de
 
 ## Producto
 
-- Este repositorio es VehicleControlApp Web: una Web App responsive para escritorio y móvil. No modificar desde aquí el código del proyecto Android ni incluir sus pantallas o funciones en el diseño web; sus menciones históricas se conservan solo cuando explican decisiones previas.
+- Este repositorio es Control Vehicular (antes VehicleControlApp Web): una Web App responsive para escritorio y móvil. No modificar desde aquí el código del proyecto Android ni incluir sus pantallas o funciones en el diseño web; sus menciones históricas se conservan solo cuando explican decisiones previas.
 - DazaDev es la empresa desarrolladora. Ivan Dario Madrid Daza es el desarrollador responsable. El trabajo es individual; Codex y Claude Code no son integrantes del equipo.
 - El MVP contempla crear y clasificar vehículos; registrar ingresos, gastos y documentos; y consultar la información por vehículo. Cada cuenta tiene su propia flota; la persona titular accede a sus datos y no hay roles para compartir flotas.
 - **Ingresos.** Los tipos iniciales son la cuota fija diaria del taxi y el total diario variable de inDrive en particulares habilitados para esa modalidad. Katerin puede cambiar la cuota de un taxi cuando lo decida y registrar un valor menor que la cuota, o cero, con su motivo; ese valor queda en el registro del día y no cambia la cuota configurada. Desde cuándo aplica un cambio de cuota queda para después de entregar el proyecto en el SENA; Katerin quiere seguir registrando días atrasados.

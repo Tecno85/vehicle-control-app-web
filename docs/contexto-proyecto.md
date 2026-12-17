@@ -1,4 +1,4 @@
-# Contexto del proyecto VehicleControlApp Web
+# Contexto del proyecto Control Vehicular
 
 **Estado del contexto:** 9 de diciembre de 2026
 **Actividad actual:** el 10 de diciembre de 2026 cerré, en su versión 1.0, la sesión 26, segunda auditoría técnica (fuera de la cartilla). La app está publicada en https://vehicle-control-flax.vercel.app: la web en Vercel y core-service en Railway, con una base y un Hasura de producción. Antes del 6 de enero de 2027 debo pasar Railway al plan Free o al Hobby.
@@ -8,7 +8,7 @@
 
 | Campo | Descripción |
 |---|---|
-| Producto | VehicleControlApp Web, versión web de VehicleControlApp con repositorio propio. |
+| Producto | Control Vehicular (antes VehicleControlApp Web), versión web de VehicleControlApp, la app Android, con repositorio propio. |
 | Empresa desarrolladora | DazaDev. |
 | Desarrollador responsable | Ivan Dario Madrid Daza. |
 | Usuaria inicial | Katerin, propietaria y administradora de una pequeña flota. |
@@ -106,6 +106,7 @@
 | 10 dic 2026 | Segunda auditoría técnica (sesión 26), decidida por Ivan | Un subagente de Claude Code auditó el repositorio sin cambiarlo: ningún hallazgo crítico ni grave, uno importante y nueve mejoras; cinco ya tenían decisión en las sesiones 24 y 25. Decidí un límite de 60 por minuto, entre todas las cuentas, para renovar y cerrar la sesión; contar los largos de texto como la base y rechazar el año 0000 en el filtro por mes; y actualizar Playwright a 1.66. | Reviso yo si Railway y Vercel esperan a la revisión automática de GitHub antes de publicar; por definir. Detalle en la [evidencia de sesión 26](evidencia-sesion-26-segunda-auditoria.md). |
 | 10 dic 2026 | Orden de las carpetas (sesión 26), decidido por Ivan | Después de un análisis con un subagente, sin afectar la app: se quitó configuración muerta de core-service (`tsconfigPaths` en vitest y los campos vacíos de su `package.json`, incluida la licencia «UNLICENSED», que contradecía la MIT), `requerimientos-y-modelo.md` dice que la app está publicada y se borraron unos 101 MB de cuadros intermedios de videos de la sesión 17 en `Asesor_Técnico`. | Decidí dejar como están la cartilla y el Blueprint en `Sesión_1/`, `Sesión_4-5/respaldo-0.7/` y la falta del PDF de la sesión 1. |
 | 10 dic 2026 | Cierre de la sesión 26, decidido por Ivan | Cerré la sesión el mismo día en que la abrí, con los cuatro cambios publicados y comprobados en la app. | — |
+| 17 dic 2026 | Nombre del proyecto, decidido por Ivan | El proyecto se llama «Control Vehicular», el nombre que la app muestra desde el 20 de noviembre de 2026. Cambia en el README, AGENTS, este contexto, la guía de desarrollo, el índice de evidencias y las skills de cierre. | Se conservan, para no romper nada: el repositorio de GitHub y la carpeta `vehicle-control-app-web` (los PDF entregados enlazan a ellos), las direcciones de Vercel y del prototipo en GitHub Pages, el `name` del `package.json`, la etiqueta interna de la sesión en core-service y las evidencias cerradas. VehicleControlApp sigue siendo el nombre de la app Android. |
 | Sin fecha especificada | Observación previa de Katerin sobre Android | El término “Registro de documentos” le resultó confuso; también sugirió adjuntar imágenes de facturas. | Mantener como observación distinta de la retroalimentación del 2 de octubre. La propuesta de facturas no se incorpora automáticamente al alcance inicial. |
 | Fechas y condiciones distintas, no detalladas aquí | Antecedente de pruebas Android | Katerin y Jean Carlos probaron el MVP Android en momentos y condiciones distintos. | No combinar sus pruebas ni atribuir resultados específicos sin evidencia separada. |
 

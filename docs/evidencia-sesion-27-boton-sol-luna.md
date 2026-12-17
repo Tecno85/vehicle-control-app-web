@@ -165,7 +165,7 @@
 81. «Miremos lo referente a los botones de la tecnomecánica por vencer. Gracias»
 82. «Respuesta: 1. En 1080, deja como estaba. 2. En 320, escojo la B. Gracias»
 83. «katerin lo vio y le gustó. Haz el commit y subelo. graicas»
-83. «Quiero cambiar el nombre del proyecto a "Control Vehicular". Dime si lo ves viable o conveniente y si no afecta el proyecto. Gracias»
+84. «Quiero cambiar el nombre del proyecto a "Control Vehicular". Dime si lo ves viable o conveniente y si no afecta el proyecto. Gracias»
 
 ## 3. Pendientes
 

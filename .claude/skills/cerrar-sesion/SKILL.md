@@ -1,6 +1,6 @@
 ---
 name: cerrar-sesion
-description: Procedimiento para cerrar una sesión de trabajo de VehicleControlApp Web - redactar la evidencia en su versión 1.0 a partir de las notas, poner al día los documentos, revisar el orden del repositorio, generar el PDF y preparar el commit docs. Usar cuando Ivan pida cerrar una sesión o preparar su evidencia para el cierre o una entrega.
+description: Procedimiento para cerrar una sesión de trabajo de Control Vehicular - redactar la evidencia en su versión 1.0 a partir de las notas, poner al día los documentos, revisar el orden del repositorio, generar el PDF y preparar el commit docs. Usar cuando Ivan pida cerrar una sesión o preparar su evidencia para el cierre o una entrega.
 ---
 
 # Cerrar una sesión

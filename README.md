@@ -1,6 +1,6 @@
-# VehicleControlApp Web
+# Control Vehicular
 
-VehicleControlApp Web es la versión web, para escritorio y celular, de VehicleControlApp. DazaDev desarrolla el producto e Ivan Dario Madrid Daza es el responsable. El trabajo es individual. Katerin, propietaria y administradora de una pequeña flota, es la usuaria inicial.
+Control Vehicular es la versión web, para escritorio y celular, de VehicleControlApp, la app Android. DazaDev desarrolla el producto e Ivan Dario Madrid Daza es el responsable. El trabajo es individual. Katerin, propietaria y administradora de una pequeña flota, es la usuaria inicial.
 
 <p align="center">
   <picture>
