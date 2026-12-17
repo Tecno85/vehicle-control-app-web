@@ -207,16 +207,33 @@ interface FilaDocumentoProps {
 
 function FilaDocumento({ documento, onRenovar, onEliminar }: FilaDocumentoProps) {
   const nombre = nombreDelDocumento(documento)
-  const porRenovar = documento.estado === 'VENCIDO' || documento.estado === 'POR_VENCER'
+  const renovable = onRenovar && (documento.estado === 'VENCIDO' || documento.estado === 'POR_VENCER')
   return (
     <AsientoDocumento documento={documento}>
+      {/* En el celular, «Renovar» va con borde en su propia línea: con los tres botones en una fila,
+         «Eliminar» bajaba solo a otra. Desde 600 px caben juntos (sesión 27). Solo uno de los dos
+         «Renovar» se muestra a la vez, así que el lector de pantalla no lo oye dos veces. */}
+      {renovable && (
+        <Box sx={{ display: { xs: 'block', sm: 'none' }, mt: 1.5 }}>
+          <Button onClick={onRenovar} size="small" variant="outlined" startIcon={<AutorenewOutlined />} aria-label={`Renovar ${nombre}`}>
+            Renovar
+          </Button>
+        </Box>
+      )}
       {/* Cada botón nombra su documento para el lector de pantalla; el nombre empieza con el texto visible. Van
          sin borde para no repetir un recuadro en cada asiento; el margen negativo alinea el ícono con
          el texto de arriba (revisión visual de la sesión 27). «Eliminar» va en gris para que el único rojo
          sea el del documento vencido; el diálogo que confirma sí va en rojo. */}
       <Stack direction="row" sx={{ gap: 1, mt: 1, ml: -1.5, flexWrap: 'wrap' }}>
-        {onRenovar && porRenovar && (
-          <Button onClick={onRenovar} size="small" variant="text" startIcon={<AutorenewOutlined />} aria-label={`Renovar ${nombre}`}>
+        {renovable && (
+          <Button
+            onClick={onRenovar}
+            size="small"
+            variant="text"
+            startIcon={<AutorenewOutlined />}
+            aria-label={`Renovar ${nombre}`}
+            sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+          >
             Renovar
           </Button>
         )}
