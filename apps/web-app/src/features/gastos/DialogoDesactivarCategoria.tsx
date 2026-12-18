@@ -11,6 +11,7 @@ import type { Categoria } from '../../types/gasto.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import { nombreDeLaCategoria } from './categoria-formulario.ts'
+import { useCerrarConAtras } from '../../utils/useCerrarConAtras.ts'
 
 interface DialogoDesactivarCategoriaProps {
   // null cuando está cerrado.
@@ -57,6 +58,8 @@ export function DialogoDesactivarCategoria({ categoria, onCerrar, onHecho, onCer
       setError(comoApiError(e).message)
     }
   }
+
+  useCerrarConAtras(categoria !== null, cerrar)
 
   return (
     <Dialog

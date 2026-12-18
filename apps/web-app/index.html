@@ -6,6 +6,24 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#F1F2F4" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Antes de dibujar, el modo que se escogió con el botón sol/luna (Material UI lo guarda en
+      // «mui-mode»), o el del celular: sin esto, la página se veía un instante en claro y luego
+      // cambiaba a oscuro (revisión de las skills de la sesión 27). Los dos colores son el papel de
+      // src/theme/colors.ts; si cambian allá, se cambian aquí.
+      try {
+        var modo = localStorage.getItem('mui-mode')
+        var escogido = modo === 'light' || modo === 'dark'
+        var oscuro = escogido ? modo === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.classList.add(oscuro ? 'dark' : 'light')
+        if (escogido) {
+          document.querySelector('meta[name="color-scheme"]').setAttribute('content', modo)
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+            meta.setAttribute('content', oscuro ? '#0E1116' : '#F1F2F4')
+          })
+        }
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/src/assets/marca/icono.svg" />
     <title>Control Vehicular</title>
   </head>

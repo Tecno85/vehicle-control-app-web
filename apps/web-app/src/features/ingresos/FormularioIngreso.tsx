@@ -51,6 +51,10 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
 
   const esTaxi = reglas.tipo === 'TAXI'
   const motivoObligatorio = exigeMotivo(valores, reglas)
+  // «Motivo» aparece solo cuando hace falta: el día común, con el valor igual a la cuota, no ocupa
+  // pantalla (revisión de las skills de la sesión 27). Si ya tiene texto, sigue a la vista para que
+  // no se guarde nada que no se vea.
+  const mostrarMotivo = esTaxi && (motivoObligatorio || valores.motivo.trim() !== '')
 
   useEffect(() => {
     const destino = destinoFoco.current
@@ -170,7 +174,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
           htmlInput: { inputMode: 'numeric', autoComplete: 'off' },
         }}
       />
-      {esTaxi && (
+      {mostrarMotivo && (
         <TextField
           name="motivo"
           label="Motivo"

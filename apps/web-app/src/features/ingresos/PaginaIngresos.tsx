@@ -242,15 +242,19 @@ interface FilaIngresoProps {
   onEliminar: () => void
 }
 
+function detalleTaxi(valor: number, cuota: number | null): string {
+  if (cuota === null || valor === cuota) return 'Taxi · Cuota completa'
+  if (valor === 0) return `Taxi · Sin ingreso ese día (la cuota era ${formatearPesos(cuota)})`
+  const diferencia = formatearPesos(Math.abs(cuota - valor))
+  return `Taxi · ${diferencia} ${valor < cuota ? 'menos' : 'más'} que la cuota de ${formatearPesos(cuota)}`
+}
+
 function FilaIngreso({ ingreso, conAno, onEliminar }: FilaIngresoProps) {
   const fecha = formatearFecha(ingreso.fecha)
   const esTaxi = ingreso.tipo === 'TAXI'
-  // En el taxi, la cuota de ese día solo se muestra si el valor fue distinto.
-  const detalle = !esTaxi
-    ? 'inDrive'
-    : ingreso.valor === ingreso.cuota_referencia || ingreso.cuota_referencia === null
-      ? 'Taxi · Cuota completa'
-      : `Taxi · Cuota de ese día: ${formatearPesos(ingreso.cuota_referencia)}`
+  // En el taxi, si el valor fue distinto de la cuota de ese día, la diferencia va ya restada
+  // (revisión de las skills de la sesión 27).
+  const detalle = !esTaxi ? 'inDrive' : detalleTaxi(ingreso.valor, ingreso.cuota_referencia)
 
   return (
     <Asiento>
@@ -270,7 +274,8 @@ function FilaIngreso({ ingreso, conAno, onEliminar }: FilaIngresoProps) {
       )}
       {/* Cada botón nombra su ingreso para el lector de pantalla; el nombre empieza con el texto visible. Van
          sin borde para no repetir un recuadro en cada asiento; el margen negativo alinea el ícono con
-         el texto de arriba (revisión visual de la sesión 27). */}
+         el texto de arriba (revisión visual de la sesión 27). «Eliminar» va en gris, como en documentos: el rojo
+         queda para el diálogo que confirma (decisión de Ivan del 17/12/2026). */}
       <Stack direction="row" sx={{ gap: 1, mt: 1, ml: -1.5, flexWrap: 'wrap' }}>
         <Button
           component={Link}
@@ -286,9 +291,10 @@ function FilaIngreso({ ingreso, conAno, onEliminar }: FilaIngresoProps) {
           onClick={onEliminar}
           size="small"
           variant="text"
-          color="error"
+          color="inherit"
           startIcon={<DeleteOutlined />}
           aria-label={`Eliminar el ingreso del ${fecha}`}
+          sx={{ color: 'text.secondary' }}
         >
           Eliminar
         </Button>

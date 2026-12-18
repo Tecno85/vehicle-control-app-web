@@ -6,7 +6,10 @@ import IconButton from '@mui/material/IconButton'
 import Snackbar, { type SnackbarCloseReason } from '@mui/material/Snackbar'
 import { useAcceso } from './acceso-context.ts'
 
-// En pantallas angostas solo se ve el ícono, con su etiqueta para el lector de pantalla.
+// En pantallas angostas solo se ve el ícono, con su etiqueta para el lector de pantalla. Va separado del
+// botón sol/luna y con otra forma (cuadrado con borde), para no tocarlo por error; en escritorio es un
+// enlace de texto, más liviano que la acción principal de la página (opción A de la revisión de las
+// skills de la sesión 27).
 // Si el cierre sale bien, la web-app pasa a la página de ingreso. Si falla, la
 // sesión sigue abierta: se avisa y el botón queda listo para intentarlo otra vez.
 export function BotonCerrarSesion() {
@@ -42,11 +45,11 @@ export function BotonCerrarSesion() {
   return (
     <>
       <Button
-        variant="outlined"
+        variant="text"
         startIcon={<LogoutOutlined />}
         onClick={cerrar}
         disabled={cerrando}
-        sx={{ display: { xs: 'none', sm: 'inline-flex' }, bgcolor: 'background.paper' }}
+        sx={{ display: { xs: 'none', sm: 'inline-flex' }, mr: 2.5, textDecoration: 'underline', textUnderlineOffset: 3 }}
       >
         Cerrar sesión
       </Button>
@@ -59,10 +62,11 @@ export function BotonCerrarSesion() {
           display: { xs: 'inline-flex', sm: 'none' },
           width: 44,
           height: 44,
+          mr: 2.5,
           color: 'text.primary',
-          bgcolor: 'background.paper',
+          borderRadius: '10px',
           border: 1,
-          borderColor: 'divider',
+          borderColor: 'text.secondary',
         }}
       >
         <LogoutOutlined fontSize="small" />

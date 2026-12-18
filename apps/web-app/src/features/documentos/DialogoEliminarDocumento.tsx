@@ -11,6 +11,7 @@ import type { Documento } from '../../types/documento.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import { nombreDelDocumento } from './documento-formato.ts'
+import { useCerrarConAtras } from '../../utils/useCerrarConAtras.ts'
 
 interface DialogoEliminarDocumentoProps {
   // null cuando está cerrado.
@@ -57,6 +58,8 @@ export function DialogoEliminarDocumento({ documento, onCerrar, onHecho }: Dialo
       setError(comoApiError(e).message)
     }
   }
+
+  useCerrarConAtras(documento !== null, cerrar)
 
   return (
     <Dialog

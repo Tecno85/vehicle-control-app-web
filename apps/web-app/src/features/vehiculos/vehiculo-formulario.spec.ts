@@ -35,9 +35,9 @@ describe('placa', () => {
 
 describe('campos de cada tipo', () => {
   it('el taxi lleva conductor y cuota; el particular, inDrive', () => {
-    expect(camposVisibles('TAXI')).toEqual(['placa', 'marca', 'modelo', 'tipo', 'conductor', 'cuota'])
-    expect(camposVisibles('PARTICULAR')).toEqual(['placa', 'marca', 'modelo', 'tipo', 'indrive'])
-    expect(camposVisibles('')).toEqual(['placa', 'marca', 'modelo', 'tipo'])
+    expect(camposVisibles('TAXI')).toEqual(['tipo', 'placa', 'marca', 'modelo', 'conductor', 'cuota'])
+    expect(camposVisibles('PARTICULAR')).toEqual(['tipo', 'placa', 'marca', 'modelo', 'indrive'])
+    expect(camposVisibles('')).toEqual(['tipo', 'placa', 'marca', 'modelo'])
   })
 
   it('sin tipo elegido, lo pide', () => {

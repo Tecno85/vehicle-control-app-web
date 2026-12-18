@@ -70,7 +70,12 @@ export function ColorModeToggle({ flotante = false }: { flotante?: boolean }) {
   function cambiar() {
     comienzo = performance.now()
     setTranscurrido(0)
-    setMode(isDark ? 'light' : 'dark')
+    // Si el modo escogido es el del celular, deja de fijarlo: así la app vuelve a seguir al celular
+    // cuando este cambia de modo (revisión de las skills de la sesión 27). Se ve igual que antes.
+    // Material UI solo informa el modo del celular cuando ya lo está siguiendo: se lee del navegador.
+    const destino = isDark ? 'light' : 'dark'
+    const celularOscuro = window.matchMedia('(prefers-color-scheme: dark)').matches
+    setMode((destino === 'dark') === celularOscuro ? 'system' : destino)
   }
 
   return (

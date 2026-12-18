@@ -10,6 +10,7 @@ import { desactivarVehiculo, eliminarVehiculo } from '../../api/vehiculos.api.ts
 import type { Vehiculo } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../../api/api-client.ts'
+import { useCerrarConAtras } from '../../utils/useCerrarConAtras.ts'
 
 export type AccionQuitar = 'desactivar' | 'eliminar'
 
@@ -74,6 +75,8 @@ export function DialogoQuitarVehiculo({
   const texto = eliminar
     ? `${placa} no tiene ingresos, gastos ni documentos. Lo eliminaremos de tu flota de forma definitiva y no se podrá deshacer.`
     : `${placa} tiene registros, así que no se puede eliminar: se desactiva para conservarlos. Dejará de contar en tu flota y no recibirá registros nuevos. Podrás activarlo cuando quieras.`
+
+  useCerrarConAtras(abierto, cerrar)
 
   return (
     <Dialog

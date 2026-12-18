@@ -11,6 +11,7 @@ import type { Gasto } from '../../types/gasto.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import { nombreDelGasto } from './gasto-formato.ts'
+import { useCerrarConAtras } from '../../utils/useCerrarConAtras.ts'
 
 interface DialogoEliminarGastoProps {
   // null cuando está cerrado.
@@ -58,6 +59,8 @@ export function DialogoEliminarGasto({ gasto, onCerrar, onHecho }: DialogoElimin
       setError(comoApiError(e).message)
     }
   }
+
+  useCerrarConAtras(gasto !== null, cerrar)
 
   return (
     <Dialog

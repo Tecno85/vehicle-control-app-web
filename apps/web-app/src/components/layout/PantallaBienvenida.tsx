@@ -10,7 +10,9 @@ import { MapaDeRuta } from './MapaDeRuta.tsx'
 // Desde 600 px, la distancia de la vía a la tarjeta: 14 px en una pantalla de 650 px de alto, 22 px en
 // una de 800, y no pasa de 30 px. Es la mitad de la que había hasta el 30/11/2026; la otra mitad se
 // pasó al espacio entre la tarjeta y la firma (decisión de Ivan), así que el alto total no cambia.
-const VIA_TARJETA = 'clamp(14px, 5.335dvh - 20.5px, 30px)'
+// En svh (el alto con las barras del navegador a la vista) y no en dvh: dvh cambia cuando aparecen o
+// se esconden las barras o el teclado, y la bienvenida podía saltar (revisión de las skills de la sesión 27).
+const VIA_TARJETA = 'clamp(14px, 5.335svh - 20.5px, 30px)'
 
 // Estructura del ingreso y de la comprobación de sesión, con el estilo «Bitácora de ruta»: arriba
 // el nombre y los dos carros, que se apoyan en una vía oscura con la línea amarilla discontinua;
@@ -32,7 +34,7 @@ export function PantallaBienvenida({ children }: { children: ReactNode }) {
         isolation: 'isolate',
         display: 'flex',
         flexDirection: 'column',
-        minHeight: '100dvh',
+        minHeight: '100svh',
         // El alto que sobra se reparte 40 % arriba y 60 % abajo. Si no sobra, no ocupan nada.
         '&::before, &::after': { content: '""' },
         '&::before': { flex: '2 1 0' },
@@ -149,7 +151,7 @@ export function CarrosDeBienvenida() {
         justifyContent: 'center',
         alignItems: 'flex-end',
         gap: { xs: '20px', sm: '64px' },
-        mt: { xs: '24px', sm: 'clamp(34px, 12dvh - 46px, 66px)' },
+        mt: { xs: '24px', sm: 'clamp(34px, 12svh - 46px, 66px)' },
         mb: { xs: '-22px', sm: '-30px' },
       }}
     >

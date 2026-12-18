@@ -130,6 +130,10 @@ export const theme = createTheme({
           // ya responden con su propia onda.
           WebkitTapHighlightColor: 'transparent',
         },
+        // Sin una palabra sola al final de un título o un párrafo («Conductor de / ejemplo»). Donde el
+        // navegador no lo soporta, el texto se ve como antes (revisión de las skills de la sesión 27).
+        'h1, h2, h3': { textWrap: 'balance' },
+        'p, dd, li': { textWrap: 'pretty' },
       }),
     },
     MuiButtonBase: {
@@ -140,6 +144,10 @@ export const theme = createTheme({
             outline: `2px solid ${(theme.vars || theme).palette.text.primary}`,
             outlineOffset: 2,
           },
+          // Dos toques seguidos no agrandan la página, y en el iPhone mantener presionado un botón o una
+          // tarjeta no abre la vista previa del enlace (revisión de las skills de la sesión 27).
+          touchAction: 'manipulation',
+          WebkitTouchCallout: 'none',
         }),
       },
     },
@@ -181,11 +189,23 @@ export const theme = createTheme({
             },
           ],
         }),
-        sizeSmall: { minHeight: 36, paddingInline: 12 },
+        // Los pequeños, de 44 px en pantallas táctiles, para tocarlos sin errar; con mouse siguen compactos
+        // (revisión de las skills de la sesión 27).
+        sizeSmall: { minHeight: 36, paddingInline: 12, '@media (pointer: coarse)': { minHeight: 44 } },
       },
     },
     MuiIconButton: {
       defaultProps: { disableFocusRipple: true },
+    },
+    // En modo oscuro, Material UI aclaraba el diálogo con su capa de elevación y quedaba de un gris que
+    // no es de la paleta: va con la superficie de las tarjetas y su borde (revisión de la sesión 27).
+    MuiDialog: {
+      styleOverrides: {
+        paper: ({ theme }) => ({
+          backgroundImage: 'none',
+          border: `1px solid ${(theme.vars || theme).palette.divider}`,
+        }),
+      },
     },
     // La tarjeta recorta lo que sale de su borde: el foco del enlace va por dentro para verse entero.
     MuiCardActionArea: {

@@ -75,7 +75,9 @@ export function NuevaCategoria({ onCreada }: NuevaCategoriaProps) {
   }
 
   function alTeclear(evento: KeyboardEvent<HTMLInputElement>) {
-    if (evento.key === 'Enter') {
+    // Con el teclado de Android (Gboard), Enter puede llegar mientras aún compone la palabra: se espera a
+    // que termine, para no agregar el nombre a medias (revisión de las skills de la sesión 27).
+    if (evento.key === 'Enter' && !evento.nativeEvent.isComposing) {
       evento.preventDefault()
       void agregar()
     } else if (evento.key === 'Escape') {
@@ -133,7 +135,7 @@ export function NuevaCategoria({ onCreada }: NuevaCategoriaProps) {
               fullWidth
               error={Boolean(error)}
               helperText={error ?? `Hasta ${LARGO_NOMBRE_CATEGORIA} caracteres.`}
-              slotProps={{ htmlInput: { maxLength: LARGO_NOMBRE_CATEGORIA, autoComplete: 'off' } }}
+              slotProps={{ htmlInput: { maxLength: LARGO_NOMBRE_CATEGORIA, autoComplete: 'off', enterKeyHint: 'done' } }}
             />
             <Stack direction="row" useFlexGap sx={{ gap: 1, flexWrap: 'wrap' }}>
               <Button variant="outlined" onClick={() => void agregar()} disabled={enviando}>

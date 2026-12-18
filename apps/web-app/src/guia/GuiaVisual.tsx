@@ -481,8 +481,8 @@ function DocumentsSection() {
           </Stack>
         </Box>
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, maxWidth: 840 }}>
-          <TarjetaDocumentos documentos={{ SOAT: soatDeEjemplo, TECNOMECANICA: null }} />
-          <TarjetaDocumentos documentos={{ SOAT: soatVencido, TECNOMECANICA: tecnomecanicaPorVencer }} />
+          <TarjetaDocumentos documentos={{ SOAT: soatDeEjemplo, TECNOMECANICA: null }} vehiculoId={1} activo />
+          <TarjetaDocumentos documentos={{ SOAT: soatVencido, TECNOMECANICA: tecnomecanicaPorVencer }} vehiculoId={1} activo />
         </Box>
         <Stack spacing={2} sx={{ maxWidth: 560 }}>
           <ProximosVencimientos vencimientos={vencimientosDeEjemplo} tipos={{ 1: 'TAXI', 3: 'PARTICULAR' }} />

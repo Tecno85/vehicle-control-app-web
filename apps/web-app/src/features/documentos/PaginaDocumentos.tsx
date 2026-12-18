@@ -27,7 +27,8 @@ import { contar } from '../../utils/formato.ts'
 import { AsientoDocumento } from './AsientoDocumento.tsx'
 import { DialogoEliminarDocumento } from './DialogoEliminarDocumento.tsx'
 import { FormularioDocumento } from './FormularioDocumento.tsx'
-import { nombreDelDocumento } from './documento-formato.ts'
+import type { EstadoRenovar } from './TarjetaDocumentos.tsx'
+import { NOMBRE_TIPO, nombreDelDocumento } from './documento-formato.ts'
 
 // /vehiculos/:id/documentos: registrar el SOAT o la tecnomecánica y consultar
 // los del vehículo (pantallas 13 y 14 de la evidencia de sesión 3, sin archivo).
@@ -55,14 +56,18 @@ export function PaginaDocumentos() {
 
 function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const { conSesion } = useAcceso()
   const cargar = useCallback((token: string) => listarDocumentos(vehiculo.id, token), [vehiculo.id])
   const carga = useDatosRemotos(cargar)
   const [aEliminar, setAEliminar] = useState<Documento | null>(null)
   // Cambia después de guardar, para que el formulario vuelva a empezar vacío, y al pulsar
-  // «Renovar», para que empiece con el tipo del documento que se renueva.
-  const [formulario, setFormulario] = useState<{ vez: number; tipo?: TipoDocumento }>({ vez: 0 })
+  // «Renovar», para que empiece con el tipo del documento que se renueva. «Renovar» o «Registrar»
+  // en la ficha del vehículo traen ese tipo en la navegación.
+  const [formulario, setFormulario] = useState<{ vez: number; tipo?: TipoDocumento }>(() => ({
+    vez: 0,
+    tipo: (state as Partial<EstadoRenovar> | null)?.tipo,
+  }))
   const seccionRegistrar = useRef<HTMLElement>(null)
   const tituloLista = useRef<HTMLHeadingElement>(null)
   const enfocarLista = useRef(false)
@@ -166,7 +171,7 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
               <Typography role="status" color="text.secondary" sx={{ mt: 0.5 }}>
                 {documentos.length === 0
                   ? 'Este vehículo aún no tiene documentos. Registra el SOAT o la tecnomecánica.'
-                  : `${contar(documentos.length, 'documento', 'documentos')}, del que vence más tarde al que vence primero.`}
+                  : `${contar(documentos.length, 'documento', 'documentos')}, por tipo. Arriba, el que vence primero.`}
               </Typography>
             )}
           </Box>
@@ -175,18 +180,28 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
             {/* Con la lista vacía también va un fragmento: si no, EstadoDeCarga seguiría mostrando «Cargando». */}
             {carga.datos && (
               <>
-                {documentos.length > 0 && (
-                  <Bitacora>
-                    {documentos.map((documento) => (
-                      <FilaDocumento
-                        key={documento.id}
-                        documento={documento}
-                        onRenovar={vehiculo.activo ? () => renovar(documento) : undefined}
-                        onEliminar={() => setAEliminar(documento)}
-                      />
-                    ))}
-                  </Bitacora>
-                )}
+                {agruparPorTipo(documentos).map((grupo, i) => (
+                  <Box component="section" key={grupo[0].tipo} aria-labelledby={`${ids.lista}-${grupo[0].tipo}`} sx={{ mt: i === 0 ? 2 : 3 }}>
+                    <Typography
+                      component="h3"
+                      variant="overline"
+                      id={`${ids.lista}-${grupo[0].tipo}`}
+                      sx={{ display: 'block', color: 'text.secondary' }}
+                    >
+                      {NOMBRE_TIPO[grupo[0].tipo]} · {contar(grupo.length, 'registro', 'registros')}
+                    </Typography>
+                    <Bitacora>
+                      {grupo.map((documento) => (
+                        <FilaDocumento
+                          key={documento.id}
+                          documento={documento}
+                          onRenovar={vehiculo.activo ? () => renovar(documento) : undefined}
+                          onEliminar={() => setAEliminar(documento)}
+                        />
+                      ))}
+                    </Bitacora>
+                  </Box>
+                ))}
               </>
             )}
           </EstadoDeCarga>
@@ -196,6 +211,16 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
       <DialogoEliminarDocumento documento={aEliminar} onCerrar={alCerrarDialogo} onHecho={alEliminar} />
     </Stack>
   )
+}
+
+// Los documentos de cada tipo juntos, para que el que pide atención no quede debajo de uno vigente de
+// otro tipo (revisión de las skills de la sesión 27). Llegan del que vence más tarde al que vence
+// primero, así que en cada grupo el actual va arriba y sus renovados debajo; arriba va el grupo cuyo
+// documento actual vence primero.
+function agruparPorTipo(documentos: Documento[]): Documento[][] {
+  const grupos = new Map<TipoDocumento, Documento[]>()
+  for (const documento of documentos) grupos.set(documento.tipo, [...(grupos.get(documento.tipo) ?? []), documento])
+  return [...grupos.values()].sort((a, b) => a[0].vencimiento.localeCompare(b[0].vencimiento))
 }
 
 interface FilaDocumentoProps {

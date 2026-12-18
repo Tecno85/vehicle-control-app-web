@@ -11,6 +11,7 @@ import type { Ingreso } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import { formatearFecha } from '../../utils/fechas.ts'
+import { useCerrarConAtras } from '../../utils/useCerrarConAtras.ts'
 
 interface DialogoEliminarIngresoProps {
   // null cuando está cerrado.
@@ -58,6 +59,8 @@ export function DialogoEliminarIngreso({ ingreso, onCerrar, onHecho }: DialogoEl
       setError(comoApiError(e).message)
     }
   }
+
+  useCerrarConAtras(ingreso !== null, cerrar)
 
   return (
     <Dialog

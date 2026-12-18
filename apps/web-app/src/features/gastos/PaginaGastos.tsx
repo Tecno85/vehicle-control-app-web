@@ -260,7 +260,8 @@ function FilaGasto({ gasto, conAno, onEliminar }: FilaGastoProps) {
     <AsientoGasto gasto={gasto} conAno={conAno}>
       {/* Cada botón nombra su gasto para el lector de pantalla; el nombre empieza con el texto visible. Van
          sin borde para no repetir un recuadro en cada asiento; el margen negativo alinea el ícono con
-         el texto de arriba (revisión visual de la sesión 27). */}
+         el texto de arriba (revisión visual de la sesión 27). «Eliminar» va en gris, como en documentos: el rojo
+         queda para el diálogo que confirma (decisión de Ivan del 17/12/2026). */}
       <Stack direction="row" sx={{ gap: 1, mt: 1, ml: -1.5, flexWrap: 'wrap' }}>
         <Button
           component={Link}
@@ -276,9 +277,10 @@ function FilaGasto({ gasto, conAno, onEliminar }: FilaGastoProps) {
           onClick={onEliminar}
           size="small"
           variant="text"
-          color="error"
+          color="inherit"
           startIcon={<DeleteOutlined />}
           aria-label={`Eliminar ${nombre}`}
+          sx={{ color: 'text.secondary' }}
         >
           Eliminar
         </Button>

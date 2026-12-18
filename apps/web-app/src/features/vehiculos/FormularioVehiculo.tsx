@@ -12,8 +12,11 @@ import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
+import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { Link, useNavigate } from 'react-router'
+import { imagenesVehiculo } from '../../assets/marca/imagenes.ts'
+import { Placa } from '../../components/Placa.tsx'
 import { actualizarVehiculo, crearVehiculo } from '../../api/vehiculos.api.ts'
 import type { TipoVehiculo, VehiculoConRegistros } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
@@ -147,6 +150,36 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
         <Typography variant="body2" color="text.secondary">
           Los campos con * son obligatorios.
         </Typography>
+        {/* El tipo va primero porque decide qué campos siguen (conductor y cuota, o inDrive), con la imagen
+            de cada carro (revisión de las skills de la sesión 27). */}
+        <FormControl component="fieldset" required error={Boolean(errores.tipo)} disabled={tieneIngresos}>
+          <FormLabel component="legend" id={ids.tipo} sx={{ mb: 1 }}>
+            Tipo de vehículo
+          </FormLabel>
+          <RadioGroup
+            row
+            sx={{ gap: 1.5, flexWrap: 'nowrap' }}
+            name="tipo"
+            value={valores.tipo}
+            onChange={(_, valor) => cambiar('tipo', valor as TipoVehiculo)}
+            aria-labelledby={ids.tipo}
+            aria-describedby={errores.tipo || tieneIngresos ? ids.ayudaTipo : undefined}
+          >
+            <OpcionTipo tipo="TAXI" elegido={valores.tipo === 'TAXI'} inputRef={guardarCampo('tipo')} />
+            <OpcionTipo tipo="PARTICULAR" elegido={valores.tipo === 'PARTICULAR'} />
+          </RadioGroup>
+          {(errores.tipo || tieneIngresos) && (
+            // Dentro del grupo desactivado, Material UI la pondría en el gris de
+            // lo desactivado (2,68:1 en claro); es una explicación para leer,
+            // así que lleva el gris de las demás ayudas.
+            <FormHelperText
+              id={ids.ayudaTipo}
+              sx={{ mx: 0, '&.Mui-disabled:not(.Mui-error)': { color: 'text.secondary' } }}
+            >
+              {errores.tipo ?? 'Este vehículo ya tiene ingresos, así que no puede cambiar de tipo.'}
+            </FormHelperText>
+          )}
+        </FormControl>
 
         <TextField
           name="placa"
@@ -162,6 +195,15 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
             htmlInput: { maxLength: 10, autoComplete: 'off', autoCapitalize: 'characters', autoCorrect: 'off', spellCheck: false },
           }}
         />
+        {/* Cómo se verá la placa en la flota mientras se escribe. Es decorativa: la casilla ya dice la placa. */}
+        {valores.placa && (
+          <Stack direction="row" aria-hidden sx={{ alignItems: 'center', gap: 1.5, mt: '8px !important' }}>
+            <Typography variant="body2" color="text.secondary">
+              Así se verá:
+            </Typography>
+            <Placa placa={valores.placa} tipo={valores.tipo || 'PARTICULAR'} grande />
+          </Stack>
+        )}
         <TextField
           name="marca"
           label="Marca"
@@ -187,33 +229,6 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
           slotProps={{ htmlInput: { maxLength: 60, autoComplete: 'off' } }}
         />
 
-        <FormControl component="fieldset" required error={Boolean(errores.tipo)} disabled={tieneIngresos}>
-          <FormLabel component="legend" id={ids.tipo}>
-            Tipo de vehículo
-          </FormLabel>
-          <RadioGroup
-            row
-            name="tipo"
-            value={valores.tipo}
-            onChange={(_, valor) => cambiar('tipo', valor as TipoVehiculo)}
-            aria-labelledby={ids.tipo}
-            aria-describedby={errores.tipo || tieneIngresos ? ids.ayudaTipo : undefined}
-          >
-            <FormControlLabel value="TAXI" label="Taxi" control={<Radio slotProps={{ input: { ref: guardarCampo('tipo') } }} />} />
-            <FormControlLabel value="PARTICULAR" label="Particular" control={<Radio />} />
-          </RadioGroup>
-          {(errores.tipo || tieneIngresos) && (
-            // Dentro del grupo desactivado, Material UI la pondría en el gris de
-            // lo desactivado (2,68:1 en claro); es una explicación para leer,
-            // así que lleva el gris de las demás ayudas.
-            <FormHelperText
-              id={ids.ayudaTipo}
-              sx={{ mx: 0, '&.Mui-disabled:not(.Mui-error)': { color: 'text.secondary' } }}
-            >
-              {errores.tipo ?? 'Este vehículo ya tiene ingresos, así que no puede cambiar de tipo.'}
-            </FormHelperText>
-          )}
-        </FormControl>
 
         {valores.tipo === 'TAXI' && (
           <>
@@ -283,5 +298,52 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
         </Stack>
       </Stack>
     </Card>
+  )
+}
+
+// Una opción del tipo como tarjeta con la imagen del carro; el radio de Material UI sigue adentro,
+// así que el teclado y el lector de pantalla la tratan como cualquier opción.
+function OpcionTipo({ tipo, elegido, inputRef }: { tipo: TipoVehiculo; elegido: boolean; inputRef?: (elemento: HTMLInputElement | null) => void }) {
+  const imagen = imagenesVehiculo[tipo]
+  return (
+    <FormControlLabel
+      value={tipo}
+      label={
+        <>
+          <Box
+            component="img"
+            src={imagen.src}
+            srcSet={imagen.srcSet}
+            sizes="150px"
+            width={imagen.width}
+            height={imagen.height}
+            alt=""
+            sx={{ order: -1, gridColumn: '1 / -1', justifySelf: 'center', width: '100%', maxWidth: 150, height: 'auto', mb: 0.5 }}
+          />
+          <Box component="span" sx={{ fontWeight: 700 }}>
+            {tipo === 'TAXI' ? 'Taxi' : 'Particular'}
+          </Box>
+        </>
+      }
+      control={<Radio slotProps={inputRef ? { input: { ref: inputRef } } : undefined} />}
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        m: 0,
+        p: 1.5,
+        pt: 1.25,
+        display: 'grid',
+        gridTemplateColumns: 'auto auto',
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 1.5,
+        border: elegido ? 2 : 1,
+        borderColor: elegido ? 'text.primary' : 'divider',
+        // Con el borde más grueso, el contenido no se corre al elegir.
+        ...(elegido ? {} : { p: 'calc(12px + 1px)', pt: 'calc(10px + 1px)' }),
+        '& .MuiFormControlLabel-label': { display: 'contents' },
+        '& .MuiRadio-root': { ml: -1 },
+      }}
+    />
   )
 }

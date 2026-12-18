@@ -26,7 +26,8 @@ export type CampoVehiculo = keyof ValoresVehiculo
 export type ErroresVehiculo = Partial<Record<CampoVehiculo, string>>
 
 // En el orden de la pantalla: el foco va al primero que tenga un error.
-const ORDEN: CampoVehiculo[] = ['placa', 'marca', 'modelo', 'tipo', 'conductor', 'cuota', 'indrive']
+// En el orden del formulario: el tipo va primero (sesión 27), así el foco va al primer error de arriba.
+const ORDEN: CampoVehiculo[] = ['tipo', 'placa', 'marca', 'modelo', 'conductor', 'cuota', 'indrive']
 
 // Nombres de los campos en las respuestas de core-service.
 const CAMPO_DEL_SERVIDOR: Record<string, CampoVehiculo> = {

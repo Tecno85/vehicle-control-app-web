@@ -6,6 +6,7 @@ import EditOutlined from '@mui/icons-material/EditOutlined'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import ButtonBase from '@mui/material/ButtonBase'
 import Card from '@mui/material/Card'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -227,7 +228,7 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
               )}
             </Box>
           </SectionCard>
-          <TarjetaDocumentos documentos={vehiculo.documentos} />
+          <TarjetaDocumentos documentos={vehiculo.documentos} vehiculoId={vehiculo.id} activo={activo} />
         </Stack>
 
         <SectionCard title="Registros">
@@ -236,15 +237,30 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
             Todos los meses
           </Typography>
           <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', m: 0 }}>
-            <Registro nombre="Ingresos" cantidad={ingresos} />
-            <Registro nombre="Gastos" cantidad={gastos} />
-            <Registro nombre="Documentos" cantidad={documentos} />
+            <Registro nombre="Ingresos" cantidad={ingresos} ruta={`/vehiculos/${vehiculo.id}/ingresos`} />
+            <Registro nombre="Gastos" cantidad={gastos} ruta={`/vehiculos/${vehiculo.id}/gastos`} />
+            <Registro nombre="Documentos" cantidad={documentos} ruta={`/vehiculos/${vehiculo.id}/documentos`} />
           </Box>
           <Box sx={{ mt: 2.5, pt: 2, borderTop: 1, borderColor: 'divider' }}>
-            <TotalesDelMes
-              totales={vehiculo.totalesAnteriores ?? vehiculo.totales}
-              mesVacio={vehiculo.totalesAnteriores ? vehiculo.totales.mes : undefined}
-            />
+            {/* Sin ningún ingreso ni gasto, una frase en lugar de cuatro filas en $ 0 (revisión de las
+                skills de la sesión 27). El botón repite la acción principal de arriba, con borde. */}
+            {ingresos + gastos === 0 ? (
+              <>
+                <Typography>
+                  Aún no tiene ingresos ni gastos.{activo && ' Cuando registres uno, aquí verás los totales del mes.'}
+                </Typography>
+                {activo && (
+                  <Button component={Link} to={`/vehiculos/${vehiculo.id}/${enlaces[0].ruta}`} variant="outlined" sx={{ mt: 1.5 }}>
+                    {enlaces[0].texto}
+                  </Button>
+                )}
+              </>
+            ) : (
+              <TotalesDelMes
+                totales={vehiculo.totalesAnteriores ?? vehiculo.totales}
+                mesVacio={vehiculo.totalesAnteriores ? vehiculo.totales.mes : undefined}
+              />
+            )}
           </Box>
         </SectionCard>
       </Box>
@@ -310,10 +326,14 @@ function OpcionesDelVehiculo({ vehiculoId, accion, variante, onQuitar }: Opcione
   )
 }
 
-// Cuántos registros de un tipo tiene el vehículo, con una línea entre cada uno.
-function Registro({ nombre, cantidad }: { nombre: string; cantidad: number }) {
+// Cuántos registros de un tipo tiene el vehículo, con una línea entre cada uno. El nombre es el
+// enlace a su lista: antes, para consultar un gasto viejo había que entrar por «Registrar gasto»
+// (revisión de las skills de la sesión 27). Toda la columna responde al toque, no solo la palabra.
+function Registro({ nombre, cantidad, ruta }: { nombre: string; cantidad: number; ruta: string }) {
   return (
-    <Box sx={{ minWidth: 0, pl: 2, borderLeft: 1, borderColor: 'divider', '&:first-of-type': { pl: 0, borderLeft: 0 } }}>
+    <Box
+      sx={{ position: 'relative', minWidth: 0, pl: 2, borderLeft: 1, borderColor: 'divider', '&:first-of-type': { pl: 0, borderLeft: 0 } }}
+    >
       {/* Por debajo de 900 px, la etiqueta va en letra normal: con Saira, «DOCUMENTOS» en mayúscula
           no cabía y se partía a mitad de palabra (decisión de Ivan del 29/11/2026). */}
       <Typography
@@ -328,7 +348,23 @@ function Registro({ nombre, cantidad }: { nombre: string; cantidad: number }) {
           fontSize: { xs: '0.75rem', md: '0.6875rem' },
         }}
       >
-        {nombre}
+        <ButtonBase
+          component={Link}
+          to={ruta}
+          sx={{
+            font: 'inherit',
+            letterSpacing: 'inherit',
+            textTransform: 'inherit',
+            color: 'text.primary',
+            textDecoration: 'underline',
+            textUnderlineOffset: 3,
+            '@media (hover: hover)': { '&:hover': { textDecorationThickness: 2 } },
+            '&::after': { content: '""', position: 'absolute', inset: 0 },
+          }}
+        >
+          {nombre}
+          <span aria-hidden="true">&nbsp;›</span>
+        </ButtonBase>
       </Typography>
       {/* Del tamaño del neto del mes, para que ningún número compita con él (6/12/2026). */}
       <Typography component="dd" sx={{ m: 0, typography: 'h3' }}>
