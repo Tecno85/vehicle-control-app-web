@@ -19,7 +19,7 @@ interface AsientoDocumentoProps {
 export function AsientoDocumento({ documento, children }: AsientoDocumentoProps) {
   const renovado = documento.estado === 'RENOVADO'
   return (
-    <Asiento apagado={renovado}>
+    <Asiento apagado={renovado} alerta={documento.estado === 'VENCIDO' || documento.estado === 'POR_VENCER'}>
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
         <Typography sx={{ fontWeight: 700, fontSize: '1.125rem', lineHeight: '1.5rem' }}>
           {NOMBRE_TIPO[documento.tipo]}

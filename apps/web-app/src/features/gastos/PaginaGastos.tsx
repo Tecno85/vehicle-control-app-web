@@ -22,7 +22,7 @@ import { TODOS_LOS_MESES, mesDe, mesDelFiltro, mesesDelFiltro, nombreMes } from 
 import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { AvisoExito, type EstadoConAviso } from '../../components/AvisoExito.tsx'
-import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
+import { EstadoDeCarga, noEncontrado } from '../../components/EstadoDeCarga.tsx'
 import { comoApiError } from '../../api/api-client.ts'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
 import { useVehiculo } from '../vehiculos/useVehiculo.ts'
@@ -43,11 +43,13 @@ export function PaginaGastos() {
   return (
     <AppShell acciones={<BotonCerrarSesion />}>
       <title>{vehiculo ? `Gastos de ${vehiculo.placa} · Control Vehicular` : 'Gastos · Control Vehicular'}</title>
-      <Box sx={{ mb: 2, ml: -1 }}>
-        <BackButton onClick={() => navigate(`/vehiculos/${encodeURIComponent(id)}`)} />
-      </Box>
+      {!noEncontrado(carga) && (
+        <Box sx={{ mb: 2, ml: -1 }}>
+          <BackButton onClick={() => navigate(`/vehiculos/${encodeURIComponent(id)}`)} />
+        </Box>
+      )}
       <AvisoExito />
-      <EstadoDeCarga carga={carga} textoCargando="Cargando el vehículo…">
+      <EstadoDeCarga carga={carga} textoCargando="Cargando el vehículo…" principal>
         {vehiculo && <GastosDelVehiculo key={vehiculo.id} vehiculo={vehiculo} />}
       </EstadoDeCarga>
     </AppShell>

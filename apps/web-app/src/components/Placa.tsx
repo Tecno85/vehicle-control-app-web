@@ -31,10 +31,12 @@ interface PlacaProps {
   // Ingresos, Gastos y Documentos se queda en 24 px, aunque el texto del título sea más grande: Ivan
   // vio la maqueta con 30 px y prefirió dejarla así (7/12/2026).
   grande?: boolean
+  // La placa vacía del aviso de «no encontrado»: con el borde punteado, como lo que falta.
+  vacia?: boolean
 }
 
 // La placa como en el carro: borde de tinta, letra gruesa y espaciada, y el punto del tipo.
-export function Placa({ placa, tipo, grande = false }: PlacaProps) {
+export function Placa({ placa, tipo, grande = false, vacia = false }: PlacaProps) {
   return (
     <Box
       component="span"
@@ -44,6 +46,7 @@ export function Placa({ placa, tipo, grande = false }: PlacaProps) {
         gap: 1,
         maxWidth: '100%',
         border: '2px solid',
+        borderStyle: vacia ? 'dashed' : 'solid',
         borderColor: 'text.primary',
         borderRadius: grande ? '8px' : '6px',
         px: grande ? 1.75 : 1.25,

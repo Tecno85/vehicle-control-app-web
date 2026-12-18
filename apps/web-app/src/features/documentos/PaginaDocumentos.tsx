@@ -20,7 +20,7 @@ import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { AvisoExito, type EstadoConAviso } from '../../components/AvisoExito.tsx'
-import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
+import { EstadoDeCarga, noEncontrado } from '../../components/EstadoDeCarga.tsx'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
 import { useVehiculo } from '../vehiculos/useVehiculo.ts'
 import { contar } from '../../utils/formato.ts'
@@ -43,11 +43,13 @@ export function PaginaDocumentos() {
   return (
     <AppShell acciones={<BotonCerrarSesion />}>
       <title>{vehiculo ? `Documentos de ${vehiculo.placa} · Control Vehicular` : 'Documentos · Control Vehicular'}</title>
-      <Box sx={{ mb: 2, ml: -1 }}>
-        <BackButton onClick={() => navigate(`/vehiculos/${encodeURIComponent(id)}`)} />
-      </Box>
+      {!noEncontrado(carga) && (
+        <Box sx={{ mb: 2, ml: -1 }}>
+          <BackButton onClick={() => navigate(`/vehiculos/${encodeURIComponent(id)}`)} />
+        </Box>
+      )}
       <AvisoExito />
-      <EstadoDeCarga carga={carga} textoCargando="Cargando el vehículo…">
+      <EstadoDeCarga carga={carga} textoCargando="Cargando el vehículo…" principal>
         {vehiculo && <DocumentosDelVehiculo key={vehiculo.id} vehiculo={vehiculo} />}
       </EstadoDeCarga>
     </AppShell>

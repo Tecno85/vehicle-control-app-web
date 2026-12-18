@@ -6,17 +6,25 @@ import Typography from '@mui/material/Typography'
 import { keyframes } from '@mui/material/styles'
 import { Link } from 'react-router'
 import type { DatosRemotos } from '../utils/useDatosRemotos.ts'
-import { EmptyState } from './EmptyState.tsx'
+import { Placa } from './Placa.tsx'
 
 interface EstadoDeCargaProps {
   carga: Pick<DatosRemotos<unknown>, 'estado' | 'error' | 'recargar'>
   textoCargando: string
   // Lo que se muestra cuando ya hay datos; null mientras no los hay.
   children: ReactNode
+  // El aviso de «no encontrado» es lo único de la página, que no tiene otro título: va como h1.
+  principal?: boolean
+}
+
+// El vehículo o el registro no existe. Las páginas sin otro título lo usan para quitar «Volver»,
+// que llevaría al mismo lugar que el botón del aviso o a otra página que tampoco existe.
+export function noEncontrado(carga: Pick<DatosRemotos<unknown>, 'estado' | 'error'>) {
+  return carga.estado === 'error' && carga.error?.status === 404
 }
 
 // Muestra el indicador de carga, el error o el contenido de una página.
-export function EstadoDeCarga({ carga, textoCargando, children }: EstadoDeCargaProps) {
+export function EstadoDeCarga({ carga, textoCargando, children, principal = false }: EstadoDeCargaProps) {
   const { estado, error, recargar } = carga
   const botonReintentar = useRef<HTMLButtonElement>(null)
   const reintento = useRef(false)
@@ -28,16 +36,22 @@ export function EstadoDeCarga({ carga, textoCargando, children }: EstadoDeCargaP
   }, [estado])
 
   // El vehículo o el registro no existe (se eliminó o la dirección quedó mal): no es una falla, así
-  // que va en el recuadro de los estados vacíos, con un camino para seguir (revisión visual de la
-  // sesión 27). role="alert" lo anuncia como antes el aviso rojo.
-  if (estado === 'error' && error?.status === 404) {
+  // que va como página, con una placa vacía, el mensaje como título y un solo camino (opción B de la
+  // maqueta de los últimos ajustes, decisión de Ivan del 18/12/2026). role="alert" lo anuncia como
+  // antes el aviso rojo.
+  if (noEncontrado(carga)) {
     return (
-      <Box role="alert">
-        <EmptyState title={error.message} description="Puede que se haya eliminado o que la dirección esté incompleta.">
-          <Button component={Link} to="/vehiculos" variant="outlined" sx={{ mt: 1.5 }}>
-            Ir a Mis vehículos
-          </Button>
-        </EmptyState>
+      <Box role="alert" sx={{ pt: 1 }}>
+        <Box aria-hidden sx={{ mb: 2.5, opacity: 0.55 }}>
+          <Placa placa="— — —" tipo="TAXI" grande vacia />
+        </Box>
+        <Typography component={principal ? 'h1' : 'h2'} variant={principal ? 'h1' : 'h2'} sx={{ maxWidth: '22ch' }}>
+          {error?.message}
+        </Typography>
+        <Typography sx={{ mt: 1, maxWidth: '46ch' }}>Puede que se haya eliminado o que la dirección esté incompleta.</Typography>
+        <Button component={Link} to="/vehiculos" variant="outlined" sx={{ mt: 2.5 }}>
+          Ir a Mis vehículos
+        </Button>
       </Box>
     )
   }

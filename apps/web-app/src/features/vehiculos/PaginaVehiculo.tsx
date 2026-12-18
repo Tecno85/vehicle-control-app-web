@@ -25,7 +25,7 @@ import { TarjetaDocumentos } from '../documentos/TarjetaDocumentos.tsx'
 import { AvisoExito, type EstadoConAviso } from '../../components/AvisoExito.tsx'
 import { Dato } from './Dato.tsx'
 import { DialogoQuitarVehiculo, type AccionQuitar } from './DialogoQuitarVehiculo.tsx'
-import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
+import { EstadoDeCarga, noEncontrado } from '../../components/EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
 import { TotalesDelMes } from './TotalesDelMes.tsx'
 import { comoApiError } from '../../api/api-client.ts'
@@ -46,11 +46,13 @@ export function PaginaVehiculo() {
   return (
     <AppShell acciones={<BotonCerrarSesion />}>
       <title>{vehiculo ? `${vehiculo.placa} · Control Vehicular` : 'Vehículo · Control Vehicular'}</title>
-      <Box sx={{ mb: 2, ml: -1 }}>
-        <BackButton onClick={() => navigate('/vehiculos')} />
-      </Box>
+      {!noEncontrado(carga) && (
+        <Box sx={{ mb: 2, ml: -1 }}>
+          <BackButton onClick={() => navigate('/vehiculos')} />
+        </Box>
+      )}
       <AvisoExito />
-      <EstadoDeCarga carga={carga} textoCargando="Cargando el vehículo…">
+      <EstadoDeCarga carga={carga} textoCargando="Cargando el vehículo…" principal>
         {vehiculo && <DetalleVehiculo vehiculo={vehiculo} recargar={carga.recargar} />}
       </EstadoDeCarga>
     </AppShell>
@@ -236,10 +238,15 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
           <Typography component="h3" variant="overline" sx={{ display: 'block', color: 'text.secondary', mb: 1.5 }}>
             Todos los meses
           </Typography>
-          <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', m: 0 }}>
-            <Registro nombre="Ingresos" cantidad={ingresos} ruta={`/vehiculos/${vehiculo.id}/ingresos`} />
-            <Registro nombre="Gastos" cantidad={gastos} ruta={`/vehiculos/${vehiculo.id}/gastos`} />
-            <Registro nombre="Documentos" cantidad={documentos} ruta={`/vehiculos/${vehiculo.id}/documentos`} />
+          {/* Los contadores van en tres columnas si la tarjeta las tiene; si no, uno debajo del otro,
+              como las filas de los totales: por debajo de 360 px y entre 600 y unos 750 px,
+              «Documentos ›» se partía a mitad de palabra (decisión de Ivan del 18/12/2026). */}
+          <Box sx={{ containerType: 'inline-size' }}>
+            <Box component="dl" sx={{ display: 'grid', m: 0, [ENTRAN_TRES]: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' } }}>
+              <Registro nombre="Ingresos" cantidad={ingresos} ruta={`/vehiculos/${vehiculo.id}/ingresos`} />
+              <Registro nombre="Gastos" cantidad={gastos} ruta={`/vehiculos/${vehiculo.id}/gastos`} />
+              <Registro nombre="Documentos" cantidad={documentos} ruta={`/vehiculos/${vehiculo.id}/documentos`} />
+            </Box>
           </Box>
           <Box sx={{ mt: 2.5, pt: 2, borderTop: 1, borderColor: 'divider' }}>
             {/* Sin ningún ingreso ni gasto, una frase en lugar de cuatro filas en $ 0 (revisión de las
@@ -326,16 +333,40 @@ function OpcionesDelVehiculo({ vehiculoId, accion, variante, onQuitar }: Opcione
   )
 }
 
+// El ancho de la lista desde el que «Documentos ›» cabe en su columna, con la letra de 13 px y el
+// relleno de 12 px (medido: a 360 px la lista mide 294).
+const ENTRAN_TRES = '@container (min-width: 290px)'
+
 // Cuántos registros de un tipo tiene el vehículo, con una línea entre cada uno. El nombre es el
 // enlace a su lista: antes, para consultar un gasto viejo había que entrar por «Registrar gasto»
 // (revisión de las skills de la sesión 27). Toda la columna responde al toque, no solo la palabra.
 function Registro({ nombre, cantidad, ruta }: { nombre: string; cantidad: number; ruta: string }) {
   return (
     <Box
-      sx={{ position: 'relative', minWidth: 0, pl: 2, borderLeft: 1, borderColor: 'divider', '&:first-of-type': { pl: 0, borderLeft: 0 } }}
+      sx={{
+        position: 'relative',
+        minWidth: 0,
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'baseline',
+        gap: 2,
+        py: 0.75,
+        borderTop: 1,
+        borderColor: 'divider',
+        '&:first-of-type': { borderTop: 0 },
+        [ENTRAN_TRES]: {
+          display: 'block',
+          py: 0,
+          pl: 1.5,
+          borderTop: 0,
+          borderLeft: 1,
+          '&:first-of-type': { pl: 0, borderLeft: 0 },
+        },
+      }}
     >
-      {/* Por debajo de 900 px, la etiqueta va en letra normal: con Saira, «DOCUMENTOS» en mayúscula
-          no cabía y se partía a mitad de palabra (decisión de Ivan del 29/11/2026). */}
+      {/* La etiqueta va en letra normal en todos los anchos: en mayúscula, «DOCUMENTOS» no cabía en
+          el celular (29/11/2026), y como enlace se lee mejor así. Desde el 18/12/2026, un poco más
+          grande (F15 de la maqueta de los últimos ajustes, decisión de Ivan), alineada a la izquierda. */}
       <Typography
         component="dt"
         variant="overline"
@@ -343,9 +374,11 @@ function Registro({ nombre, cantidad, ruta }: { nombre: string; cantidad: number
           display: 'block',
           color: 'text.secondary',
           overflowWrap: 'anywhere',
-          textTransform: { xs: 'none', md: 'uppercase' },
-          letterSpacing: { xs: 0, md: '0.12em' },
-          fontSize: { xs: '0.75rem', md: '0.6875rem' },
+          textTransform: 'none',
+          letterSpacing: 0,
+          // A 14 px, «Documentos ›» se partía a 320 y a 600 px (la tarjeta va en dos columnas).
+          fontSize: { xs: '0.8125rem', md: '0.875rem' },
+          lineHeight: '1.25rem',
         }}
       >
         <ButtonBase

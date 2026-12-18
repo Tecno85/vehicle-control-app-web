@@ -31,11 +31,18 @@ export function Bitacora({ children }: { children: ReactNode }) {
   )
 }
 
+const SIGNO_ALERTA = encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="6.6" y="2.6" width="2.8" height="7" rx="1.4"/><circle cx="8" cy="12.6" r="1.5"/></svg>',
+)
+
 // Un asiento de la bitácora. El marcador usa borde y no sombra, para que se vea también cuando
 // Windows fuerza sus propios colores. Uno apagado (un documento renovado, que ya es historial)
 // lleva el marcador hueco, con borde discontinuo gris, como su etiqueta; el relleno del color de la
-// tarjeta tapa la línea de ruta que pasa por detrás.
-export function Asiento({ children, apagado = false }: { children: ReactNode; apagado?: boolean }) {
+// tarjeta tapa la línea de ruta que pasa por detrás. Uno con alerta (un documento vencido o por
+// vencer) lleva un signo de alerta dibujado en tinta oscura dentro del marcador, para que no se
+// distinga solo por el texto (F5 de la maqueta de los últimos ajustes, decisión de Ivan del
+// 18/12/2026). Es decorativo: el estado va escrito en el asiento.
+export function Asiento({ children, apagado = false, alerta = false }: { children: ReactNode; apagado?: boolean; alerta?: boolean }) {
   return (
     <Box
       component="li"
@@ -59,6 +66,19 @@ export function Asiento({ children, apagado = false }: { children: ReactNode; ap
             ? { bgcolor: (theme.vars || theme).palette.background.paper, borderStyle: 'dashed', borderColor: 'text.secondary' }
             : { bgcolor: 'primary.main', borderColor: 'text.primary' }),
         },
+        ...(alerta && {
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            left: 0,
+            top: 20,
+            width: 20,
+            height: 20,
+            // La tinta oscura que va encima del amarillo, recortada con la forma del signo.
+            bgcolor: 'primary.contrastText',
+            mask: `url("data:image/svg+xml,${SIGNO_ALERTA}") center / 14px no-repeat`,
+          },
+        }),
       })}
     >
       {children}

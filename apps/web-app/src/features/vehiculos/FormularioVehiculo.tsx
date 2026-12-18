@@ -225,7 +225,9 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
           inputRef={guardarCampo('modelo')}
           required
           fullWidth
-          {...ayuda('modelo')}
+          // «Modelo» puede leerse como la línea o como el año; el diseño de datos de la sesión 4 acepta
+          // los dos (opción A de la maqueta de los últimos ajustes, decisión de Ivan del 18/12/2026).
+          {...ayuda('modelo', 'La línea o el año, por ejemplo: 2019.')}
           slotProps={{ htmlInput: { maxLength: 60, autoComplete: 'off' } }}
         />
 

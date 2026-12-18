@@ -133,6 +133,14 @@ export const theme = createTheme({
         // Sin una palabra sola al final de un título o un párrafo («Conductor de / ejemplo»). Donde el
         // navegador no lo soporta, el texto se ve como antes (revisión de las skills de la sesión 27).
         'h1, h2, h3': { textWrap: 'balance' },
+        // Los títulos que reciben el foco al cambiar de página o de mes: con el teclado, el mismo
+        // contorno de tinta que los botones, en lugar del azul del navegador. Con el ratón no se ve
+        // (F16 de la maqueta de los últimos ajustes, decisión de Ivan del 18/12/2026).
+        ':is(h1, h2)[tabindex="-1"]:focus-visible': {
+          outline: `2px solid ${(theme.vars || theme).palette.text.primary}`,
+          outlineOffset: 4,
+          borderRadius: 4,
+        },
         'p, dd, li': { textWrap: 'pretty' },
       }),
     },
