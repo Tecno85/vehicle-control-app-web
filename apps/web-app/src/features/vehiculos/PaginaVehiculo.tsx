@@ -27,7 +27,7 @@ import { Dato } from './Dato.tsx'
 import { DialogoQuitarVehiculo, type AccionQuitar } from './DialogoQuitarVehiculo.tsx'
 import { EstadoDeCarga, noEncontrado } from '../../components/EstadoDeCarga.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
-import { TotalesDelMes } from './TotalesDelMes.tsx'
+import { ROTULO_REGISTROS, TotalesDelMes } from './TotalesDelMes.tsx'
 import { comoApiError } from '../../api/api-client.ts'
 import { useFichaVehiculo } from './useVehiculo.ts'
 import { contar } from '../../utils/formato.ts'
@@ -235,7 +235,7 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
 
         <SectionCard title="Registros">
           {/* Los conteos son de toda la historia; los totales de abajo, de un solo mes (sesión 27). */}
-          <Typography component="h3" variant="overline" sx={{ display: 'block', color: 'text.secondary', mb: 1.5 }}>
+          <Typography component="h3" variant="overline" sx={{ ...ROTULO_REGISTROS, mb: 1.5 }}>
             Todos los meses
           </Typography>
           {/* Los contadores van en tres columnas si la tarjeta las tiene; si no, uno debajo del otro,
@@ -399,8 +399,9 @@ function Registro({ nombre, cantidad, ruta }: { nombre: string; cantidad: number
           <span aria-hidden="true">&nbsp;›</span>
         </ButtonBase>
       </Typography>
-      {/* Del tamaño del neto del mes, para que ningún número compita con él (6/12/2026). */}
-      <Typography component="dd" sx={{ m: 0, typography: 'h3' }}>
+      {/* Del tamaño del neto del mes, para que ningún número compita con él (6/12/2026). En columnas,
+          a 6 px de su nombre, que antes quedaba pegado (maqueta de los espacios, 18/12/2026). */}
+      <Typography component="dd" sx={{ m: 0, typography: 'h3', [ENTRAN_TRES]: { mt: 0.75 } }}>
         {cantidad}
       </Typography>
     </Box>

@@ -220,7 +220,8 @@ function TarjetaVehiculo({ vehiculo }: { vehiculo: Vehiculo }) {
                 display: 'grid',
                 gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
                 columnGap: 2,
-                rowGap: { xs: 1, sm: 1.5 },
+                // En el celular van uno debajo del otro: 16 px entre un par y el siguiente.
+                rowGap: { xs: 2, sm: 1.5 },
                 m: 0,
                 pt: 1.5,
                 borderTop: 1,

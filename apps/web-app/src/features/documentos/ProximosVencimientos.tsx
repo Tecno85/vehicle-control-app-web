@@ -42,8 +42,11 @@ export function ProximosVencimientos({ vencimientos, tipos }: ProximosVencimient
               <ButtonBase
                 component={Link}
                 to={`/vehiculos/${vencimiento.vehiculo.id}/documentos`}
+                // La zona de toque sale 8 px a cada lado para que la placa quede alineada con el título
+                // (maqueta de los espacios de la sesión 27).
                 sx={{
-                  width: '100%',
+                  width: 'calc(100% + 16px)',
+                  mx: -1,
                   display: 'flex',
                   flexWrap: 'wrap',
                   justifyContent: 'flex-start',

@@ -9,13 +9,18 @@ import { nombreMes } from '../../utils/fechas.ts'
 // los montos alineados a la derecha. Lo calcula core-service al consultar.
 // Con mesVacio, avisa que ese mes aún no tiene ingresos ni gastos y los totales
 // son los del mes anterior.
+// Los rótulos de la tarjeta «Registros» («Todos los meses» y «Totales de…»): en mayúscula, como los
+// demás rótulos, pero de 13 px y no de 11, para que no se vean más pequeños que las filas que presentan.
+// A 320 y a 600 px, «Totales de septiembre de 2026» ocupa dos líneas (maqueta de los espacios, 18/12/2026).
+export const ROTULO_REGISTROS = { display: 'block', color: 'text.secondary', fontSize: '0.8125rem', lineHeight: '1.25rem' } as const
+
 export function TotalesDelMes({ totales, mesVacio }: { totales: TotalesMes; mesVacio?: string }) {
   return (
     <Box>
       {mesVacio && (
         <Typography sx={{ mb: 2 }}>Aún no hay ingresos ni gastos en {nombreMes(mesVacio, false, false)}.</Typography>
       )}
-      <Typography component="h3" variant="overline" sx={{ display: 'block', color: 'text.secondary' }}>
+      <Typography component="h3" variant="overline" sx={{ ...ROTULO_REGISTROS, mb: 1 }}>
         Totales de {nombreMes(totales.mes)}
       </Typography>
       <Box component="dl" sx={{ m: 0 }}>
@@ -39,11 +44,12 @@ export function TotalesDelMes({ totales, mesVacio }: { totales: TotalesMes; mesV
 // Cada fila agrupa el nombre y el monto (un <div> dentro de <dl> es válido), para
 // que la línea del neto cruce la fila completa.
 function Fila({ nombre, destacado = false, children }: { nombre: string; destacado?: boolean; children: ReactNode }) {
-  // El neto va separado por una línea y en letra más grande, como el total de una cuenta.
-  const separador = destacado ? { borderTop: 1, borderColor: 'divider', pt: 1, mt: 0.5 } : {}
-  const tamano = destacado ? { fontSize: '1.375rem', lineHeight: '2rem' } : { fontSize: '1.125rem', lineHeight: '1.75rem' }
+  // El neto va separado por una línea y en letra más grande, como el total de una cuenta. Ingresos y
+  // gastos van en el tamaño del texto normal (16 px), con 4 px arriba y abajo (18/12/2026).
+  const separador = destacado ? { borderTop: 1, borderColor: 'divider', pt: 1, mt: 0.5 } : { py: 0.5 }
+  const tamano = destacado ? { fontSize: '1.375rem', lineHeight: '2rem' } : { fontSize: '1rem', lineHeight: '1.5rem' }
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, py: 0.25, ...separador }}>
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, ...separador }}>
       <Typography component="dt" sx={{ ...tamano, fontWeight: destacado ? 700 : 400 }}>
         {nombre}
       </Typography>

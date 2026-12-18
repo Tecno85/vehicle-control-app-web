@@ -170,7 +170,7 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
             </Typography>
             {/* Una sola región de estado: dice cuántos hay, o que no hay ninguno, al cambiar la lista. */}
             {carga.datos && (
-              <Typography role="status" color="text.secondary" sx={{ mt: 0.5 }}>
+              <Typography role="status" color="text.secondary" sx={{ mt: 1 }}>
                 {documentos.length === 0
                   ? 'Este vehículo aún no tiene documentos. Registra el SOAT o la tecnomecánica.'
                   : `${contar(documentos.length, 'documento', 'documentos')}, por tipo. Arriba, el que vence primero.`}

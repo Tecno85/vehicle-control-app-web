@@ -33,7 +33,7 @@ export function ResumenDelMes({ etiquetaMes, cantidad, singular, plural, total, 
   const otrosMeses = new Set(fechas.map(mesDe)).size === 1 ? 'otro mes' : 'otros meses'
   return (
     <>
-      <Typography role="status" component="div" color="text.secondary" sx={{ position: 'relative', mt: 0.5 }}>
+      <Typography role="status" component="div" color="text.secondary" sx={{ position: 'relative', mt: 1 }}>
         {cantidad === 0 ? (
           <>
             {vacio}
