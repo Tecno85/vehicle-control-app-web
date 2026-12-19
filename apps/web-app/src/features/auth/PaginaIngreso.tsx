@@ -168,6 +168,9 @@ export function PaginaIngreso() {
                     aria-pressed={mostrarContrasena}
                     onClick={() => setMostrarContrasena((valor) => !valor)}
                     edge="end"
+                    // En pantallas táctiles, 44 px como los demás botones (ronda de accesibilidad de la sesión 27);
+                    // el ícono no cambia de tamaño, solo crece la zona que responde al toque.
+                    sx={{ '@media (pointer: coarse)': { p: 1.25 } }}
                   >
                     {mostrarContrasena ? <VisibilityOffOutlined /> : <VisibilityOutlined />}
                   </IconButton>
