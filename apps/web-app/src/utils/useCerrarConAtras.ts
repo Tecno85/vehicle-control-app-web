@@ -20,8 +20,19 @@ export function useCerrarConAtras(abierto: boolean, cerrar: () => void) {
   })
   useEffect(() => {
     if (!abierto || typeof CloseWatcher === 'undefined') return
-    const vigia = new CloseWatcher()
-    vigia.onclose = () => alCerrar.current()
+    const Vigia = CloseWatcher
+    let vigia: VigiaDeCierre
+    // Cada vigía sirve una sola vez. Si el diálogo sigue abierto, porque está guardando o eliminando y
+    // no se deja cerrar, se pone otro: así el siguiente «atrás» tampoco saca de la página (revisión de
+    // código de la sesión 28). Si se cerró, la limpieza de abajo quita el nuevo.
+    const vigilar = () => {
+      vigia = new Vigia()
+      vigia.onclose = () => {
+        alCerrar.current()
+        vigilar()
+      }
+    }
+    vigilar()
     return () => vigia.destroy()
   }, [abierto])
 }
