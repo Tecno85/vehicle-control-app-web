@@ -8,7 +8,7 @@ import { BackButton } from '../../components/BackButton.tsx'
 import { Placa } from '../../components/Placa.tsx'
 import { TituloConPlaca } from '../../components/TituloConPlaca.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
-import { actualizarGasto, listarCategorias, obtenerGasto } from '../../api/gastos.api.ts'
+import { actualizarGasto, obtenerGasto } from '../../api/gastos.api.ts'
 import type { DatosGasto } from '../../types/gasto.ts'
 import { mesDe } from '../../utils/fechas.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
@@ -18,6 +18,7 @@ import { comoApiError } from '../../api/api-client.ts'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
 import type { EstadoConAviso } from '../../components/AvisoExito.tsx'
 import { FormularioGasto } from './FormularioGasto.tsx'
+import { useCategorias } from './useCategorias.ts'
 
 // /gastos/:id/editar (pantalla 21 de la evidencia de sesión 3). Se puede abrir
 // o recargar sola: carga el gasto con la placa de su vehículo y las categorías
@@ -29,7 +30,7 @@ export function PaginaEditarGasto() {
   const { conSesion } = useAcceso()
   const cargar = useCallback((token: string) => obtenerGasto(id, token), [id])
   const carga = useDatosRemotos(cargar)
-  const categorias = useDatosRemotos(listarCategorias)
+  const { carga: cargaCategorias, categorias, actualizar: actualizarCategorias } = useCategorias()
   const gasto = carga.datos
   const idTitulo = useId()
 
@@ -46,7 +47,7 @@ export function PaginaEditarGasto() {
       })
     } catch (e) {
       // La categoría elegida pudo desactivarse en otra pestaña: se recarga la lista.
-      if (comoApiError(e).codigo === 'CATEGORIA_NO_VALIDA') categorias.recargar()
+      if (comoApiError(e).codigo === 'CATEGORIA_NO_VALIDA') actualizarCategorias()
       throw e
     }
   }
@@ -74,11 +75,11 @@ export function PaginaEditarGasto() {
                 La categoría «{gasto.categoria.nombre}» está desactivada. Puedes conservarla en este gasto, pero no elegirla en otros.
               </Alert>
             )}
-            <EstadoDeCarga carga={categorias} textoCargando="Cargando las categorías…">
-              {categorias.datos && (
+            <EstadoDeCarga carga={cargaCategorias} textoCargando="Cargando las categorías…">
+              {categorias && (
                 <FormularioGasto
                   key={gasto.id}
-                  categorias={categorias.datos}
+                  categorias={categorias}
                   gasto={gasto}
                   idTitulo={idTitulo}
                   textoGuardar="Guardar cambios"

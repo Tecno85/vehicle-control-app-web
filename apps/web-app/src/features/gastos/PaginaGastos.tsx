@@ -15,7 +15,7 @@ import { Placa } from '../../components/Placa.tsx'
 import { TituloConPlaca } from '../../components/TituloConPlaca.tsx'
 import { ResumenDelMes } from '../../components/ResumenDelMes.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
-import { crearGasto, listarCategorias, listarGastos } from '../../api/gastos.api.ts'
+import { crearGasto, listarGastos } from '../../api/gastos.api.ts'
 import type { DatosGasto, Gasto } from '../../types/gasto.ts'
 import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
 import { TODOS_LOS_MESES, mesDe, mesDelFiltro, mesesDelFiltro, nombreMes } from '../../utils/fechas.ts'
@@ -30,6 +30,7 @@ import { useVehiculo } from '../vehiculos/useVehiculo.ts'
 import { AsientoGasto } from './AsientoGasto.tsx'
 import { DialogoEliminarGasto } from './DialogoEliminarGasto.tsx'
 import { FormularioGasto } from './FormularioGasto.tsx'
+import { useCategorias } from './useCategorias.ts'
 import { nombreDelGasto } from './gasto-formato.ts'
 
 // /vehiculos/:id/gastos: registrar un gasto y consultar los del vehículo por
@@ -230,7 +231,7 @@ interface RegistrarGastoProps {
 // El formulario de registro con las categorías de la cuenta, que se cargan aparte.
 function RegistrarGasto({ vehiculoId, previos, idTitulo, onGuardado, onYaGuardado }: RegistrarGastoProps) {
   const { conSesion } = useAcceso()
-  const categorias = useDatosRemotos(listarCategorias)
+  const { carga: cargaCategorias, categorias, actualizar: actualizarCategorias } = useCategorias()
   // Cambia después de guardar, para que el formulario vuelva a empezar vacío.
   const [formulario, setFormulario] = useState(0)
   const envioDudoso = useRef<EnvioDudoso<DatosGasto> | null>(null)
@@ -247,18 +248,18 @@ function RegistrarGasto({ vehiculoId, previos, idTitulo, onGuardado, onYaGuardad
       onGuardado(guardado)
     } catch (e) {
       // La categoría pudo desactivarse en otra pestaña: se recarga la lista.
-      if (comoApiError(e).codigo === 'CATEGORIA_NO_VALIDA') categorias.recargar()
+      if (comoApiError(e).codigo === 'CATEGORIA_NO_VALIDA') actualizarCategorias()
       if (comoApiError(e).codigo === YA_GUARDADO) onYaGuardado()
       throw e
     }
   }
 
   return (
-    <EstadoDeCarga carga={categorias} textoCargando="Cargando las categorías…">
-      {categorias.datos && (
+    <EstadoDeCarga carga={cargaCategorias} textoCargando="Cargando las categorías…">
+      {categorias && (
         <FormularioGasto
           key={formulario}
-          categorias={categorias.datos}
+          categorias={categorias}
           idTitulo={idTitulo}
           textoGuardar="Guardar gasto"
           onGuardar={registrar}

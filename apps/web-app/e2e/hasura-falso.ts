@@ -41,6 +41,7 @@ export default async function encenderHasuraFalso() {
   )
   hasura.categorias.push(
     { id: 1, usuario_id: 1, nombre: 'Lavado', activo: true },
+    { id: 3, usuario_id: 3, nombre: 'Lavado', activo: true },
     { id: 4, usuario_id: 4, nombre: 'Lavado', activo: true },
   )
 

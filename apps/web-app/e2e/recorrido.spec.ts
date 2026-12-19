@@ -239,3 +239,40 @@ test('lo escrito en una cuenta no aparece si después ingresa otra', async ({ pa
   await expect(page).toHaveURL(/\/vehiculos\/nuevo$/)
   await expect(page.getByLabel('Placa')).toHaveValue('')
 })
+
+// Hallazgo B-01 de la misma revisión: si la categoría ya no se podía usar y fallaba la recarga de la
+// lista, el formulario desaparecía con lo escrito.
+for (const caso of ['nuevo', 'editado']) {
+  test(`si falla la recarga de categorías, el gasto ${caso} conserva lo escrito`, async ({ page }) => {
+    await ingresar(page, CORREO_FECHAS)
+    await page.goto('/vehiculos/3/gastos')
+    await page.getByLabel('Valor').fill('20000')
+    await page.getByRole('combobox', { name: 'Categoría' }).selectOption({ label: 'Lavado' })
+    await page.getByLabel('Descripción').fill(`Gasto ${caso}`)
+    if (caso === 'editado') {
+      await page.getByRole('button', { name: 'Guardar gasto' }).click()
+      await expect(page.getByText('Gasto guardado.')).toBeVisible()
+      await page.getByRole('link', { name: /^Editar/ }).first().click()
+      await expect(page.getByRole('heading', { level: 1, name: /Editar gasto de/ })).toBeVisible()
+      await expect(page.getByLabel('Descripción')).toHaveValue('Gasto editado')
+      await page.getByLabel('Descripción').fill('Gasto editado otra vez')
+    }
+
+    const cabeceras = { 'Access-Control-Allow-Origin': 'http://localhost:5173', 'Access-Control-Allow-Credentials': 'true' }
+    const mensaje = 'Elige una categoría activa.'
+    await page.route(/\/api\/(vehiculos\/3\/gastos|gastos\/\d+)$/, (ruta) =>
+      ['POST', 'PATCH'].includes(ruta.request().method())
+        ? ruta.fulfill({ status: 422, headers: cabeceras, json: { codigo: 'CATEGORIA_NO_VALIDA', mensaje, campos: { categoria_id: mensaje } } })
+        : ruta.fallback(),
+    )
+    let recargas = 0
+    await page.route('**/api/categorias', (ruta) => {
+      recargas += 1
+      return ruta.fulfill({ status: 503, headers: cabeceras, json: { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'Vuelve a intentarlo.' } })
+    })
+    await page.getByRole('button', { name: /^Guardar/ }).click()
+    await expect.poll(() => recargas).toBe(1)
+    await expect(page.getByText(mensaje)).toBeVisible()
+    await expect(page.getByLabel('Descripción')).toHaveValue(caso === 'nuevo' ? 'Gasto nuevo' : 'Gasto editado otra vez')
+  })
+}
