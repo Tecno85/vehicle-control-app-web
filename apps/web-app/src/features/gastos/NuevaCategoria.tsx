@@ -19,13 +19,15 @@ import {
 interface NuevaCategoriaProps {
   // El formulario elige la categoría creada y lleva el foco a la lista.
   onCreada: (categoria: Categoria) => void
+  // Si la sesión venció, el formulario conserva lo que ya se escribió del gasto.
+  onFallo: (error: unknown) => void
 }
 
 // «+ Nueva categoría» dentro del formulario del gasto, como pidió Katerin en la
 // prueba del prototipo: crear una categoría («Seguros») sin salir del gasto.
 // Está dentro del <form> del gasto, que no puede tener otro <form>: el campo no
 // envía nada por sí solo, y Enter agrega la categoría en lugar de guardar el gasto.
-export function NuevaCategoria({ onCreada }: NuevaCategoriaProps) {
+export function NuevaCategoria({ onCreada, onFallo }: NuevaCategoriaProps) {
   const { conSesion } = useAcceso()
   const { pathname, search } = useLocation()
   const [abierta, setAbierta] = useState(false)
@@ -69,6 +71,7 @@ export function NuevaCategoria({ onCreada }: NuevaCategoriaProps) {
       onCreada(creada)
     } catch (e) {
       setEnviando(false)
+      onFallo(e)
       setError(mensajeDelNombre(e))
       campo.current?.focus()
     }

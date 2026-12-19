@@ -13,6 +13,8 @@ export const CORREO_SEGUNDA = 'segunda@ejemplo.test'
 // core-service acepta 5 ingresos por minuto y por correo, y cada prueba ingresa al menos una vez: las
 // que siguen usan su propia cuenta, con su taxi (`id` 3).
 export const CORREO_FECHAS = 'fechas@ejemplo.test'
+// La de las pruebas de sesión vencida, con el taxi de `id` 4.
+export const CORREO_VENCIDA = 'vencida@ejemplo.test'
 
 // El taxi de una cuenta, con su mismo `id`.
 function taxi(id: number, placa: string) {
@@ -33,10 +35,14 @@ export default async function encenderHasuraFalso() {
       { id: 1, nombre: 'Titular de prueba', correo: CORREO, activo: true, contrasena_hash },
       { id: 2, nombre: 'Segunda titular', correo: CORREO_SEGUNDA, activo: true, contrasena_hash },
       { id: 3, nombre: 'Titular de las fechas', correo: CORREO_FECHAS, activo: true, contrasena_hash },
+      { id: 4, nombre: 'Titular con la sesión vencida', correo: CORREO_VENCIDA, activo: true, contrasena_hash },
     ],
-    [taxi(1, 'XYZ789'), taxi(3, 'FEC333')],
+    [taxi(1, 'XYZ789'), taxi(3, 'FEC333'), taxi(4, 'VEN444')],
   )
-  hasura.categorias.push({ id: 1, usuario_id: 1, nombre: 'Lavado', activo: true })
+  hasura.categorias.push(
+    { id: 1, usuario_id: 1, nombre: 'Lavado', activo: true },
+    { id: 4, usuario_id: 4, nombre: 'Lavado', activo: true },
+  )
 
   const servidor = createServer((peticion, respuesta) => {
     let cuerpo = ''

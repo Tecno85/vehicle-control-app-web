@@ -22,6 +22,7 @@ import type { TipoVehiculo, VehiculoConRegistros } from '../../types/vehiculo.ts
 import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import type { EstadoConAviso } from '../../components/AvisoExito.tsx'
+import { useBorrador } from '../../utils/useBorrador.ts'
 import {
   cambiosParaEnviar,
   datosParaEnviar,
@@ -44,9 +45,8 @@ const CAMPOS_DEL_TIPO: CampoVehiculo[] = ['conductor', 'cuota', 'indrive']
 export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistros }) {
   const { conSesion } = useAcceso()
   const navigate = useNavigate()
-  const [valores, setValores] = useState(() => valoresIniciales(vehiculo))
+  const { valores, setValores, editados, setEditados, conservarSiVencio } = useBorrador(() => valoresIniciales(vehiculo))
   const [errores, setErrores] = useState<ErroresVehiculo>({})
-  const [editados, setEditados] = useState<ReadonlySet<CampoVehiculo>>(new Set())
   const [enviando, setEnviando] = useState(false)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   // Cada envío rechazado aumenta este número; el efecto lleva el foco al
@@ -120,6 +120,7 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
       })
     } catch (e) {
       setEnviando(false)
+      conservarSiVencio(e)
       const error = comoApiError(e)
       // PLACA_REPETIDA y los datos rechazados traen un mensaje por campo.
       const { errores: delServidor, sinCampo } = erroresDelServidor(error.campos, valores.tipo)

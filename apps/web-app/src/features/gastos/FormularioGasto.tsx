@@ -7,6 +7,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { Categoria, DatosGasto, Gasto } from '../../types/gasto.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
+import { useBorrador } from '../../utils/useBorrador.ts'
 import { useFechaAlDia } from '../../utils/useFechaAlDia.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import {
@@ -42,9 +43,8 @@ interface FormularioGastoProps {
 // Funciona como el formulario de ingreso: revisa cada campo al salir de él y,
 // si algo falla al guardar, lleva el foco al primer campo con error.
 export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioGastoProps) {
-  const [valores, setValores] = useState(() => valoresIniciales(gasto))
+  const { valores, setValores, editados, setEditados, conservarSiVencio } = useBorrador(() => valoresIniciales(gasto))
   const [errores, setErrores] = useState<ErroresGasto>({})
-  const [editados, setEditados] = useState<ReadonlySet<CampoGasto>>(new Set())
   useFechaAlDia(!gasto && !editados.has('fecha'), setValores)
   const [enviando, setEnviando] = useState(false)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
@@ -113,6 +113,7 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
       await onGuardar(datosParaEnviar(valores))
     } catch (e) {
       setEnviando(false)
+      conservarSiVencio(e)
       const error = comoApiError(e)
       // FECHA_FUTURA y CATEGORIA_NO_VALIDA traen un mensaje por campo; el
       // vehículo desactivado y los demás errores van en el aviso de arriba.
@@ -195,7 +196,7 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
           </option>
         ))}
       </TextField>
-      <NuevaCategoria onCreada={alCrearCategoria} />
+      <NuevaCategoria onCreada={alCrearCategoria} onFallo={conservarSiVencio} />
       <TextField
         name="descripcion"
         label="Descripción"

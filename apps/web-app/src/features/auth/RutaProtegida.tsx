@@ -16,8 +16,8 @@ export function RutaProtegida() {
   const { pathname, search } = useLocation()
   if (estado === 'comprobando') return <CargandoSesion />
   if (estado === 'sin-sesion') return <Navigate to="/ingresar" replace />
-  // Sin respuesta del servidor, la dirección pasa a /ingresar y recuerda a dónde volver.
-  if (estado === 'sin-conexion') {
+  // Sin respuesta del servidor o si la sesión venció, la dirección pasa a /ingresar y recuerda a dónde volver.
+  if (estado === 'sin-conexion' || estado === 'sesion-vencida') {
     const volver = new URLSearchParams({ volver: pathname + search })
     return <Navigate to={`/ingresar?${volver}`} replace />
   }

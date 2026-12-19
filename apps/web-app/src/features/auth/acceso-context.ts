@@ -2,10 +2,12 @@ import { createContext, useContext } from 'react'
 import type { Titular } from '../../types/sesion.ts'
 
 // comprobando: al abrir la página, mientras se intenta renovar con la cookie.
+// sesion-vencida: la sesión terminó mientras se usaba la app, sin pulsar «Cerrar
+// sesión»; al volver a ingresar, regresa a la página donde estaba.
 // sin-conexion: el servidor no respondió al comprobarla o al cargar una página.
 // La cookie puede seguir vigente: la página de ingreso ofrece reintentar sin
 // pedir la contraseña.
-export type EstadoAcceso = 'comprobando' | 'con-sesion' | 'sin-sesion' | 'sin-conexion'
+export type EstadoAcceso = 'comprobando' | 'con-sesion' | 'sin-sesion' | 'sesion-vencida' | 'sin-conexion'
 
 export interface Acceso {
   estado: EstadoAcceso

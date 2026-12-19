@@ -6,6 +6,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { DatosDocumento, Documento, TipoDocumento } from '../../types/documento.ts'
 import { comoApiError } from '../../api/api-client.ts'
+import { useBorrador } from '../../utils/useBorrador.ts'
 import { NOMBRE_TIPO } from './documento-formato.ts'
 import {
   LARGO_NOMBRE_DOCUMENTO,
@@ -38,9 +39,11 @@ interface FormularioDocumentoProps {
 // cada campo al salir de él y, si algo falla al guardar, lleva el foco al primer
 // campo con error.
 export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioDocumentoProps) {
-  const [valores, setValores] = useState(() => valoresIniciales(documento, tipoInicial))
+  const { valores, setValores, editados, setEditados, conservarSiVencio } = useBorrador(
+    () => valoresIniciales(documento, tipoInicial),
+    tipoInicial ? ['tipo'] : [],
+  )
   const [errores, setErrores] = useState<ErroresDocumento>({})
-  const [editados, setEditados] = useState<ReadonlySet<CampoDocumento>>(new Set())
   const [enviando, setEnviando] = useState(false)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [pedidosDeFoco, setPedidosDeFoco] = useState(0)
@@ -102,6 +105,7 @@ export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGua
       await onGuardar(datosParaEnviar(valores))
     } catch (e) {
       setEnviando(false)
+      conservarSiVencio(e)
       const error = comoApiError(e)
       // Los errores de datos traen un mensaje por campo; el vehículo
       // desactivado y los demás van en el aviso de arriba.

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { CORREO, CORREO_FECHAS, CORREO_SEGUNDA } from './hasura-falso.ts'
+import { expect, test, type Page, type Route } from '@playwright/test'
+import { CORREO, CORREO_FECHAS, CORREO_SEGUNDA, CORREO_VENCIDA } from './hasura-falso.ts'
 
 // El flujo principal, como lo haría Katerin: ingresar, recargar sin volver a
 // escribir la contraseña y registrar el ingreso del día de su taxi.
@@ -42,10 +42,23 @@ test('con un destino de otro sitio en «volver», al ingresar va a Mis vehículo
 
 async function ingresar(page: Page, correo: string) {
   await page.goto('/ingresar')
+  await llenarIngreso(page, correo)
+  await expect(page.getByRole('heading', { level: 1, name: 'Mis vehículos' })).toBeVisible()
+}
+
+async function llenarIngreso(page: Page, correo: string) {
   await page.getByLabel('Correo').fill(correo)
   await page.getByLabel('Contraseña', { exact: true }).fill(process.env.CONTRASENA_E2E ?? '')
   await page.getByRole('button', { name: 'Ingresar' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Mis vehículos' })).toBeVisible()
+}
+
+// La respuesta de core-service cuando ya pasaron los 15 minutos del token.
+function responderTokenVencido(ruta: Route) {
+  return ruta.fulfill({
+    status: 401,
+    headers: { 'Access-Control-Allow-Origin': 'http://localhost:5173', 'Access-Control-Allow-Credentials': 'true' },
+    json: { codigo: 'SESION_REQUERIDA', mensaje: 'Necesitas ingresar para ver esta información.' },
+  })
 }
 
 // Hallazgo A-01 de la revisión del 19/12/2026: la cookie es una sola para todo el navegador, y lo
@@ -65,17 +78,12 @@ test('si en otra pestaña se ingresa con otra cuenta, lo escrito no se guarda en
   await expect(otra).toHaveURL(/\/ingresar/)
   await ingresar(otra, CORREO_SEGUNDA)
 
-  // El primer envío responde como si ya hubieran pasado los 15 minutos del token.
   const envios: string[] = []
   await page.route('**/api/vehiculos', async (ruta) => {
     if (ruta.request().method() !== 'POST') return ruta.continue()
     envios.push(ruta.request().url())
     if (envios.length > 1) return ruta.continue()
-    return ruta.fulfill({
-      status: 401,
-      headers: { 'Access-Control-Allow-Origin': 'http://localhost:5173', 'Access-Control-Allow-Credentials': 'true' },
-      json: { codigo: 'SESION_REQUERIDA', mensaje: 'Necesitas ingresar para ver esta información.' },
-    })
+    return responderTokenVencido(ruta)
   })
   await page.getByRole('button', { name: 'Guardar' }).click()
 
@@ -160,3 +168,74 @@ for (const registro of ['gastos', 'ingresos']) {
     await expect(fecha).toHaveValue('2026-12-01')
   })
 }
+
+// Hallazgo M-04 de la misma revisión: si la sesión vencía al guardar, se perdía lo escrito y, después
+// de ingresar, la app abría «Mis vehículos».
+async function vencerLaSesionAlGuardar(page: Page, metodo: 'POST' | 'PATCH', direccion: string) {
+  // Sin la cookie no hay renovación: core-service responde 401, como a los 7 días sin uso.
+  await page.context().clearCookies()
+  let vencida = false
+  await page.route(direccion, (ruta) => {
+    if (vencida || ruta.request().method() !== metodo) return ruta.fallback()
+    vencida = true
+    return responderTokenVencido(ruta)
+  })
+}
+
+test('si la sesión vence al guardar un gasto, al ingresar sigue en la misma página con lo escrito', async ({ page }) => {
+  await ingresar(page, CORREO_VENCIDA)
+  await page.goto('/vehiculos/4/gastos')
+  await page.getByLabel('Valor').fill('20000')
+  await page.getByRole('combobox', { name: 'Categoría' }).selectOption({ label: 'Lavado' })
+  await page.getByLabel('Descripción').fill('Gasto con la sesión vencida')
+  await vencerLaSesionAlGuardar(page, 'POST', '**/api/vehiculos/4/gastos')
+  await page.getByRole('button', { name: 'Guardar gasto' }).click()
+  await expect(page.getByText('Tu sesión terminó. Vuelve a ingresar.')).toBeVisible()
+
+  await llenarIngreso(page, CORREO_VENCIDA)
+  await expect(page).toHaveURL(/\/vehiculos\/4\/gastos$/)
+  await expect(page.getByLabel('Valor')).toHaveValue('20000')
+  await expect(page.getByRole('combobox', { name: 'Categoría' })).toHaveValue('4')
+  await page.getByRole('button', { name: 'Guardar gasto' }).click()
+  await expect(page.getByText('Gasto guardado.')).toBeVisible()
+  await expect(page.locator('main ul li').filter({ hasText: 'Gasto con la sesión vencida' })).toHaveCount(1)
+  // Lo recuperado se usa una sola vez, y quien cierra su sesión no deja a dónde volver.
+  await expect(page.getByLabel('Descripción')).toHaveValue('')
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await expect(page).toHaveURL('http://localhost:5173/ingresar')
+})
+
+test('al recuperar la edición de un vehículo, la cuota que cambió mientras tanto no se devuelve', async ({ page }) => {
+  await ingresar(page, CORREO_VENCIDA)
+  await page.goto('/vehiculos/4/editar')
+  await page.getByLabel('Conductor (opcional)').fill('Otro conductor')
+  await vencerLaSesionAlGuardar(page, 'PATCH', '**/api/vehiculos/4')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByText('Tu sesión terminó. Vuelve a ingresar.')).toBeVisible()
+
+  // Como si la cuota hubiera cambiado en otro equipo.
+  await page.route('**/api/vehiculos/4', async (ruta) => {
+    if (ruta.request().method() !== 'GET') return ruta.fallback()
+    const respuesta = await ruta.fetch()
+    return ruta.fulfill({ response: respuesta, json: { ...(await respuesta.json()), cuota_diaria: 65000 } })
+  })
+  await llenarIngreso(page, CORREO_VENCIDA)
+  await expect(page.getByLabel('Conductor (opcional)')).toHaveValue('Otro conductor')
+  await expect(page.getByLabel('Cuota diaria')).toHaveValue('65.000')
+})
+
+test('lo escrito en una cuenta no aparece si después ingresa otra', async ({ page }) => {
+  await ingresar(page, CORREO_VENCIDA)
+  await page.goto('/vehiculos/nuevo')
+  await page.getByLabel('Particular').check()
+  await page.getByLabel('Placa').fill('OTR555')
+  await page.getByLabel('Marca').fill('Marca de ejemplo')
+  await page.getByLabel('Modelo').fill('Modelo de ejemplo')
+  await vencerLaSesionAlGuardar(page, 'POST', '**/api/vehiculos')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByText('Tu sesión terminó. Vuelve a ingresar.')).toBeVisible()
+
+  await llenarIngreso(page, CORREO_SEGUNDA)
+  await expect(page).toHaveURL(/\/vehiculos\/nuevo$/)
+  await expect(page.getByLabel('Placa')).toHaveValue('')
+})

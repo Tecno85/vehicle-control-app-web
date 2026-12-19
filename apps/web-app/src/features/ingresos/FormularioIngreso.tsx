@@ -10,6 +10,7 @@ import type { DatosIngreso, Ingreso } from '../../types/vehiculo.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import { formatearPesos } from '../../utils/formato.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
+import { useBorrador } from '../../utils/useBorrador.ts'
 import { useFechaAlDia } from '../../utils/useFechaAlDia.ts'
 import {
   datosParaEnviar,
@@ -39,9 +40,8 @@ interface FormularioIngresoProps {
 
 // Pantallas 17, 18 y 31 de la evidencia de sesión 3: registrar y editar un ingreso.
 export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioIngresoProps) {
-  const [valores, setValores] = useState(() => valoresIniciales(ingreso, reglas.cuotaReferencia))
+  const { valores, setValores, editados, setEditados, conservarSiVencio } = useBorrador(() => valoresIniciales(ingreso, reglas.cuotaReferencia))
   const [errores, setErrores] = useState<ErroresIngreso>({})
-  const [editados, setEditados] = useState<ReadonlySet<CampoIngreso>>(new Set())
   useFechaAlDia(!ingreso && !editados.has('fecha'), setValores)
   const [enviando, setEnviando] = useState(false)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
@@ -118,6 +118,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
       await onGuardar(datosParaEnviar(valores, reglas))
     } catch (e) {
       setEnviando(false)
+      conservarSiVencio(e)
       const error = comoApiError(e)
       // FECHA_FUTURA y MOTIVO_REQUERIDO traen un mensaje por campo; el
       // duplicado y los demás errores van en el aviso de arriba.

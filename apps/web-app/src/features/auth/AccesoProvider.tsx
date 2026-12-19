@@ -39,12 +39,12 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
     setEstado('con-sesion')
   }, [])
 
-  const terminar = useCallback((mensaje: string | null) => {
+  const terminar = useCallback((mensaje: string | null, nuevoEstado: EstadoAcceso = 'sin-sesion') => {
     token.current = null
     correo.current = null
     setTitular(null)
     setAviso(mensaje)
-    setEstado('sin-sesion')
+    setEstado(nuevoEstado)
   }, [])
 
   const renovar = useCallback((): Promise<string> => {
@@ -86,7 +86,7 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
   const conSesion = useCallback(
     <T,>(peticion: (token: string) => Promise<T>): Promise<T> =>
       conRenovacion(peticion, token.current, renovar, (error) =>
-        terminar(esOtraCuenta(error) ? error.message : SESION_TERMINADA),
+        terminar(esOtraCuenta(error) ? error.message : SESION_TERMINADA, 'sesion-vencida'),
       ),
     [renovar, terminar],
   )
