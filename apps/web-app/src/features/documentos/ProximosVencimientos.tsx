@@ -36,10 +36,35 @@ export function ProximosVencimientos({ vencimientos, tipos }: ProximosVencimient
           Ninguno de los documentos que registraste vence en los próximos 15 días.
         </Typography>
       ) : (
-        // role="list": Safari quita el significado de lista a un <ul> sin viñetas.
-        <Box component="ul" role="list" sx={{ listStyle: 'none', p: 0, m: 0, mt: 1 }}>
+        // role="list": Safari quita el significado de lista a un <ul> sin viñetas. Desde 600 px, la placa, el
+        // tipo, el estado y la flecha van en columnas alineadas entre filas (subgrid): antes, el tipo y el
+        // estado empezaban donde terminaba cada placa y zigzagueaban (X2 de la maqueta de los casos extremos,
+        // 18/12/2026). En el celular cada fila se parte como antes.
+        <Box
+          component="ul"
+          role="list"
+          sx={{
+            listStyle: 'none',
+            p: 0,
+            m: 0,
+            mt: 1,
+            display: { sm: 'grid' },
+            gridTemplateColumns: { sm: 'max-content max-content minmax(0, 1fr) auto' },
+          }}
+        >
           {vencimientos.map((vencimiento) => (
-            <Box component="li" key={vencimiento.id} sx={{ borderTop: 1, borderColor: 'divider', '&:first-of-type': { borderTop: 0 } }}>
+            <Box
+              component="li"
+              key={vencimiento.id}
+              sx={{
+                borderTop: 1,
+                borderColor: 'divider',
+                '&:first-of-type': { borderTop: 0 },
+                display: { sm: 'grid' },
+                gridColumn: { sm: '1 / -1' },
+                gridTemplateColumns: { sm: 'subgrid' },
+              }}
+            >
               <ButtonBase
                 component={Link}
                 to={`/vehiculos/${vencimiento.vehiculo.id}/documentos`}
@@ -51,7 +76,11 @@ export function ProximosVencimientos({ vencimientos, tipos }: ProximosVencimient
                 sx={{
                   width: 'calc(100% + 16px)',
                   mx: -1,
-                  display: 'flex',
+                  display: { xs: 'flex', sm: 'grid' },
+                  gridColumn: { sm: '1 / -1' },
+                  gridTemplateColumns: { sm: 'subgrid' },
+                  // Cada placa conserva su ancho en su columna.
+                  justifyItems: { sm: 'start' },
                   flexWrap: 'wrap',
                   justifyContent: 'flex-start',
                   alignItems: 'center',
