@@ -22,8 +22,14 @@ export function useFichaVehiculo(id: string): DatosRemotos<FichaVehiculo> {
       const vehiculo = await obtenerVehiculo(id, token)
       const { ingresos, gastos } = vehiculo.registros
       if (!sinRegistros(vehiculo.totales) || ingresos + gastos === 0) return { ...vehiculo, totalesAnteriores: null }
-      const { totales } = await obtenerVehiculo(id, token, mesAnterior(vehiculo.totales.mes))
-      return { ...vehiculo, totalesAnteriores: sinRegistros(totales) ? null : totales }
+      // Es un dato de apoyo: si esta segunda consulta falla, la ficha se muestra igual, con los
+      // totales del mes actual (revisión de código de la sesión 28).
+      try {
+        const { totales } = await obtenerVehiculo(id, token, mesAnterior(vehiculo.totales.mes))
+        return { ...vehiculo, totalesAnteriores: sinRegistros(totales) ? null : totales }
+      } catch {
+        return { ...vehiculo, totalesAnteriores: null }
+      }
     },
     [id],
   )
