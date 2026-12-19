@@ -929,5 +929,13 @@ describe('vehículos (e2e)', () => {
       });
       expect(hasura.ingresos).toHaveLength(antes);
     });
+
+    it('si la cuota cambia mientras se edita otro campo o se desactiva, se conserva la nueva', async () => {
+      despuesDe('VehiculoDeLaCuenta', (vehiculo) => { vehiculo.cuota_diaria = 65000; }, 1);
+
+      expect((await editar(1, { conductor: 'Otro conductor' })).body).toMatchObject({ conductor: 'Otro conductor', cuota_diaria: 65000 });
+      hasura.vehiculos.find((x) => x.id === 1)!.cuota_diaria = 60000;
+      expect((await editar(1, { activo: false })).body).toMatchObject({ activo: false, cuota_diaria: 65000 });
+    });
   });
 });

@@ -59,7 +59,7 @@ Desde la sesión 10, core-service guarda en la base, a través de Hasura, los ve
 | `GET /api/vehiculos` | — | 200 `{ "vehiculos": [...], "conteos": { "vehiculos", "taxis", "particulares" }, "vencimientos": [...] }`. Primero los activos, por placa. Los conteos solo cuentan los activos. Los vencimientos, desde la sesión 16, se explican en «Documentos» |
 | `GET /api/vehiculos/:id` | — | 200 con el vehículo, `"registros": { "ingresos", "gastos", "documentos" }` y, desde la sesión 15, `"totales": { "mes", "ingresos", "gastos", "neto" }`; desde la sesión 27, los totales suman `"registros": { "ingresos", "gastos" }`, cuántos tiene el mes (uno de $0 cuenta). Los totales son los del mes que pide `?mes=AAAA-MM`; sin él, los del mes actual en Bogotá. Desde la sesión 16 suma `"documentos": { "SOAT", "TECNOMECANICA" }`, con el más reciente de cada tipo o `null` |
 | `POST /api/vehiculos` | `placa`, `marca`, `modelo`, `tipo` (`TAXI` o `PARTICULAR`), `habilitado_indrive`, `conductor` y `cuota_diaria` | 201 con el vehículo |
-| `PATCH /api/vehiculos/:id` | Los mismos campos, todos opcionales, o `"activo": false` para desactivarlo y `"activo": true` para volver a activarlo | 200 con el vehículo |
+| `PATCH /api/vehiculos/:id` | Los mismos campos, todos opcionales, o `"activo": false` para desactivarlo y `"activo": true` para volver a activarlo. Solo cambian los campos que llegan; los demás se quedan como estén guardados | 200 con el vehículo |
 | `DELETE /api/vehiculos/:id` | — | 204, sin cuerpo |
 
 Un vehículo, como lo devuelve core-service:

@@ -1,4 +1,5 @@
 import type {
+  CambiosVehiculo,
   DatosVehiculo,
   Flota,
   Registros,
@@ -116,10 +117,10 @@ export async function crearVehiculo(datos: DatosVehiculo, token: string): Promis
 
 export async function actualizarVehiculo(
   id: number,
-  datos: DatosVehiculo,
+  cambios: CambiosVehiculo,
   token: string,
 ): Promise<Vehiculo> {
-  return comoVehiculo(await requestJson(`/vehiculos/${id}`, { method: 'PATCH', body: datos, token }))
+  return comoVehiculo(await requestJson(`/vehiculos/${id}`, { method: 'PATCH', body: cambios, token }))
 }
 
 // Para un vehículo con registros: se conservan y deja de contar en la flota.

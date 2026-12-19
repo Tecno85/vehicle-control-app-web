@@ -23,6 +23,7 @@ import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import type { EstadoConAviso } from '../../components/AvisoExito.tsx'
 import {
+  cambiosParaEnviar,
   datosParaEnviar,
   erroresDelServidor,
   limpiarPlaca,
@@ -106,10 +107,11 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
     }
 
     setEnviando(true)
-    const datos = datosParaEnviar(valores)
     try {
       const guardado = await conSesion((token) =>
-        vehiculo ? actualizarVehiculo(vehiculo.id, datos, token) : crearVehiculo(datos, token),
+        vehiculo
+          ? actualizarVehiculo(vehiculo.id, cambiosParaEnviar(valores, vehiculo), token)
+          : crearVehiculo(datosParaEnviar(valores), token),
       )
       // Con replace, «Atrás» no vuelve al formulario que ya se guardó.
       navigate(`/vehiculos/${guardado.id}`, {

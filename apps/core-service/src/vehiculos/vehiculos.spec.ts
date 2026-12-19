@@ -303,27 +303,19 @@ describe('vehículos', () => {
     }
     const enviado = () => request.mock.calls.find(([query]) => query === ACTUALIZAR_VEHICULO)?.[1] as unknown;
 
-    it('junta lo guardado con lo nuevo y envía el vehículo completo, filtrado por la cuenta', async () => {
+    it('envía solo los campos que llegaron, filtrado por la cuenta', async () => {
       hasuraCon(TAXI);
 
       await expect(controller.actualizar('1', cambios({ cuota_diaria: 65000 }), 7)).resolves.toMatchObject({ cuota_diaria: 65000 });
       expect(enviado()).toEqual({
         id: 1,
         usuarioId: 7,
-        cambios: {
-          placa: 'XYZ789',
-          marca: 'Vehículo de ejemplo',
-          modelo: 'Taxi',
-          tipo: 'TAXI',
-          habilitado_indrive: false,
-          conductor: 'Conductor de ejemplo',
-          cuota_diaria: 65000,
-        },
+        cambios: { cuota_diaria: 65000 },
       });
       expect(ACTUALIZAR_VEHICULO).toContain('usuario_id: { _eq: $usuarioId }');
     });
 
-    it('un conductor en null lo quita; si no llega, se conserva', async () => {
+    it('un conductor en null lo quita; si no llega, no se toca', async () => {
       hasuraCon(TAXI);
       await service.actualizar(1, cambios({ conductor: null }), 7);
       expect(enviado()).toMatchObject({ cambios: { conductor: null } });
@@ -331,7 +323,7 @@ describe('vehículos', () => {
       request.mockReset();
       hasuraCon(TAXI);
       await service.actualizar(1, cambios({ marca: 'Otra marca' }), 7);
-      expect(enviado()).toMatchObject({ cambios: { conductor: 'Conductor de ejemplo', marca: 'Otra marca' } });
+      expect(enviado()).toEqual({ id: 1, usuarioId: 7, cambios: { marca: 'Otra marca' } });
     });
 
     it('revisa el resultado completo: un particular que pasa a taxi necesita su cuota', async () => {

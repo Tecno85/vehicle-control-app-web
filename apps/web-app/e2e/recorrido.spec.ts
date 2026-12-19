@@ -112,3 +112,24 @@ test('si se pierde la respuesta al guardar un gasto, el reintento no lo repite',
   await expect(page.locator('main ul li').filter({ hasText: 'Lavado de prueba' })).toHaveCount(1)
   expect(envios).toBe(1)
 })
+
+// Hallazgo M-02 de la misma revisión: un formulario abierto hace rato enviaba todos sus campos y
+// devolvía la cuota a su valor anterior al corregir solo el conductor.
+test('corregir el conductor no devuelve la cuota que se cambió en otra pestaña', async ({ page, context }) => {
+  await ingresar(page, CORREO)
+  await page.goto('/vehiculos/1/editar')
+  await expect(page.getByLabel('Cuota diaria')).toHaveValue('60.000')
+
+  const otra = await context.newPage()
+  await otra.goto('/vehiculos/1/editar')
+  await otra.getByLabel('Cuota diaria').fill('65000')
+  await otra.getByRole('button', { name: 'Guardar' }).click()
+  await expect(otra.getByText('Vehículo guardado.')).toBeVisible()
+
+  await page.getByLabel('Conductor (opcional)').fill('Otro conductor')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByText('Vehículo guardado.')).toBeVisible()
+  await page.goto('/vehiculos/1/editar')
+  await expect(page.getByLabel('Conductor (opcional)')).toHaveValue('Otro conductor')
+  await expect(page.getByLabel('Cuota diaria')).toHaveValue('65.000')
+})

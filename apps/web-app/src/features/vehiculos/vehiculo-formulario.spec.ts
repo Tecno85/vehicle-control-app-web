@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
+  cambiosParaEnviar,
   camposVisibles,
   datosParaEnviar,
   erroresDelServidor,
   limpiarPlaca,
   validar,
   validarCampo,
+  valoresIniciales,
   type ValoresVehiculo,
 } from './vehiculo-formulario.ts'
+import type { Vehiculo } from '../../types/vehiculo.ts'
 
 const taxi = (cambios: Partial<ValoresVehiculo> = {}): ValoresVehiculo => ({
   placa: 'ABC123',
@@ -85,6 +88,25 @@ describe('lo que se envía', () => {
   it('el particular no lleva conductor ni cuota', () => {
     const datos = datosParaEnviar(taxi({ tipo: 'PARTICULAR', conductor: 'Ana', indrive: true }))
     expect(datos).toMatchObject({ tipo: 'PARTICULAR', habilitado_indrive: true, conductor: null, cuota_diaria: null })
+  })
+})
+
+describe('lo que se envía al editar', () => {
+  const cargado: Vehiculo = {
+    id: 1, placa: 'XYZ789', marca: 'Marca', modelo: 'Modelo', tipo: 'TAXI',
+    habilitado_indrive: false, conductor: 'Ana', cuota_diaria: 60000, activo: true,
+  }
+  const cambios = (nuevos: Partial<ValoresVehiculo>) => cambiosParaEnviar({ ...valoresIniciales(cargado), ...nuevos }, cargado)
+
+  it('solo lo que cambió: la cuota que no se tocó no va', () => {
+    expect(cambios({ conductor: 'Ana María' })).toEqual({ conductor: 'Ana María' })
+    expect(cambios({ conductor: '' })).toEqual({ conductor: null })
+    expect(cambios({ cuota: '65000' })).toEqual({ cuota_diaria: 65000 })
+    expect(cambios({ cuota: '60000' })).toEqual({})
+  })
+
+  it('al pasar de taxi a particular, quita la cuota y el conductor', () => {
+    expect(cambios({ tipo: 'PARTICULAR' })).toEqual({ tipo: 'PARTICULAR', conductor: null, cuota_diaria: null })
   })
 })
 

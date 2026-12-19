@@ -184,23 +184,18 @@ export class VehiculosService {
   }
 
   // Junta lo guardado con lo que cambia y revisa el resultado completo, para
-  // que una edición parcial no deje un vehículo incoherente.
+  // que una edición parcial no deje un vehículo incoherente. Solo escribe los
+  // campos que llegaron: escribir también los leídos devolvería a su valor
+  // anterior uno que cambió en otro equipo mientras tanto, como la cuota
+  // (hallazgo M-02 de la revisión del 19/12/2026).
   async actualizar(
     id: number,
     dto: ActualizarVehiculoDto,
     cuentaId: number,
   ): Promise<Vehiculo> {
     const { registros, ...guardado } = await this.obtener(id, cuentaId);
-    const datos: DatosVehiculo = {
-      placa: dto.placa ?? guardado.placa,
-      marca: dto.marca ?? guardado.marca,
-      modelo: dto.modelo ?? guardado.modelo,
-      tipo: dto.tipo ?? guardado.tipo,
-      habilitado_indrive: dto.habilitado_indrive ?? guardado.habilitado_indrive,
-      // En estos dos, null quiere decir «sin»; solo se conserva si no llegó.
-      conductor: dto.conductor === undefined ? guardado.conductor : dto.conductor,
-      cuota_diaria: dto.cuota_diaria === undefined ? guardado.cuota_diaria : dto.cuota_diaria,
-    };
+    const cambios = camposRecibidos(dto);
+    const datos = { ...guardado, ...cambios };
 
     // S07: los ingresos guardados dependen del tipo y de inDrive.
     const cambiaTipo = datos.tipo !== guardado.tipo;
@@ -209,7 +204,7 @@ export class VehiculosService {
       throw conIngresos();
     }
 
-    const cambios = { ...coherente(datos), ...(dto.activo === undefined ? {} : { activo: dto.activo }) };
+    coherente(datos);
     if (!hayCambios(guardado, cambios)) {
       return guardado;
     }
@@ -282,6 +277,13 @@ function coherente(datos: DatosVehiculo): DatosVehiculo {
     }
   }
   return datos;
+}
+
+// En el conductor y la cuota, null quiere decir «sin»: solo se descarta lo que no llegó.
+function camposRecibidos(dto: ActualizarVehiculoDto): Partial<Omit<Vehiculo, 'id'>> {
+  const { placa, marca, modelo, tipo, habilitado_indrive, conductor, cuota_diaria, activo } = dto;
+  const campos = { placa, marca, modelo, tipo, habilitado_indrive, conductor, cuota_diaria, activo };
+  return Object.fromEntries(Object.entries(campos).filter(([, valor]) => valor !== undefined));
 }
 
 function hayCambios(guardado: Vehiculo, cambios: Partial<Vehiculo>): boolean {

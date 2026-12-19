@@ -61,6 +61,8 @@ export interface Flota {
 // Lo que el formulario envía al crear o editar. La cuenta, el id y el estado no
 // se envían: core-service los toma de la sesión o de la base.
 export type DatosVehiculo = Omit<Vehiculo, 'id' | 'activo'>
+// Al editar van solo los campos que cambiaron.
+export type CambiosVehiculo = Partial<DatosVehiculo>
 
 export type TipoIngreso = 'TAXI' | 'INDRIVE'
 export interface Ingreso {

@@ -26,6 +26,7 @@
 | 19 dic 2026 | Hallazgo A-01. La cookie de renovación es una sola para todo el navegador. Si en otra pestaña se ingresaba con otra cuenta, al vencer el token de la primera la web renovaba con la otra cuenta y guardaba en ella lo que se había escrito. Ahora cada pestaña recuerda su cuenta: si la renovación trae otra, no repite la petición y pasa a la página de ingreso con «En otra pestaña se ingresó con otra cuenta. Vuelve a ingresar.» Lo que no se había guardado se pierde | Recorrido del navegador con dos pestañas, dos cuentas y un 401 simulado, como si el token hubiera vencido. Antes: falló, la app abrió `/vehiculos/2`, el vehículo recién creado en la otra cuenta. Después: un solo envío, la página de ingreso con el aviso y ningún vehículo en la otra cuenta | `acceso-reglas.ts`, `AccesoProvider.tsx` y su prueba, en `apps/web-app/src/features/auth/`; `apps/web-app/e2e/` |
 | 19 dic 2026 | Hallazgo M-01. Si la base guardaba un gasto o un documento pero la respuesta se perdía, reintentar lo repetía. Ahora, después de un envío sin respuesta o con un error del servidor, el reintento busca primero en la lista un registro nuevo con los mismos datos; si está, lo da por guardado y no lo envía otra vez. Si la persona cambió los datos, avisa que el anterior sí se guardó. No cambió la base ni core-service. Límites: no cubre recargar la página antes de reintentar ni un fallo antes de que cargue la lista | Recorrido del navegador: el gasto se guarda, la respuesta se corta y se pulsa «Guardar gasto» otra vez. Antes: falló, volvió a enviarlo y no llegó a «Gasto guardado.» Después: «Gasto guardado.», un solo envío y un solo gasto en la lista. Documentos usa la misma función, pero no tiene su propio recorrido | `apps/web-app/src/utils/registrar-sin-repetir.ts` y su prueba; `PaginaGastos.tsx`; `PaginaDocumentos.tsx`; `apps/web-app/e2e/` |
 | 19 dic 2026 | Comprobaciones con los dos arreglos juntos, antes de los commits. Le pedí a Claude Code un commit por arreglo, sin push | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 80 de la web (9 nuevas). `npm run test:e2e`: 80 pasaron. `npm run test:navegador`, que también compila la web y core-service: 4 pasaron (2 nuevas) | — |
+| 19 dic 2026 | Hallazgo M-02. El formulario de editar un vehículo enviaba todos sus campos, también los que nadie había tocado. Si la cuota cambiaba en otra pestaña o en otro equipo, corregir solo el conductor la devolvía a su valor anterior, sin aviso. Ahora la web envía solo lo que cambió, y core-service escribe solo los campos que recibe; antes escribía también los que acababa de leer. Si los dos cambian el mismo campo, queda el último. Ingresos, gastos y documentos siguen enviando todos sus campos al editar | Recorrido del navegador con dos pestañas: en una la cuota pasa de 60.000 a 65.000 y en la otra se corrige el conductor. Antes: la cuota volvió a 60.000. Después: quedan 65.000 y el conductor nuevo. Una e2e de core-service cambia la cuota justo entre su lectura y su escritura, al editar el conductor y al desactivar: con el código de antes falló y ahora pasa. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web (2 nuevas). `npm run test:e2e`: 81 pasaron (1 nueva). `npm run test:navegador`: 5 pasaron (1 nueva) | `apps/core-service/src/vehiculos/vehiculos.service.ts`; `FormularioVehiculo.tsx` y `vehiculo-formulario.ts` en `apps/web-app/src/features/vehiculos/`; `apps/web-app/src/api/vehiculos.api.ts`; sus pruebas |
 
 ## 2. Mis mensajes, tal como los escribí
 
@@ -35,6 +36,7 @@
 4. El encargo de la revisión de todo el proyecto, que empieza: «Haz una revisión de código de nivel alto de todo el proyecto, como revisor independiente. No implementes cambios.» (el texto completo queda por copiar al cerrar)
 5. «Si, hagamoslo asi. Gracias» (a la recomendación de arreglar primero A-01 y M-01)
 6. «Si, gracias» (a la pregunta «¿Hago los dos commits, uno por arreglo, en `main` y sin push?»)
+7. «Si, gracias» (a la pregunta «¿Sigo con M-02, para que editar un vehículo no devuelva la cuota del taxi a un valor anterior?»)
 
 ## 3. Pendientes
 
@@ -42,7 +44,7 @@
 |---|---|---|
 | Pasar Railway al plan Free o al Hobby | Ivan | Antes del 6 de enero de 2027 |
 | Subir los commits del 19 de diciembre | Ivan | Por definir |
-| Decidir si se arreglan M-02, M-03, M-04 y B-01 de la revisión del 19 de diciembre | Ivan | Por definir |
+| Decidir si se arreglan M-03, M-04 y B-01 de la revisión del 19 de diciembre | Ivan | Por definir |
 
 ## Historial de versiones
 

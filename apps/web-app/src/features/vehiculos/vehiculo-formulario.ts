@@ -1,4 +1,4 @@
-import type { DatosVehiculo, TipoVehiculo, Vehiculo } from '../../types/vehiculo.ts'
+import type { CambiosVehiculo, DatosVehiculo, TipoVehiculo, Vehiculo } from '../../types/vehiculo.ts'
 import {
   ENTERO_MAXIMO,
   formatearMiles,
@@ -144,4 +144,14 @@ export function datosParaEnviar(valores: ValoresVehiculo): DatosVehiculo {
     conductor: esTaxi ? valores.conductor.trim() || null : null,
     cuota_diaria: esTaxi ? Number(sinSeparadores(valores.cuota)) : null,
   }
+}
+
+// Al editar, solo lo que cambió frente a lo que se cargó: si se enviara todo, un formulario abierto
+// hace rato devolvería a su valor anterior lo que se cambió en otro equipo, como la cuota (hallazgo
+// M-02 de la revisión del 19/12/2026).
+export function cambiosParaEnviar(valores: ValoresVehiculo, cargado: Vehiculo): CambiosVehiculo {
+  const datos = datosParaEnviar(valores)
+  return Object.fromEntries(
+    Object.entries(datos).filter(([campo, valor]) => valor !== cargado[campo as keyof DatosVehiculo]),
+  )
 }
