@@ -27,6 +27,7 @@ export default async function encenderHasuraFalso() {
       habilitado_indrive: false, conductor: 'Conductor de ejemplo', cuota_diaria: 60000, activo: true,
     }],
   )
+  hasura.categorias.push({ id: 1, usuario_id: 1, nombre: 'Lavado', activo: true })
 
   const servidor = createServer((peticion, respuesta) => {
     let cuerpo = ''

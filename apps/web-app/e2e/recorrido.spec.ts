@@ -86,3 +86,29 @@ test('si en otra pestaña se ingresa con otra cuenta, lo escrito no se guarda en
   await expect(otra.getByRole('heading', { level: 1, name: 'Mis vehículos' })).toBeVisible()
   await expect(otra.getByText('NUE111')).toHaveCount(0)
 })
+
+// Hallazgo M-01 de la misma revisión: la base guardaba, la respuesta se perdía y el reintento
+// dejaba dos gastos iguales.
+test('si se pierde la respuesta al guardar un gasto, el reintento no lo repite', async ({ page }) => {
+  await ingresar(page, CORREO)
+  await page.goto('/vehiculos/1/gastos')
+  await page.getByLabel('Valor').fill('20000')
+  await page.getByRole('combobox', { name: 'Categoría' }).selectOption({ label: 'Lavado' })
+  await page.getByLabel('Descripción').fill('Lavado de prueba')
+
+  let envios = 0
+  await page.route('**/api/vehiculos/1/gastos', async (ruta) => {
+    if (ruta.request().method() !== 'POST') return ruta.continue()
+    envios += 1
+    await ruta.fetch()
+    return ruta.abort()
+  })
+  await page.getByRole('button', { name: 'Guardar gasto' }).click()
+  await expect(page.getByText('No se pudo conectar con el servidor. Vuelve a intentarlo.')).toBeVisible()
+  await expect(page.getByLabel('Descripción')).toHaveValue('Lavado de prueba')
+
+  await page.getByRole('button', { name: 'Guardar gasto' }).click()
+  await expect(page.getByText('Gasto guardado.')).toBeVisible()
+  await expect(page.locator('main ul li').filter({ hasText: 'Lavado de prueba' })).toHaveCount(1)
+  expect(envios).toBe(1)
+})

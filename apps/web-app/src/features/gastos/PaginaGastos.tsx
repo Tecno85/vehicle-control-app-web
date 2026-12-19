@@ -24,6 +24,7 @@ import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { AvisoExito, type EstadoConAviso } from '../../components/AvisoExito.tsx'
 import { EstadoDeCarga, noEncontrado } from '../../components/EstadoDeCarga.tsx'
 import { comoApiError } from '../../api/api-client.ts'
+import { registrarSinRepetir, YA_GUARDADO, type EnvioDudoso } from '../../utils/registrar-sin-repetir.ts'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
 import { useVehiculo } from '../vehiculos/useVehiculo.ts'
 import { AsientoGasto } from './AsientoGasto.tsx'
@@ -139,7 +140,13 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
             <Typography component="h2" variant="h3" id={ids.registrar} sx={{ mb: 2 }}>
               Registrar gasto
             </Typography>
-            <RegistrarGasto vehiculoId={vehiculo.id} idTitulo={ids.registrar} onGuardado={alGuardar} />
+            <RegistrarGasto
+              vehiculoId={vehiculo.id}
+              previos={carga.datos}
+              idTitulo={ids.registrar}
+              onGuardado={alGuardar}
+              onYaGuardado={carga.recargar}
+            />
           </Card>
         ) : (
           <Alert severity="info">
@@ -212,25 +219,36 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
 
 interface RegistrarGastoProps {
   vehiculoId: number
+  // Los gastos de la lista, para reconocer uno que se guardó sin que llegara la respuesta.
+  previos: Gasto[] | null
   idTitulo: string
   onGuardado: (gasto: Gasto) => void
+  // Un envío anterior sí se había guardado: la lista todavía no lo muestra.
+  onYaGuardado: () => void
 }
 
 // El formulario de registro con las categorías de la cuenta, que se cargan aparte.
-function RegistrarGasto({ vehiculoId, idTitulo, onGuardado }: RegistrarGastoProps) {
+function RegistrarGasto({ vehiculoId, previos, idTitulo, onGuardado, onYaGuardado }: RegistrarGastoProps) {
   const { conSesion } = useAcceso()
   const categorias = useDatosRemotos(listarCategorias)
   // Cambia después de guardar, para que el formulario vuelva a empezar vacío.
   const [formulario, setFormulario] = useState(0)
+  const envioDudoso = useRef<EnvioDudoso<DatosGasto> | null>(null)
 
   async function registrar(datos: DatosGasto) {
     try {
-      const guardado = await conSesion((token) => crearGasto(vehiculoId, datos, token))
+      const guardado = await registrarSinRepetir(envioDudoso, {
+        datos,
+        previos,
+        listar: () => conSesion((token) => listarGastos(vehiculoId, token)),
+        crear: () => conSesion((token) => crearGasto(vehiculoId, datos, token)),
+      })
       setFormulario((anterior) => anterior + 1)
       onGuardado(guardado)
     } catch (e) {
       // La categoría pudo desactivarse en otra pestaña: se recarga la lista.
       if (comoApiError(e).codigo === 'CATEGORIA_NO_VALIDA') categorias.recargar()
+      if (comoApiError(e).codigo === YA_GUARDADO) onYaGuardado()
       throw e
     }
   }

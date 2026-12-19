@@ -21,6 +21,8 @@ import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { AvisoExito, type EstadoConAviso } from '../../components/AvisoExito.tsx'
 import { EstadoDeCarga, noEncontrado } from '../../components/EstadoDeCarga.tsx'
+import { comoApiError } from '../../api/api-client.ts'
+import { registrarSinRepetir, YA_GUARDADO, type EnvioDudoso } from '../../utils/registrar-sin-repetir.ts'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
 import { useVehiculo } from '../vehiculos/useVehiculo.ts'
 import { contar } from '../../utils/formato.ts'
@@ -70,6 +72,7 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
     vez: 0,
     tipo: (state as Partial<EstadoRenovar> | null)?.tipo,
   }))
+  const envioDudoso = useRef<EnvioDudoso<DatosDocumento> | null>(null)
   const seccionRegistrar = useRef<HTMLElement>(null)
   const tituloLista = useRef<HTMLHeadingElement>(null)
   const enfocarLista = useRef(false)
@@ -89,7 +92,18 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
   }
 
   async function registrar(datos: DatosDocumento) {
-    await conSesion((token) => crearDocumento(vehiculo.id, datos, token))
+    try {
+      await registrarSinRepetir(envioDudoso, {
+        datos,
+        previos: carga.datos,
+        listar: () => conSesion((token) => listarDocumentos(vehiculo.id, token)),
+        crear: () => conSesion((token) => crearDocumento(vehiculo.id, datos, token)),
+      })
+    } catch (e) {
+      // Un envío anterior sí se había guardado: la lista todavía no lo muestra.
+      if (comoApiError(e).codigo === YA_GUARDADO) carga.recargar()
+      throw e
+    }
     setFormulario((anterior) => ({ vez: anterior.vez + 1 }))
     avisar('Documento guardado.')
     carga.recargar()
