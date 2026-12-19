@@ -10,6 +10,7 @@ import type { DatosIngreso, Ingreso } from '../../types/vehiculo.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import { formatearPesos } from '../../utils/formato.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
+import { useFechaAlDia } from '../../utils/useFechaAlDia.ts'
 import {
   datosParaEnviar,
   erroresDelServidor,
@@ -41,6 +42,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
   const [valores, setValores] = useState(() => valoresIniciales(ingreso, reglas.cuotaReferencia))
   const [errores, setErrores] = useState<ErroresIngreso>({})
   const [editados, setEditados] = useState<ReadonlySet<CampoIngreso>>(new Set())
+  useFechaAlDia(!ingreso && !editados.has('fecha'), setValores)
   const [enviando, setEnviando] = useState(false)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   // Cada envío rechazado aumenta este número; el efecto lleva el foco al

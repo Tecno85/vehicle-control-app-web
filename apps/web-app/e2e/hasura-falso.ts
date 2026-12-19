@@ -10,6 +10,17 @@ import { PUERTO_HASURA, SECRETO_HASURA } from '../playwright.config.ts'
 export const CORREO = 'titular@ejemplo.test'
 // Otra cuenta, con la misma contraseña, para probar dos cuentas en un mismo navegador.
 export const CORREO_SEGUNDA = 'segunda@ejemplo.test'
+// core-service acepta 5 ingresos por minuto y por correo, y cada prueba ingresa al menos una vez: las
+// que siguen usan su propia cuenta, con su taxi (`id` 3).
+export const CORREO_FECHAS = 'fechas@ejemplo.test'
+
+// El taxi de una cuenta, con su mismo `id`.
+function taxi(id: number, placa: string) {
+  return {
+    id, usuario_id: id, placa, marca: 'Vehículo de ejemplo', modelo: 'Taxi', tipo: 'TAXI' as const,
+    habilitado_indrive: false, conductor: 'Conductor de ejemplo', cuota_diaria: 60000, activo: true,
+  }
+}
 
 // Arranca antes del recorrido y lo apaga al terminar. La contraseña es nueva en
 // cada corrida y no se guarda: el recorrido la lee de CONTRASENA_E2E.
@@ -21,11 +32,9 @@ export default async function encenderHasuraFalso() {
     [
       { id: 1, nombre: 'Titular de prueba', correo: CORREO, activo: true, contrasena_hash },
       { id: 2, nombre: 'Segunda titular', correo: CORREO_SEGUNDA, activo: true, contrasena_hash },
+      { id: 3, nombre: 'Titular de las fechas', correo: CORREO_FECHAS, activo: true, contrasena_hash },
     ],
-    [{
-      id: 1, usuario_id: 1, placa: 'XYZ789', marca: 'Vehículo de ejemplo', modelo: 'Taxi', tipo: 'TAXI',
-      habilitado_indrive: false, conductor: 'Conductor de ejemplo', cuota_diaria: 60000, activo: true,
-    }],
+    [taxi(1, 'XYZ789'), taxi(3, 'FEC333')],
   )
   hasura.categorias.push({ id: 1, usuario_id: 1, nombre: 'Lavado', activo: true })
 

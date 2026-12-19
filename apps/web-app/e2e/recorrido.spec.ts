@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { CORREO, CORREO_SEGUNDA } from './hasura-falso.ts'
+import { CORREO, CORREO_FECHAS, CORREO_SEGUNDA } from './hasura-falso.ts'
 
 // El flujo principal, como lo haría Katerin: ingresar, recargar sin volver a
 // escribir la contraseña y registrar el ingreso del día de su taxi.
@@ -133,3 +133,30 @@ test('corregir el conductor no devuelve la cuota que se cambió en otra pestaña
   await expect(page.getByLabel('Conductor (opcional)')).toHaveValue('Otro conductor')
   await expect(page.getByLabel('Cuota diaria')).toHaveValue('65.000')
 })
+
+// Hallazgo M-03 de la misma revisión: con la página abierta de un día para otro, el gasto y el
+// ingreso nuevos se guardaban con la fecha de ayer.
+for (const registro of ['gastos', 'ingresos']) {
+  test(`una página de ${registro} abierta desde ayer propone la fecha de hoy`, async ({ page }) => {
+    const UN_DIA = 24 * 60 * 60 * 1000
+    const enBogota = (momento: number) =>
+      new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(momento)
+    const ahora = Date.now()
+    const volverALaPagina = () => page.evaluate(`document.dispatchEvent(new Event('visibilitychange'))`)
+    await page.clock.setFixedTime(ahora - UN_DIA)
+    await ingresar(page, CORREO_FECHAS)
+    await page.goto(`/vehiculos/3/${registro}`)
+    const fecha = page.getByLabel('Fecha')
+    await expect(fecha).toHaveValue(enBogota(ahora - UN_DIA))
+
+    await page.clock.setFixedTime(ahora)
+    await volverALaPagina()
+    await expect(fecha).toHaveValue(enBogota(ahora))
+
+    // Una fecha escogida a mano se conserva.
+    await fecha.fill('2026-12-01')
+    await page.clock.setFixedTime(ahora + UN_DIA)
+    await volverALaPagina()
+    await expect(fecha).toHaveValue('2026-12-01')
+  })
+}

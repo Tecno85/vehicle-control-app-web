@@ -27,6 +27,7 @@
 | 19 dic 2026 | Hallazgo M-01. Si la base guardaba un gasto o un documento pero la respuesta se perdía, reintentar lo repetía. Ahora, después de un envío sin respuesta o con un error del servidor, el reintento busca primero en la lista un registro nuevo con los mismos datos; si está, lo da por guardado y no lo envía otra vez. Si la persona cambió los datos, avisa que el anterior sí se guardó. No cambió la base ni core-service. Límites: no cubre recargar la página antes de reintentar ni un fallo antes de que cargue la lista | Recorrido del navegador: el gasto se guarda, la respuesta se corta y se pulsa «Guardar gasto» otra vez. Antes: falló, volvió a enviarlo y no llegó a «Gasto guardado.» Después: «Gasto guardado.», un solo envío y un solo gasto en la lista. Documentos usa la misma función, pero no tiene su propio recorrido | `apps/web-app/src/utils/registrar-sin-repetir.ts` y su prueba; `PaginaGastos.tsx`; `PaginaDocumentos.tsx`; `apps/web-app/e2e/` |
 | 19 dic 2026 | Comprobaciones con los dos arreglos juntos, antes de los commits. Le pedí a Claude Code un commit por arreglo, sin push | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 80 de la web (9 nuevas). `npm run test:e2e`: 80 pasaron. `npm run test:navegador`, que también compila la web y core-service: 4 pasaron (2 nuevas) | — |
 | 19 dic 2026 | Hallazgo M-02. El formulario de editar un vehículo enviaba todos sus campos, también los que nadie había tocado. Si la cuota cambiaba en otra pestaña o en otro equipo, corregir solo el conductor la devolvía a su valor anterior, sin aviso. Ahora la web envía solo lo que cambió, y core-service escribe solo los campos que recibe; antes escribía también los que acababa de leer. Si los dos cambian el mismo campo, queda el último. Ingresos, gastos y documentos siguen enviando todos sus campos al editar | Recorrido del navegador con dos pestañas: en una la cuota pasa de 60.000 a 65.000 y en la otra se corrige el conductor. Antes: la cuota volvió a 60.000. Después: quedan 65.000 y el conductor nuevo. Una e2e de core-service cambia la cuota justo entre su lectura y su escritura, al editar el conductor y al desactivar: con el código de antes falló y ahora pasa. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web (2 nuevas). `npm run test:e2e`: 81 pasaron (1 nueva). `npm run test:navegador`: 5 pasaron (1 nueva) | `apps/core-service/src/vehiculos/vehiculos.service.ts`; `FormularioVehiculo.tsx` y `vehiculo-formulario.ts` en `apps/web-app/src/features/vehiculos/`; `apps/web-app/src/api/vehiculos.api.ts`; sus pruebas |
+| 19 dic 2026 | Hallazgo M-03. La fecha que propone un gasto o un ingreso nuevo se calculaba al abrir la página. Si quedaba abierta de un día para otro, el registro se guardaba con la fecha de ayer. Ahora, al volver a la página, la fecha pasa a la de hoy, solo si nadie la ha cambiado. No cambia mientras la página sigue a la vista, para que no se mueva a quien escribe a medianoche, ni al editar un registro guardado | Recorrido del navegador con el reloj adelantado un día, en gastos y en ingresos. Antes: las dos pruebas fallaron, la fecha siguió en 2026-12-18. Después: pasa a 2026-12-19, y una fecha escogida a mano se conserva. Las pruebas nuevas usan una cuenta ficticia propia, porque el recorrido ya llegaba al límite de 5 ingresos por minuto y por correo. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. `npm run test:e2e`: 81 pasaron. `npm run test:navegador`: 7 pasaron (2 nuevas) | `apps/web-app/src/utils/useFechaAlDia.ts`; `FormularioGasto.tsx`; `FormularioIngreso.tsx`; `apps/web-app/e2e/` |
 
 ## 2. Mis mensajes, tal como los escribí
 
@@ -37,6 +38,7 @@
 5. «Si, hagamoslo asi. Gracias» (a la recomendación de arreglar primero A-01 y M-01)
 6. «Si, gracias» (a la pregunta «¿Hago los dos commits, uno por arreglo, en `main` y sin push?»)
 7. «Si, gracias» (a la pregunta «¿Sigo con M-02, para que editar un vehículo no devuelva la cuota del taxi a un valor anterior?»)
+8. «Si, hagamos lo mismo con los faltantes. gracias» (a la pregunta «¿Hago el commit de M-02 en `main`, sin push, y sigo con M-03?»)
 
 ## 3. Pendientes
 
@@ -44,7 +46,7 @@
 |---|---|---|
 | Pasar Railway al plan Free o al Hobby | Ivan | Antes del 6 de enero de 2027 |
 | Subir los commits del 19 de diciembre | Ivan | Por definir |
-| Decidir si se arreglan M-03, M-04 y B-01 de la revisión del 19 de diciembre | Ivan | Por definir |
+| Arreglar M-04 y B-01 de la revisión del 19 de diciembre | Ivan | En curso |
 
 ## Historial de versiones
 

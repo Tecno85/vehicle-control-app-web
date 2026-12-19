@@ -7,6 +7,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { Categoria, DatosGasto, Gasto } from '../../types/gasto.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
+import { useFechaAlDia } from '../../utils/useFechaAlDia.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import {
   LARGO_DESCRIPCION,
@@ -44,6 +45,7 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
   const [valores, setValores] = useState(() => valoresIniciales(gasto))
   const [errores, setErrores] = useState<ErroresGasto>({})
   const [editados, setEditados] = useState<ReadonlySet<CampoGasto>>(new Set())
+  useFechaAlDia(!gasto && !editados.has('fecha'), setValores)
   const [enviando, setEnviando] = useState(false)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   // Las creadas con «+ Nueva categoría», hasta que la página vuelva a cargar la lista.
