@@ -29,14 +29,17 @@ export function AppShell({ children, acciones }: AppShellProps) {
   // Al llegar desde otra página, el foco pasa a su título: así el teclado y el lector de pantalla
   // empiezan por la página nueva y no otra vez por el encabezado (revisión visual de la sesión 27).
   // Al abrir la app («default» es la primera dirección) no se mueve. El título puede llegar después
-  // de cargar los datos, así que se espera a que aparezca; si la página ya movió el foco, se respeta.
+  // de cargar los datos, así que se espera a que aparezca. Solo se mueve si nadie tiene el foco: si la
+  // página enfocó un campo o la persona ya llegó a un botón, también del encabezado, se respeta, y se
+  // deja de esperar (revisión de código de la sesión 28).
   useEffect(() => {
     const main = principal.current
     if (llegada.current === 'default' || !main) return
     const enfocarTitulo = () => {
       const titulo = main.querySelector('h1')
       if (!titulo) return false
-      if (!main.contains(document.activeElement)) {
+      const activo = document.activeElement
+      if (!activo || activo === document.body) {
         if (!titulo.hasAttribute('tabindex')) titulo.setAttribute('tabindex', '-1')
         titulo.focus({ preventScroll: true })
       }
@@ -44,10 +47,15 @@ export function AppShell({ children, acciones }: AppShellProps) {
     }
     if (enfocarTitulo()) return
     const observador = new MutationObserver(() => {
-      if (enfocarTitulo()) observador.disconnect()
+      if (enfocarTitulo()) parar()
     })
+    const parar = () => {
+      observador.disconnect()
+      document.removeEventListener('focusin', parar)
+    }
     observador.observe(main, { childList: true, subtree: true })
-    return () => observador.disconnect()
+    document.addEventListener('focusin', parar)
+    return parar
   }, [])
 
   return (
@@ -117,9 +125,10 @@ export function AppShell({ children, acciones }: AppShellProps) {
         sx={{
           ...columna,
           py: { xs: 2, sm: 3 },
-          // El título recibe el foco para que la lectura empiece ahí, pero no es un control: sin el
-          // borde azul del navegador. El siguiente Tab va al primer botón o enlace, que sí lo muestra.
-          '& h1[tabindex="-1"]:focus': { outline: 'none' },
+          // El título recibe el foco para que la lectura empiece ahí, pero no es un control: con el
+          // ratón, sin el borde azul del navegador. Con el teclado lleva el contorno de tinta del tema
+          // (F16); esta regla no puede taparlo (revisión de código de la sesión 28).
+          '& h1[tabindex="-1"]:focus:not(:focus-visible)': { outline: 'none' },
         }}
       >
         {children}
