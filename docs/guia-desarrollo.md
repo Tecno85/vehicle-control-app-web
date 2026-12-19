@@ -30,7 +30,7 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | `npm run lint` | Revisión de estilo con oxlint en las dos apps |
 | `npm run check` | El lint, los tipos y las pruebas unitarias juntos, en unos 4 segundos: la comprobación rápida después de cada cambio. La compilación y las e2e se corren aparte |
 | `npm run typecheck` | Revisa los tipos de core-service, incluidas sus pruebas, los de la web (`tsc -b`, como en su compilación) y los del recorrido del navegador, que la compilación no revisa |
-| `npm run test:navegador` | El recorrido del navegador con Playwright: ingresar, recargar sin perder la sesión y registrar un ingreso, y que un destino de otro sitio en `volver` lleve a «Mis vehículos». Ver «Recorrido del navegador y revisión automática» |
+| `npm run test:navegador` | El recorrido del navegador con Playwright: ingresar, recargar sin perder la sesión y registrar un ingreso, que un destino de otro sitio en `volver` lleve a «Mis vehículos» y que lo escrito en una cuenta no se guarde en otra. Ver «Recorrido del navegador y revisión automática» |
 
 **Notas:**
 - **core-service** lee `apps/core-service/.env` si existe. Sin ese archivo arranca igual, pero no se conecta con Hasura ni permite ingresar. En desarrollo usa el puerto 3000; publicado, el que le asigna la plataforma en `PORT`.
@@ -65,10 +65,11 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | Al cerrar sesión: «No pudimos cerrar tu sesión. Revisa la conexión y vuelve a intentarlo.» | core-service no respondió. La sesión sigue abierta: si recargas, continúa | Arranca core-service y pulsa otra vez «Cerrar sesión» |
 | Al recargar, la web vuelve a pedir la contraseña | El navegador no guardó o no envía la cookie de renovación. Chrome, Edge y Safari la aceptan en http://localhost | Abre la web en http://localhost:5173. En las herramientas para desarrolladores, Application → Cookies debe mostrar `sesion_renovacion` |
 | La web vuelve a la página de ingreso con «Tu sesión terminó. Vuelve a ingresar.» | Pasaron 7 días sin uso o 30 desde el ingreso, cerraste la sesión en otra pestaña, o core-service recibió una renovación ya usada fuera del margen de gracia de 10 segundos | Vuelve a ingresar |
+| La web vuelve a la página de ingreso con «En otra pestaña se ingresó con otra cuenta. Vuelve a ingresar.» | La cookie de renovación es una sola para todo el navegador, y en otra pestaña ingresó otra cuenta. La web no repite la petición, para no guardar en esa cuenta lo que se escribió en esta | Vuelve a ingresar. Para usar dos cuentas a la vez, abre cada una en un navegador distinto |
 
 ## Recorrido del navegador y revisión automática
 
-**El recorrido** (`apps/web-app/e2e/`) abre Chromium y hace lo que haría Katerin: ingresa, recarga sin volver a escribir la contraseña y registra el ingreso del día de su taxi. Una segunda prueba ingresa con un destino de otro sitio en `volver` y comprueba que llega a «Mis vehículos». No usa Neon ni los `.env`:
+**El recorrido** (`apps/web-app/e2e/`) abre Chromium y hace lo que haría Katerin: ingresa, recarga sin volver a escribir la contraseña y registra el ingreso del día de su taxi. Una segunda prueba ingresa con un destino de otro sitio en `volver` y comprueba que llega a «Mis vehículos». La tercera abre otra cuenta en otra pestaña y comprueba que lo escrito en la primera no se guarda en ella. No usa Neon ni los `.env`:
 - enciende un Hasura falso en el puerto 8099, con el Hasura simulado de las pruebas de core-service, datos ficticios y una contraseña nueva en cada corrida;
 - compila y arranca core-service desde `apps/web-app/e2e/`, una carpeta sin `.env`;
 - compila la web y la sirve en el puerto 5173.

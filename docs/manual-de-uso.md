@@ -74,6 +74,7 @@ Cada documento muestra su estado:
 
 - **«No hay conexión con el servidor»:** espera un momento y pulsa «Reintentar».
 - **«Tu sesión terminó. Vuelve a ingresar.»:** escribe otra vez tu correo y tu contraseña.
+- **«En otra pestaña se ingresó con otra cuenta. Vuelve a ingresar.»:** ingresa otra vez con tu cuenta. Lo que no habías guardado se pierde.
 - **No se guardó:** lo que escribiste se queda en el formulario. Lee el mensaje en rojo, corrige y vuelve a guardar.
 
 **Lo que la app todavía no hace:** crear tu propia cuenta, recuperar la contraseña, adjuntar archivos, mostrar un resumen mensual y registrar sola el ahorro de la prima.

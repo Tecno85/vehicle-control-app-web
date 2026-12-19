@@ -6,7 +6,7 @@ import {
 } from '../../api/sesion.api.ts'
 import type { SesionIniciada, Titular } from '../../types/sesion.ts'
 import { AccesoContext, type Acceso, type EstadoAcceso } from './acceso-context.ts'
-import { conRenovacion, esNoAutorizado } from './acceso-reglas.ts'
+import { conRenovacion, esNoAutorizado, esOtraCuenta, exigirMismaCuenta } from './acceso-reglas.ts'
 
 const SESION_TERMINADA = 'Tu sesión terminó. Vuelve a ingresar.'
 const LLAVE_SESION = 'control-vehicular-sesion'
@@ -25,12 +25,15 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
   // El token de acceso vive solo en memoria, nunca en localStorage ni sessionStorage.
   // Al recargar se pierde, y la cookie de renovación trae uno nuevo.
   const token = useRef<string | null>(null)
+  // La cuenta de esta pestaña, para notar si la renovación trae la de otra.
+  const correo = useRef<string | null>(null)
   // Una sola renovación a la vez dentro de la pestaña: en desarrollo, StrictMode
   // ejecuta dos veces el efecto de abajo.
   const renovacionEnCurso = useRef<Promise<string> | null>(null)
 
   const abrir = useCallback((sesion: SesionIniciada) => {
     token.current = sesion.tokenAcceso
+    correo.current = sesion.titular.correo
     setTitular(sesion.titular)
     setAviso(null)
     setEstado('con-sesion')
@@ -38,6 +41,7 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
 
   const terminar = useCallback((mensaje: string | null) => {
     token.current = null
+    correo.current = null
     setTitular(null)
     setAviso(mensaje)
     setEstado('sin-sesion')
@@ -46,6 +50,7 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
   const renovar = useCallback((): Promise<string> => {
     renovacionEnCurso.current ??= enOrden(renovarSesion)
       .then((sesion) => {
+        exigirMismaCuenta(sesion, correo.current)
         abrir(sesion)
         return sesion.tokenAcceso
       })
@@ -61,7 +66,7 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
   // caído) no dice nada de la sesión, así que se ofrece reintentar.
   const comprobar = useCallback(() => {
     renovar().catch((error: unknown) => {
-      if (esNoAutorizado(error)) terminar(null)
+      if (esNoAutorizado(error)) terminar(esOtraCuenta(error) ? error.message : null)
       else setEstado('sin-conexion')
     })
   }, [renovar, terminar])
@@ -80,13 +85,15 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
 
   const conSesion = useCallback(
     <T,>(peticion: (token: string) => Promise<T>): Promise<T> =>
-      conRenovacion(peticion, token.current, renovar, () => terminar(SESION_TERMINADA)),
+      conRenovacion(peticion, token.current, renovar, (error) =>
+        terminar(esOtraCuenta(error) ? error.message : SESION_TERMINADA),
+      ),
     [renovar, terminar],
   )
 
   const ingresar = useCallback(
-    async (correo: string, contrasena: string) => {
-      abrir(await ingresarApi(correo, contrasena))
+    async (correoEscrito: string, contrasena: string) => {
+      abrir(await ingresarApi(correoEscrito, contrasena))
     },
     [abrir],
   )

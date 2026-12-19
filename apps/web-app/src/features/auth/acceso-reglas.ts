@@ -1,4 +1,5 @@
 import { ApiError } from '../../api/api-client.ts'
+import type { SesionIniciada } from '../../types/sesion.ts'
 
 // Reglas del acceso sin React, para probarlas por separado: a dónde volver después de
 // ingresar y cuándo se renueva la sesión para repetir una petición.
@@ -21,6 +22,21 @@ export function esNoAutorizado(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401
 }
 
+const OTRA_CUENTA = 'OTRA_CUENTA'
+
+// La cookie de renovación es una sola para todo el navegador: si en otra pestaña se ingresó con otra
+// cuenta, la renovación trae la de esa cuenta. Seguir guardaría en ella lo que se escribió en esta
+// (hallazgo A-01 de la revisión del 19/12/2026). Es un 401 porque la sesión de esta pestaña terminó.
+export function exigirMismaCuenta(sesion: SesionIniciada, correoDeLaPestana: string | null): void {
+  if (correoDeLaPestana !== null && sesion.titular.correo !== correoDeLaPestana) {
+    throw new ApiError('En otra pestaña se ingresó con otra cuenta. Vuelve a ingresar.', 401, OTRA_CUENTA)
+  }
+}
+
+export function esOtraCuenta(error: unknown): error is ApiError {
+  return error instanceof ApiError && error.codigo === OTRA_CUENTA
+}
+
 // El 401 del guard de core-service, que rechaza el token antes de hacer nada.
 // Solo ese se puede repetir sin riesgo de hacer dos veces la misma acción.
 export function esSesionRequerida(error: unknown): boolean {
@@ -29,12 +45,12 @@ export function esSesionRequerida(error: unknown): boolean {
 
 // Hace la petición con el token de acceso. El token dura 15 minutos: si core-service responde
 // 401 SESION_REQUERIDA, renueva una vez y la repite. Si la renovación o la repetición dan 401,
-// la sesión terminó.
+// la sesión terminó; `alTerminar` recibe ese error para explicar el motivo.
 export async function conRenovacion<T>(
   peticion: (token: string) => Promise<T>,
   tokenActual: string | null,
   renovar: () => Promise<string>,
-  alTerminar: () => void,
+  alTerminar: (error: unknown) => void,
 ): Promise<T> {
   if (tokenActual) {
     try {
@@ -46,7 +62,7 @@ export async function conRenovacion<T>(
   try {
     return await peticion(await renovar())
   } catch (error) {
-    if (esNoAutorizado(error)) alTerminar()
+    if (esNoAutorizado(error)) alTerminar(error)
     throw error
   }
 }

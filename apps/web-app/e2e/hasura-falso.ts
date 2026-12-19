@@ -8,14 +8,20 @@ import { HasuraSimulado } from '../../core-service/test/hasura-simulado.ts'
 import { PUERTO_HASURA, SECRETO_HASURA } from '../playwright.config.ts'
 
 export const CORREO = 'titular@ejemplo.test'
+// Otra cuenta, con la misma contraseña, para probar dos cuentas en un mismo navegador.
+export const CORREO_SEGUNDA = 'segunda@ejemplo.test'
 
 // Arranca antes del recorrido y lo apaga al terminar. La contraseña es nueva en
 // cada corrida y no se guarda: el recorrido la lee de CONTRASENA_E2E.
 export default async function encenderHasuraFalso() {
   const contrasena = randomBytes(18).toString('base64url')
   process.env.CONTRASENA_E2E = contrasena
+  const contrasena_hash = await crearHashContrasena(contrasena)
   const hasura = new HasuraSimulado(
-    [{ id: 1, nombre: 'Titular de prueba', correo: CORREO, activo: true, contrasena_hash: await crearHashContrasena(contrasena) }],
+    [
+      { id: 1, nombre: 'Titular de prueba', correo: CORREO, activo: true, contrasena_hash },
+      { id: 2, nombre: 'Segunda titular', correo: CORREO_SEGUNDA, activo: true, contrasena_hash },
+    ],
     [{
       id: 1, usuario_id: 1, placa: 'XYZ789', marca: 'Vehículo de ejemplo', modelo: 'Taxi', tipo: 'TAXI',
       habilitado_indrive: false, conductor: 'Conductor de ejemplo', cuota_diaria: 60000, activo: true,

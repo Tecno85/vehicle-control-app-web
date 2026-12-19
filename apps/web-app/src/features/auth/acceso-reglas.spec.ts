@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/api-client.ts'
-import { conRenovacion, destinoDe, esSesionRequerida } from './acceso-reglas.ts'
+import { conRenovacion, destinoDe, esOtraCuenta, esSesionRequerida, exigirMismaCuenta } from './acceso-reglas.ts'
 
 const sesionRequerida = () => new ApiError('Necesitas ingresar…', 401, 'SESION_REQUERIDA')
 const sesionVencida = () => new ApiError('Tu sesión terminó…', 401, 'SESION_VENCIDA')
@@ -83,6 +83,28 @@ describe('petición con sesión', () => {
     })
     await expect(conRenovacion(vi.fn(), null, renovar, alTerminar)).rejects.toMatchObject({ codigo: 'SESION_VENCIDA' })
     expect(alTerminar).toHaveBeenCalledTimes(1)
+  })
+
+  it('si la renovación trae otra cuenta, no repite la petición y la sesión termina', async () => {
+    const peticion = vi.fn(async () => {
+      throw sesionRequerida()
+    })
+    const alTerminar = vi.fn()
+    const renovar = async () => {
+      const sesion = { tokenAcceso: 'de-la-segunda', titular: { nombre: 'Segunda', correo: 'segunda@ejemplo.test' } }
+      exigirMismaCuenta(sesion, 'titular@ejemplo.test')
+      return sesion.tokenAcceso
+    }
+
+    await expect(conRenovacion(peticion, 'vencido', renovar, alTerminar)).rejects.toSatisfy(esOtraCuenta)
+    expect(peticion.mock.calls).toEqual([['vencido']])
+    expect(alTerminar).toHaveBeenCalledWith(expect.objectContaining({ codigo: 'OTRA_CUENTA' }))
+  })
+
+  it('la misma cuenta, o una pestaña que todavía no tiene cuenta, puede renovar', () => {
+    const sesion = { tokenAcceso: 't', titular: { nombre: 'Titular', correo: 'titular@ejemplo.test' } }
+    expect(() => exigirMismaCuenta(sesion, 'titular@ejemplo.test')).not.toThrow()
+    expect(() => exigirMismaCuenta(sesion, null)).not.toThrow()
   })
 
   it('si la renovación falla sin respuesta, la sesión no se da por terminada', async () => {

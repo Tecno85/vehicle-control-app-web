@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { CORREO } from './hasura-falso.ts'
+import { expect, test, type Page } from '@playwright/test'
+import { CORREO, CORREO_SEGUNDA } from './hasura-falso.ts'
 
 // El flujo principal, como lo haría Katerin: ingresar, recargar sin volver a
 // escribir la contraseña y registrar el ingreso del día de su taxi.
@@ -38,4 +38,51 @@ test('con un destino de otro sitio en «volver», al ingresar va a Mis vehículo
 
   await expect(page.getByRole('heading', { level: 1, name: 'Mis vehículos' })).toBeVisible()
   await expect(page).toHaveURL('http://localhost:5173/vehiculos')
+})
+
+async function ingresar(page: Page, correo: string) {
+  await page.goto('/ingresar')
+  await page.getByLabel('Correo').fill(correo)
+  await page.getByLabel('Contraseña', { exact: true }).fill(process.env.CONTRASENA_E2E ?? '')
+  await page.getByRole('button', { name: 'Ingresar' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Mis vehículos' })).toBeVisible()
+}
+
+// Hallazgo A-01 de la revisión del 19/12/2026: la cookie es una sola para todo el navegador, y lo
+// escrito en una cuenta se guardaba en la que se abrió después en otra pestaña.
+test('si en otra pestaña se ingresa con otra cuenta, lo escrito no se guarda en ella', async ({ page, context }) => {
+  await ingresar(page, CORREO)
+  await page.goto('/vehiculos/nuevo')
+  await page.getByLabel('Particular').check()
+  await page.getByLabel('Placa').fill('NUE111')
+  await page.getByLabel('Marca').fill('Marca de ejemplo')
+  await page.getByLabel('Modelo').fill('Modelo de ejemplo')
+
+  const otra = await context.newPage()
+  // Entra sin contraseña: las dos pestañas comparten la cookie.
+  await otra.goto('/vehiculos')
+  await otra.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await expect(otra).toHaveURL(/\/ingresar/)
+  await ingresar(otra, CORREO_SEGUNDA)
+
+  // El primer envío responde como si ya hubieran pasado los 15 minutos del token.
+  const envios: string[] = []
+  await page.route('**/api/vehiculos', async (ruta) => {
+    if (ruta.request().method() !== 'POST') return ruta.continue()
+    envios.push(ruta.request().url())
+    if (envios.length > 1) return ruta.continue()
+    return ruta.fulfill({
+      status: 401,
+      headers: { 'Access-Control-Allow-Origin': 'http://localhost:5173', 'Access-Control-Allow-Credentials': 'true' },
+      json: { codigo: 'SESION_REQUERIDA', mensaje: 'Necesitas ingresar para ver esta información.' },
+    })
+  })
+  await page.getByRole('button', { name: 'Guardar' }).click()
+
+  await expect(page).toHaveURL(/\/ingresar/)
+  await expect(page.getByText('En otra pestaña se ingresó con otra cuenta. Vuelve a ingresar.')).toBeVisible()
+  expect(envios).toHaveLength(1)
+  await otra.reload()
+  await expect(otra.getByRole('heading', { level: 1, name: 'Mis vehículos' })).toBeVisible()
+  await expect(otra.getByText('NUE111')).toHaveCount(0)
 })
