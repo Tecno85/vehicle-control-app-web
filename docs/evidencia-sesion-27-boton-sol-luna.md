@@ -1,14 +1,61 @@
-# Evidencia de sesión 27: botón sol y luna con movimiento
+# Evidencia de sesión 27: autenticidad y pulido de UX/UI
 
 | Proyecto | Integrantes y versión |
 |---|---|
-| VehicleControlApp Web · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.1 del 11 de diciembre de 2026 (borrador). |
+| Control Vehicular · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 1.0 del 18 de diciembre de 2026. Cerrada el 18 de diciembre de 2026. |
 
-**Por qué hago este trabajo.** Quise que el botón para cambiar entre modo claro y oscuro tuviera un ícono del sol y la luna con movimiento, y que no se viera tan genérico como los íconos de Material UI. Después pedí otros detalles que le den autenticidad a la parte visual. Es trabajo fuera de la cartilla.
+**Por qué hago este trabajo.** Quise que el botón para cambiar entre modo claro y oscuro tuviera un ícono del sol y la luna con movimiento, y que no se viera tan genérico como los íconos de Material UI. Después pedí otros detalles que le den autenticidad a la parte visual, y seguí puliendo la app con maquetas y con las skills de diseño. El 18 de diciembre decidí trabajar la UX/UI hasta el 30 de diciembre de 2026 e hice cinco rondas. Es trabajo fuera de la cartilla.
 
-**Estado.** El 11 de diciembre de 2026 confirmé como seleccionados el botón sol y luna («Sello de tinta», 26 px en pantallas grandes y 20 px en el celular, con unos segundos de movimiento propio al abrir y al cambiar), el carro en la ruta mientras carga y el saludo según la hora de Bogotá. Probé el botón en Safari y en el celular antes de que existieran la carga y el saludo (resultado que reporto yo). Después agregué el sello al guardar y el valor debajo de la fecha en el celular. El 11 de diciembre de 2026 le conté a Claude Code que Katerin aprobó los cambios que realizamos (lo reporto yo; Claude Code no estuvo en la revisión).
+**Lo que quedó en la app.** Todo está publicado y comprobado (sección 3). Son 26 commits, del `6b6d7c7` al `357fbbf`.
+- **Autenticidad (11 y 12 de diciembre):**
+  - el botón sol y luna con dibujo propio («Sello de tinta», 26 px en pantallas grandes y 20 px en el celular) y unos segundos de movimiento al abrir y al cambiar;
+  - el carro del ícono sobre la línea de ruta mientras carga;
+  - el saludo según la hora de Bogotá y el sello al guardar;
+  - en el celular, el valor de ingresos y gastos debajo de la fecha;
+  - la barra del navegador que sigue al botón sol y luna, los botones sin sombreado pegado en el celular, el resaltador amarillo y el fundido entre páginas.
+- **Uso diario (13 al 17 de diciembre):**
+  - documentos agrupados, con «Renovar», y el estado con su ícono;
+  - el valor del taxi ya escrito con su cuota, y «Registrar ingreso» o «Registrar gasto» al pie de cada tarjeta;
+  - al empezar el mes, la ficha muestra los totales del mes anterior;
+  - «no encontrado» con un camino de regreso, y la placa en los títulos de edición;
+  - el vehículo desactivado con «Activar» y la etiqueta «Desactivado»;
+  - ayudas, etiquetas, títulos de listas y de diálogos más legibles;
+  - «Renovar» en su propia línea en el celular.
+- **Propuestas de las skills (17 y 18 de diciembre):**
+  - contadores de «Registros» que llevan a su lista y la tarjeta «Documentos» con «Renovar» o «Registrar»;
+  - «Motivo» solo cuando el valor difiere de la cuota, y el tipo primero, en tarjetas con imagen, al agregar un vehículo;
+  - «Eliminar» en gris y botones de 44 px en pantallas táctiles;
+  - «Cerrar sesión» separado del botón sol y luna;
+  - el gesto de atrás de Android, que cierra los diálogos;
+  - «no encontrado» como página, la ayuda de «Modelo», la alerta en el marcador y el foco de los títulos.
+- **Rondas de UX/UI (18 de diciembre):**
+  - más aire entre los rótulos y su contenido;
+  - la nota del ingreso detrás de «Agregar una nota»;
+  - «Documentos por renovar» abre el formulario listo y va en columnas alineadas desde la tableta;
+  - «Registros» primero en el celular;
+  - «Mostrar contraseña» de 44 px en pantallas táctiles.
 
-**Autoría.** Escribo en primera persona lo que decidí, pedí hacer o probé. Claude Code (Claude Opus 5.5) hizo las maquetas, programó el cambio, ejecutó las comprobaciones y anotó este borrador. Las decisiones son mías.
+**Lo que probé y descarté.**
+- Dibujos en los estados vacíos, en dos rondas.
+- El ícono de la placa para la pantalla de inicio del iPhone y la opción de instalar la app en Android y en el computador. Los probé en mi celular y los quité.
+- Una línea punteada en «Documentos por renovar».
+- Varias opciones de las maquetas (sección 1).
+
+**Otras decisiones.**
+- El nombre «Control Vehicular» en los documentos.
+- La norma de `AGENTS.md`: las skills proponen en una maqueta y yo decido.
+- Dejar para después de la entrega la U2 y la prueba con VoiceOver.
+
+**Aprobaciones de Katerin.** Según le conté a Claude Code, Katerin vio y aprobó los cambios en varios momentos de la sesión (filas del 11, 13, 15, 16, 17 y 18 de diciembre). El 18 de diciembre aclaré que vio todos los cambios de la sesión, incluidos los de la prueba en el celular, y después los de las rondas 3 y 4. Lo reporto yo. Claude Code no estuvo en esas revisiones, y no quedaron registradas las fechas exactas ni cómo los vio.
+
+**Lo que probé yo.** Probé en Safari y en mi celular el botón sol y luna, la opción de instalar en Android (con Edge) y las cuatro comprobaciones de la ronda 1 en la app publicada. También revisé las maquetas. Las comprobaciones de código y de navegador las ejecutó Claude Code (secciones 1 y 3).
+
+**Autoría.** Escribo en primera persona lo que decidí, aprobé, pedí hacer o probé. Claude Code (Claude Opus 5.5) hizo:
+- las maquetas y las revisiones con las skills `impeccable`, `break-ui`, `mobile-native` y `modern-web-guidance`;
+- la programación de los cambios y las comprobaciones;
+- las notas de cada cambio y esta versión 1.0.
+
+Tres subagentes de Claude Code hicieron, a mi pedido, las revisiones aisladas del 17 de diciembre. Las decisiones son mías. Por decisión mía, de la revisión visual del 13 de diciembre no se anotaron los mensajes ni la maqueta.
 
 ## 1. Registro de trabajo real
 
@@ -85,8 +132,499 @@
 | 18 dic 2026 | Escogí aplicar X2 y dejar X1 como está. Claude Code aplicó X2 en `ProximosVencimientos.tsx`: desde 600 px la lista de «Documentos por renovar» es una cuadrícula de cuatro columnas (placa, tipo, estado y flecha) y cada fila las comparte con subgrid, así que el tipo y el estado quedan alineados entre filas; cada placa conserva su ancho. En el celular cada fila se parte como antes | `npm run check`: 247 y 71 pasaron. Compilación sin errores y las 2 pruebas en el navegador pasaron. Detector de impeccable: `[]`. Medido con datos comunes y extremos: a 1280, 700 y 600 px el tipo de todas las filas en la misma x, sin flechas solas ni placas partidas; con la placa de 10 caracteres, a 600 px el estado se parte en dos líneas dentro de su columna (la lista pasa de 423 a 575 px); a 360 y 320 px, igual que antes. Sin errores en la consola | — |
 | 18 dic 2026 | Pedí el commit de X2 y seguir con la ronda 4. Claude Code hizo el commit `28a1299`. Ronda 4 (accesibilidad, con la sección de accesibilidad de la auditoría de impeccable): revisó en Chrome sin pantalla, con datos ficticios, 12 pantallas y el ingreso, a 1280 px en claro y a 360 px en oscuro: contraste, foco visible, estructura (títulos, nombres de campos y botones), el recorrido completo con Tab en los 8 formularios, el texto al 200 % a 320 px y el tamaño de toque con el dedo simulado. Lo hizo con dos scripts fuera del repositorio (`Asesor_Técnico/Sesión_27/auditoria-accesibilidad/`). VoiceOver no se puede automatizar: queda para una prueba en el celular | Contraste: ningún texto por debajo de lo pedido, en claro ni en oscuro. Foco: todos los elementos con indicador visible y dentro de la vista. Con Tab, los 8 formularios se recorren completos, en el orden en que se ven, y vuelven al inicio. Texto al 200 % a 320 px: ninguna página se sale a lo ancho. Toque con el dedo simulado a 360 px: todo mide 44 px o más en las 11 pantallas con sesión; la única excepción es «Mostrar contraseña» en el ingreso, de 40 × 40 px (cumple el mínimo de 24 px de WCAG AA, pero no los 44 recomendados). En «Nuevo vehículo», Chrome da una parada de Tab a cada opción del tipo mientras no hay ninguna escogida; es el comportamiento propio del navegador. Las animaciones ya respetan «reducir movimiento». Sin errores en la consola | — |
 | 18 dic 2026 | Escogí subir «Mostrar contraseña» a 44 px en pantallas táctiles. Claude Code lo aplicó en `PaginaIngreso.tsx`: en pantallas táctiles el botón lleva 10 px de relleno en lugar de 8, así que el ícono sigue de 24 px y solo crece la zona que responde al toque; con mouse no cambia | `npm run check`: 247 y 71 pasaron. Compilación sin errores y las 2 pruebas en el navegador pasaron. Detector de impeccable: `[]`. Medido en Chrome sin pantalla: a 1280 px en claro con mouse, 40 × 40 px, como antes; a 360 px en oscuro con el dedo simulado, 44 × 44 px, con el ícono a 12 px del borde de la casilla (antes 10) y la casilla del mismo alto (56 px). Sin errores en la consola | — |
+| 18 dic 2026 | Pedí el commit y dejar la U2 y la prueba con VoiceOver en los pendientes para después de la entrega. Claude Code hizo el commit `357fbbf` y anotó los dos pendientes. Reporté que Katerin aprobó los cambios de la ronda 3 (X2 en «Documentos por renovar») y de la ronda 4 («Mostrar contraseña» de 44 px en pantallas táctiles); la fecha exacta en que los vio no quedó registrada. Pedí subir los cambios, y Claude Code hizo el push de `2148b44`, `4393cc9`, `28a1299` y `357fbbf` | Push `a1027c3..357fbbf` a `main` | — |
+| 18 dic 2026 | Pedí cerrar la sesión. Claude Code tomó las 16 capturas del cierre con un script en `Asesor_Técnico/Sesión_27/capturas-cierre/`, redactó esta versión 1.0 (capturas con sus fichas, pruebas del cierre y 23 prompts), puso al día el índice de evidencias, el README, el contexto, AGENTS.md y el texto del manual de uso, revisó el orden del repositorio y generó el PDF | Las pruebas del cierre están en la sección 3 | Esta evidencia y `docs/evidencia-sesion-27/capturas/` (nuevas), `docs/evidencias.md`, `README.md`, `docs/contexto-proyecto.md`, `AGENTS.md`, `docs/manual-de-uso.md`; fuera del repositorio, el PDF en `Asesor_Técnico/Sesión_27/` |
 
-## 2. Mis mensajes, tal como los escribí
+## 2. Capturas
+
+Las tomó Claude Code el 18 de diciembre de 2026, al cerrar, con la app real y el Hasura falso (datos ficticios de diciembre). Usó Chrome sin pantalla y guardó cada página completa en WebP a 2×. Las de 360 px se tomaron con el dedo simulado (pantalla táctil), como en un celular. Todas llevan «reducir movimiento», para que el sol y la luna salgan quietos. Muestran el estado final de las pantallas que cambiaron en la sesión, no cada paso. Las capturas de cada maqueta y de cada prueba intermedia se quedan en `Asesor_Técnico/Sesión_27/`, en la carpeta que nombra cada fila de la sección 1.
+
+No se capturaron estos estados, y cómo se ven está en la sección 1:
+- el carro en la ruta mientras carga;
+- el sello al guardar;
+- el formulario abierto con «Renovar» o «Agregar una nota»;
+- el diálogo de eliminar;
+- los meses vacíos.
+
+### Fichas de pantalla
+
+| Pantalla | Objetivo | Usuario / HU | Acción principal | Regreso | Capturas |
+|---|---|---|---|---|---|
+| Ingreso | Entrar a la cuenta con correo y contraseña | Katerin, la titular: el acceso de la primera versión (evidencia de sesión 9). Cambian el botón sol y luna y la zona de toque de «Mostrar contraseña» | «Ingresar» | Es la primera página; al salir con «Cerrar sesión» se vuelve aquí | 01 y 02 |
+| «Mis vehículos» | Ver la flota, los documentos por renovar y registrar rápido el día | Katerin: consultar la información por vehículo y ver los vencimientos | Tocar un vehículo, un documento por renovar o el botón de registrar al pie de la tarjeta | Es la pantalla de inicio | 03 y 04 |
+| Ficha de un taxi | Ver un vehículo: registros, totales del mes, datos y documentos | Katerin: consultar la información por vehículo | «Registrar ingreso» («Registrar gasto» si no recibe ingresos); los contadores llevan a cada lista | «Volver» lleva a «Mis vehículos» | 05 y 06 |
+| Ingresos de un taxi | Registrar el ingreso del día y consultar los del mes | Katerin: registrar ingresos | «Guardar ingreso», con el valor ya escrito con la cuota | «Volver» lleva a la ficha | 07 y 08 |
+| Documentos de un vehículo | Registrar el SOAT y la tecnomecánica, y renovarlos | Katerin: registrar documentos | «Guardar documento»; «Renovar» en los vencidos o por vencer | «Volver» lleva a la ficha | 09 y 10 |
+| Agregar vehículo | Crear un vehículo | Katerin: crear y clasificar vehículos | «Guardar» | «Volver» o «Cancelar» llevan a «Mis vehículos» | 11 y 12 |
+| Ficha de un vehículo desactivado | Ver su historial y volver a activarlo | Katerin: desactivar vehículos (evidencia de sesión 3) y volver a activarlos (sesión 20) | «Activar», en el aviso de arriba | «Volver» lleva a «Mis vehículos» | 13 y 14 |
+| Vehículo no encontrado | Decir que el vehículo o el registro no existe en la cuenta y dar un camino de regreso | Katerin, con un enlace viejo o mal escrito. Es un estado de error, no una historia de usuario | «Ir a Mis vehículos» | Ese mismo botón; en las páginas de editar se queda también «Volver» | 15 y 16 |
+
+### Capturas
+
+**Captura 01.** El ingreso a 1280 px en modo claro, con el botón sol y luna arriba a la derecha.
+
+![El ingreso a 1280 px en modo claro.](evidencia-sesion-27/capturas/00-ingreso-1280-claro.webp)
+
+**Captura 02.** El ingreso a 360 px en modo oscuro. «Mostrar contraseña» mide 44 × 44 px con el dedo, y el ícono no cambia.
+
+![El ingreso a 360 px en modo oscuro.](evidencia-sesion-27/capturas/00-ingreso-360-oscuro.webp)
+
+**Captura 03.** A 1280 px en modo claro: el saludo según la hora, «Documentos por renovar» en columnas alineadas y el botón de registrar al pie de cada tarjeta.
+
+![«Mis vehículos» a 1280 px en modo claro.](evidencia-sesion-27/capturas/01-flota-1280-claro.webp)
+
+**Captura 04.** A 360 px en modo oscuro: las tarjetas horizontales y «Cerrar sesión» con su propio borde, separado del botón sol y luna.
+
+![«Mis vehículos» a 360 px en modo oscuro.](evidencia-sesion-27/capturas/01-flota-360-oscuro.webp)
+
+**Captura 05.** A 1280 px en modo claro: «Registros» a la derecha, con «Todos los meses» y los totales del mes con rótulo de 13 px, y «Documentos» con «Renovar».
+
+![La ficha de un taxi a 1280 px en modo claro.](evidencia-sesion-27/capturas/02-ficha-taxi-1280-claro.webp)
+
+**Captura 06.** A 360 px en modo oscuro: «Registros» va antes que los datos, y las opciones del vehículo van al final.
+
+![La ficha de un taxi a 360 px en modo oscuro.](evidencia-sesion-27/capturas/02-ficha-taxi-360-oscuro.webp)
+
+**Captura 07.** A 1280 px en modo claro: la nota detrás de «Agregar una nota», «Ingresos registrados» a 22 px y «Eliminar» en gris.
+
+![Los ingresos de un taxi a 1280 px en modo claro.](evidencia-sesion-27/capturas/03-ingresos-taxi-1280-claro.webp)
+
+**Captura 08.** A 360 px en modo oscuro: en cada registro, el valor va debajo de la fecha.
+
+![Los ingresos de un taxi a 360 px en modo oscuro.](evidencia-sesion-27/capturas/03-ingresos-taxi-360-oscuro.webp)
+
+**Captura 09.** A 1280 px en modo claro: los documentos agrupados por tipo, con el que vence primero arriba, y el estado con su ícono.
+
+![Los documentos de un vehículo a 1280 px en modo claro.](evidencia-sesion-27/capturas/04-documentos-1280-claro.webp)
+
+**Captura 10.** A 360 px en modo oscuro: «Renovar» en su propia línea, con «Editar» y «Eliminar» debajo.
+
+![Los documentos de un vehículo a 360 px en modo oscuro.](evidencia-sesion-27/capturas/04-documentos-360-oscuro.webp)
+
+**Captura 11.** A 1280 px en modo claro: el tipo va primero, en tarjetas con la imagen, y «Modelo» tiene su ayuda.
+
+![Agregar vehículo a 1280 px en modo claro.](evidencia-sesion-27/capturas/05-nuevo-vehiculo-1280-claro.webp)
+
+**Captura 12.** A 360 px en modo oscuro.
+
+![Agregar vehículo a 360 px en modo oscuro.](evidencia-sesion-27/capturas/05-nuevo-vehiculo-360-oscuro.webp)
+
+**Captura 13.** A 1280 px en modo claro: el aviso con «Activar» y la etiqueta «Desactivado». Solo aparecen los «Ver…» de los registros que tiene.
+
+![La ficha de un vehículo desactivado a 1280 px en modo claro.](evidencia-sesion-27/capturas/06-ficha-desactivado-1280-claro.webp)
+
+**Captura 14.** A 360 px en modo oscuro.
+
+![La ficha de un vehículo desactivado a 360 px en modo oscuro.](evidencia-sesion-27/capturas/06-ficha-desactivado-360-oscuro.webp)
+
+**Captura 15.** A 1280 px en modo claro: la placa vacía punteada y el mensaje como título.
+
+![Vehículo no encontrado a 1280 px en modo claro.](evidencia-sesion-27/capturas/07-no-encontrado-1280-claro.webp)
+
+**Captura 16.** A 360 px en modo oscuro.
+
+![Vehículo no encontrado a 360 px en modo oscuro.](evidencia-sesion-27/capturas/07-no-encontrado-360-oscuro.webp)
+
+## 3. Pruebas del cierre
+
+Con Node 24.22.2 y npm 12.2.3, el 18 de diciembre de 2026, sobre el commit `357fbbf`, con los documentos del cierre sin confirmar:
+
+| Comprobación | Resultado |
+|---|---|
+| `npm run check` (lint, tipos y unitarias) | Código de salida 0; core-service, 20 archivos y 247 pruebas; la web, 9 archivos y 71 pruebas |
+| `npm run build` | Código de salida 0. El paquete principal mide 636,38 kB (196,05 kB comprimido), con el aviso conocido de los 500 kB. Al cerrar la sesión 26 medía 619,51 kB (190,35 kB) |
+| `npm run test:e2e` | 3 archivos, «80 passed (80)» |
+| `npm run test:navegador` (el recorrido con Playwright) | «2 passed (6.1s)» |
+| `npm audit` | «2 low severity vulnerabilities» en `minimatch` (a través de `@nestjs/cli`), el mismo pendiente de la sesión 20 |
+| `git diff --check` | Sin errores |
+| Revisión automática en GitHub | La corrida del commit `357fbbf` terminó con «success» («revision» y «reglas-de-la-base»); Vercel y Railway (core-service) publicaron sin errores. El commit del cierre correrá la suya con el push |
+| Capturas del cierre | 16 capturas, de 22 a 120 KB (1,1 MB en total), todas del ancho de la ventana, sin errores en la consola |
+| Revisión del orden del repositorio (los comandos de la guía) | 58,2 MB confirmados antes del cierre (`docs/` 56,73 MB, `apps/` 0,95 MB, `infra/` 0,03 MB y el prototipo 0,23 MB); las capturas del cierre suman 1,1 MB. Sin citar: las mismas 31 capturas de las sesiones 3, 6 y 10, que sus evidencias describen como archivo; las 16 de esta sesión están citadas. Sin importadores: solo `main.tsx` y `guia/main.tsx`, que son entradas de la app |
+| Manual de uso | El texto quedó al día con lo que cambió en la sesión: el tipo primero al agregar un vehículo, «Registrar rápido» en las tarjetas, el valor del taxi ya escrito, «Agregar una nota» y «Renovar». Sus capturas siguen siendo las de la sesión 20 (pendiente) |
+
+## 4. Registro de prompts
+
+| Rol | Quién o qué herramienta |
+|---|---|
+| Redacción y ejecución | Claude Code (Claude Opus 5.5), con tres subagentes para las revisiones aisladas del 17 de diciembre |
+| Revisión y envío | Ivan Dario Madrid Daza envía cada mensaje, escoge las opciones, revisa las maquetas y aprueba cada paso |
+
+**Cómo se trabajó:** sin borradores de prompt. Le escribía a Claude Code, él me respondía con un análisis o una maqueta y preguntas con opciones, y yo escogía. Claude Code anotó mis mensajes al momento, con su número, en la sección 5. Aquí cada prompt cita esos números en lugar de repetir el texto, y los siete elementos se reconstruyen a partir de esos mensajes y de la sección 1. Las filas de la sección 1 se cuentan desde arriba, sin el encabezado. Estas restricciones valen para todos los prompts y no se repiten en cada uno:
+- seguir las convenciones del código;
+- no agregar dependencias;
+- no hacer commits ni push hasta que los pida;
+- no atribuirle a Katerin lo que no conté;
+- las maquetas, fuera del repositorio.
+
+### Prompt 1 · el botón sol y luna (11 de diciembre de 2026)
+
+Mensajes 1 a 8, 10 y 11 de la sección 5.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien diseña en maqueta y programa un botón de modo con dibujo propio |
+| Objetivo | Un ícono del sol y la luna con movimiento, que no se vea genérico |
+| Contexto | `ColorModeToggle.tsx` con dos íconos de Material UI; la identidad «Bitácora de ruta» |
+| Datos o archivos | `ColorModeToggle.tsx`, `MapaDeRuta.tsx` |
+| Restricciones | Solo CSS y SVG; tinta como color; quieto con «reducir movimiento»; un movimiento de más de 5 segundos sin pausa no cumple WCAG 2.2.2 |
+| Formato de salida | Maquetas con opciones, el cambio aplicado y sus mediciones |
+| Criterios de aceptación | Botón de 44 px, dibujo centrado, el movimiento se detiene solo |
+
+**Comprobaciones y resultado:** filas 1 a 8, 10 y 12 de la sección 1. Variante 4 «Sello de tinta», de 26 px en pantallas grandes y de 20 px en el celular, con 4,4 segundos de movimiento propio.
+
+### Prompt 2 · la carga y el saludo (11 de diciembre de 2026)
+
+Mensajes 9, 12, 13 y 14.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien propone detalles de autenticidad y los programa |
+| Objetivo | Darle autenticidad a la carga y al saludo de «Mis vehículos» |
+| Contexto | El círculo de carga de Material UI y el saludo «Hola» |
+| Datos o archivos | `EstadoDeCarga.tsx`, `CargandoSesion.tsx`, `PaginaFlota.tsx`, `utils/fechas.ts`, `theme.ts` |
+| Restricciones | El texto sigue anunciando la carga; el dibujo es decorativo; hora de Bogotá |
+| Formato de salida | Maqueta con dos formas de carga y el saludo; el cambio con pruebas nuevas; un commit |
+| Criterios de aceptación | Las pruebas de los cortes de hora pasan; el carro avanza hacia donde mira |
+
+**Comprobaciones y resultado:** filas 9, 11, 13 y 14. Commits `6b6d7c7` y `1207662`.
+
+### Prompt 3 · los dibujos en los estados vacíos (11 de diciembre de 2026)
+
+Mensajes 15 a 19.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien dibuja los estados vacíos |
+| Objetivo | Dibujos únicos para las listas vacías |
+| Contexto | `EmptyState`, solo con texto |
+| Datos o archivos | `EmptyState.tsx` y las seis listas que pueden quedar vacías |
+| Restricciones | Sin cambiar los textos; dibujos decorativos |
+| Formato de salida | Dos maquetas y el cambio aplicado |
+| Criterios de aceptación | Cada dibujo en su lista, en claro y en oscuro |
+
+**Comprobaciones y resultado:** filas 15 a 20. Decidí quitarlos; los archivos volvieron al commit `1207662`.
+
+### Prompt 4 · datos extremos, cifras, sello y fecha en el celular (11 de diciembre de 2026)
+
+Mensajes 20 a 23.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien prueba con datos extremos y programa las mejoras |
+| Objetivo | Probar la app con los peores datos, el sello al guardar y la fecha del celular |
+| Contexto | Los límites reales de los formularios y de core-service |
+| Datos o archivos | El Hasura falso con `DATOS=extremos`, `AvisoExito.tsx`, `Bitacora.tsx` |
+| Restricciones | Probar en local antes de mostrarme; quieto con «reducir movimiento» |
+| Formato de salida | El informe de lo que se rompe, la maqueta de la fecha y los cambios |
+| Criterios de aceptación | Nada se sale de la pantalla a 1280, 360 y 320 px |
+
+**Comprobaciones y resultado:** filas 21 a 25. Commits `b4f764c` y `b4d69cc`.
+
+### Prompt 5 · el push y el cierre del día (11 de diciembre de 2026)
+
+Mensajes 24 a 26.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien sube los cambios y cierra el día |
+| Objetivo | Publicar lo aprobado por Katerin y dejar el tablero al día |
+| Contexto | Cuatro commits sin subir |
+| Datos o archivos | La skill `cerrar-dia` y el estado del proyecto |
+| Restricciones | No forzar el push |
+| Formato de salida | El push, la revisión de GitHub, el tablero y la copia de seguridad |
+| Criterios de aceptación | La revisión automática pasa y la web publicada tiene los cambios |
+
+**Comprobaciones y resultado:** filas 26 y 27.
+
+### Prompt 6 · la barra, los botones, el resaltador y el fundido (12 de diciembre de 2026)
+
+Mensajes 27 a 29.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien propone detalles nuevos en maqueta |
+| Objetivo | Seguir puliendo sin repetir lo que ya existe |
+| Contexto | El código de la web y la maqueta de cinco detalles |
+| Datos o archivos | `theme.ts`, `AppTheme.tsx`, `ColorModeToggle.tsx`, `AppRoutes.tsx` |
+| Restricciones | El sombreado solo con mouse; nada de movimiento con «reducir movimiento» |
+| Formato de salida | La maqueta y los cuatro cambios aplicados |
+| Criterios de aceptación | La barra sigue al modo escogido; el fundido dura 150 ms |
+
+**Comprobaciones y resultado:** filas 28 y 29. Commit `3c03222`.
+
+### Prompt 7 · el ícono de la placa (12 de diciembre de 2026)
+
+Mensajes 29 (punto 1) y 30 a 35.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien diseña el ícono de la pantalla de inicio |
+| Objetivo | Un ícono bonito y único, con «Control Vehicular» debajo |
+| Contexto | No había ícono de pantalla de inicio |
+| Datos o archivos | `index.html`, la imagen de la placa que generé con IA |
+| Restricciones | El ícono de la pestaña y del encabezado no cambia |
+| Formato de salida | Tres maquetas y el ícono aplicado |
+| Criterios de aceptación | PNG de 180 × 180, sin transparencia, legible a 58 px |
+
+**Comprobaciones y resultado:** filas 30 a 34. Commit `c690fd7`.
+
+### Prompt 8 · instalar la app y su retiro (12 y 13 de diciembre de 2026)
+
+Mensajes 36 a 45.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien agrega y luego quita la opción de instalar |
+| Objetivo | Que la persona pueda abrir la app con un toque desde su celular; después, quitarlo |
+| Contexto | Android y el computador primero; el iPhone después |
+| Datos o archivos | El manifiesto, `instalar.ts`, `AvisoInstalar.tsx`, `PaginaIngreso.tsx` |
+| Restricciones | El aviso solo donde el navegador permite instalar |
+| Formato de salida | La maqueta, el cambio, mi prueba en Android y el retiro |
+| Criterios de aceptación | Sin referencias al aviso ni al manifiesto tras el retiro |
+
+**Comprobaciones y resultado:** filas 35 a 40. Commits `efe94e4` y `63c61a4`.
+
+### Prompt 9 · la revisión visual y el día a día (13 al 15 de diciembre de 2026)
+
+Mensajes 46 a 56. Los de la revisión visual del 13 de diciembre no se anotaron, por decisión mía.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien revisa la parte visual y los estados de la app |
+| Objetivo | Pulir los documentos, los meses vacíos, la ficha y la flota, y el registro diario |
+| Contexto | Lo que Katerin aprobó y pidió (65.000 en el ingreso del taxi) |
+| Datos o archivos | Las páginas de la web, `vehiculos` de core-service y `docs/api-core-service.md` |
+| Restricciones | El valor del taxi sale de su ficha, no queda fijo; la web acepta los totales sin el conteo mientras se publica Railway |
+| Formato de salida | Maquetas y los cambios con sus pruebas |
+| Criterios de aceptación | Las pruebas pasan; nada se sale de la pantalla; el aviso de éxito queda a la vista en el celular |
+
+**Comprobaciones y resultado:** filas 41 a 44. Commits `4beca3d`, `3a57cc2`, `0e90808` y `5338980`.
+
+### Prompt 10 · las CLI y lo que faltaba de los títulos (15 de diciembre de 2026)
+
+Mensajes 57 a 63.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien responde sobre las CLI y aplica tres detalles |
+| Objetivo | Saber si conviene la CLI de Railway; mostrar «no encontrado» con un camino de regreso, la placa en los títulos de edición y el foco en el título |
+| Contexto | El secreto de Hasura vive en las variables de Railway |
+| Datos o archivos | `EmptyState.tsx`, `TituloConPlaca.tsx`, `AppShell.tsx` |
+| Restricciones | No exponer secretos |
+| Formato de salida | La respuesta, la maqueta y los cambios |
+| Criterios de aceptación | El foco llega al título al cambiar de página, y no al abrir la app |
+
+**Comprobaciones y resultado:** fila 45. Commit `5caf403`.
+
+### Prompt 11 · la flecha del aviso (15 de diciembre de 2026)
+
+Mensajes 64 y 65.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien revisa F5, F10 y F11 de la sesión 23 |
+| Objetivo | Acercar la flecha al texto en «Documentos por renovar» |
+| Contexto | La crítica de la sesión 23 |
+| Datos o archivos | `ProximosVencimientos.tsx` |
+| Restricciones | En el celular no cambia |
+| Formato de salida | La maqueta con tres opciones y la escogida |
+| Criterios de aceptación | Filas en una línea desde 600 px |
+
+**Comprobaciones y resultado:** fila 46. Commit `f931bfa`; la línea se quitó en el prompt 12.
+
+### Prompt 12 · la revisión de 30/40 (15 de diciembre de 2026)
+
+Mensajes 66 a 69.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien califica la app y propone mejoras importantes |
+| Objetivo | La acción principal de la ficha, «Renovar», «Eliminar» en gris y la ficha sin datos repetidos |
+| Contexto | La calificación de 30/40 y cinco puntos |
+| Datos o archivos | `PaginaVehiculo.tsx` y `features/documentos/` |
+| Restricciones | Sin proponer el nombre del documento al renovar |
+| Formato de salida | La maqueta y los cambios escogidos |
+| Criterios de aceptación | «Renovar» solo en los vencidos o por vencer de un vehículo activo |
+
+**Comprobaciones y resultado:** fila 47. Commit `fc2f847`.
+
+### Prompt 13 · el vehículo desactivado y los campos (16 de diciembre de 2026)
+
+Mensajes 70 a 73.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien revisa las pantallas menos vistas |
+| Objetivo | Mostrar «Activar» en un vehículo desactivado y hacer los campos más legibles |
+| Contexto | El ingreso con error, las categorías, los formularios y el vehículo desactivado |
+| Datos o archivos | `PaginaVehiculo.tsx`, `EtiquetasVehiculo.tsx`, `theme.ts` |
+| Restricciones | Las mismas palabras en la etiqueta, el botón y los avisos |
+| Formato de salida | La maqueta y los cuatro cambios |
+| Criterios de aceptación | Ayudas de 14 px; nada se sale de la pantalla |
+
+**Comprobaciones y resultado:** fila 48. Commit `3f64847`.
+
+### Prompt 14 · los diálogos, las listas vacías, los títulos y las etiquetas (17 de diciembre de 2026)
+
+Mensajes 74 a 80.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien revisa los diálogos, las listas y los tamaños de letra |
+| Objetivo | Títulos de diálogo de 18 px, listas sin vacíos repetidos, títulos de listas a 22 px y etiquetas a 16 px |
+| Contexto | Mi observación sobre «GASTOS REGISTRADOS» y «Mes» |
+| Datos o archivos | `theme.ts` y las páginas de ingresos, gastos y documentos |
+| Restricciones | Un mismo commit, después de que Katerin apruebe |
+| Formato de salida | Dos maquetas y los cambios |
+| Criterios de aceptación | Los tamaños medidos en la app |
+
+**Comprobaciones y resultado:** filas 49 y 50. Commit `1c99ca0`.
+
+### Prompt 15 · los botones de la tecnomecánica (17 de diciembre de 2026)
+
+Mensajes 81 a 83.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien resuelve un botón que bajaba solo |
+| Objetivo | Que «Eliminar» no quede solo en otra línea a 360 px |
+| Contexto | Tres botones de 297 px en una fila de 294 |
+| Datos o archivos | `PaginaDocumentos.tsx` |
+| Restricciones | El escritorio no cambia |
+| Formato de salida | La maqueta con tres opciones y la escogida |
+| Criterios de aceptación | Sin botones solos a 599, 360 y 320 px |
+
+**Comprobaciones y resultado:** fila 51. Commit `88eae75`.
+
+### Prompt 16 · el nombre del proyecto (17 de diciembre de 2026)
+
+Mensaje 84.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien revisa si conviene cambiar el nombre |
+| Objetivo | Llamar al proyecto «Control Vehicular» sin afectarlo |
+| Contexto | La app ya mostraba ese nombre desde el 20 de noviembre |
+| Datos o archivos | README, AGENTS, contexto, guía, índice y skills de cierre |
+| Restricciones | No romper los enlaces de los PDF entregados ni las direcciones publicadas; las evidencias cerradas no cambian |
+| Formato de salida | El análisis con opciones y el cambio escogido |
+| Criterios de aceptación | El nombre viejo solo donde se aclara «antes VehicleControlApp Web» |
+
+**Comprobaciones y resultado:** fila 52. Commit `586b6da`.
+
+### Prompt 17 · las skills y la norma (17 de diciembre de 2026)
+
+Mensajes 85 a 89.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien evalúa cinco skills y redacta la norma nueva |
+| Objetivo | Saber qué skills usar y que sus propuestas lleguen a maqueta sin descartarse antes |
+| Contexto | La norma anterior de `AGENTS.md`, que daba prioridad a Material UI y a la identidad vigente |
+| Datos o archivos | `AGENTS.md`, `docs/contexto-proyecto.md` y los repositorios de las skills |
+| Restricciones | Sin hooks, con la telemetría apagada y sin archivos en el repositorio; lo aprobado sigue vigente hasta que yo decida |
+| Formato de salida | La recomendación por skill y el cambio de la norma |
+| Criterios de aceptación | La frase vieja ya no está y la nueva aparece una sola vez |
+
+**Comprobaciones y resultado:** fila 53. Commit `6620851`.
+
+### Prompt 18 · el análisis con las skills y su maqueta (17 y 18 de diciembre de 2026)
+
+Mensajes 90 a 94.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien organiza tres revisiones aisladas y arma la maqueta |
+| Objetivo | Ver qué proponen las skills sin limitarlas |
+| Contexto | La norma del prompt 17 |
+| Datos o archivos | 40 capturas de la app con el Hasura falso |
+| Restricciones | Subagentes solo de lectura; marcar los «cambios de identidad» |
+| Formato de salida | Un informe y una maqueta con la versión de hoy junto a cada propuesta |
+| Criterios de aceptación | Cada punto con su captura o su descripción; lo que no escogí no se aplica |
+
+**Comprobaciones y resultado:** filas 54 a 56. Commit `83954d8`.
+
+### Prompt 19 · los últimos ajustes y el push (18 de diciembre de 2026)
+
+Mensajes 95 a 100.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien propone y aplica los últimos ajustes visuales |
+| Objetivo | Terminar lo visual para subir los cambios |
+| Contexto | Los hallazgos que no fueron a la maqueta anterior |
+| Datos o archivos | `theme.ts`, `EstadoDeCarga.tsx`, `Placa.tsx`, `Bitacora.tsx` y las páginas |
+| Restricciones | El signo de alerta, marcado como cambio de identidad leve |
+| Formato de salida | La maqueta, los cambios y el push |
+| Criterios de aceptación | «Registros» en una línea en 10 anchos; el contorno de foco solo con el teclado |
+
+**Comprobaciones y resultado:** filas 57 a 60. Commit `a1027c3` y push.
+
+### Prompt 20 · los espacios y la ronda 1 (18 de diciembre de 2026)
+
+Mensajes 101 a 106.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien planea las rondas de UX/UI y revisa los espacios |
+| Objetivo | Corregir los espacios dudosos y probar en mi celular lo que no se pudo emular |
+| Contexto | Trabajo de UX/UI hasta el 30 de diciembre; mis dos observaciones de «Registros» |
+| Datos o archivos | La guía de espacios de `impeccable`; `TotalesDelMes.tsx`, `PaginaVehiculo.tsx`, `Dato.tsx`, `PaginaFlota.tsx`, `ResumenDelMes.tsx`, `PaginaDocumentos.tsx`, `ProximosVencimientos.tsx` |
+| Restricciones | Que un valor partido en dos líneas no se vea separado |
+| Formato de salida | La maqueta de los espacios con medidas y los cambios |
+| Criterios de aceptación | Las medidas de la fila del 18 de diciembre; las cuatro pruebas en el celular salen bien |
+
+**Comprobaciones y resultado:** filas 61 a 65. Commit `2148b44`.
+
+### Prompt 21 · las tareas diarias y los casos extremos (18 de diciembre de 2026)
+
+Mensajes 107 a 109.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien recorre las tareas de Katerin y prueba los casos extremos |
+| Objetivo | Menos toques y desplazamientos en lo diario, y nada roto con datos extremos |
+| Contexto | Las cuatro tareas diarias y la prueba del 11 de diciembre |
+| Datos o archivos | `FormularioIngreso.tsx`, `ProximosVencimientos.tsx`, `PaginaVehiculo.tsx` |
+| Restricciones | La U2 toca la regla del registro automático, que es de una fase posterior |
+| Formato de salida | Dos maquetas y los cambios escogidos |
+| Criterios de aceptación | «Guardar ingreso» a la vista a 360 × 740; el tipo y el estado alineados desde 600 px |
+
+**Comprobaciones y resultado:** filas 66 a 69. Commits `4393cc9` y `28a1299`.
+
+### Prompt 22 · la accesibilidad y el push (18 de diciembre de 2026)
+
+Mensajes 110 a 113.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien audita la accesibilidad |
+| Objetivo | Revisar el contraste, el foco, la estructura, el teclado, el texto al 200 % y el tamaño de toque |
+| Contexto | La sección de accesibilidad de la auditoría de `impeccable` |
+| Datos o archivos | Dos scripts en `Asesor_Técnico/Sesión_27/auditoria-accesibilidad/` |
+| Restricciones | Contar la zona de toque real; VoiceOver no se puede automatizar |
+| Formato de salida | El informe, el ajuste escogido, los pendientes y el push |
+| Criterios de aceptación | Todo de 44 px o más con el dedo simulado |
+
+**Comprobaciones y resultado:** filas 70 a 72. Commit `357fbbf` y push `a1027c3..357fbbf`.
+
+### Prompt 23 · el cierre (18 de diciembre de 2026)
+
+Mensaje 114.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien cierra la sesión |
+| Objetivo | Dejar la sesión 27 cerrada en su versión 1.0, con los documentos al día |
+| Contexto | 26 commits publicados; las notas de la evidencia sin commit |
+| Datos o archivos | Esta evidencia, el índice, el README, el contexto, AGENTS.md, el manual de uso y la skill `cerrar-sesion` |
+| Restricciones | No inventar lo que no quedó anotado; respetar las fechas; el commit, el push y la etiqueta cuando los pida |
+| Formato de salida | La evidencia 1.0 con capturas y fichas, los documentos al día, el PDF revisado y un solo commit `docs` |
+| Criterios de aceptación | Las pruebas del cierre pasan; los enlaces apuntan a documentos que existen; nada planeado aparece como hecho |
+
+**Comprobaciones y resultado:** fila 73 y sección 3.
+
+## 5. Mis mensajes, tal como los escribí
 
 1. «Claude, quiero colocar un icono con movimiento del sol y la luna en la app. Lo ves viable. Gracias»
 2. «Si, haz la maqueta. Gracias»
@@ -198,10 +736,10 @@
 95. «Que más debemos mejorar. gracias»
 96. «Si, haz la maqueta. Quiero hacer lo que falta de los visual para subir los cambios y trabajar en los otros puntos que me recomiendas.»
 97. «- En f20 aplica la opción B
-- En f17 la opción A
-- En f15 la propuesta pero quiero que aumentes un poco el tamaño de la letra y que centras los números
-- En f5 aplicalo. 
-gracias»
+    - En f17 la opción A
+    - En f15 la propuesta pero quiero que aumentes un poco el tamaño de la letra y que centras los números
+    - En f5 aplicalo.
+    gracias»
 98. Respuestas a las preguntas de Claude Code: para «Documentos ›», que se partía en dos líneas, «Apilar si no caben (Recomendado)»; para F16, «Sí, aplícalo».
 99. «Mejor dejemos los ingresos, gastos y documentos en registros como estaban alineados a la izquierda. gracias»
 100. Respuesta a la pregunta de si hago el commit y el push de los 4 commits: «Si, gracias»
@@ -227,8 +765,10 @@ gracias»
 110. «Haz el commit de x2 y sigue con la ronda 4. gracias»
 111. Respuesta a la pregunta de si subo «Mostrar contraseña» a 44 px en pantallas táctiles: «Si, gracias»
 112. «Si, haz el commit. La prueba de VoiceOver y la U2, anotemosla en las pendientes para después de la entrega. gracias»
+113. «Ya katerin aprobó los cambios que me mensionas. Sube los cambios. Gracias»
+114. «Cerremos la sesión. gracias»
 
-## 3. Pendientes
+## 6. Pendientes y próximo paso
 
 | Pendiente | Responsable | Fecha |
 |---|---|---|
@@ -236,9 +776,13 @@ gracias»
 | Auditoría de seguridad con la skill de Cloudflare | Ivan | Por definir (antes de la entrega) |
 | U2 de la maqueta de las tareas diarias: «Registrar el ahorro de la prima» después de guardar el ingreso del taxi (opción A o B; B toca la regla del registro automático) | Ivan, con Katerin | Por definir (después de la entrega) |
 | Prueba con VoiceOver (el lector de pantalla del iPhone) en un celular real: la ronda de accesibilidad no la pudo automatizar | Ivan | Por definir (después de la entrega) |
+| Rehacer las capturas del manual de uso con la app de hoy; el texto ya está al día | Claude Code | Por definir |
+
+**Próximo paso:** sigo con la UX/UI hasta el 30 de diciembre de 2026 si encuentro algo más por mejorar, en una sesión nueva; después, lo de la entrega, que sería la primera semana de febrero de 2027.
 
 ## Historial de versiones
 
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 0.1 | 11 de diciembre de 2026 | Apertura: el botón sol y luna (maquetas, variante 4, tamaño y movimiento propio), el carro en la ruta mientras carga y el saludo según la hora, con sus comprobaciones |
+| 1.0 | 18 de diciembre de 2026 | Cierre: el resumen de lo que quedó en la app, las notas del 12 al 18 de diciembre, las capturas con sus fichas, las pruebas del cierre, los 23 prompts y los pendientes |

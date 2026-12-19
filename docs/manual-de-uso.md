@@ -16,9 +16,10 @@ Tu cuenta la creo yo. Si olvidas la contraseña, escríbeme: la app todavía no 
 
 En «Mis vehículos» ves todos tus carros y, arriba, los **documentos por renovar**: los vencidos y los que vencen en los próximos 15 días. Al tocar uno, vas a los documentos de ese vehículo. Los vehículos desactivados aparecen al final, en su propio grupo.
 
-- **Agregar un vehículo:** pulsa «Agregar vehículo», escribe la placa, la marca y el modelo, y escoge el tipo.
+- **Agregar un vehículo:** pulsa «Agregar vehículo», escoge primero el tipo (taxi o particular) y escribe la placa, la marca y el modelo.
   - **Taxi:** escribe su cuota diaria. El conductor es opcional.
   - **Particular:** marca «Habilitado para inDrive» si trabaja en inDrive.
+- **Registrar rápido:** al pie de cada tarjeta está «Registrar ingreso» o, si el vehículo no recibe ingresos, «Registrar gasto».
 - **Ver un vehículo:** tócalo en la lista. Ahí están sus datos, los totales del mes y los botones para registrar y ver sus ingresos, gastos y documentos.
 - **Cambiar sus datos:** en el vehículo, pulsa «Editar». Si ya tiene ingresos, no puede cambiar de tipo.
 - **Quitarlo:** si no tiene registros, puedes **eliminarlo**. Si ya tiene registros, solo puedes **desactivarlo**: deja de contar en tu flota y no recibe registros nuevos, pero puedes seguir viendo, corrigiendo y eliminando los que tiene. Cuando vuelva a trabajar, por ejemplo al salir del taller, pulsa «Activar» en el vehículo. Mientras esté desactivado no recibe gastos: los de la reparación los registras al activarlo, con su fecha real.
@@ -29,9 +30,9 @@ En «Mis vehículos» ves todos tus carros y, arriba, los **documentos por renov
 
 En el vehículo, pulsa «Registrar ingreso». Escoge la fecha (sale la de hoy), escribe el valor y pulsa «Guardar ingreso». Cada vehículo tiene un solo ingreso por día.
 
-- **Taxi:** debajo del valor ves la cuota. Si recibiste otra cantidad, aunque sea $0, aparece la casilla **Motivo** y tienes que contar por qué. Guardar un valor distinto no cambia la cuota del taxi.
+- **Taxi:** el valor ya viene escrito con la cuota del taxi. Si recibiste otra cantidad, aunque sea $0, aparece la casilla **Motivo** y tienes que contar por qué. Guardar un valor distinto no cambia la cuota del taxi.
 - **Particular con inDrive:** escribe el total que hiciste ese día.
-- La **nota** es opcional, para lo que quieras recordar.
+- La **nota** es opcional, para lo que quieras recordar: pulsa «Agregar una nota» para escribirla.
 
 ![El ingreso de un taxi que recibió menos que la cuota: aparece la casilla «Motivo».](evidencia-sesion-20/capturas/ingreso-taxi.webp)
 
@@ -58,7 +59,7 @@ Cada documento muestra su estado:
 | Vencido | Ya pasó su fecha |
 | Renovado | Ya registraste otro del mismo tipo que vence más tarde |
 
-**Para renovar,** registra el documento nuevo. El anterior se queda como historial, marcado «Renovado». Por ahora no se pueden adjuntar archivos.
+**Para renovar,** pulsa «Renovar» en el documento vencido o por vencer (o tócalo en «Documentos por renovar»): el formulario queda con el tipo escogido y solo escribes el nombre y la fecha. También puedes registrar el nuevo desde «Registrar documento». El anterior se queda como historial, marcado «Renovado». Por ahora no se pueden adjuntar archivos.
 
 ![Los documentos de un taxi, con sus estados.](evidencia-sesion-20/capturas/documentos.webp)
 
