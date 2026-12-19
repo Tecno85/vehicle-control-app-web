@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
-import { CORREO, CORREO_FECHAS, CORREO_SEGUNDA, CORREO_VENCIDA } from './hasura-falso.ts'
+import { CORREO, CORREO_CATEGORIAS, CORREO_FECHAS, CORREO_SEGUNDA, CORREO_VENCIDA } from './hasura-falso.ts'
 
 // El flujo principal, como lo haría Katerin: ingresar, recargar sin volver a
 // escribir la contraseña y registrar el ingreso del día de su taxi.
@@ -182,6 +182,25 @@ async function vencerLaSesionAlGuardar(page: Page, metodo: 'POST' | 'PATCH', dir
   })
 }
 
+// UX8 de la auditoría de UX/UI de la sesión 28: ir a «Administrar» categorías y volver dejaba vacío el
+// gasto a medio escribir.
+test('al volver de «Administrar», el gasto a medio escribir sigue igual', async ({ page }) => {
+  await ingresar(page, CORREO_CATEGORIAS)
+  await page.goto('/vehiculos/5/gastos')
+  await page.getByLabel('Valor').fill('45000')
+  await page.getByRole('combobox', { name: 'Categoría' }).selectOption({ label: 'Lavado' })
+  await page.getByLabel('Descripción').fill('Cambio de aceite')
+  await page.getByRole('link', { name: 'Administrar categorías' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Categorías de gasto' })).toBeVisible()
+  await page.getByRole('button', { name: 'Volver' }).click()
+
+  await expect(page.getByLabel('Descripción')).toHaveValue('Cambio de aceite')
+  await expect(page.getByLabel('Valor')).toHaveValue('45.000')
+  await expect(page.getByRole('combobox', { name: 'Categoría' })).toHaveValue('5')
+  // No es la sesión que venció: no aparece ese aviso.
+  await expect(page.getByText('antes de que se cerrara la sesión', { exact: false })).toHaveCount(0)
+})
+
 test('si la sesión vence al guardar un gasto, al ingresar sigue en la misma página con lo escrito', async ({ page }) => {
   await ingresar(page, CORREO_VENCIDA)
   await page.goto('/vehiculos/4/gastos')
@@ -194,7 +213,9 @@ test('si la sesión vence al guardar un gasto, al ingresar sigue en la misma pá
 
   await llenarIngreso(page, CORREO_VENCIDA)
   await expect(page).toHaveURL(/\/vehiculos\/4\/gastos$/)
-  await expect(page.getByLabel('Valor')).toHaveValue('20000')
+  // Con sus puntos de miles, que se ponen al salir del campo (UX4), y el aviso de por qué está lleno (UX2).
+  await expect(page.getByLabel('Valor')).toHaveValue('20.000')
+  await expect(page.getByText('Lo que escribiste antes de que se cerrara la sesión sigue aquí.', { exact: false })).toBeVisible()
   await expect(page.getByRole('combobox', { name: 'Categoría' })).toHaveValue('4')
   await page.getByRole('button', { name: 'Guardar gasto' }).click()
   await expect(page.getByText('Gasto guardado.')).toBeVisible()

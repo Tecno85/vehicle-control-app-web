@@ -18,6 +18,7 @@ import { Cifra } from '../../components/Cifra.tsx'
 import { Placa } from '../../components/Placa.tsx'
 import { SectionCard } from '../../components/SectionCard.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
+import { TODOS_LOS_MESES } from '../../utils/fechas.ts'
 import type { FichaVehiculo } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
@@ -224,8 +225,10 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
                 «Documentos ›» se partía a mitad de palabra (decisión de Ivan del 18/12/2026). */}
             <Box sx={{ containerType: 'inline-size' }}>
               <Box component="dl" sx={{ display: 'grid', m: 0, [ENTRAN_TRES]: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' } }}>
-                <Registro nombre="Ingresos" cantidad={ingresos} ruta={`/vehiculos/${vehiculo.id}/ingresos`} />
-                <Registro nombre="Gastos" cantidad={gastos} ruta={`/vehiculos/${vehiculo.id}/gastos`} />
+                {/* Ingresos y gastos abren «Todos los meses», que es lo que cuentan: con el mes actual, «3
+                    ingresos» llevaba a una lista de 2 (UX7 de la auditoría de UX/UI de la sesión 28). */}
+                <Registro nombre="Ingresos" cantidad={ingresos} ruta={`/vehiculos/${vehiculo.id}/ingresos?mes=${TODOS_LOS_MESES}`} />
+                <Registro nombre="Gastos" cantidad={gastos} ruta={`/vehiculos/${vehiculo.id}/gastos?mes=${TODOS_LOS_MESES}`} />
                 <Registro nombre="Documentos" cantidad={documentos} ruta={`/vehiculos/${vehiculo.id}/documentos`} />
               </Box>
             </Box>
@@ -325,9 +328,10 @@ function OpcionesDelVehiculo({ vehiculoId, accion, variante, onQuitar }: Opcione
         Editar
       </Button>
       {accion && (
+        // En tinta, como «Editar»: el rojo queda para el botón del diálogo, donde se confirma
+        // (auditoría de UX/UI de la sesión 28, opción B de UX16).
         <Button
           variant={variante}
-          color={accion === 'eliminar' ? 'error' : 'primary'}
           startIcon={accion === 'eliminar' ? <DeleteOutlined /> : <BlockOutlined />}
           onClick={onQuitar}
         >

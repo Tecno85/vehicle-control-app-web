@@ -21,7 +21,7 @@ export class ApiError extends Error {
 // el servicio de alojamiento cuando core-service está caído (sin el cuerpo de error de core-service).
 export function esSinRespuesta(error: unknown): boolean {
   if (!(error instanceof ApiError)) return false
-  if (error.status === undefined) return true
+  if (error.status === undefined) return error.codigo !== FORMATO_INESPERADO
   return [502, 503, 504].includes(error.status) && error.codigo === undefined
 }
 
@@ -72,7 +72,8 @@ export async function requestJson(
     // Los errores de core-service traen { codigo, mensaje }; el mensaje ya está escrito para la usuaria.
     const error = isApiErrorBody(data) ? data : undefined
     throw new ApiError(
-      error?.mensaje ?? `El servidor respondió con un error (HTTP ${response.status}). Vuelve a intentarlo.`,
+      // Sin el código HTTP en el texto: no le dice nada a quien usa la app (auditoría de UX/UI, sesión 28).
+      error?.mensaje ?? 'El servidor tuvo un problema y no respondió. Vuelve a intentarlo en un momento.',
       response.status,
       error?.codigo,
       error ? camposDe(error) : undefined,
@@ -101,8 +102,13 @@ export function esObjeto(data: unknown): data is Record<string, unknown> {
   return typeof data === 'object' && data !== null
 }
 
+// core-service respondió, pero con una forma que esta versión de la web no conoce: lo más probable es
+// que se haya publicado una versión nueva con la página abierta. Hay conexión, así que no se trata
+// como «sin respuesta»: la página pide recargarla (UX3 de la auditoría de UX/UI de la sesión 28).
+export const FORMATO_INESPERADO = 'FORMATO_INESPERADO'
+
 export function formatoInesperado(): ApiError {
-  return new ApiError('core-service respondió, pero con un formato inesperado.')
+  return new ApiError('La app se actualizó mientras estaba abierta. Recarga la página para seguir.', undefined, FORMATO_INESPERADO)
 }
 
 // Cualquier error como ApiError, para mostrar siempre un mensaje claro.

@@ -40,3 +40,12 @@ export function puntosMalPuestos(cifra: string): boolean {
   const sinMoneda = cifra.replace(/[\s$]/g, '')
   return sinMoneda.includes('.') && !/^-?\d{1,3}(\.\d{3})+$/.test(sinMoneda)
 }
+
+// La cifra escrita, con los puntos de miles («35000» → «35.000»), para mostrarla así al salir del
+// campo; si todavía no es una cifra válida, queda como se escribió y su mensaje lo explica (UX4 de
+// la auditoría de UX/UI de la sesión 28).
+export function conPuntosDeMiles(cifra: string): string {
+  const limpio = sinSeparadores(cifra)
+  if (puntosMalPuestos(cifra) || !/^\d+$/.test(limpio) || Number(limpio) > ENTERO_MAXIMO) return cifra
+  return formatearMiles(Number(limpio))
+}

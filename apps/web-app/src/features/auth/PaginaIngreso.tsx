@@ -14,6 +14,7 @@ import { PantallaBienvenida } from '../../components/layout/PantallaBienvenida.t
 import { useAcceso } from './acceso-context.ts'
 import { destinoDe } from './acceso-reglas.ts'
 import { CargandoSesion } from './CargandoSesion.tsx'
+import type { EstadoAlIngresar } from '../../components/layout/AppShell.tsx'
 
 interface CamposVacios {
   correo?: boolean
@@ -47,7 +48,7 @@ export function PaginaIngreso() {
   }, [estado])
 
   if (estado === 'comprobando') return <CargandoSesion />
-  if (estado === 'con-sesion') return <Navigate to={destinoDe(parametros.get('volver'))} replace />
+  if (estado === 'con-sesion') return <Navigate to={destinoDe(parametros.get('volver'))} replace state={{ alIngresar: true } satisfies EstadoAlIngresar} />
 
   // Sin respuesta del servidor, la cookie de renovación puede seguir vigente: «Reintentar» comprueba
   // la sesión otra vez y, si sigue abierta, vuelve a la página donde estaba sin pedir la contraseña.

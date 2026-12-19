@@ -37,9 +37,9 @@ function paletteFrom(colors: ColorSet): ColorSystemOptions['palette'] {
     chip: colors.chip,
     road: colors.road,
     Alert: {
-      infoColor: colors.info,
+      infoColor: colors.ink,
       infoStandardBg: colors.infoSoft,
-      infoIconColor: colors.info,
+      infoIconColor: colors.inkSecondary,
       successColor: colors.success,
       successStandardBg: colors.successSoft,
       successIconColor: colors.success,
@@ -136,10 +136,17 @@ export const theme = createTheme({
         // Los títulos que reciben el foco al cambiar de página o de mes: con el teclado, el mismo
         // contorno de tinta que los botones, en lugar del azul del navegador. Con el ratón no se ve
         // (F16 de la maqueta de los últimos ajustes, decisión de Ivan del 18/12/2026).
+        // A 2 px del texto: a 4 tapaba el saludo de «Mis vehículos» (UX1 de la sesión 28).
         ':is(h1, h2)[tabindex="-1"]:focus-visible': {
           outline: `2px solid ${(theme.vars || theme).palette.text.primary}`,
-          outlineOffset: 4,
+          outlineOffset: 2,
           borderRadius: 4,
+        },
+        // Los avisos que reciben el foco (el error al guardar), con el mismo contorno de tinta en lugar
+        // del azul del navegador (UX23 de la auditoría de UX/UI de la sesión 28).
+        '.MuiAlert-root:focus-visible': {
+          outline: `2px solid ${(theme.vars || theme).palette.text.primary}`,
+          outlineOffset: 2,
         },
         'p, dd, li': { textWrap: 'pretty' },
       }),

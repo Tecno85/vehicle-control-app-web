@@ -8,10 +8,12 @@ import type { DatosDocumento, Documento, TipoDocumento } from '../../types/docum
 import { comoApiError } from '../../api/api-client.ts'
 import { useBorrador } from '../../utils/useBorrador.ts'
 import { NOMBRE_TIPO } from './documento-formato.ts'
+import { AvisoBorrador } from '../../components/AvisoBorrador.tsx'
 import {
   LARGO_NOMBRE_DOCUMENTO,
   datosParaEnviar,
   erroresDelServidor,
+  nombrePropuesto,
   primerCampoConError,
   validar,
   validarCampo,
@@ -39,7 +41,7 @@ interface FormularioDocumentoProps {
 // cada campo al salir de él y, si algo falla al guardar, lleva el foco al primer
 // campo con error.
 export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioDocumentoProps) {
-  const { valores, setValores, editados, setEditados, conservarSiVencio } = useBorrador(
+  const { valores, setValores, editados, setEditados, conservarSiVencio, recuperado } = useBorrador(
     () => valoresIniciales(documento, tipoInicial),
     tipoInicial ? ['tipo'] : [],
   )
@@ -70,13 +72,24 @@ export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGua
   }
 
   function cambiar(campo: CampoDocumento, valor: string) {
-    setValores((anteriores) => ({ ...anteriores, [campo]: valor }))
-    setEditados((anteriores) => (anteriores.has(campo) ? anteriores : new Set(anteriores).add(campo)))
+    const siguientes = { ...valores, [campo]: valor }
+    const cambiados: CampoDocumento[] = [campo]
+    // En un documento nuevo, el nombre se propone con el tipo y el año del vencimiento mientras la
+    // persona no escriba otro: solo se cambia si está vacío o tiene el que se propuso antes.
+    if (!documento && campo !== 'nombre') {
+      const propuesto = nombrePropuesto(siguientes)
+      if (propuesto && (valores.nombre === '' || valores.nombre === nombrePropuesto(valores))) {
+        siguientes.nombre = propuesto
+        cambiados.push('nombre')
+      }
+    }
+    setValores(siguientes)
+    setEditados((anteriores) => (cambiados.every((c) => anteriores.has(c)) ? anteriores : new Set([...anteriores, ...cambiados])))
     // El mensaje se borra mientras se corrige y vuelve a revisarse al salir del campo.
     setErrores((anteriores) => {
-      const siguientes = { ...anteriores }
-      delete siguientes[campo]
-      return siguientes
+      const sinError = { ...anteriores }
+      for (const c of cambiados) delete sinError[c]
+      return sinError
     })
   }
 
@@ -135,6 +148,7 @@ export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGua
           {errorGeneral}
         </Alert>
       )}
+      {recuperado && <AvisoBorrador boton={textoGuardar} />}
       <Typography variant="body2" color="text.secondary">
         Los campos con * son obligatorios.
       </Typography>

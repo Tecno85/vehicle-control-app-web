@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { datosParaEnviar, erroresDelServidor, validar, validarCampo, valoresIniciales, type ValoresDocumento } from './documento-formulario.ts'
+import { datosParaEnviar, erroresDelServidor, nombrePropuesto, validar, validarCampo, valoresIniciales, type ValoresDocumento } from './documento-formulario.ts'
 
 const valores = (cambios: Partial<ValoresDocumento> = {}): ValoresDocumento => ({
   tipo: 'SOAT',
@@ -39,5 +39,18 @@ describe('valoresIniciales', () => {
   it('un documento nuevo empieza vacío, o con el tipo del que se renueva', () => {
     expect(valoresIniciales()).toEqual({ tipo: '', nombre: '', vencimiento: '' })
     expect(valoresIniciales(undefined, 'TECNOMECANICA')).toEqual({ tipo: 'TECNOMECANICA', nombre: '', vencimiento: '' })
+  })
+})
+
+describe('nombrePropuesto', () => {
+  it('une el tipo y el año del vencimiento', () => {
+    expect(nombrePropuesto({ tipo: 'SOAT', vencimiento: '2027-12-19' })).toBe('SOAT 2027')
+    expect(nombrePropuesto({ tipo: 'TECNOMECANICA', vencimiento: '2026-05-01' })).toBe('Tecnomecánica 2026')
+  })
+
+  it('queda vacío si falta el tipo o la fecha no es válida', () => {
+    expect(nombrePropuesto({ tipo: '', vencimiento: '2027-12-19' })).toBe('')
+    expect(nombrePropuesto({ tipo: 'SOAT', vencimiento: '' })).toBe('')
+    expect(nombrePropuesto({ tipo: 'SOAT', vencimiento: '2027-02-30' })).toBe('')
   })
 })

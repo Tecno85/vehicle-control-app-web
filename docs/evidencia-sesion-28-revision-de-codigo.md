@@ -31,6 +31,40 @@
 | 19 dic 2026 | Hallazgo M-04. Si la sesión vencía al guardar, la app pasaba a la página de ingreso, perdía lo escrito y después abría «Mis vehículos». Ahora, al volver a ingresar, regresa a la misma página y el formulario trae lo que se había escrito; falta pulsar «Guardar» otra vez. Vale para los cuatro formularios y para «Nueva categoría» dentro del gasto. Se conservan solo los campos que la persona cambió, para no repetir el problema de M-02, y solo si ingresa la misma cuenta. Lo escrito queda en la memoria de la pestaña, no en el equipo: al recargar la página se pierde. Quien pulsa «Cerrar sesión» sigue llegando a «Mis vehículos» | Recorrido del navegador sin la cookie y con un 401 simulado al guardar. Tres pruebas: un gasto, la edición de un vehículo cuya cuota cambió mientras tanto, y el ingreso de otra cuenta. Antes: fallaron las tres, la app abrió `/vehiculos`. Después: el gasto vuelve con sus datos y se guarda una sola vez; el vehículo trae el conductor escrito y la cuota nueva de 65.000; la otra cuenta ve el formulario vacío. Ingresos, documentos y «Nueva categoría» usan la misma función, pero no tienen su propio recorrido. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. `npm run test:e2e`: 81 pasaron. `npm run test:navegador`: 10 pasaron (3 nuevas) | `apps/web-app/src/utils/useBorrador.ts`; `RutaProtegida.tsx`, `AccesoProvider.tsx` y `acceso-context.ts` en `apps/web-app/src/features/auth/`; los cuatro formularios; `NuevaCategoria.tsx`; `apps/web-app/e2e/` |
 | 19 dic 2026 | Hallazgo B-01, el último. Si la categoría elegida se había desactivado en otra pestaña, la web pedía la lista otra vez; si esa petición fallaba, el formulario desaparecía con lo escrito. Ahora la lista se actualiza aparte: si falla, siguen la anterior, el formulario y su mensaje | Recorrido del navegador con un 422 simulado al guardar y un 503 al pedir las categorías, en un gasto nuevo y en uno editado. Antes: fallaron las dos, el formulario desapareció. Después: siguen el mensaje de la categoría y la descripción escrita. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. `npm run test:e2e`: 81 pasaron. `npm run test:navegador`: 12 pasaron (2 nuevas) | `useCategorias.ts`, `PaginaGastos.tsx` y `PaginaEditarGasto.tsx` en `apps/web-app/src/features/gastos/`; `apps/web-app/e2e/` |
 | 19 dic 2026 | Le pedí subir los commits y anotar que Katerin aprueba los cambios. Claude Code subió los seis a `main` (`5f8bd7b..9e3d57b`). La aprobación de Katerin la reporté yo, y después aclaré que cubre todos los cambios, también los cinco arreglos del 18 de diciembre; la fecha, dónde y cómo los conoció no quedaron registrados | Revisión automática de `9e3d57b`: «success», con los trabajos `revision` y `reglas-de-la-base`. Railway (core-service): «success», y `/api/health` respondió «ok». Vercel: unos ocho minutos después del push no había informado ningún despliegue de este commit, y la web publicada seguía con la versión anterior | `docs/contexto-proyecto.md` |
+| 19 dic 2026 | Vercel no había empezado a publicar los arreglos. Claude Code propuso subir el commit `docs` con la aprobación de Katerin para que Vercel recibiera otro aviso de GitHub, y le pedí hacerlo (`9e3d57b..decd43f`). No se supo por qué no publicó con el primer push | Vercel: «success» en menos de un minuto. La web publicada ya trae los textos y el estado nuevos de A-01 y M-04, y `/api/health` respondió «ok». Railway no desplegó, porque core-service no cambió. Los arreglos no se probaron ingresando a la app publicada | `AGENTS.md`; `docs/contexto-proyecto.md` |
+| 19 dic 2026 | Pedí una auditoría de UX/UI en tres fases. Claude Code preparó un plan de la fase 1, que aprobé, con mi pedido de seguir trabajando con la maqueta en cada paso | — | Fuera del repositorio: `Asesor_Técnico/Sesión_28/auditoria-ux-ui/` |
+| 19 dic 2026 | Claude Code capturó las 12 rutas, la ruta desconocida y la del vehículo que no existe, a 1280 y 360 px en claro y en oscuro, con el Hasura falso | 68 capturas en 85 s; sin desborde horizontal, sin campos de menos de 16 px y sin errores de consola | Fuera del repositorio, en `Asesor_Técnico/Sesión_28/auditoria-ux-ui/`: `capturas-paginas.mjs`, `medidas-paginas.txt` |
+| 19 dic 2026 | Claude Code midió cuándo aparece el recuadro de foco sobre el título, en siete formas de llegar a una página | Aparece al ingresar con Enter o «Ir», al recargar y al usar «Volver» con el teclado; no aparece con el mouse ni con el dedo | Fuera del repositorio, en `Asesor_Técnico/Sesión_28/auditoria-ux-ui/`: `foco-del-titulo.mjs`, `medidas-foco-del-titulo.txt` |
+| 19 dic 2026 | Claude Code capturó 26 estados (ingreso, sin sesión, carga, errores, validación, guardando, éxito, sesión vencida y diálogos) con respuestas simuladas en Chrome | Las dos corridas, de 47 a 49 s cada una, sin errores de consola. El formato inesperado lleva a «No hay conexión» | Fuera del repositorio, en `Asesor_Técnico/Sesión_28/auditoria-ux-ui/`: `capturas-estados.mjs`, `medidas-estados-*.txt` |
+| 19 dic 2026 | Claude Code repitió la auditoría de accesibilidad de la sesión 27 en los cuatro modos | Contraste: 0 fallas; foco visible en todos los elementos; Tab completo; texto al 200 % sin barra horizontal. Tres avisos resultaron falsos positivos | Fuera del repositorio, en `Asesor_Técnico/Sesión_28/auditoria-ux-ui/`: `accesibilidad.mjs`, `informe.txt` |
+| 19 dic 2026 | Con la skill impeccable `critique`, dos agentes separados hicieron la revisión de diseño (A) y corrieron el detector (B) | A: 28/40 («Bueno»), sin P1, siete P2 y catorce P3. B: 0 hallazgos en el código y 12 avisos en las páginas, todos falsos positivos | Fuera del repositorio, en `Asesor_Técnico/Sesión_28/auditoria-ux-ui/`: `critique-A.md`, `detector-B.md` |
+| 19 dic 2026 | Claude Code revisó el código con la skill mobile-native y corrió break-ui con los datos extremos y emoji, a 1280, 360 y 320 px | mobile-native: todo correcto; tres puntos necesitan un teléfono real. break-ui: nada se desbordó; el nombre del encabezado toca el botón a 320 px | Fuera del repositorio, en `Asesor_Técnico/Sesión_28/auditoria-ux-ui/`: `peor-caso.mjs`, `medidas-peor-caso-peor.txt`, `medidas-sueltas.*` |
+| 19 dic 2026 | Claude Code armó la maqueta: 25 hallazgos, cada uno con cómo se ve hoy en la app real y con la propuesta aplicada solo en Chrome, a 1280 px en claro y a 360 px en oscuro, y opciones A y B en UX5, UX16 y UX18 | Tres corridas (105, 34 y 50 s) más repeticiones de puntos sueltos, sin errores de consola; 102 imágenes, ninguna rota. UX8 comprobado: al volver de «Administrar», el gasto queda vacío. UX23: el foco del aviso usa el contorno del navegador (`auto 1px rgb(0, 95, 204)`) | Fuera del repositorio, en `Asesor_Técnico/Sesión_28/auditoria-ux-ui/`: `maqueta/capturar.mjs`, `maqueta/puntos.mjs`, `maqueta/armar.mjs`, `maqueta/index.html`, `maqueta/resultado.json` |
+| 19 dic 2026 | Claude Code escribió el informe de la fase 1: resumen, tabla priorizada, cobertura, lo ya decidido y preguntas para mí | Sin cambios en el repositorio: `git status` muestra solo el cambio que ya estaba en la evidencia 28 | Fuera del repositorio, en `Asesor_Técnico/Sesión_28/auditoria-ux-ui/`: `informe.md` |
+| 19 dic 2026 | Revisé la maqueta y escogí: aplicar UX1 a UX4, UX7 a UX15 y UX19 a UX25; la opción A en UX5 y la B en UX16; no aplicar UX6, UX17 ni UX18 | — | — |
+| 19 dic 2026 | UX13 (aplicado). El botón del formulario de vehículo dice «Guardar vehículo» al agregar y «Guardar cambios» al editar, como los demás formularios, que dicen qué guardan | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. Capturas `ux13-1280-claro.webp` y `ux13-360-oscuro.webp` | `apps/web-app/src/features/vehiculos/FormularioVehiculo.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX15 (aplicado). El diálogo de eliminar vehículo dice «Se borra de tu flota para siempre y no se puede deshacer.», en la misma voz que los de ingresos y gastos | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. Capturas `ux15-1280-claro.webp` y `ux15-360-oscuro.webp` | `apps/web-app/src/features/vehiculos/DialogoQuitarVehiculo.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX14 (aplicado). El título del diálogo de eliminar ingreso trae el valor: «¿Eliminar el ingreso de $ 40.000 del 18 de diciembre de 2026?» | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. Capturas `ux14-1280-claro.webp` y `ux14-360-oscuro.webp` | `apps/web-app/src/features/ingresos/DialogoEliminarIngreso.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX10 (aplicado). Sin mensaje de core-service, un error del servidor dice «El servidor tuvo un problema y no respondió. Vuelve a intentarlo en un momento.», sin el código HTTP. Vale también para el error dentro de los diálogos | Error 500 simulado en Chrome en la lista de ingresos. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web, con la prueba del mensaje actualizada. Capturas `ux10-1280-claro.webp` y `ux10-360-oscuro.webp` | `apps/web-app/src/api/api-client.ts` y `api-client.spec.ts`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX16 (aplicado, opción B). «Eliminar» del vehículo sin registros va en tinta, como «Editar»; el rojo queda para el botón del diálogo, donde se confirma | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. Capturas `ux16-1280-claro.webp` y `ux16-360-oscuro.webp` | `apps/web-app/src/features/vehiculos/PaginaVehiculo.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX5 (aplicado, opción A). «Agregar vehículo» va con borde, como los botones «Registrar» de las tarjetas: se usa pocas veces y no compite con el registro de cada día. Cambia lo que Katerin aprobó en la sesión 27; la decisión es mía | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. Capturas `ux5-1280-claro.webp` y `ux5-360-oscuro.webp` | `apps/web-app/src/features/vehiculos/PaginaFlota.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX25 (aplicado). En pantallas de menos de 360 px, «Control Vehicular» baja de 16 a 15 px y deja de tocar el botón de cerrar sesión | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. Capturas `ux25-320-claro.webp` y `ux25-320-oscuro.webp` (el cambio solo se ve por debajo de 360 px) | `apps/web-app/src/components/layout/AppShell.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX24 (aplicado). Las imágenes del taxi y del particular van en una caja de la misma proporción, y «Taxi» y «Particular» quedan a la misma altura | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. Capturas `ux24-1280-claro.webp` y `ux24-360-oscuro.webp` | `apps/web-app/src/features/vehiculos/FormularioVehiculo.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX22 (aplicado; cambio de identidad, leve). El aviso informativo deja el azul: fondo gris que sale de la tinta, texto en tinta e ícono gris. Contraste medido: en claro, la tinta da 14,4:1 y el gris del ícono 5,2:1 sobre el fondo nuevo; en oscuro, 12,6:1 y 6,7:1. El azul de los enlaces sigue en 5,4:1 y 6,5:1 | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. Capturas `ux22-1280-claro.webp` y `ux22-360-oscuro.webp` | `apps/web-app/src/theme/colors.ts` y `theme/theme.ts`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX23 (aplicado). Un aviso que recibe el foco (el error al guardar con Enter) muestra el contorno de 2 px en tinta del resto de la app, en lugar del azul del navegador | Ingreso de un día repetido, enviado con Enter. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. Capturas `ux23-1280-claro.webp` y `ux23-360-oscuro.webp` | `apps/web-app/src/theme/theme.ts`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX20 (aplicado). En el celular, «Reintentar» va debajo del mensaje de error, alineado con el texto; en el escritorio no cambia | Error 500 simulado. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. Capturas `ux20-1280-claro.webp` y `ux20-360-oscuro.webp` | `apps/web-app/src/components/EstadoDeCarga.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX21 (aplicado). Una dirección que no existe muestra «No encontramos esa página.» con el botón para volver a «Mis vehículos», dentro del encabezado de la app; antes abría «Mis vehículos» sin avisar. Sin sesión, sigue llevando a la página de ingreso | `/no-existe` en Chrome con el Hasura falso. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre). Capturas `ux21-1280-claro.webp` y `ux21-360-oscuro.webp` | `apps/web-app/src/app/routes/AppRoutes.tsx`; `apps/web-app/src/components/EstadoDeCarga.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX19 (aplicado). Al registrar un documento, el nombre se propone con el tipo y el año del vencimiento («SOAT 2027»). Se puede cambiar; si la persona lo escribe, ya no se reemplaza. Al editar no se propone nada | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), con dos pruebas nuevas de `nombrePropuesto`. Capturas `ux19-1280-claro.webp` y `ux19-360-oscuro.webp` | `documento-formulario.ts`, `documento-formulario.spec.ts` y `FormularioDocumento.tsx` en `apps/web-app/src/features/documentos/`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX12 (aplicado). La ayuda del valor del taxi ya no dice «hoy»: «Es la cuota diaria. Si recibiste otro valor, cámbialo y cuenta el motivo.» y, con otro valor, «La cuota diaria es $ 60.000. Como recibiste otro valor, cuenta abajo el motivo.» | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre). Capturas `ux12-1280-claro.webp` y `ux12-360-oscuro.webp` | `apps/web-app/src/features/ingresos/FormularioIngreso.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX11 (aplicado). El aviso verde «Ingreso guardado.» se quita al volver a pulsar «Guardar»: ya no queda junto al error del siguiente intento | Dos ingresos seguidos en Chrome, el segundo de un día repetido. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre). Capturas `ux11-1280-claro.webp` y `ux11-360-oscuro.webp` | `apps/web-app/src/components/AvisoExito.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX4 (aplicado). El valor de ingresos y gastos toma los puntos de miles al salir del campo («35000» → «35.000»). Lo que se guarda no cambia | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), con dos pruebas nuevas de `conPuntosDeMiles`. Capturas `ux4-1280-claro.webp` y `ux4-360-oscuro.webp` | `apps/web-app/src/utils/formato.ts` y `formato.spec.ts`; `FormularioIngreso.tsx`; `FormularioGasto.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX7 (aplicado). «N ingresos» y «N gastos» de la ficha del vehículo abren la lista con «Todos los meses», que cuenta lo mismo que la ficha | Clic en el enlace de la ficha: la dirección queda en `/vehiculos/1/ingresos?mes=todos`. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre). Capturas `ux7-1280-claro.webp` y `ux7-360-oscuro.webp` | `apps/web-app/src/features/vehiculos/PaginaVehiculo.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX2 (aplicado). Si la sesión vence al guardar, el formulario que vuelve con lo escrito avisa: «Lo que escribiste antes de que se cerrara la sesión sigue aquí. Revísalo y pulsa «Guardar gasto».» (el nombre del botón de cada formulario). El aviso se va al volver a guardar | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre). Capturas `ux2-1280-claro.webp` y `ux2-360-oscuro.webp` | `apps/web-app/src/components/AvisoBorrador.tsx` (nuevo); `utils/useBorrador.ts`; los cuatro formularios; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX3 (aplicado). Una respuesta con un formato inesperado ya no lleva al ingreso con «No hay conexión»: la página dice «La app se actualizó mientras estaba abierta. Recarga la página para seguir.» con el botón «Recargar la página». El mismo texto sale si pasa al guardar un formulario o al renovar la sesión | Respuesta con otro formato simulada en Chrome. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), con la prueba de `esSinRespuesta` ampliada. Capturas `ux3-1280-claro.webp` y `ux3-360-oscuro.webp` | `apps/web-app/src/api/api-client.ts`, `api-client.spec.ts` y `sesion.api.ts`; `components/EstadoDeCarga.tsx`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX8 (aplicado). Al ir a «Administrar» categorías desde un gasto a medio escribir y volver, el gasto sigue con lo escrito. Usa el mismo borrador de cuando vence la sesión, sin su aviso. Si la persona no vuelve, lo escrito queda en la memoria de la pestaña hasta recargarla | En Chrome: al volver, valor «45.000», descripción y categoría intactos. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre). Prueba nueva del navegador, con su propia cuenta en el Hasura falso porque cada correo acepta 5 ingresos por minuto. Capturas `ux8-1280-claro.webp` y `ux8-360-oscuro.webp` | `utils/useBorrador.ts`; `FormularioGasto.tsx` y `NuevaCategoria.tsx` en `apps/web-app/src/features/gastos/`; `apps/web-app/e2e/recorrido.spec.ts` y `hasura-falso.ts`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX9 (aplicado en parte). Si el ingreso de ese día ya existe, el aviso sale debajo de Fecha: «Ya hay un ingreso del viernes, 18 de diciembre ($ 40.000). Edítalo en la lista o elige otra fecha.», con el enlace «Editar ese ingreso». La segunda parte de la propuesta (proponer el siguiente día sin ingreso después de guardar) no estaba en la maqueta y no se aplicó | Ingreso del 18 de diciembre repetido en Chrome. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre). Capturas `ux9-1280-claro.webp` y `ux9-360-oscuro.webp` | `FormularioIngreso.tsx` y `PaginaIngresos.tsx` en `apps/web-app/src/features/ingresos/`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | UX1 (aplicado). Al abrir o recargar la app y al ingresar, el foco ya no salta al título, así que no aparece el recuadro. Al cambiar de página dentro de la app, el foco sigue yendo al título, ahora con el recuadro a 2 px | `foco-del-titulo.mjs` repetido: al recargar y al ingresar con Enter o «Ir», el foco queda en la página, sin recuadro; con «Volver» y Enter, en el título con su recuadro; con el mouse, sin recuadro. Un segundo ingreso en la misma pestaña tampoco lo mueve. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre). Capturas `ux1-1280-claro.webp` y `ux1-360-oscuro.webp` | `components/layout/AppShell.tsx`; `app/routes/AppRoutes.tsx`; `features/auth/PaginaIngreso.tsx`; `theme/theme.ts`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 19 dic 2026 | Pruebas al terminar los cambios de la auditoría | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 86 de la web. `npm run build`: terminó sin errores. `npm run test:e2e`: 81 pasaron. `npm run test:navegador`: en la primera corrida, 11 pasaron y 1 falló, porque la prueba de la sesión vencida esperaba «20000» y UX4 pone «20.000»; actualicé esa prueba para esperar «20.000» y el aviso de UX2. Con la prueba nueva de UX8, 13 pasaron | `apps/web-app/e2e/` |
 
 ## 2. Mis mensajes, tal como los escribí
 
@@ -44,13 +78,110 @@
 8. «Si, hagamos lo mismo con los faltantes. gracias» (a la pregunta «¿Hago el commit de M-02 en `main`, sin push, y sigo con M-03?»)
 9. «Si, subelos y anota que katerin aprueba los cambios. Gracias» (a la pregunta «¿Subo los seis commits a `main` y los publico?»)
 10. «Si, ella ha aprobado todos los cambios que hemos realizado. Vuelve a revisar si vercel ya esta funcionando. graicas»
+11. «Si, gracais» (a la pregunta «¿Hago el commit `docs` con la aprobación de Katerin y lo subo a `main`, para que Vercel intente publicar otra vez?»)
+12. El encargo de la auditoría de UX/UI, que empieza: «Actúa como revisor senior de UX/UI y desarrollador frontend. Vas a revisar la Web App de Control Vehicular (apps/web-app) para pulirla al máximo, sin rediseñarla.». El texto completo está en la sección 4.
+13. «No hagas nada. Esperemos que termine y seguimos. Gracias» (a la pregunta «La sesión 28 sigue abierta, con seis commits del 19 de diciembre todavía sin push, y su informe de revisión quedó en Asesor_Técnico/Sesión_29. ¿En qué sesión registro esta auditoría de UX/UI?»)
+14. Escogí «Anotarlas aparte (Recomendado)» (a la pregunta de qué hacer si la auditoría daba con algo ya decidido en la sesión 27)
+15. «Listo, sigamos y trabajemos en la sesión 28. Gracias»
+16. «Estoy de acuerdo con lo que me planteas, solo quiero decirte que sigamos trabajando con la maqueta en cada paso que vamos realizando como lo veniamos haciendo. gracias» (al plan de la fase 1)
+17. «Sigamos»
+18. Mis decisiones, copiadas de la maqueta:
+
+    ```text
+    - UX1: Aplicar
+    - UX2: Aplicar
+    - UX3: Aplicar
+    - UX4: Aplicar
+    - UX5: Opción A
+    - UX6: No aplicar
+    - UX7: Aplicar
+    - UX8: Aplicar
+    - UX9: Aplicar
+    - UX10: Aplicar
+    - UX11: Aplicar
+    - UX12: Aplicar
+    - UX13: Aplicar
+    - UX14: Aplicar
+    - UX15: Aplicar
+    - UX16: Opción B
+    - UX17: No aplicar
+    - UX18: No aplicar
+    - UX19: Aplicar
+    - UX20: Aplicar
+    - UX21: Aplicar
+    - UX22: Aplicar
+    - UX23: Aplicar
+    - UX24: Aplicar
+    - UX25: Aplicar
+    ```
 
 ## 3. Pendientes
 
 | Pendiente | Responsable | Fecha |
 |---|---|---|
 | Pasar Railway al plan Free o al Hobby | Ivan | Antes del 6 de enero de 2027 |
-| Comprobar en Vercel que se publicó la web de `9e3d57b` | Ivan | Por definir |
+
+## 4. Encargo de la auditoría de UX/UI (texto exacto del mensaje 12)
+
+Actúa como revisor senior de UX/UI y desarrollador frontend. Vas a revisar la Web App de Control Vehicular (apps/web-app) para pulirla al máximo, sin rediseñarla.
+
+El trabajo tiene tres fases: (1) auditar y proponer sin tocar código, (2) aplicar solo lo que yo apruebe, (3) dejar constancia para una revisión posterior. Empieza por la fase 1 y detente ahí hasta que yo responda.
+
+**Objetivo**
+Auditar todas las pantallas de apps/web-app (escritorio y móvil, modo claro y oscuro) y entregarme un informe priorizado de problemas de UX/UI y accesibilidad, cada uno con evidencia y propuesta concreta. En la fase 1 NO apliques cambios.
+
+**Contexto y reglas**
+- Lee primero AGENTS.md; sus reglas de producto e identidad visual mandan sobre cualquier recomendación.
+- La app usa React + TypeScript + Vite + Material UI y la tipografía Saira. La identidad es «Bitácora de ruta» (tinta, papel, amarillo de ruta; el amarillo solo rellena botón principal, línea de ruta y marcadores, nunca texto ni borde).
+- La app está publicada y tiene versión local; cómo ejecutarla está en docs/guia-desarrollo.md. Si necesitas datos, usa la cuenta de prueba sin escribir credenciales en ningún archivo ni en tu respuesta.
+- No modifiques el prototipo-web-sesion-3 ni nada de Android. No agregues dependencias ni polyfills. No hagas commit ni push.
+- No inventes usuarios, fechas, resultados de pruebas ni decisiones. Separa hechos observados, hipótesis y propuestas.
+
+**Skills disponibles y cómo usarlas**
+- `impeccable`: úsala como columna vertebral. Primero `critique` sobre la app para la revisión UX heurística y `audit` para accesibilidad, responsive y rendimiento; después, para cada tema puntual, sus comandos `clarify`, `adapt`, `harden`, `layout` y `typeset` según corresponda. No ejecutes `init` ni `document` dentro del repositorio ni crees PRODUCT.md, DESIGN.md ni archivos de la skill en el repo; si los necesitas, déjalos en Asesor_Técnico/Sesión_N. No actives hooks.
+- `mobile-native`: pásala sobre la experiencia en teléfono (hover pegado, destello al tocar, 100dvh, zoom de iOS en inputs, respuesta táctil, áreas seguras). Separa lo que verificas por código de lo que necesita teléfono real.
+- `break-ui`: pruébala con datos realistas del peor caso en las pantallas y componentes de mayor riesgo (nombres largos, placas, descripciones, montos, listas vacías o enormes, textos con emoji). Su interruptor de datos va solo en una maqueta fuera del repositorio, nunca en la app publicada. Informa antes de arreglar.
+- `Modern Web Guidance`: consúltala solo para dudas concretas de plataforma web, sin nombres del proyecto ni de Katerin, sin polyfills ni dependencias nuevas.
+- Sus propuestas no se descartan por chocar con Material UI o la identidad vigente, pero se muestran en maqueta fuera del repositorio y yo decido.
+
+**Qué revisar**
+Recorre estas pantallas y sus estados (carga, vacío, error, éxito, guardando, con y sin sesión):
+- /ingresar
+- /vehiculos (Mis vehículos) y /vehiculos/nuevo, /vehiculos/:id, /vehiculos/:id/editar
+- /vehiculos/:id/ingresos y /ingresos/:id/editar
+- /vehiculos/:id/gastos, /gastos/categorias y /gastos/:id/editar
+- /vehiculos/:id/documentos y /documentos/:id/editar
+- El encabezado, la navegación, el cambio de modo claro/oscuro, los diálogos de confirmación y los avisos de error.
+En cada una evalúa: jerarquía y legibilidad, claridad de etiquetas y mensajes, consistencia entre pantallas, uso en móvil real (360 px, toques, teclado móvil), navegación con teclado y foco visible, contraste WCAG (ambos modos), textos largos y desbordes, estados vacíos y manejo de errores, y fricción en los flujos principales (registrar ingreso, gasto y documento; editar; eliminar).
+
+**Restricciones de las propuestas**
+- Ajustes medidos, no rediseños completos, salvo que encuentres un problema grave y lo justifiques.
+- Respeta la identidad vigente. Si una propuesta toca un rasgo central (letra, paleta, regla del amarillo, ícono), márcala como «cambio de identidad» y muéstrala junto a cómo se ve hoy.
+- Las maquetas o comparaciones visuales van fuera del repositorio (por ejemplo en Asesor_Técnico/Sesión_N), nunca dentro de apps/.
+- No toques el CSS solo para mejorar una captura: si una captura revela un problema de layout, repórtalo.
+
+**Formato de salida de la fase 1**
+1. Resumen ejecutivo de 5 a 10 líneas.
+2. Tabla priorizada con: severidad (alta/media/baja), pantalla o componente, problema observado, evidencia (captura o archivo:línea), propuesta concreta, esfuerzo (bajo/medio/alto) y si es «cambio de identidad».
+3. Para los hallazgos de severidad alta y media: cómo se ve hoy y cómo quedaría (maqueta o descripción precisa, en 1280 px modo claro y 360 px modo oscuro).
+4. Lista de lo que revisaste y no requiere cambios, y qué skill usaste en cada bloque, para dejar constancia de la cobertura.
+5. Preguntas o decisiones que necesitas de mí antes de aplicar nada.
+
+**Fase 2: solo cuando yo apruebe**
+- Aplica únicamente los hallazgos que yo indique, uno pequeño a la vez.
+- Después de cada cambio: `npm run check` en verde; compilación y e2e cuando el cambio lo pida.
+- Deja dos capturas del resultado por cambio: 1280 px en modo claro y 360 px en modo oscuro, en WebP.
+- Si al aplicar un cambio aprobado aparece algo que no estaba en el informe, detente y repórtalo antes de seguir.
+- Sin commit ni push salvo que yo lo pida.
+
+**Fase 3: cierre para revisión posterior**
+Al terminar lo aprobado, deja en Asesor_Técnico/Sesión_N (fuera del repositorio) un resumen breve con: hallazgos aprobados y aplicados, hallazgos descartados con su motivo, archivos tocados, resultados reales de las comprobaciones (check, build, e2e), y las capturas antes y después de cada cambio. Ese resumen se usará después para una revisión independiente de cómo quedó la app.
+
+**Criterios de aceptación de la fase 1**
+- Toda la lista de pantallas y estados quedó revisada y se dice explícitamente.
+- Cada hallazgo es verificable (captura, ruta y línea de código o paso reproducible); nada de apreciaciones generales sin evidencia.
+- Las propuestas respetan AGENTS.md y la identidad visual, o están marcadas como «cambio de identidad».
+- No modificaste ningún archivo del repositorio en esta fase.
 
 ## Historial de versiones
 

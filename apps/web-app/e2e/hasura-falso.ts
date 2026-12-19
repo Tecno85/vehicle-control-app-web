@@ -15,6 +15,8 @@ export const CORREO_SEGUNDA = 'segunda@ejemplo.test'
 export const CORREO_FECHAS = 'fechas@ejemplo.test'
 // La de las pruebas de sesión vencida, con el taxi de `id` 4.
 export const CORREO_VENCIDA = 'vencida@ejemplo.test'
+// La de la prueba de «Administrar» categorías, con el taxi de `id` 5.
+export const CORREO_CATEGORIAS = 'categorias@ejemplo.test'
 
 // El taxi de una cuenta, con su mismo `id`.
 function taxi(id: number, placa: string) {
@@ -36,13 +38,15 @@ export default async function encenderHasuraFalso() {
       { id: 2, nombre: 'Segunda titular', correo: CORREO_SEGUNDA, activo: true, contrasena_hash },
       { id: 3, nombre: 'Titular de las fechas', correo: CORREO_FECHAS, activo: true, contrasena_hash },
       { id: 4, nombre: 'Titular con la sesión vencida', correo: CORREO_VENCIDA, activo: true, contrasena_hash },
+      { id: 5, nombre: 'Titular de las categorías', correo: CORREO_CATEGORIAS, activo: true, contrasena_hash },
     ],
-    [taxi(1, 'XYZ789'), taxi(3, 'FEC333'), taxi(4, 'VEN444')],
+    [taxi(1, 'XYZ789'), taxi(3, 'FEC333'), taxi(4, 'VEN444'), taxi(5, 'CAT555')],
   )
   hasura.categorias.push(
     { id: 1, usuario_id: 1, nombre: 'Lavado', activo: true },
     { id: 3, usuario_id: 3, nombre: 'Lavado', activo: true },
     { id: 4, usuario_id: 4, nombre: 'Lavado', activo: true },
+    { id: 5, usuario_id: 5, nombre: 'Lavado', activo: true },
   )
 
   const servidor = createServer((peticion, respuesta) => {

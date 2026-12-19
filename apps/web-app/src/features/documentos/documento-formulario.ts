@@ -1,5 +1,6 @@
 import type { DatosDocumento, Documento, TipoDocumento } from '../../types/documento.ts'
 import { esFechaValida } from '../../utils/fechas.ts'
+import { NOMBRE_TIPO } from './documento-formato.ts'
 
 // Estado del formulario de documento y sus reglas. Son las mismas de
 // core-service, con sus mensajes, para avisar antes de enviar; core-service las
@@ -20,6 +21,12 @@ const ORDEN: CampoDocumento[] = ['tipo', 'nombre', 'vencimiento']
 export const LARGO_NOMBRE_DOCUMENTO = 80
 
 // Al renovar, el formulario nuevo empieza con el tipo del documento que se renueva.
+// El nombre que se propone con el tipo y el año del vencimiento, «SOAT 2027», como sugiere la ayuda
+// del campo; vacío mientras falte alguno de los dos (UX19 de la auditoría de UX/UI de la sesión 28).
+export function nombrePropuesto({ tipo, vencimiento }: Pick<ValoresDocumento, 'tipo' | 'vencimiento'>): string {
+  return tipo && esFechaValida(vencimiento) ? `${NOMBRE_TIPO[tipo]} ${vencimiento.slice(0, 4)}` : ''
+}
+
 export function valoresIniciales(documento?: Documento, tipo: '' | TipoDocumento = ''): ValoresDocumento {
   if (!documento) return { tipo, nombre: '', vencimiento: '' }
   return { tipo: documento.tipo, nombre: documento.nombre, vencimiento: documento.vencimiento }

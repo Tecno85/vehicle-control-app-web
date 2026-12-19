@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, esSinRespuesta, requestJson } from './api-client.ts'
+import { ApiError, esSinRespuesta, formatoInesperado, requestJson } from './api-client.ts'
 
 // Una respuesta de fetch con su estado y su cuerpo.
 function responder(status: number, cuerpo?: unknown) {
@@ -37,10 +37,10 @@ describe('errores de core-service', () => {
     expect(error.campos).toEqual({ placa: 'Escribe la placa.' })
   })
 
-  it('sin el cuerpo de core-service, da un mensaje con el estado', async () => {
+  it('sin el cuerpo de core-service, da un mensaje general, sin el estado', async () => {
     responder(500)
     const error = await errorDe(requestJson('/vehiculos'))
-    expect(error.message).toBe('El servidor respondió con un error (HTTP 500). Vuelve a intentarlo.')
+    expect(error.message).toBe('El servidor tuvo un problema y no respondió. Vuelve a intentarlo en un momento.')
     expect(error.codigo).toBeUndefined()
   })
 })
@@ -83,6 +83,8 @@ describe('el servidor no respondió', () => {
   it('un 401 o un error que no es de la API no cuentan como sin respuesta', () => {
     expect(esSinRespuesta(new ApiError('Tu sesión terminó.', 401, 'SESION_VENCIDA'))).toBe(false)
     expect(esSinRespuesta(new Error('otro'))).toBe(false)
+    // Una respuesta con otra forma sí llegó: no es falta de conexión.
+    expect(esSinRespuesta(formatoInesperado())).toBe(false)
   })
 })
 

@@ -1,5 +1,5 @@
 import type { SesionIniciada, Titular } from '../types/sesion.ts'
-import { ApiError, requestJson } from './api-client.ts'
+import { formatoInesperado, requestJson } from './api-client.ts'
 
 export function isTitular(data: unknown): data is Titular {
   if (typeof data !== 'object' || data === null) return false
@@ -10,7 +10,7 @@ export function isTitular(data: unknown): data is Titular {
 function toSesion(data: unknown): SesionIniciada {
   const value = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>
   if (typeof value.token_acceso !== 'string' || !isTitular(value.titular)) {
-    throw new ApiError('core-service respondió, pero con un formato inesperado.')
+    throw formatoInesperado()
   }
   return { tokenAcceso: value.token_acceso, titular: value.titular }
 }

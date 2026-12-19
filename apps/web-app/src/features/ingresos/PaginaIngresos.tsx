@@ -169,6 +169,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
               idTitulo={ids.registrar}
               textoGuardar="Guardar ingreso"
               onGuardar={registrar}
+              ingresoDelDia={(fecha) => carga.datos?.find((x) => x.fecha === fecha)}
             />
           </Card>
         )}

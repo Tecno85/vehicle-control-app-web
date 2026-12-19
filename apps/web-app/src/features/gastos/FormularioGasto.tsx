@@ -9,6 +9,7 @@ import type { Categoria, DatosGasto, Gasto } from '../../types/gasto.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
 import { useBorrador } from '../../utils/useBorrador.ts'
 import { useFechaAlDia } from '../../utils/useFechaAlDia.ts'
+import { conPuntosDeMiles } from '../../utils/formato.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import {
   LARGO_DESCRIPCION,
@@ -24,6 +25,7 @@ import {
   type ErroresGasto,
 } from './gasto-formulario.ts'
 import { NuevaCategoria } from './NuevaCategoria.tsx'
+import { AvisoBorrador } from '../../components/AvisoBorrador.tsx'
 
 interface FormularioGastoProps {
   // Todas las de la cuenta; el formulario ofrece las que se pueden elegir.
@@ -43,7 +45,7 @@ interface FormularioGastoProps {
 // Funciona como el formulario de ingreso: revisa cada campo al salir de él y,
 // si algo falla al guardar, lleva el foco al primer campo con error.
 export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioGastoProps) {
-  const { valores, setValores, editados, setEditados, conservarSiVencio } = useBorrador(() => valoresIniciales(gasto))
+  const { valores, setValores, editados, setEditados, conservarSiVencio, conservarAlSalir, recuperado } = useBorrador(() => valoresIniciales(gasto))
   const [errores, setErrores] = useState<ErroresGasto>({})
   useFechaAlDia(!gasto && !editados.has('fecha'), setValores)
   const [enviando, setEnviando] = useState(false)
@@ -92,6 +94,8 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
   // la usuaria apenas recorrió con el tabulador.
   function alSalir(campo: CampoGasto) {
     if (!editados.has(campo)) return
+    // El valor se muestra con sus puntos de miles, como en la lista: así se nota un cero de más.
+    if (campo === 'valor') setValores((anteriores) => ({ ...anteriores, valor: conPuntosDeMiles(anteriores.valor) }))
     const mensaje = validarCampo(campo, valores)
     if (mensaje) setErrores((anteriores) => ({ ...anteriores, [campo]: mensaje }))
   }
@@ -143,6 +147,7 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
           {errorGeneral}
         </Alert>
       )}
+      {recuperado && <AvisoBorrador boton={textoGuardar} />}
       <Typography variant="body2" color="text.secondary">
         Los campos con * son obligatorios.
       </Typography>
@@ -196,7 +201,7 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
           </option>
         ))}
       </TextField>
-      <NuevaCategoria onCreada={alCrearCategoria} onFallo={conservarSiVencio} />
+      <NuevaCategoria onCreada={alCrearCategoria} onFallo={conservarSiVencio} onAdministrar={conservarAlSalir} />
       <TextField
         name="descripcion"
         label="Descripción"

@@ -11,6 +11,7 @@ import type { Ingreso } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import { formatearFecha } from '../../utils/fechas.ts'
+import { formatearPesos } from '../../utils/formato.ts'
 import { useCerrarConAtras } from '../../utils/useCerrarConAtras.ts'
 
 interface DialogoEliminarIngresoProps {
@@ -71,7 +72,7 @@ export function DialogoEliminarIngreso({ ingreso, onCerrar, onHecho }: DialogoEl
       fullWidth
       slotProps={{ transition: { onEntered: () => botonCancelar.current?.focus() } }}
     >
-      <DialogTitle>{mostrado ? `¿Eliminar el ingreso del ${formatearFecha(mostrado.fecha)}?` : '¿Eliminar el ingreso?'}</DialogTitle>
+      <DialogTitle>{mostrado ? `¿Eliminar el ingreso de ${formatearPesos(mostrado.valor)} del ${formatearFecha(mostrado.fecha)}?` : '¿Eliminar el ingreso?'}</DialogTitle>
       <DialogContent>
         <DialogContentText id={idTexto}>Se borra para siempre y cambia los totales del vehículo.</DialogContentText>
         {error && (

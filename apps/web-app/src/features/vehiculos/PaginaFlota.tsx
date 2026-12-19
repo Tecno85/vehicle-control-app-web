@@ -49,7 +49,9 @@ export function PaginaFlota() {
           <Typography variant="h1">Mis vehículos</Typography>
           {carga.datos && carga.datos.conteos.vehiculos > 0 && <LineaConteos conteos={carga.datos.conteos} />}
         </Box>
-        <Button component={Link} to="/vehiculos/nuevo" variant="contained" startIcon={<Add />}>
+        {/* Con borde: se usa pocas veces y no compite con el registro de cada día (auditoría de UX/UI de
+            la sesión 28, opción A de UX5). */}
+        <Button component={Link} to="/vehiculos/nuevo" variant="outlined" startIcon={<Add />}>
           Agregar vehículo
         </Button>
       </Stack>
@@ -236,8 +238,7 @@ function TarjetaVehiculo({ vehiculo }: { vehiculo: Vehiculo }) {
           )}
         </Stack>
       </CardActionArea>
-      {/* Para registrar sin pasar por la ficha. Con borde y no en amarillo: el amarillo es de
-          «Agregar vehículo». */}
+      {/* Para registrar sin pasar por la ficha. Con borde, como «Agregar vehículo». */}
       {vehiculo.activo && (
         <Box sx={{ px: { xs: 1.5, sm: 2 }, pt: 1.5, pb: 2, borderTop: 1, borderColor: 'divider' }}>
           <Button

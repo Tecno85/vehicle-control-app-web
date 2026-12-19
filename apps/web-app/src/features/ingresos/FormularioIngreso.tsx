@@ -1,17 +1,20 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import Add from '@mui/icons-material/Add'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import InputAdornment from '@mui/material/InputAdornment'
+import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
+import { Link as RouterLink } from 'react-router'
 import type { DatosIngreso, Ingreso } from '../../types/vehiculo.ts'
 import { comoApiError } from '../../api/api-client.ts'
-import { formatearPesos } from '../../utils/formato.ts'
-import { fechaHoy } from '../../utils/fechas.ts'
+import { conPuntosDeMiles, formatearPesos } from '../../utils/formato.ts'
+import { fechaHoy, formatearFechaConDia } from '../../utils/fechas.ts'
 import { useBorrador } from '../../utils/useBorrador.ts'
 import { useFechaAlDia } from '../../utils/useFechaAlDia.ts'
+import { AvisoBorrador } from '../../components/AvisoBorrador.tsx'
 import {
   datosParaEnviar,
   erroresDelServidor,
@@ -36,11 +39,13 @@ interface FormularioIngresoProps {
   // rechaza los datos, lanza el error y el formulario lo muestra.
   onGuardar: (datos: DatosIngreso) => Promise<void>
   cancelar?: ReactNode
+  // El ingreso que ya tiene una fecha, si la página lo conoce: para señalarlo si se repite el día.
+  ingresoDelDia?: (fecha: string) => Ingreso | undefined
 }
 
 // Pantallas 17, 18 y 31 de la evidencia de sesión 3: registrar y editar un ingreso.
-export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioIngresoProps) {
-  const { valores, setValores, editados, setEditados, conservarSiVencio } = useBorrador(() => valoresIniciales(ingreso, reglas.cuotaReferencia))
+export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onGuardar, cancelar, ingresoDelDia }: FormularioIngresoProps) {
+  const { valores, setValores, editados, setEditados, conservarSiVencio, recuperado } = useBorrador(() => valoresIniciales(ingreso, reglas.cuotaReferencia))
   const [errores, setErrores] = useState<ErroresIngreso>({})
   useFechaAlDia(!ingreso && !editados.has('fecha'), setValores)
   const [enviando, setEnviando] = useState(false)
@@ -52,6 +57,10 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
   // otro equipo, pide el motivo aunque el valor sea igual a la cuota que cargó esta página: desde
   // ahí, «Motivo» queda a la vista y es obligatorio (revisión de código de la sesión 28).
   const [motivoPedido, setMotivoPedido] = useState(false)
+  // El día ya tiene un ingreso: el aviso va debajo de «Fecha», con el valor del que existe y el camino
+  // para editarlo, en lugar de un aviso general arriba (UX9 de la auditoría de UX/UI de la sesión 28).
+  const [repetido, setRepetido] = useState<{ fecha: string; existente?: Ingreso } | null>(null)
+  const idRepetido = useId()
   const destinoFoco = useRef<CampoIngreso | 'aviso' | null>(null)
   const campos = useRef<Partial<Record<CampoIngreso, HTMLInputElement | HTMLTextAreaElement | null>>>({})
   const aviso = useRef<HTMLDivElement>(null)
@@ -81,6 +90,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
   }
 
   function cambiar(campo: CampoIngreso, valor: string) {
+    if (campo === 'fecha') setRepetido(null)
     setValores((anteriores) => ({ ...anteriores, [campo]: valor }))
     setEditados((anteriores) => (anteriores.has(campo) ? anteriores : new Set(anteriores).add(campo)))
     // El mensaje se borra mientras se corrige y vuelve a revisarse al salir del
@@ -97,6 +107,8 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
   // la usuaria apenas recorrió con el tabulador.
   function alSalir(campo: CampoIngreso) {
     if (!editados.has(campo)) return
+    // El valor se muestra con sus puntos de miles, como en la lista: así se nota un cero de más.
+    if (campo === 'valor') setValores((anteriores) => ({ ...anteriores, valor: conPuntosDeMiles(anteriores.valor) }))
     const mensaje = validarCampo(campo, valores, reglas)
     if (mensaje) setErrores((anteriores) => ({ ...anteriores, [campo]: mensaje }))
   }
@@ -105,6 +117,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
     evento.preventDefault()
     if (enviando) return
     setErrorGeneral(null)
+    setRepetido(null)
     const encontrados = validar(valores, reglas)
     const primero = primerCampoConError(encontrados)
     setErrores(encontrados)
@@ -120,6 +133,11 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
       setEnviando(false)
       conservarSiVencio(e)
       const error = comoApiError(e)
+      if (error.codigo === 'INGRESO_DUPLICADO') {
+        setRepetido({ fecha: valores.fecha, existente: ingresoDelDia?.(valores.fecha) })
+        rechazar('fecha')
+        return
+      }
       // FECHA_FUTURA y MOTIVO_REQUERIDO traen un mensaje por campo; el
       // duplicado y los demás errores van en el aviso de arriba.
       const { errores: delServidor, sinCampo } = erroresDelServidor(error.campos, reglas)
@@ -147,11 +165,15 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
   }
 
   // En un ingreso nuevo del taxi el valor ya trae la cuota; al editar, se recuerda la cuota de ese día.
+  // Sin «hoy», porque la fecha puede ser otra; y con otro valor, dice cuál es la cuota y que el motivo
+  // va abajo (UX12 de la auditoría de UX/UI de la sesión 28).
   const ayudaValor = !esTaxi || reglas.cuotaReferencia === null
     ? 'En pesos, sin decimales. Puede ser 0.'
     : ingreso
       ? `Cuota de referencia: ${formatearPesos(reglas.cuotaReferencia)}. Guardar un valor distinto no cambia la cuota.`
-      : 'Es la cuota diaria. Si hoy recibiste otro valor, cámbialo y cuenta el motivo.'
+      : exigeMotivo(valores, reglas)
+        ? `La cuota diaria es ${formatearPesos(reglas.cuotaReferencia)}. Como recibiste otro valor, cuenta abajo el motivo.`
+        : 'Es la cuota diaria. Si recibiste otro valor, cámbialo y cuenta el motivo.'
 
   return (
     <Stack component="form" spacing={2.5} onSubmit={enviar} noValidate aria-labelledby={idTitulo}>
@@ -160,6 +182,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
           {errorGeneral}
         </Alert>
       )}
+      {recuperado && <AvisoBorrador boton={textoGuardar} />}
       <Typography variant="body2" color="text.secondary">
         Los campos con * son obligatorios.
       </Typography>
@@ -175,8 +198,24 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
         required
         fullWidth
         {...ayuda('fecha')}
-        slotProps={{ htmlInput: { max: fechaHoy() } }}
+        error={Boolean(errores.fecha) || repetido !== null}
+        slotProps={{ htmlInput: { max: fechaHoy(), ...(repetido && { 'aria-describedby': idRepetido }) } }}
       />
+      {repetido && (
+        <Alert severity="error" id={idRepetido} sx={{ '&&': { mt: 1 } }}>
+          {repetido.existente
+            ? `Ya hay un ingreso del ${enMinuscula(formatearFechaConDia(repetido.fecha, repetido.fecha.slice(0, 4) !== fechaHoy().slice(0, 4)))} (${formatearPesos(repetido.existente.valor)}). Edítalo en la lista o elige otra fecha.`
+            : 'Ya hay un ingreso de ese día. Búscalo en la lista o elige otra fecha.'}
+          {repetido.existente && (
+            <>
+              <br />
+              <Link component={RouterLink} to={`/ingresos/${repetido.existente.id}/editar`} color="inherit" sx={{ fontWeight: 600 }}>
+                Editar ese ingreso
+              </Link>
+            </>
+          )}
+        </Alert>
+      )}
       <TextField
         name="valor"
         label="Valor recibido"
@@ -239,4 +278,9 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
       </Stack>
     </Stack>
   )
+}
+
+// «viernes, 18 de diciembre» dentro de una frase.
+function enMinuscula(texto: string): string {
+  return texto.charAt(0).toLocaleLowerCase('es-CO') + texto.slice(1)
 }

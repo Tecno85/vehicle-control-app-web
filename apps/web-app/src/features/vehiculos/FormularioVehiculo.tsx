@@ -23,6 +23,7 @@ import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import type { EstadoConAviso } from '../../components/AvisoExito.tsx'
 import { useBorrador } from '../../utils/useBorrador.ts'
+import { AvisoBorrador } from '../../components/AvisoBorrador.tsx'
 import {
   cambiosParaEnviar,
   datosParaEnviar,
@@ -45,7 +46,9 @@ const CAMPOS_DEL_TIPO: CampoVehiculo[] = ['conductor', 'cuota', 'indrive']
 export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistros }) {
   const { conSesion } = useAcceso()
   const navigate = useNavigate()
-  const { valores, setValores, editados, setEditados, conservarSiVencio } = useBorrador(() => valoresIniciales(vehiculo))
+  const { valores, setValores, editados, setEditados, conservarSiVencio, recuperado } = useBorrador(() => valoresIniciales(vehiculo))
+  // El botón dice qué guarda, como en los demás formularios (UX13 de la auditoría de UX/UI de la sesión 28).
+  const textoGuardar = vehiculo ? 'Guardar cambios' : 'Guardar vehículo'
   const [errores, setErrores] = useState<ErroresVehiculo>({})
   const [enviando, setEnviando] = useState(false)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
@@ -150,6 +153,7 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
             {errorGeneral}
           </Alert>
         )}
+        {recuperado && <AvisoBorrador boton={textoGuardar} />}
         <Typography variant="body2" color="text.secondary">
           Los campos con * son obligatorios.
         </Typography>
@@ -295,7 +299,7 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ pt: 1 }}>
           <Button type="submit" variant="contained" disabled={enviando}>
-            {enviando ? 'Guardando…' : 'Guardar'}
+            {enviando ? 'Guardando…' : textoGuardar}
           </Button>
           <Button component={Link} to={volverA} variant="outlined">
             Cancelar
@@ -323,7 +327,9 @@ function OpcionTipo({ tipo, elegido, inputRef }: { tipo: TipoVehiculo; elegido: 
             width={imagen.width}
             height={imagen.height}
             alt=""
-            sx={{ order: -1, gridColumn: '1 / -1', justifySelf: 'center', width: '100%', maxWidth: 150, height: 'auto', mb: 0.5 }}
+            // Las dos imágenes en una caja de la misma proporción (la del particular, la más alta), para
+            // que «Taxi» y «Particular» queden a la misma altura (auditoría de UX/UI de la sesión 28).
+            sx={{ order: -1, gridColumn: '1 / -1', justifySelf: 'center', width: '100%', maxWidth: 150, height: 'auto', aspectRatio: '150 / 77', objectFit: 'contain', objectPosition: 'center bottom', mb: 0.5 }}
           />
           <Box component="span" sx={{ fontWeight: 700 }}>
             {tipo === 'TAXI' ? 'Taxi' : 'Particular'}

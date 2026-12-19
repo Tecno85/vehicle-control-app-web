@@ -42,6 +42,16 @@ export function AvisoExito() {
     return () => clearTimeout(espera)
   }, [avisoNuevo, navigate, pathname, search])
 
+  // Al intentar guardar otra vez, se quita el aviso del guardado anterior: si el intento nuevo falla,
+  // no quedan juntos el aviso verde y el error (UX11 de la auditoría de UX/UI de la sesión 28). Si se
+  // guarda, llega el aviso nuevo.
+  useEffect(() => {
+    if (!aviso) return
+    const quitar = () => setAviso(null)
+    document.addEventListener('submit', quitar, true)
+    return () => document.removeEventListener('submit', quitar, true)
+  }, [aviso])
+
   // En el celular, al guardar desde el botón de abajo, el aviso queda arriba, fuera de la vista:
   // la página sube hasta él (revisión visual de la sesión 27). Si ya se ve, no se mueve nada.
   useEffect(() => {

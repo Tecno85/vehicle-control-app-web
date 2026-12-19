@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Stack from '@mui/material/Stack'
@@ -19,22 +19,38 @@ interface AppShellProps {
   acciones?: ReactNode
 }
 
+// Si ya se mostró una página con el encabezado desde que se cargó la app.
+let huboPagina = false
+
+// La página de ingreso marca así la página a la que lleva después de ingresar.
+export interface EstadoAlIngresar {
+  alIngresar: true
+}
+
+function esLlegadaAlIngresar(estado: unknown): boolean {
+  return typeof estado === 'object' && estado !== null && (estado as Partial<EstadoAlIngresar>).alIngresar === true
+}
+
 // Estructura común de las páginas: el encabezado con el nombre y sus botones, y el contenido.
 // El encabezado ocupa todo el ancho, con un borde abajo y la línea de ruta discontinua.
 export function AppShell({ children, acciones }: AppShellProps) {
   const principal = useRef<HTMLElement>(null)
-  const { key } = useLocation()
+  const { key, state } = useLocation()
   const llegada = useRef(key)
+  // La primera página después de cargar o recargar la app, o la que se abre al ingresar.
+  const [alAbrir] = useState(() => !huboPagina || esLlegadaAlIngresar(state))
 
   // Al llegar desde otra página, el foco pasa a su título: así el teclado y el lector de pantalla
   // empiezan por la página nueva y no otra vez por el encabezado (revisión visual de la sesión 27).
-  // Al abrir la app («default» es la primera dirección) no se mueve. El título puede llegar después
+  // Al abrir o recargar la app y al ingresar no se mueve: el título quedaba con el contorno, como si
+  // fuera un error (UX1 de la auditoría de UX/UI de la sesión 28). El título puede llegar después
   // de cargar los datos, así que se espera a que aparezca. Solo se mueve si nadie tiene el foco: si la
   // página enfocó un campo o la persona ya llegó a un botón, también del encabezado, se respeta, y se
   // deja de esperar (revisión de código de la sesión 28).
   useEffect(() => {
+    huboPagina = true
     const main = principal.current
-    if (llegada.current === 'default' || !main) return
+    if (alAbrir || llegada.current === 'default' || !main) return
     const enfocarTitulo = () => {
       const titulo = main.querySelector('h1')
       if (!titulo) return false
@@ -56,7 +72,7 @@ export function AppShell({ children, acciones }: AppShellProps) {
     observador.observe(main, { childList: true, subtree: true })
     document.addEventListener('focusin', parar)
     return parar
-  }, [])
+  }, [alAbrir])
 
   return (
     <>
@@ -97,14 +113,14 @@ export function AppShell({ children, acciones }: AppShellProps) {
               sx={{ width: { xs: 32, sm: 36 }, height: { xs: 32, sm: 36 }, flexShrink: 0, [angosto]: { width: 28, height: 28 } }}
             />
             {/* En el celular el nombre se achica para caber en una línea junto al ícono y los botones;
-                en los más angostos, un poco más (revisión visual de la sesión 27). */}
+                en los más angostos, un poco más: a 16 px, a 320 tocaba «Cerrar sesión» (sesiones 27 y 28). */}
             <Typography
               component="p"
               sx={{
                 fontWeight: 700,
                 fontSize: { xs: '1.125rem', sm: '1.375rem' },
                 lineHeight: { xs: '1.5rem', sm: '1.75rem' },
-                [angosto]: { fontSize: '1rem', whiteSpace: 'nowrap' },
+                [angosto]: { fontSize: '0.9375rem', whiteSpace: 'nowrap' },
               }}
             >
               Control Vehicular

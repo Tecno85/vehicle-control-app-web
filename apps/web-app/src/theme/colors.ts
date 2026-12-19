@@ -21,7 +21,8 @@ export interface ColorSet {
   info: string
   warning: string
   // Fondos suaves de los avisos. Cada color de aviso llega a 4,5:1 sobre el suyo. El informativo
-  // es gris azulado desde la sesión 17, para que el aviso no compita con el contenido.
+  // es un gris que sale de la tinta, con el texto en tinta y el ícono gris: el azul quedaba fuera de
+  // la paleta (sesión 17: gris azulado; sesión 28: neutro, cambio de identidad aprobado por Ivan).
   successSoft: string
   errorSoft: string
   infoSoft: string
@@ -48,7 +49,7 @@ export const lightColors: ColorSet = {
   warning: '#B54708',
   successSoft: '#E3F1E8',
   errorSoft: '#FBE9E6',
-  infoSoft: '#E4E8EE',
+  infoSoft: '#E6E7EA',
   warningSoft: '#FCEFDF',
   bay: '#E8EAEE',
   chip: '#E8EAEE',
@@ -70,7 +71,7 @@ export const darkColors: ColorSet = {
   warning: '#FFB547',
   successSoft: '#132A21',
   errorSoft: '#2E1A1A',
-  infoSoft: '#222936',
+  infoSoft: '#23272D',
   warningSoft: '#2B2113',
   bay: '#12161C',
   chip: '#222731',

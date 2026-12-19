@@ -1,5 +1,5 @@
 import { ViewTransition } from 'react'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { PaginaIngreso } from '../../features/auth/PaginaIngreso.tsx'
 import { RutaProtegida } from '../../features/auth/RutaProtegida.tsx'
 import {
@@ -15,10 +15,14 @@ import { PaginaEditarGasto } from '../../features/gastos/PaginaEditarGasto.tsx'
 import { PaginaGastos } from '../../features/gastos/PaginaGastos.tsx'
 import { PaginaDocumentos } from '../../features/documentos/PaginaDocumentos.tsx'
 import { PaginaEditarDocumento } from '../../features/documentos/PaginaEditarDocumento.tsx'
+import { AppShell } from '../../components/layout/AppShell.tsx'
+import { AvisoNoEncontrado } from '../../components/EstadoDeCarga.tsx'
+import { BotonCerrarSesion } from '../../features/auth/BotonCerrarSesion.tsx'
 
 // /ingresar es pública; las páginas dentro de RutaProtegida exigen sesión.
 // Las rutas de vehículos son las que propuso la evidencia de sesión 3. La flota
-// es el inicio: / y cualquier otra dirección llevan a /vehiculos.
+// es el inicio: / lleva a /vehiculos. Otra dirección muestra «No encontramos esa página.»: antes
+// llevaba a la flota sin decir nada (UX21 de la auditoría de UX/UI de la sesión 28).
 // El router cambia de página dentro de una transición de React; `ViewTransition` la vuelve un
 // fundido corto (opción A de la maqueta 8 de la sesión 27). Su duración está en el tema.
 export function AppRoutes() {
@@ -38,9 +42,26 @@ export function AppRoutes() {
           <Route path="/gastos/categorias" element={<PaginaCategorias />} />
           <Route path="/gastos/:id/editar" element={<PaginaEditarGasto />} />
           <Route path="/documentos/:id/editar" element={<PaginaEditarDocumento />} />
+          <Route path="*" element={<PaginaNoEncontrada />} />
         </Route>
-        <Route path="*" element={<Navigate to="/vehiculos" replace />} />
+        <Route path="/" element={<AlInicio />} />
       </Routes>
     </ViewTransition>
   )
+}
+
+function PaginaNoEncontrada() {
+  return (
+    <AppShell acciones={<BotonCerrarSesion />}>
+      <title>Página no encontrada · Control Vehicular</title>
+      <AvisoNoEncontrado titulo="No encontramos esa página." principal />
+    </AppShell>
+  )
+}
+
+// «/» lleva a la flota con el mismo estado de la navegación: al ingresar, la página de ingreso lo usa
+// para que la flota no mueva el foco a su título (UX1).
+function AlInicio() {
+  const { state } = useLocation()
+  return <Navigate to="/vehiculos" replace state={state} />
 }

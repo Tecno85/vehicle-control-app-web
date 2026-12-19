@@ -5,6 +5,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import { keyframes } from '@mui/material/styles'
 import { Link } from 'react-router'
+import { FORMATO_INESPERADO } from '../api/api-client.ts'
 import type { DatosRemotos } from '../utils/useDatosRemotos.ts'
 import { Placa } from './Placa.tsx'
 
@@ -39,32 +40,32 @@ export function EstadoDeCarga({ carga, textoCargando, children, principal = fals
   // que va como página, con una placa vacía, el mensaje como título y un solo camino (opción B de la
   // maqueta de los últimos ajustes, decisión de Ivan del 18/12/2026). role="alert" lo anuncia como
   // antes el aviso rojo.
-  if (noEncontrado(carga)) {
-    return (
-      <Box role="alert" sx={{ pt: 1 }}>
-        <Box aria-hidden sx={{ mb: 2.5, opacity: 0.55 }}>
-          <Placa placa="— — —" tipo="TAXI" grande vacia />
-        </Box>
-        <Typography component={principal ? 'h1' : 'h2'} variant={principal ? 'h1' : 'h2'} sx={{ maxWidth: '22ch' }}>
-          {error?.message}
-        </Typography>
-        <Typography sx={{ mt: 1, maxWidth: '46ch' }}>Puede que se haya eliminado o que la dirección esté incompleta.</Typography>
-        <Button component={Link} to="/vehiculos" variant="outlined" sx={{ mt: 2.5 }}>
-          Ir a Mis vehículos
-        </Button>
-      </Box>
-    )
-  }
+  if (noEncontrado(carga)) return <AvisoNoEncontrado titulo={error?.message} principal={principal} />
 
   if (estado === 'error' && error) {
     // Sin respuesta o con el servicio caído vale la pena reintentar; si el
-    // vehículo no existe o la dirección está mal, no.
-    const sirveReintentar = error.status === undefined || error.status >= 500
+    // vehículo no existe o la dirección está mal, no. Si la web quedó vieja, hay que recargarla.
+    const recargarPagina = error.codigo === FORMATO_INESPERADO
+    const sirveReintentar = !recargarPagina && (error.status === undefined || error.status >= 500)
     return (
       <Alert
         severity="error"
+        // En el celular, el botón va debajo del mensaje, alineado con el texto: a su lado, el mensaje
+        // quedaba en cuatro líneas angostas (UX20 de la auditoría de UX/UI de la sesión 28).
+        sx={(theme) => ({
+          [theme.breakpoints.down('sm')]: {
+            flexWrap: 'wrap',
+            '& .MuiAlert-message': { flex: '1 1 0%', minWidth: 0 },
+            // 34 px: el ancho del ícono (22) y su margen (12).
+            '& .MuiAlert-action': { flexBasis: '100%', ml: '34px', pl: 0, pt: 0 },
+          },
+        })}
         action={
-          sirveReintentar && (
+          recargarPagina ? (
+            <Button color="inherit" size="small" onClick={() => window.location.reload()}>
+              Recargar la página
+            </Button>
+          ) : sirveReintentar && (
             <Button
               color="inherit"
               size="small"
@@ -87,6 +88,25 @@ export function EstadoDeCarga({ carga, textoCargando, children, principal = fals
   if (children) return children
 
   return <Cargando texto={textoCargando} />
+}
+
+// La página de algo que no existe: una placa vacía, el mensaje como título y un solo camino. La usan
+// el vehículo o el registro que no existe y, desde la sesión 28, cualquier dirección desconocida (UX21).
+export function AvisoNoEncontrado({ titulo, principal = false }: { titulo?: string; principal?: boolean }) {
+  return (
+    <Box role="alert" sx={{ pt: 1 }}>
+      <Box aria-hidden sx={{ mb: 2.5, opacity: 0.55 }}>
+        <Placa placa="— — —" tipo="TAXI" grande vacia />
+      </Box>
+      <Typography component={principal ? 'h1' : 'h2'} variant={principal ? 'h1' : 'h2'} sx={{ maxWidth: '22ch' }}>
+        {titulo}
+      </Typography>
+      <Typography sx={{ mt: 1, maxWidth: '46ch' }}>Puede que se haya eliminado o que la dirección esté incompleta.</Typography>
+      <Button component={Link} to="/vehiculos" variant="outlined" sx={{ mt: 2.5 }}>
+        Ir a Mis vehículos
+      </Button>
+    </Box>
+  )
 }
 
 // Las marcas de la vía corren hacia la derecha: el carro mira a la izquierda, como el del ícono y
