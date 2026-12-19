@@ -46,12 +46,16 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
   // Cada envío rechazado aumenta este número; el efecto lleva el foco al
   // primer campo con error o al aviso cuando ya están en pantalla.
   const [rechazos, setRechazos] = useState(0)
+  // core-service compara con la cuota guardada al momento de guardar. Si cambió en otra pestaña o en
+  // otro equipo, pide el motivo aunque el valor sea igual a la cuota que cargó esta página: desde
+  // ahí, «Motivo» queda a la vista y es obligatorio (revisión de código de la sesión 28).
+  const [motivoPedido, setMotivoPedido] = useState(false)
   const destinoFoco = useRef<CampoIngreso | 'aviso' | null>(null)
   const campos = useRef<Partial<Record<CampoIngreso, HTMLInputElement | HTMLTextAreaElement | null>>>({})
   const aviso = useRef<HTMLDivElement>(null)
 
   const esTaxi = reglas.tipo === 'TAXI'
-  const motivoObligatorio = exigeMotivo(valores, reglas)
+  const motivoObligatorio = exigeMotivo(valores, reglas) || motivoPedido
   // «Motivo» aparece solo cuando hace falta: el día común, con el valor igual a la cuota, no ocupa
   // pantalla (revisión de las skills de la sesión 27). Si ya tiene texto, sigue a la vista para que
   // no se guarde nada que no se vea.
@@ -117,6 +121,11 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
       // duplicado y los demás errores van en el aviso de arriba.
       const { errores: delServidor, sinCampo } = erroresDelServidor(error.campos, reglas)
       const campoConError = primerCampoConError(delServidor)
+      if (delServidor.motivo) {
+        setMotivoPedido(true)
+        // Para esta página el valor es igual a la cuota: el mensaje del servidor no se entendería.
+        if (!exigeMotivo(valores, reglas)) delServidor.motivo = 'La cuota de este taxi cambió. Cuenta el motivo o recarga la página para ver la cuota nueva.'
+      }
       setErrores(delServidor)
       if (sinCampo || !campoConError) setErrorGeneral(error.message)
       rechazar(campoConError ?? 'aviso')
