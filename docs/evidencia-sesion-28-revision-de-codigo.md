@@ -6,7 +6,7 @@
 
 **Por qué hago este trabajo.** Después de cerrar la sesión 27, corrí una revisión de código de Claude Code (`/code-review high`). Señaló cinco problemas en código de la sesión 27, y le pedí a Claude Code abrir esta sesión y arreglarlos. Es trabajo fuera de la cartilla.
 
-**Estado.** Los cinco arreglos están en el código y se probaron en la app con el Hasura falso, antes y después del cambio. Ninguno se ve en el uso de todos los días: salen en casos poco comunes o con el teclado. No hay cambios en core-service ni en el modelo de datos. Katerin no los ha visto.
+**Estado.** Los cinco arreglos están en el código y se probaron en la app con el Hasura falso, antes y después del cambio. Ninguno se ve en el uso de todos los días: salen en casos poco comunes o con el teclado. No hay cambios en core-service ni en el modelo de datos. Katerin los aprobó, igual que los seis arreglos del 19 de diciembre, según reporté ese día; la fecha, dónde y cómo los conoció no quedaron registrados.
 
 **Autoría.** Escribo en primera persona lo que decidí, pedí hacer o probé. La revisión la hizo un subagente de Claude Code (Claude Opus 5.5) que lancé con el comando. Claude Code (Claude Opus 5.5) leyó cada hallazgo en el código, programó los arreglos, escribió el recorrido de Chrome que los prueba, ejecutó las comprobaciones y anotó este borrador. Las decisiones son mías.
 
@@ -30,6 +30,7 @@
 | 19 dic 2026 | Hallazgo M-03. La fecha que propone un gasto o un ingreso nuevo se calculaba al abrir la página. Si quedaba abierta de un día para otro, el registro se guardaba con la fecha de ayer. Ahora, al volver a la página, la fecha pasa a la de hoy, solo si nadie la ha cambiado. No cambia mientras la página sigue a la vista, para que no se mueva a quien escribe a medianoche, ni al editar un registro guardado | Recorrido del navegador con el reloj adelantado un día, en gastos y en ingresos. Antes: las dos pruebas fallaron, la fecha siguió en 2026-12-18. Después: pasa a 2026-12-19, y una fecha escogida a mano se conserva. Las pruebas nuevas usan una cuenta ficticia propia, porque el recorrido ya llegaba al límite de 5 ingresos por minuto y por correo. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. `npm run test:e2e`: 81 pasaron. `npm run test:navegador`: 7 pasaron (2 nuevas) | `apps/web-app/src/utils/useFechaAlDia.ts`; `FormularioGasto.tsx`; `FormularioIngreso.tsx`; `apps/web-app/e2e/` |
 | 19 dic 2026 | Hallazgo M-04. Si la sesión vencía al guardar, la app pasaba a la página de ingreso, perdía lo escrito y después abría «Mis vehículos». Ahora, al volver a ingresar, regresa a la misma página y el formulario trae lo que se había escrito; falta pulsar «Guardar» otra vez. Vale para los cuatro formularios y para «Nueva categoría» dentro del gasto. Se conservan solo los campos que la persona cambió, para no repetir el problema de M-02, y solo si ingresa la misma cuenta. Lo escrito queda en la memoria de la pestaña, no en el equipo: al recargar la página se pierde. Quien pulsa «Cerrar sesión» sigue llegando a «Mis vehículos» | Recorrido del navegador sin la cookie y con un 401 simulado al guardar. Tres pruebas: un gasto, la edición de un vehículo cuya cuota cambió mientras tanto, y el ingreso de otra cuenta. Antes: fallaron las tres, la app abrió `/vehiculos`. Después: el gasto vuelve con sus datos y se guarda una sola vez; el vehículo trae el conductor escrito y la cuota nueva de 65.000; la otra cuenta ve el formulario vacío. Ingresos, documentos y «Nueva categoría» usan la misma función, pero no tienen su propio recorrido. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. `npm run test:e2e`: 81 pasaron. `npm run test:navegador`: 10 pasaron (3 nuevas) | `apps/web-app/src/utils/useBorrador.ts`; `RutaProtegida.tsx`, `AccesoProvider.tsx` y `acceso-context.ts` en `apps/web-app/src/features/auth/`; los cuatro formularios; `NuevaCategoria.tsx`; `apps/web-app/e2e/` |
 | 19 dic 2026 | Hallazgo B-01, el último. Si la categoría elegida se había desactivado en otra pestaña, la web pedía la lista otra vez; si esa petición fallaba, el formulario desaparecía con lo escrito. Ahora la lista se actualiza aparte: si falla, siguen la anterior, el formulario y su mensaje | Recorrido del navegador con un 422 simulado al guardar y un 503 al pedir las categorías, en un gasto nuevo y en uno editado. Antes: fallaron las dos, el formulario desapareció. Después: siguen el mensaje de la categoría y la descripción escrita. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 82 de la web. `npm run test:e2e`: 81 pasaron. `npm run test:navegador`: 12 pasaron (2 nuevas) | `useCategorias.ts`, `PaginaGastos.tsx` y `PaginaEditarGasto.tsx` en `apps/web-app/src/features/gastos/`; `apps/web-app/e2e/` |
+| 19 dic 2026 | Le pedí subir los commits y anotar que Katerin aprueba los cambios. Claude Code subió los seis a `main` (`5f8bd7b..9e3d57b`). La aprobación de Katerin la reporté yo, y después aclaré que cubre todos los cambios, también los cinco arreglos del 18 de diciembre; la fecha, dónde y cómo los conoció no quedaron registrados | Revisión automática de `9e3d57b`: «success», con los trabajos `revision` y `reglas-de-la-base`. Railway (core-service): «success», y `/api/health` respondió «ok». Vercel: unos ocho minutos después del push no había informado ningún despliegue de este commit, y la web publicada seguía con la versión anterior | `docs/contexto-proyecto.md` |
 
 ## 2. Mis mensajes, tal como los escribí
 
@@ -41,13 +42,15 @@
 6. «Si, gracias» (a la pregunta «¿Hago los dos commits, uno por arreglo, en `main` y sin push?»)
 7. «Si, gracias» (a la pregunta «¿Sigo con M-02, para que editar un vehículo no devuelva la cuota del taxi a un valor anterior?»)
 8. «Si, hagamos lo mismo con los faltantes. gracias» (a la pregunta «¿Hago el commit de M-02 en `main`, sin push, y sigo con M-03?»)
+9. «Si, subelos y anota que katerin aprueba los cambios. Gracias» (a la pregunta «¿Subo los seis commits a `main` y los publico?»)
+10. «Si, ella ha aprobado todos los cambios que hemos realizado. Vuelve a revisar si vercel ya esta funcionando. graicas»
 
 ## 3. Pendientes
 
 | Pendiente | Responsable | Fecha |
 |---|---|---|
 | Pasar Railway al plan Free o al Hobby | Ivan | Antes del 6 de enero de 2027 |
-| Subir los commits del 19 de diciembre | Ivan | Por definir |
+| Comprobar en Vercel que se publicó la web de `9e3d57b` | Ivan | Por definir |
 
 ## Historial de versiones
 
