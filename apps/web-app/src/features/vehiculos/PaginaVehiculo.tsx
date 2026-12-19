@@ -210,7 +210,49 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
           alignItems: 'start',
         }}
       >
-        <Stack spacing={2}>
+        {/* En el celular, «Registros» va primero, después de los botones: el neto del mes es lo que más se
+            consulta (U4 de la maqueta de las tareas diarias, 18/12/2026). El orden de la página es el mismo
+            que se ve, para el teclado y el lector de pantalla; desde la tableta, la cuadrícula lo pasa a la derecha. */}
+        <Box sx={{ gridColumn: { sm: 2 }, gridRow: { sm: 1 } }}>
+          <SectionCard title="Registros">
+            {/* Los conteos son de toda la historia; los totales de abajo, de un solo mes (sesión 27). */}
+            <Typography component="h3" variant="overline" sx={{ ...ROTULO_REGISTROS, mb: 1.5 }}>
+              Todos los meses
+            </Typography>
+            {/* Los contadores van en tres columnas si la tarjeta las tiene; si no, uno debajo del otro,
+                como las filas de los totales: por debajo de 360 px y entre 600 y unos 750 px,
+                «Documentos ›» se partía a mitad de palabra (decisión de Ivan del 18/12/2026). */}
+            <Box sx={{ containerType: 'inline-size' }}>
+              <Box component="dl" sx={{ display: 'grid', m: 0, [ENTRAN_TRES]: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' } }}>
+                <Registro nombre="Ingresos" cantidad={ingresos} ruta={`/vehiculos/${vehiculo.id}/ingresos`} />
+                <Registro nombre="Gastos" cantidad={gastos} ruta={`/vehiculos/${vehiculo.id}/gastos`} />
+                <Registro nombre="Documentos" cantidad={documentos} ruta={`/vehiculos/${vehiculo.id}/documentos`} />
+              </Box>
+            </Box>
+            <Box sx={{ mt: 2.5, pt: 2, borderTop: 1, borderColor: 'divider' }}>
+              {/* Sin ningún ingreso ni gasto, una frase en lugar de cuatro filas en $ 0 (revisión de las
+                  skills de la sesión 27). El botón repite la acción principal de arriba, con borde. */}
+              {ingresos + gastos === 0 ? (
+                <>
+                  <Typography>
+                    Aún no tiene ingresos ni gastos.{activo && ' Cuando registres uno, aquí verás los totales del mes.'}
+                  </Typography>
+                  {activo && (
+                    <Button component={Link} to={`/vehiculos/${vehiculo.id}/${enlaces[0].ruta}`} variant="outlined" sx={{ mt: 1.5 }}>
+                      {enlaces[0].texto}
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <TotalesDelMes
+                  totales={vehiculo.totalesAnteriores ?? vehiculo.totales}
+                  mesVacio={vehiculo.totalesAnteriores ? vehiculo.totales.mes : undefined}
+                />
+              )}
+            </Box>
+          </SectionCard>
+        </Box>
+        <Stack spacing={2} sx={{ gridColumn: { sm: 1 }, gridRow: { sm: 1 } }}>
           {/* Sin tipo, marca ni modelo: ya están arriba, en la ficha (revisión visual de la sesión 27). */}
           <SectionCard title="Datos del vehículo">
             <Box
@@ -233,43 +275,6 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
           <TarjetaDocumentos documentos={vehiculo.documentos} vehiculoId={vehiculo.id} activo={activo} />
         </Stack>
 
-        <SectionCard title="Registros">
-          {/* Los conteos son de toda la historia; los totales de abajo, de un solo mes (sesión 27). */}
-          <Typography component="h3" variant="overline" sx={{ ...ROTULO_REGISTROS, mb: 1.5 }}>
-            Todos los meses
-          </Typography>
-          {/* Los contadores van en tres columnas si la tarjeta las tiene; si no, uno debajo del otro,
-              como las filas de los totales: por debajo de 360 px y entre 600 y unos 750 px,
-              «Documentos ›» se partía a mitad de palabra (decisión de Ivan del 18/12/2026). */}
-          <Box sx={{ containerType: 'inline-size' }}>
-            <Box component="dl" sx={{ display: 'grid', m: 0, [ENTRAN_TRES]: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' } }}>
-              <Registro nombre="Ingresos" cantidad={ingresos} ruta={`/vehiculos/${vehiculo.id}/ingresos`} />
-              <Registro nombre="Gastos" cantidad={gastos} ruta={`/vehiculos/${vehiculo.id}/gastos`} />
-              <Registro nombre="Documentos" cantidad={documentos} ruta={`/vehiculos/${vehiculo.id}/documentos`} />
-            </Box>
-          </Box>
-          <Box sx={{ mt: 2.5, pt: 2, borderTop: 1, borderColor: 'divider' }}>
-            {/* Sin ningún ingreso ni gasto, una frase en lugar de cuatro filas en $ 0 (revisión de las
-                skills de la sesión 27). El botón repite la acción principal de arriba, con borde. */}
-            {ingresos + gastos === 0 ? (
-              <>
-                <Typography>
-                  Aún no tiene ingresos ni gastos.{activo && ' Cuando registres uno, aquí verás los totales del mes.'}
-                </Typography>
-                {activo && (
-                  <Button component={Link} to={`/vehiculos/${vehiculo.id}/${enlaces[0].ruta}`} variant="outlined" sx={{ mt: 1.5 }}>
-                    {enlaces[0].texto}
-                  </Button>
-                )}
-              </>
-            ) : (
-              <TotalesDelMes
-                totales={vehiculo.totalesAnteriores ?? vehiculo.totales}
-                mesVacio={vehiculo.totalesAnteriores ? vehiculo.totales.mes : undefined}
-              />
-            )}
-          </Box>
-        </SectionCard>
       </Box>
 
       {/* En el celular, editar y desactivar van aquí, con la razón de desactivar en lugar de eliminar.

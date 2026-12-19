@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import Add from '@mui/icons-material/Add'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import InputAdornment from '@mui/material/InputAdornment'
@@ -55,6 +56,11 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
   // pantalla (revisión de las skills de la sesión 27). Si ya tiene texto, sigue a la vista para que
   // no se guarde nada que no se vea.
   const mostrarMotivo = esTaxi && (motivoObligatorio || valores.motivo.trim() !== '')
+  // La nota casi nunca se usa: queda detrás de «Agregar una nota» para que, en el celular, «Guardar
+  // ingreso» se vea sin bajar (U1 de la maqueta de las tareas diarias, 18/12/2026). Si ya tiene texto,
+  // como al editar, empieza abierta. Al abrirla con el botón, el cursor pasa a la casilla.
+  const [verNota, setVerNota] = useState(() => valores.nota.trim() !== '')
+  const notaAlEmpezar = useRef(verNota).current
 
   useEffect(() => {
     const destino = destinoFoco.current
@@ -190,19 +196,28 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
           slotProps={{ htmlInput: { maxLength: 500 } }}
         />
       )}
-      <TextField
-        name="nota"
-        label="Nota (opcional)"
-        value={valores.nota}
-        onChange={(e) => cambiar('nota', e.target.value)}
-        onBlur={() => alSalir('nota')}
-        inputRef={guardarCampo('nota')}
-        fullWidth
-        multiline
-        minRows={2}
-        {...ayuda('nota')}
-        slotProps={{ htmlInput: { maxLength: 500 } }}
-      />
+      {verNota ? (
+        <TextField
+          name="nota"
+          label="Nota (opcional)"
+          value={valores.nota}
+          onChange={(e) => cambiar('nota', e.target.value)}
+          onBlur={() => alSalir('nota')}
+          inputRef={guardarCampo('nota')}
+          autoFocus={!notaAlEmpezar}
+          fullWidth
+          multiline
+          minRows={2}
+          {...ayuda('nota')}
+          slotProps={{ htmlInput: { maxLength: 500 } }}
+        />
+      ) : (
+        // Como «Nueva categoría» en el formulario de gastos. Con «&&», el margen le gana al del Stack, que
+        // lo pondría en 0, y el ícono queda alineado con las casillas.
+        <Button size="small" startIcon={<Add />} onClick={() => setVerNota(true)} sx={{ alignSelf: 'flex-start', fontSize: '0.875rem', '&&': { ml: -1.5 } }}>
+          Agregar una nota
+        </Button>
+      )}
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ pt: 1 }}>
         <Button type="submit" variant="contained" disabled={enviando}>

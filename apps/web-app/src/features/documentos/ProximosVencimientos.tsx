@@ -9,6 +9,7 @@ import { Placa } from '../../components/Placa.tsx'
 import type { Vencimiento } from '../../types/documento.ts'
 import type { TipoVehiculo } from '../../types/vehiculo.ts'
 import { EstadoConIcono } from './EstadoConIcono.tsx'
+import type { EstadoRenovar } from './TarjetaDocumentos.tsx'
 import { NOMBRE_TIPO, textoPlazo } from './documento-formato.ts'
 
 interface ProximosVencimientosProps {
@@ -42,6 +43,9 @@ export function ProximosVencimientos({ vencimientos, tipos }: ProximosVencimient
               <ButtonBase
                 component={Link}
                 to={`/vehiculos/${vencimiento.vehiculo.id}/documentos`}
+                // Llega como «Renovar»: el formulario empieza con el tipo elegido (U3 de la maqueta de las
+                // tareas diarias, 18/12/2026).
+                state={{ tipo: vencimiento.tipo } satisfies EstadoRenovar}
                 // La zona de toque sale 8 px a cada lado para que la placa quede alineada con el título
                 // (maqueta de los espacios de la sesión 27).
                 sx={{
