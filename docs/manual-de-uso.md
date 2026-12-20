@@ -16,7 +16,7 @@ Tu cuenta la creo yo. Si olvidas la contraseña, escríbeme: la app todavía no 
 
 En «Mis vehículos» ves todos tus carros y, arriba, los **documentos por renovar**: los vencidos y los que vencen en los próximos 15 días. Al tocar uno, vas a los documentos de ese vehículo. Los vehículos desactivados aparecen al final, en su propio grupo.
 
-- **Agregar un vehículo:** pulsa «Agregar vehículo», escoge primero el tipo (taxi o particular) y escribe la placa, la marca y el modelo.
+- **Agregar un vehículo:** pulsa «Agregar vehículo», escoge primero el tipo (taxi o particular), escribe la placa, la marca y el modelo, y pulsa «Guardar vehículo».
   - **Taxi:** escribe su cuota diaria. El conductor es opcional.
   - **Particular:** marca «Habilitado para inDrive» si trabaja en inDrive.
 - **Registrar rápido:** al pie de cada tarjeta está «Registrar ingreso» o, si el vehículo no recibe ingresos, «Registrar gasto».
@@ -28,7 +28,9 @@ En «Mis vehículos» ves todos tus carros y, arriba, los **documentos por renov
 
 ## 3. Ingresos del día
 
-En el vehículo, pulsa «Registrar ingreso». Escoge la fecha (sale la de hoy), escribe el valor y pulsa «Guardar ingreso». Cada vehículo tiene un solo ingreso por día.
+En el vehículo, pulsa «Registrar ingreso». Escoge la fecha (sale la de hoy), escribe el valor y pulsa «Guardar ingreso». Cada vehículo tiene un solo ingreso por día: si ese día ya tiene uno, el aviso sale debajo de la fecha, con su valor y el enlace «Editar ese ingreso».
+
+- **Días atrasados:** después de guardar un día anterior, la fecha pasa al siguiente día sin ingreso, para que pongas al día varios seguidos. Si el taxi no trabajó ese día, cambia la fecha.
 
 - **Taxi:** el valor ya viene escrito con la cuota del taxi. Si recibiste otra cantidad, aunque sea $0, aparece la casilla **Motivo** y tienes que contar por qué. Guardar un valor distinto no cambia la cuota del taxi.
 - **Particular con inDrive:** escribe el total que hiciste ese día.
@@ -48,7 +50,7 @@ En el vehículo, pulsa «Registrar gasto». Escoge la fecha (sale la de hoy) y e
 
 ## 5. SOAT y tecnomecánica
 
-En el vehículo, pulsa «Registrar documento». Escoge el tipo, escribe un nombre (por ejemplo, «SOAT 2027») y la fecha de vencimiento, que es el último día en que está vigente. Pulsa «Guardar documento».
+En el vehículo, pulsa «Registrar documento». Escoge el tipo y la fecha de vencimiento, que es el último día en que está vigente. El nombre se propone con el tipo y el año (por ejemplo, «SOAT 2027») y lo puedes cambiar. Pulsa «Guardar documento».
 
 Cada documento muestra su estado:
 

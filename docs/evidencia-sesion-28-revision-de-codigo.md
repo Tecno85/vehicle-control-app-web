@@ -1,14 +1,19 @@
-# Evidencia de sesión 28: arreglos de una revisión de código
+# Evidencia de sesión 28: revisiones de código y auditoría de UX/UI
 
 | Proyecto | Integrantes y versión |
 |---|---|
-| Control Vehicular · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 0.1 del 18 de diciembre de 2026 (borrador). |
+| Control Vehicular · DazaDev | Ivan Dario Madrid Daza, trabajo individual. Versión 1.0 del 20 de diciembre de 2026. Cerrada el 20 de diciembre de 2026. |
 
-**Por qué hago este trabajo.** Después de cerrar la sesión 27, corrí una revisión de código de Claude Code (`/code-review high`). Señaló cinco problemas en código de la sesión 27, y le pedí a Claude Code abrir esta sesión y arreglarlos. Es trabajo fuera de la cartilla.
+**Por qué hago este trabajo.** Después de cerrar la sesión 27, corrí una revisión de código de Claude Code (`/code-review high`). Señaló cinco problemas en código de la sesión 27, y le pedí a Claude Code abrir esta sesión y arreglarlos. El 19 de diciembre pedí una segunda revisión, de todo el proyecto, que encontró seis problemas más. Después pedí una auditoría de UX/UI para pulir la app sin rediseñarla, con una maqueta para escoger lo que se aplica. Es trabajo fuera de la cartilla.
 
-**Estado.** Los cinco arreglos están en el código y se probaron en la app con el Hasura falso, antes y después del cambio. Ninguno se ve en el uso de todos los días: salen en casos poco comunes o con el teclado. No hay cambios en core-service ni en el modelo de datos. Katerin los aprobó, igual que los seis arreglos del 19 de diciembre, según reporté ese día; la fecha, dónde y cómo los conoció no quedaron registrados.
+**Lo que quedó en la app.** Todo está publicado y comprobado (sección 3). Son 13 commits, del `80ccf8d` al `81983f4`.
+- **Primera revisión (18 de diciembre):** cinco arreglos en casos poco comunes o con el teclado: «Motivo» cuando core-service lo pide, el gesto «atrás» en los diálogos, el contorno y el foco de los títulos, y la ficha que fallaba por los totales del mes anterior.
+- **Revisión de todo el proyecto (19 de diciembre):** seis arreglos para no perder ni repetir lo escrito: la cuenta de otra pestaña (A-01), el reintento que repetía un registro (M-01), la cuota que volvía a un valor anterior (M-02), la fecha de ayer (M-03), la sesión que vence al guardar (M-04) y la recarga de categorías que fallaba (B-01).
+- **Auditoría de UX/UI (19 y 20 de diciembre):** 22 de los 25 hallazgos, más la segunda parte de UX9 (UX9b): mensajes más claros, avisos en su lugar, el valor con puntos de miles, el nombre del documento propuesto, la página «No encontramos esa página.», el siguiente día sin ingreso y otros detalles. No apliqué UX6, UX17 ni UX18.
 
-**Autoría.** Escribo en primera persona lo que decidí, pedí hacer o probé. La revisión la hizo un subagente de Claude Code (Claude Opus 5.5) que lancé con el comando. Claude Code (Claude Opus 5.5) leyó cada hallazgo en el código, programó los arreglos, escribió el recorrido de Chrome que los prueba, ejecutó las comprobaciones y anotó este borrador. Las decisiones son mías.
+**Aprobación de Katerin.** Según reporté, vio y aprobó todos los cambios de la sesión: los arreglos de las dos revisiones, el siguiente día sin ingreso (UX9b) y, al cerrar, los demás cambios de la auditoría. La fecha, dónde y cómo los conoció no quedaron registrados.
+
+**Autoría.** Escribo en primera persona lo que decidí, pedí hacer o probé. Las dos revisiones de código las hicieron agentes de Claude Code (Claude Opus 5.5). Claude Code (Claude Opus 5.5) leyó cada hallazgo en el código, programó los arreglos, hizo la auditoría con las skills `impeccable`, `mobile-native` y `break-ui`, armó la maqueta, escribió los recorridos de Chrome y las pruebas, ejecutó las comprobaciones y redactó esta evidencia. Las decisiones son mías.
 
 ## 1. Registro de trabajo real
 
@@ -22,7 +27,7 @@
 | 18 dic 2026 | Hallazgo 4. Al empezar el mes, la ficha pide también los totales del mes anterior. Si esa segunda consulta fallaba, la ficha entera fallaba, aunque los datos del vehículo ya habían llegado. Ahora, si falla, la ficha se muestra con los totales del mes actual | Prueba en el navegador: la primera consulta se cambió para que el mes actual saliera vacío y la del mes anterior (`?mes=2026-11`) respondió 503. Antes: la app llevó a la página de ingreso («Ingresa a tu cuenta»), peor de lo que decía la revisión. Después: la ficha de XYZ789 se mostró, sin aviso de error | `apps/web-app/src/features/vehiculos/useVehiculo.ts` |
 | 18 dic 2026 | Comprobaciones con los cinco arreglos juntos, antes de los commits. Claude Code hizo un commit por arreglo, cada uno con su nota de esta evidencia; los hallazgos 3 y 5 van juntos porque los dos están en `AppShell`. Los commits intermedios no se probaron por separado | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 71 de la web. `npm run build`: sin errores, 636,73 kB (196,14 kB comprimido), con el aviso conocido de los 500 kB. `npm run test:e2e`: «80 passed». `npm run test:navegador`: «2 passed» | — |
 | 18 dic 2026 | Le pedí subir los commits. Claude Code subió los cuatro a `main` (`91dd466..5f8bd7b`) | Revisión automática de `5f8bd7b`: «success», con los trabajos `revision` y `reglas-de-la-base`. Vercel: «success». Railway (core-service): «success» | — |
-| 19 dic 2026 | Le pedí a Claude Code una segunda revisión de código, de nivel alto y de todo el proyecto, sin cambiar nada. Señaló seis problemas: uno alto, cuatro medios y uno bajo. Recomendó empezar por A-01 y M-01, y le pedí hacerlo así | El informe está fuera del repositorio, en `Asesor_Técnico/Sesión_29/revision-codigo/hallazgos.md`. Repitió cuatro de los seis con una prueba temporal y siguió los otros dos en el código. `npm run check` sin errores | — |
+| 19 dic 2026 | Le pedí a Claude Code una segunda revisión de código, de nivel alto y de todo el proyecto, sin cambiar nada. Señaló seis problemas: uno alto, cuatro medios y uno bajo. Recomendó empezar por A-01 y M-01, y le pedí hacerlo así | El informe está fuera del repositorio; quedó primero en `Asesor_Técnico/Sesión_29/revision-codigo/hallazgos.md` y, al cerrar, lo moví a `Asesor_Técnico/Sesión_28/revision-codigo/hallazgos.md`. Repitió cuatro de los seis con una prueba temporal y siguió los otros dos en el código. `npm run check` sin errores | — |
 | 19 dic 2026 | Hallazgo A-01. La cookie de renovación es una sola para todo el navegador. Si en otra pestaña se ingresaba con otra cuenta, al vencer el token de la primera la web renovaba con la otra cuenta y guardaba en ella lo que se había escrito. Ahora cada pestaña recuerda su cuenta: si la renovación trae otra, no repite la petición y pasa a la página de ingreso con «En otra pestaña se ingresó con otra cuenta. Vuelve a ingresar.» Lo que no se había guardado se pierde | Recorrido del navegador con dos pestañas, dos cuentas y un 401 simulado, como si el token hubiera vencido. Antes: falló, la app abrió `/vehiculos/2`, el vehículo recién creado en la otra cuenta. Después: un solo envío, la página de ingreso con el aviso y ningún vehículo en la otra cuenta | `acceso-reglas.ts`, `AccesoProvider.tsx` y su prueba, en `apps/web-app/src/features/auth/`; `apps/web-app/e2e/` |
 | 19 dic 2026 | Hallazgo M-01. Si la base guardaba un gasto o un documento pero la respuesta se perdía, reintentar lo repetía. Ahora, después de un envío sin respuesta o con un error del servidor, el reintento busca primero en la lista un registro nuevo con los mismos datos; si está, lo da por guardado y no lo envía otra vez. Si la persona cambió los datos, avisa que el anterior sí se guardó. No cambió la base ni core-service. Límites: no cubre recargar la página antes de reintentar ni un fallo antes de que cargue la lista | Recorrido del navegador: el gasto se guarda, la respuesta se corta y se pulsa «Guardar gasto» otra vez. Antes: falló, volvió a enviarlo y no llegó a «Gasto guardado.» Después: «Gasto guardado.», un solo envío y un solo gasto en la lista. Documentos usa la misma función, pero no tiene su propio recorrido | `apps/web-app/src/utils/registrar-sin-repetir.ts` y su prueba; `PaginaGastos.tsx`; `PaginaDocumentos.tsx`; `apps/web-app/e2e/` |
 | 19 dic 2026 | Comprobaciones con los dos arreglos juntos, antes de los commits. Le pedí a Claude Code un commit por arreglo, sin push | `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 80 de la web (9 nuevas). `npm run test:e2e`: 80 pasaron. `npm run test:navegador`, que también compila la web y core-service: 4 pasaron (2 nuevas) | — |
@@ -68,13 +73,382 @@
 | 19 dic 2026 | Le pedí los commits y el push. Claude Code hizo un solo commit `feat` con los 22 hallazgos, porque varios cambian los mismos archivos, y lo subió (`decd43f..e6e5918`), después de compilar otra vez sin errores | Revisión automática: «success» en `revision` y `reglas-de-la-base`. Vercel y Railway: «success». `/api/health` respondió «ok», y la web publicada ya trae el texto nuevo de UX3. No se probó ingresando a la app publicada | — |
 | 20 dic 2026 | Pedí que me explicara la segunda parte de UX9 y que la mostrara en la maqueta. Claude Code agregó el punto UX9b: después de guardar un día atrasado, la fecha propuesta pasa a ser el siguiente día sin ingreso, con una ayuda debajo de Fecha. Queda por decidir | Captura con el Hasura falso, en 7 s, sin errores de consola. Hoy: después de guardar el 14, la fecha vuelve al 20. Propuesta (solo en Chrome): 15 a 1280 px; después de guardar el 16, 17 a 360 px | Fuera del repositorio, en `Asesor_Técnico/Sesión_28/auditoria-ux-ui/maqueta/`: `puntos.mjs`, `armar.mjs`, `index.html` |
 | 20 dic 2026 | UX9, segunda parte (aplicado). Le pedí aplicarla y anoté que Katerin la aprobó; la fecha y la forma en que la vio no quedaron registradas. Después de guardar un día atrasado, el formulario propone el siguiente día sin ingreso, salta los que ya tienen uno y no pasa de hoy. Debajo de Fecha dice «Es el siguiente día sin ingreso. Cámbiala si el taxi no trabajó ese día.». En inDrive dice «el vehículo» en lugar de «el taxi»: no estaba en la maqueta. Al guardar el de hoy, o si no queda ningún día libre, se propone hoy como antes | Captura de después en Chrome con el Hasura falso, en 7 s y sin errores de consola: se guardó el 14 y propuso el 15; se guardó el 16 y propuso el 17. `npm run check`: lint y tipos sin errores (los 4 avisos de siempre), 247 pruebas de core-service y 89 de la web (3 nuevas de `siguienteDiaSinIngreso`). `npm run build`: terminó sin errores. `npm run test:navegador`: 13 pasaron. Capturas `ux9b-1280-claro.webp` y `ux9b-360-oscuro.webp` | `ingreso-formulario.ts`, `ingreso-formulario.spec.ts`, `FormularioIngreso.tsx` y `PaginaIngresos.tsx` en `apps/web-app/src/features/ingresos/`; capturas en `docs/evidencia-sesion-28/capturas/` |
+| 20 dic 2026 | Le pedí el commit y revisar que no quedara nada sin el suyo, y después el push. Claude Code hizo el commit `81983f4` y lo subió (`e6e5918..81983f4`) | `git status`: sin cambios pendientes ni archivos sin agregar. Revisión automática: «success» en `revision` y `reglas-de-la-base`. Vercel y Railway: «success». `/api/health` respondió «ok», y la web publicada ya trae la ayuda «Es el siguiente día sin ingreso». No se probó ingresando a la app publicada | — |
+| 20 dic 2026 | Le pedí cerrar la sesión. Claude Code puso al día el manual de uso (el botón «Guardar vehículo», el día repetido, los días atrasados y el nombre propuesto del documento), la guía de desarrollo, el contexto, el README y AGENTS.md. Movió el informe de la segunda revisión de `Sesión_29` a `Sesión_28` y el plan de la auditoría a `Sesión_28/auditoria-ux-ui/plan-fase-1.md` | Sección 3 | `docs/manual-de-uso.md`; `docs/guia-desarrollo.md`; `docs/contexto-proyecto.md`; `README.md`; `AGENTS.md` |
+| 20 dic 2026 | Al aprobar el commit del cierre, reporté que Katerin ya vio todos los cambios de la auditoría y los aprobó. Claude Code lo anotó en esta evidencia, el contexto, el índice y AGENTS.md, y quitó ese pendiente | La fecha, dónde y cómo los vio no quedaron registrados | `docs/contexto-proyecto.md`; `docs/evidencias.md`; `AGENTS.md` |
 
-## 2. Mis mensajes, tal como los escribí
+## 2. Capturas
+
+Las tomó Claude Code en la app real con el Hasura falso (datos ficticios), en Chrome sin pantalla, en WebP a 2×, después de aplicar cada cambio de la auditoría: a 1280 px en modo claro y a 360 px en modo oscuro (UX25, a 320 px, porque solo se ve por debajo de 360 px). Son recortes de la parte que cambió, no la página completa. Las de UX1 a UX25 son del 19 de diciembre y las de UX9b, del 20. Cómo se veía antes y la propuesta de cada una están en la maqueta, fuera del repositorio (`Asesor_Técnico/Sesión_28/auditoria-ux-ui/maqueta/index.html`).
+
+Los arreglos de las dos revisiones de código no llevan capturas: son casos poco comunes, y se comprobaron con recorridos de Chrome y pruebas del navegador (sección 1).
+
+### Fichas de pantalla
+
+| Pantalla | Objetivo | Usuario / HU | Acción principal | Regreso | Capturas |
+|---|---|---|---|---|---|
+| «Mis vehículos» | Ver la flota y registrar rápido el día | Katerin: consultar la información por vehículo | Tocar un vehículo o el botón de registrar de su tarjeta; «Agregar vehículo», ahora con borde | Es la pantalla de inicio | 11 y 12 |
+| Encabezado | El nombre de la app, el modo y «Cerrar sesión» | Katerin, en todas las páginas | «Cerrar sesión» | — | 13 y 14 |
+| Ficha de un vehículo | Ver un vehículo, sus registros y totales | Katerin: consultar la información por vehículo | «Registrar ingreso»; los contadores abren cada lista con «Todos los meses»; «Eliminar» si no tiene registros | «Volver» lleva a «Mis vehículos» | 09 y 10, 17 y 18, 43 y 44 |
+| Agregar y editar vehículo | Crear un vehículo o cambiar sus datos | Katerin: crear y clasificar vehículos | «Guardar vehículo» o «Guardar cambios» | «Volver» o «Cancelar» | 01 y 02, 15 y 16 |
+| Eliminar vehículo (diálogo) | Borrar un vehículo sin registros | Katerin: eliminar un vehículo sin registros (evidencia de sesión 3) | «Eliminar», con confirmación | «Cancelar» cierra el diálogo | 03 y 04 |
+| Ingresos de un taxi | Registrar el ingreso del día y consultar los del mes | Katerin: registrar ingresos, también días atrasados | «Guardar ingreso» | «Volver» lleva a la ficha | 05 y 06, 07 y 08, 19 y 20, 21 y 22, 27 y 28, 29 y 30, 31 y 32, 33 y 34, 41 y 42, 45 y 46 |
+| Gastos de un vehículo | Registrar y consultar gastos | Katerin: registrar gastos | «Guardar gasto»; «Administrar» categorías | «Volver» lleva a la ficha | 35 y 36, 37 y 38, 39 y 40 |
+| Documentos de un vehículo | Registrar el SOAT y la tecnomecánica | Katerin: registrar documentos | «Guardar documento», con el nombre propuesto | «Volver» lleva a la ficha | 25 y 26 |
+| Página no encontrada | Avisar que la dirección no existe | Katerin, con un enlace mal escrito. Es un estado de error, no una historia de usuario | «Ir a Mis vehículos» | Ese mismo botón | 23 y 24 |
+
+### Capturas
+
+**Captura 01.** UX13, a 1280 px en modo claro. El botón dice «Guardar vehículo» al agregar.
+
+![UX13 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux13-1280-claro.webp)
+
+**Captura 02.** UX13, a 360 px en modo oscuro. El botón dice «Guardar vehículo» al agregar.
+
+![UX13 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux13-360-oscuro.webp)
+
+**Captura 03.** UX15, a 1280 px en modo claro. El diálogo de eliminar vehículo, en la misma voz que los demás.
+
+![UX15 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux15-1280-claro.webp)
+
+**Captura 04.** UX15, a 360 px en modo oscuro. El diálogo de eliminar vehículo, en la misma voz que los demás.
+
+![UX15 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux15-360-oscuro.webp)
+
+**Captura 05.** UX14, a 1280 px en modo claro. El título del diálogo de eliminar ingreso trae el valor.
+
+![UX14 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux14-1280-claro.webp)
+
+**Captura 06.** UX14, a 360 px en modo oscuro. El título del diálogo de eliminar ingreso trae el valor.
+
+![UX14 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux14-360-oscuro.webp)
+
+**Captura 07.** UX10, a 1280 px en modo claro. El error del servidor, sin el código HTTP.
+
+![UX10 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux10-1280-claro.webp)
+
+**Captura 08.** UX10, a 360 px en modo oscuro. El error del servidor, sin el código HTTP.
+
+![UX10 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux10-360-oscuro.webp)
+
+**Captura 09.** UX16, a 1280 px en modo claro. «Eliminar» de la ficha en tinta (opción B).
+
+![UX16 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux16-1280-claro.webp)
+
+**Captura 10.** UX16, a 360 px en modo oscuro. «Eliminar» de la ficha en tinta (opción B).
+
+![UX16 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux16-360-oscuro.webp)
+
+**Captura 11.** UX5, a 1280 px en modo claro. «Agregar vehículo» con borde (opción A).
+
+![UX5 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux5-1280-claro.webp)
+
+**Captura 12.** UX5, a 360 px en modo oscuro. «Agregar vehículo» con borde (opción A).
+
+![UX5 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux5-360-oscuro.webp)
+
+**Captura 13.** UX25, a 320 px en modo claro. «Control Vehicular» a 15 px, sin tocar el botón de cerrar sesión.
+
+![UX25 a 320 px en modo claro.](evidencia-sesion-28/capturas/ux25-320-claro.webp)
+
+**Captura 14.** UX25, a 320 px en modo oscuro. «Control Vehicular» a 15 px, sin tocar el botón de cerrar sesión.
+
+![UX25 a 320 px en modo oscuro.](evidencia-sesion-28/capturas/ux25-320-oscuro.webp)
+
+**Captura 15.** UX24, a 1280 px en modo claro. Las imágenes del taxi y del particular a la misma altura.
+
+![UX24 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux24-1280-claro.webp)
+
+**Captura 16.** UX24, a 360 px en modo oscuro. Las imágenes del taxi y del particular a la misma altura.
+
+![UX24 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux24-360-oscuro.webp)
+
+**Captura 17.** UX22, a 1280 px en modo claro. El aviso informativo en tinta, sin el azul (cambio de identidad leve).
+
+![UX22 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux22-1280-claro.webp)
+
+**Captura 18.** UX22, a 360 px en modo oscuro. El aviso informativo en tinta, sin el azul (cambio de identidad leve).
+
+![UX22 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux22-360-oscuro.webp)
+
+**Captura 19.** UX23, a 1280 px en modo claro. El contorno de 2 px en tinta sobre un aviso con el foco.
+
+![UX23 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux23-1280-claro.webp)
+
+**Captura 20.** UX23, a 360 px en modo oscuro. El contorno de 2 px en tinta sobre un aviso con el foco.
+
+![UX23 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux23-360-oscuro.webp)
+
+**Captura 21.** UX20, a 1280 px en modo claro. En el celular, «Reintentar» debajo del mensaje de error.
+
+![UX20 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux20-1280-claro.webp)
+
+**Captura 22.** UX20, a 360 px en modo oscuro. En el celular, «Reintentar» debajo del mensaje de error.
+
+![UX20 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux20-360-oscuro.webp)
+
+**Captura 23.** UX21, a 1280 px en modo claro. «No encontramos esa página.» para una dirección que no existe.
+
+![UX21 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux21-1280-claro.webp)
+
+**Captura 24.** UX21, a 360 px en modo oscuro. «No encontramos esa página.» para una dirección que no existe.
+
+![UX21 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux21-360-oscuro.webp)
+
+**Captura 25.** UX19, a 1280 px en modo claro. El nombre del documento propuesto con el tipo y el año.
+
+![UX19 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux19-1280-claro.webp)
+
+**Captura 26.** UX19, a 360 px en modo oscuro. El nombre del documento propuesto con el tipo y el año.
+
+![UX19 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux19-360-oscuro.webp)
+
+**Captura 27.** UX12, a 1280 px en modo claro. La ayuda del valor del taxi, sin «hoy».
+
+![UX12 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux12-1280-claro.webp)
+
+**Captura 28.** UX12, a 360 px en modo oscuro. La ayuda del valor del taxi, sin «hoy».
+
+![UX12 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux12-360-oscuro.webp)
+
+**Captura 29.** UX11, a 1280 px en modo claro. El aviso verde se quita al volver a guardar.
+
+![UX11 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux11-1280-claro.webp)
+
+**Captura 30.** UX11, a 360 px en modo oscuro. El aviso verde se quita al volver a guardar.
+
+![UX11 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux11-360-oscuro.webp)
+
+**Captura 31.** UX4, a 1280 px en modo claro. El valor con puntos de miles al salir del campo.
+
+![UX4 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux4-1280-claro.webp)
+
+**Captura 32.** UX4, a 360 px en modo oscuro. El valor con puntos de miles al salir del campo.
+
+![UX4 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux4-360-oscuro.webp)
+
+**Captura 33.** UX7, a 1280 px en modo claro. La lista abierta desde la ficha, con «Todos los meses».
+
+![UX7 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux7-1280-claro.webp)
+
+**Captura 34.** UX7, a 360 px en modo oscuro. La lista abierta desde la ficha, con «Todos los meses».
+
+![UX7 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux7-360-oscuro.webp)
+
+**Captura 35.** UX2, a 1280 px en modo claro. El aviso de lo que se conservó al vencer la sesión.
+
+![UX2 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux2-1280-claro.webp)
+
+**Captura 36.** UX2, a 360 px en modo oscuro. El aviso de lo que se conservó al vencer la sesión.
+
+![UX2 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux2-360-oscuro.webp)
+
+**Captura 37.** UX3, a 1280 px en modo claro. «La app se actualizó mientras estaba abierta.», con «Recargar la página».
+
+![UX3 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux3-1280-claro.webp)
+
+**Captura 38.** UX3, a 360 px en modo oscuro. «La app se actualizó mientras estaba abierta.», con «Recargar la página».
+
+![UX3 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux3-360-oscuro.webp)
+
+**Captura 39.** UX8, a 1280 px en modo claro. El gasto a medio escribir, igual al volver de «Administrar».
+
+![UX8 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux8-1280-claro.webp)
+
+**Captura 40.** UX8, a 360 px en modo oscuro. El gasto a medio escribir, igual al volver de «Administrar».
+
+![UX8 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux8-360-oscuro.webp)
+
+**Captura 41.** UX9, a 1280 px en modo claro. El aviso del día repetido debajo de Fecha, con «Editar ese ingreso».
+
+![UX9 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux9-1280-claro.webp)
+
+**Captura 42.** UX9, a 360 px en modo oscuro. El aviso del día repetido debajo de Fecha, con «Editar ese ingreso».
+
+![UX9 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux9-360-oscuro.webp)
+
+**Captura 43.** UX1, a 1280 px en modo claro. La ficha recargada, sin el recuadro de foco en el título.
+
+![UX1 a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux1-1280-claro.webp)
+
+**Captura 44.** UX1, a 360 px en modo oscuro. La ficha recargada, sin el recuadro de foco en el título.
+
+![UX1 a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux1-360-oscuro.webp)
+
+**Captura 45.** UX9b, a 1280 px en modo claro. Después de guardar un día atrasado, el siguiente día sin ingreso.
+
+![UX9b a 1280 px en modo claro.](evidencia-sesion-28/capturas/ux9b-1280-claro.webp)
+
+**Captura 46.** UX9b, a 360 px en modo oscuro. Después de guardar un día atrasado, el siguiente día sin ingreso.
+
+![UX9b a 360 px en modo oscuro.](evidencia-sesion-28/capturas/ux9b-360-oscuro.webp)
+
+## 3. Pruebas del cierre
+
+Con Node 24.22.2 y npm 12.2.3, el 20 de diciembre de 2026, sobre el commit `81983f4`, con los documentos del cierre sin confirmar:
+
+| Comprobación | Resultado |
+|---|---|
+| `npm run check` (lint, tipos y unitarias) | Código de salida 0, con los 4 avisos de siempre; core-service, 20 archivos y 247 pruebas; la web, 11 archivos y 89 pruebas |
+| `npm run build` | Código de salida 0. El paquete principal mide 646,62 kB (199,85 kB comprimido), con el aviso conocido de los 500 kB. Al cerrar la sesión 27 medía 636,38 kB (196,05 kB) |
+| `npm run test:e2e` | 3 archivos, «81 passed» |
+| `npm run test:navegador` (el recorrido con Playwright) | «13 passed (16.1s)» |
+| `npm audit` | «2 low severity vulnerabilities» en `minimatch`, el mismo pendiente de la sesión 20 |
+| `git diff --check` | Sin errores |
+| Revisión automática en GitHub | La corrida del commit `81983f4` terminó con «success» («revision» y «reglas-de-la-base»); Vercel y Railway (core-service) publicaron sin errores. El commit del cierre correrá la suya con el push |
+| Capturas | 46, de 3 a 89 KB (1,5 MB en total), sin errores en la consola al tomarlas |
+| Revisión del orden del repositorio (los comandos de la guía) | 60,9 MB confirmados antes del cierre (`docs/` 59,38 MB, `apps/` 1,00 MB, `infra/` 0,03 MB y el prototipo 0,23 MB). Sin citar: las mismas 31 capturas de las sesiones 3, 6 y 10, que sus evidencias describen como archivo; las 46 de esta sesión quedan citadas en la sección 2. Sin importadores: solo `main.tsx` y `guia/main.tsx`, que son entradas de la app |
+| Manual de uso | El texto quedó al día con lo que cambió: «Guardar vehículo», el aviso del día repetido, los días atrasados y el nombre propuesto del documento. Sus capturas siguen siendo las de la sesión 20 (pendiente) |
+| Fuera del repositorio | El informe de la segunda revisión pasó de `Asesor_Técnico/Sesión_29` a `Sesión_28/revision-codigo/`, y la carpeta `Sesión_29`, vacía, se quitó. El plan de la auditoría quedó en `Sesión_28/auditoria-ux-ui/plan-fase-1.md` |
+
+## 4. Registro de prompts
+
+| Rol | Quién o qué herramienta |
+|---|---|
+| Redacción y ejecución | Claude Code (Claude Opus 5.5), con un subagente en la primera revisión, agentes de solo lectura en la segunda y dos agentes separados en la revisión de diseño de la auditoría |
+| Revisión y envío | Ivan Dario Madrid Daza envía cada mensaje, escoge las opciones, revisa la maqueta y aprueba cada paso |
+
+**Cómo se trabajó:** sin borradores de prompt. Los dos encargos largos (secciones 7 y 8) los escribí yo, con sus siete elementos. Lo demás fueron mensajes cortos: Claude Code respondía con un análisis, una maqueta o preguntas, y yo escogía. Claude Code anotó mis mensajes al momento, con su número, en la sección 5. Aquí cada prompt cita esos números en lugar de repetir el texto, y los siete elementos de los mensajes cortos se reconstruyen a partir de ellos y de la sección 1. Las filas de la sección 1 se cuentan desde arriba, sin el encabezado. Estas restricciones valen para todos los prompts:
+- seguir las convenciones del código;
+- no agregar dependencias;
+- no hacer commits ni push hasta que los pida;
+- no atribuirle a Katerin lo que no conté;
+- las maquetas y los scripts de prueba, fuera del repositorio.
+
+### Prompt 1 · la primera revisión de código y sus cinco arreglos (18 de diciembre de 2026)
+
+Mensajes 1 a 3 de la sección 5.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: revisor de código con un subagente y, después, quien programa los arreglos |
+| Objetivo | Encontrar defectos en lo cambiado en la sesión 27 y arreglar los que se comprueben |
+| Contexto | La sesión 27 recién cerrada y publicada |
+| Datos o archivos | El código de `apps/web-app`; un recorrido de Chrome fuera del repositorio (`Sesión_28/revision-codigo/comprobar-arreglos.mjs`) |
+| Restricciones | Probar cada hallazgo antes y después en la app con el Hasura falso; un commit por arreglo; push solo cuando lo pida |
+| Formato de salida | Los hallazgos explicados en palabras sencillas; el arreglo con su prueba y su nota en la evidencia |
+| Criterios de aceptación | Cada hallazgo falla con el código de antes y pasa con el arreglo; el check, la compilación y las pruebas en verde |
+
+**Comprobaciones y resultado:** filas 1 a 8 de la sección 1. Los cinco fallaron antes y pasaron después; cuatro commits subidos (`91dd466..5f8bd7b`).
+
+### Prompt 2 · la revisión de todo el proyecto (19 de diciembre de 2026)
+
+Mensaje 4 de la sección 5. El texto exacto, con sus siete elementos escritos por mí, está en la sección 7.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Revisor de código senior y externo (sección 7) |
+| Objetivo | Defectos reales de corrección, seguridad, aislamiento de datos, reglas del producto y manejo de errores en todo el monorepo (sección 7) |
+| Contexto | AGENTS.md, el README, la guía, la API, el contexto y esta evidencia (sección 7) |
+| Datos o archivos | El código de `apps/`, `infra/hasura`, `.github/workflows` y la configuración raíz (sección 7) |
+| Restricciones | Solo lectura; el informe, fuera del repositorio; sin escribir en servicios reales (sección 7) |
+| Formato de salida | Informe con resumen, tabla, detalle, cobertura, dudas y comandos (sección 7) |
+| Criterios de aceptación | Cada hallazgo comprobable con su ubicación y su escenario; el repositorio sin cambios (sección 7) |
+
+**Comprobaciones y resultado:** fila 9 de la sección 1. Seis hallazgos: uno alto, cuatro medios y uno bajo.
+
+### Prompt 3 · los seis arreglos de la revisión de todo el proyecto (19 de diciembre de 2026)
+
+Mensajes 5 a 11 de la sección 5.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien programa y prueba los arreglos |
+| Objetivo | Arreglar A-01, M-01, M-02, M-03, M-04 y B-01, en el orden que recomendó, y publicarlos |
+| Contexto | El informe de la revisión (`Sesión_28/revision-codigo/hallazgos.md`) y la aprobación de Katerin que reporté |
+| Datos o archivos | `apps/web-app` (acceso, formularios, borrador, categorías), `apps/core-service/src/vehiculos/` y `apps/web-app/e2e/` |
+| Restricciones | Probar antes y después; un commit por arreglo, sin push hasta que lo pidiera; no atribuirle a Katerin más de lo que reporté |
+| Formato de salida | El arreglo, una prueba del navegador por hallazgo y la nota en la evidencia |
+| Criterios de aceptación | Cada prueba nueva falla con el código de antes y pasa con el arreglo; el check, las e2e y las pruebas del navegador en verde; Vercel y Railway publican |
+
+**Comprobaciones y resultado:** filas 10 a 18 de la sección 1. Seis commits subidos (`5f8bd7b..9e3d57b`) y el commit `docs` de la aprobación (`decd43f`), que hizo publicar a Vercel.
+
+### Prompt 4 · la auditoría de UX/UI, fase 1 (19 de diciembre de 2026)
+
+Mensajes 12 a 17 de la sección 5. El texto exacto del encargo, con sus siete elementos escritos por mí, está en la sección 8.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Revisor senior de UX/UI y desarrollador frontend (sección 8) |
+| Objetivo | Pulir la app al máximo sin rediseñarla: auditar y proponer (sección 8) |
+| Contexto | AGENTS.md, la identidad «Bitácora de ruta» y lo ya decidido en la sesión 27, que se anota aparte (mensaje 14) |
+| Datos o archivos | Las 12 rutas y sus estados, con el Hasura falso; las skills `impeccable`, `mobile-native`, `break-ui` y Modern Web Guidance (sección 8) |
+| Restricciones | Sin tocar el repositorio en la fase 1; maqueta en cada paso (mensaje 16); lo demás, en la sección 8 |
+| Formato de salida | `informe.md` y la maqueta con hoy y propuesta, fuera del repositorio |
+| Criterios de aceptación | Toda la lista de pantallas y estados revisada; cada hallazgo verificable; los cambios de identidad marcados; el repositorio sin cambios |
+
+**Comprobaciones y resultado:** filas 19 a 27 de la sección 1. 25 hallazgos, sin severidad alta: 9 medios y 16 bajos; crítica 28/40.
+
+### Prompt 5 · aplicar lo escogido de la auditoría, fase 2 (19 de diciembre de 2026)
+
+Mensaje 18 de la sección 5, con las reglas de la fase 2 de la sección 8.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien aplica los hallazgos aprobados |
+| Objetivo | Aplicar los 22 hallazgos que escogí, uno pequeño a la vez |
+| Contexto | La maqueta con mis decisiones |
+| Datos o archivos | Los archivos de cada fila de la sección 1; `apps/web-app/e2e/` |
+| Restricciones | Solo lo aprobado; detenerse y reportar lo que no estaba en el informe; sin commit ni push hasta que lo pidiera |
+| Formato de salida | El cambio, dos capturas en WebP y su nota en la evidencia; la maqueta con la vista «Después»; el resumen para la revisión independiente (fase 3) |
+| Criterios de aceptación | `npm run check` en verde después de cada cambio; la compilación, las e2e y las pruebas del navegador al terminar |
+
+**Comprobaciones y resultado:** filas 28 a 51 de la sección 1. Las pruebas del navegador fallaron una vez por el cambio de UX4 y pasaron (13) con la prueba actualizada y la nueva de UX8.
+
+### Prompt 6 · los commits y el push de la auditoría (19 de diciembre de 2026)
+
+Mensaje 19 de la sección 5.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien prepara los commits y los publica |
+| Objetivo | Confirmar y publicar los 22 hallazgos |
+| Contexto | Los cambios probados de la fase 2 |
+| Datos o archivos | El código, las pruebas, las capturas y la evidencia |
+| Restricciones | Un commit por cambio terminado; al compartir archivos, uno solo; comprobar antes de subir |
+| Formato de salida | El commit, el push y el resultado de la publicación |
+| Criterios de aceptación | La revisión automática, Vercel y Railway en «success» |
+
+**Comprobaciones y resultado:** fila 52 de la sección 1. Commit `e6e5918`, publicado sin errores.
+
+### Prompt 7 · el siguiente día sin ingreso (20 de diciembre de 2026)
+
+Mensajes 20 a 24 de la sección 5.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien explica, muestra en la maqueta y programa |
+| Objetivo | Explicar la segunda parte de UX9, mostrarla en la maqueta y aplicarla |
+| Contexto | La propuesta de UX9 que no estaba en la maqueta; Katerin registra días atrasados y aprobó el cambio, según reporté |
+| Datos o archivos | `ingreso-formulario.ts`, `FormularioIngreso.tsx`, `PaginaIngresos.tsx`; la maqueta (punto UX9b) |
+| Restricciones | Maqueta antes del código; no pasar de hoy; no atribuirle a Katerin más de lo que reporté; revisar que no quede nada sin commit |
+| Formato de salida | La vista en la maqueta, el cambio con sus pruebas, las capturas y la nota en la evidencia |
+| Criterios de aceptación | Propone el siguiente día sin ingreso, salta los que ya tienen uno y al guardar el de hoy propone hoy; el check, la compilación y las pruebas del navegador en verde |
+
+**Comprobaciones y resultado:** filas 53 a 55 de la sección 1. Tres pruebas nuevas; commit `81983f4`, publicado sin errores; sin cambios pendientes.
+
+### Prompt 8 · el cierre (20 de diciembre de 2026)
+
+Mensajes 25 y 26 de la sección 5.
+
+| Elemento | Contenido |
+|---|---|
+| Rol | Claude Code: quien sigue el procedimiento de cierre de sesión |
+| Objetivo | Cerrar la sesión 28 con su evidencia 1.0 y el PDF |
+| Contexto | `.claude/skills/cerrar-sesion/SKILL.md` |
+| Datos o archivos | Esta evidencia, los documentos de la sección 1 y el PDF en `Asesor_Técnico/Sesión_28/` |
+| Restricciones | No inventar lo que no quedó anotado; commit y push del cierre solo cuando lo pida |
+| Formato de salida | La evidencia 1.0, los documentos al día y el PDF |
+| Criterios de aceptación | Las pruebas del cierre en verde; los enlaces y las fechas al día; el repositorio igual o más ordenado |
+
+**Comprobaciones y resultado:** filas 56 y 57 de la sección 1 y sección 3.
+
+## 5. Mis mensajes, tal como los escribí
 
 1. `/code-review high` (el comando, sin otro texto)
 2. «Si, gracias» (a la pregunta «¿Abro la sesión 28 y arreglo estos cinco problemas?»)
 3. «Listo, sube los commits. Gracias»
-4. El encargo de la revisión de todo el proyecto, que empieza: «Haz una revisión de código de nivel alto de todo el proyecto, como revisor independiente. No implementes cambios.» (el texto completo queda por copiar al cerrar)
+4. El encargo de la revisión de todo el proyecto, que empieza: «Haz una revisión de código de nivel alto de todo el proyecto, como revisor independiente. No implementes cambios.» (el texto completo está en la sección 7)
 5. «Si, hagamoslo asi. Gracias» (a la recomendación de arreglar primero A-01 y M-01)
 6. «Si, gracias» (a la pregunta «¿Hago los dos commits, uno por arreglo, en `main` y sin push?»)
 7. «Si, gracias» (a la pregunta «¿Sigo con M-02, para que editar un vehículo no devuelva la cuota del taxi a un valor anterior?»)
@@ -82,7 +456,7 @@
 9. «Si, subelos y anota que katerin aprueba los cambios. Gracias» (a la pregunta «¿Subo los seis commits a `main` y los publico?»)
 10. «Si, ella ha aprobado todos los cambios que hemos realizado. Vuelve a revisar si vercel ya esta funcionando. graicas»
 11. «Si, gracais» (a la pregunta «¿Hago el commit `docs` con la aprobación de Katerin y lo subo a `main`, para que Vercel intente publicar otra vez?»)
-12. El encargo de la auditoría de UX/UI, que empieza: «Actúa como revisor senior de UX/UI y desarrollador frontend. Vas a revisar la Web App de Control Vehicular (apps/web-app) para pulirla al máximo, sin rediseñarla.». El texto completo está en la sección 4.
+12. El encargo de la auditoría de UX/UI, que empieza: «Actúa como revisor senior de UX/UI y desarrollador frontend. Vas a revisar la Web App de Control Vehicular (apps/web-app) para pulirla al máximo, sin rediseñarla.». El texto completo está en la sección 8.
 13. «No hagas nada. Esperemos que termine y seguimos. Gracias» (a la pregunta «La sesión 28 sigue abierta, con seis commits del 19 de diciembre todavía sin push, y su informe de revisión quedó en Asesor_Técnico/Sesión_29. ¿En qué sesión registro esta auditoría de UX/UI?»)
 14. Escogí «Anotarlas aparte (Recomendado)» (a la pregunta de qué hacer si la auditoría daba con algo ya decidido en la sesión 27)
 15. «Listo, sigamos y trabajemos en la sesión 28. Gracias»
@@ -121,14 +495,79 @@
 20. «Explicame esta parte: UX9: después de guardar un ingreso, proponer el siguiente día sin ingreso. gracias» (20 de diciembre)
 21. «Si, gracias» (a la pregunta «¿Quieres que arme esa vista en la maqueta para que la compares?»)
 22. «Si, apliquemoslo. Katerin lo aprobó. Gracias» (a la pregunta «¿Aplico la segunda parte de UX9, la dejas para cuando Katerin la vea, o la descartas?»)
+23. «Si, haz el commit. Revisa si queda algo pendiente esto con el objetivo que no quede nada sin su commit correspondiente. Gracais» (a la pregunta «¿Hago un commit con la segunda parte de UX9 (el código, sus pruebas, las capturas y la nota en la evidencia 28) y lo subo a `main`?»)
+24. «SI, gracias» (a la pregunta «¿Subo este commit a `main` en GitHub?»)
+25. «Listo, cerremosla. gracias»
+26. «Si, hazlo. Ya katerin vio todos los cambios y los aprobó.» (a la pregunta «¿Hago el commit `docs` del cierre con estos siete documentos, lo subo a `main` y creo la etiqueta `sesion-28-v1.0`?»)
 
-## 3. Pendientes
+## 6. Pendientes y próximo paso
 
 | Pendiente | Responsable | Fecha |
 |---|---|---|
 | Pasar Railway al plan Free o al Hobby | Ivan | Antes del 6 de enero de 2027 |
+| Auditoría de seguridad con la skill de Cloudflare (viene de la sesión 27) | Ivan | Por definir (antes de la entrega) |
+| U2 de la sesión 27: «Registrar el ahorro de la prima» después de guardar el ingreso del taxi | Ivan, con Katerin | Por definir (después de la entrega) |
+| Prueba con VoiceOver en un celular real (viene de la sesión 27) | Ivan | Por definir (después de la entrega) |
+| Rehacer las capturas del manual de uso con la app de hoy; el texto ya está al día | Claude Code | Por definir |
 
-## 4. Encargo de la auditoría de UX/UI (texto exacto del mensaje 12)
+**Próximo paso:** sigo con la UX/UI hasta el 30 de diciembre de 2026 si encuentro algo más por mejorar, en una sesión nueva; después, lo de la entrega, que sería la primera semana de febrero de 2027.
+
+## 7. Encargo de la revisión de todo el proyecto (texto exacto del mensaje 4)
+
+Haz una revisión de código de nivel alto de todo el proyecto, como revisor independiente. No implementes cambios.
+
+**Rol.** Eres un revisor de código senior y externo de Control Vehicular (DazaDev). Revisas la primera versión completa en desarrollo local para detectar defectos que puedan salir antes de la entrega. No haces parte del equipo y no asumes decisiones que no estén en el repositorio.
+
+**Objetivo.** Encuentra defectos reales de corrección, seguridad, aislamiento de datos, cumplimiento de las reglas del producto, manejo de errores y riesgos funcionales de accesibilidad o UX en todo el código del monorepo. Prioriza lo que pueda causar pérdida o exposición de datos, resultados equivocados o bloqueos de una tarea principal.
+
+**Contexto y reglas del proyecto.** Lee primero `AGENTS.md` y `README.md`; para contratos y decisiones, las secciones necesarias de `docs/guia-desarrollo.md`, `docs/api-core-service.md` y `docs/contexto-proyecto.md`. Revisa `docs/evidencia-sesion-28-revision-de-codigo.md` para no repetir los cinco problemas ya corregidos.
+- `apps/web-app`: React + TypeScript + Vite + Material UI; solo habla con core-service.
+- `apps/core-service`: NestJS; consulta Hasura Cloud (Neon/PostgreSQL) con un cliente interno.
+- `infra/hasura`: migraciones, metadata y seeds.
+- Cada cuenta tiene su flota y solo accede a sus datos; no hay roles ni flotas compartidas.
+
+**Alcance.** Revisa todo el código de producto y soporte: `apps/core-service/src` y `apps/core-service/test`, `apps/web-app/src`, `apps/web-app/e2e`, `infra/hasura`, `.github/workflows` y configuración raíz (scripts, `vite.config.ts`, `vercel.json`, ignores). Excluye `prototipo-web-sesion-3/` (congelado), `apps/web-app/src/guia/` (solo desarrollo), `node_modules`, compilados, capturas y documentación salvo lo necesario para conocer reglas y contratos.
+
+Áreas mínimas:
+1. Acceso y sesión: ingreso, validación de contraseña (Argon2id), cookie de renovación (flags, expiración, rotación, margen de gracia de 10 s, revocación, cierre de sesión), cookies y CSRF, CORS, límite de intentos por correo y global, límites de renovación y cierre, guards y decoradores, errores y filtrado de secretos en respuestas y registros.
+2. Aislamiento entre cuentas: que ninguna consulta o mutación de vehículos, ingresos, gastos, categorías, documentos, sesiones o perfil permita leer, modificar o eliminar datos de otra cuenta cambiando IDs, filtros o cuerpo; revisa también las reglas y la metadata de la base. Busca inyecciones en consultas GraphQL o en la construcción de filtros.
+3. Reglas de negocio del producto: ingresos de taxi e inDrive (cuota configurada, valor del día, motivo obligatorio cuando el valor difiere o la cuota cambió, sin cambiar la cuota configurada), gastos y categorías (no se eliminan, se desactivan y reactivan; ahorro prima conductor como gasto de su categoría), vehículos (con registros se desactivan, sin registros se eliminan; un vehículo desactivado no recibe registros nuevos pero sus datos se editan o eliminan y se puede reactivar), documentos SOAT y tecnomecánica (estado vencido, por vencer, vigente o renovado con fecha de Bogotá; próximos vencimientos solo de vehículos activos y el más reciente por tipo; renovar crea otro).
+4. Validación, fechas y concurrencia: DTOs y límites de entrada, montos, fechas y filtros por mes (zona horaria de Bogotá, cambios de mes y año, año 0000), longitudes, IDs inválidos, doble envío, doble pestaña, recarga doble, reglas de la base y migraciones.
+5. Web-app: flujos de ingreso y sesión, rutas protegidas, redirección segura (`volver`), conservación de lo escrito si falla el guardado o vence la sesión, estados de carga, éxito, vacío y error, formularios y filtros, totales, foco y teclado, accesibilidad que impida completar una tarea (no gustos visuales), uso en celular y escritorio.
+6. Pruebas, CI y despliegue: si las pruebas cubren los casos críticos y las reglas anteriores, pruebas e2e y del navegador, workflow de GitHub Actions, scripts npm, configuración de despliegue, `.env.example` y ausencia de secretos o artefactos indebidos versionados.
+
+**Cómo revisar.** Trabaja con esfuerzo alto: lee los archivos completos relevantes y sigue cada flujo de extremo a extremo (web → core-service → Hasura/PostgreSQL). Puedes apoyarte en subagentes de solo lectura en paralelo (sesión y seguridad; dominio y datos; web-app; pruebas, CI e infraestructura), pero verifica tú mismo cada hallazgo antes de reportarlo y elimina duplicados. Piensa como atacante y como usuaria en casos límite (otra cuenta, IDs ajenos, carreras, red caída, sesión vencida al guardar, cambio de cuota en otra pestaña). No reportes desacuerdos con decisiones ya tomadas en `AGENTS.md` y las evidencias, funciones que están fuera de la primera versión (registro propio, recuperación de contraseña, almacenamiento de archivos, resumen mensual, ahorro automático), límites conocidos documentados (ícono en Safari, aviso de tamaño del paquete) ni problemas de estilo, nombres o refactors sin un fallo real.
+
+**Restricciones.**
+- Revisión de solo lectura sobre el producto: no edites código, pruebas, configuración, `docs/` ni archivos del repositorio; no hagas commits, push ni tags; no instales ni actualices dependencias; no ejecutes nada que escriba en Neon, Hasura, Railway, Vercel ni en bases o servicios reales.
+- Puedes ejecutar `npm run check` (lint, tipos y pruebas unitarias) si lo necesitas; no hace falta levantar servidores ni correr `test:e2e` o `test:navegador`.
+- El único archivo que puedes crear es el informe, fuera del repositorio, en `/Volumes/External500/DazaDev/Asesor_Técnico/Sesión_29/revision-codigo/hallazgos.md`.
+- Ignora el cambio sin confirmar que ya existe en `docs/evidencia-sesion-28-revision-de-codigo.md`: no lo toques ni lo evalúes.
+
+**Qué es un hallazgo.** Solo algo que puedas mostrar en el código actual con un escenario concreto y verificable. Para cada uno incluye:
+- ID y título breve.
+- Severidad (Crítico, Alto, Medio, Bajo) y confianza (Alta o Media; si es Baja, no va como hallazgo).
+- Ubicación exacta (`ruta:línea`), con el fragmento mínimo de código.
+- Qué falla y qué regla o contrato incumple.
+- Cómo se dispara (pasos o datos concretos) y resultado actual frente al esperado.
+- Impacto real para la persona o para sus datos.
+- Idea mínima de arreglo, sin implementarlo, y cómo se comprobaría.
+
+Criterio de severidad: Crítico = expone o mezcla datos entre cuentas, permite actuar como otra persona o corrompe datos; Alto = una función principal da resultado incorrecto o pierde datos en un caso plausible; Medio = fallo real en caso límite con impacto limitado o recuperable; Bajo = defecto menor con efecto real, nunca preferencia de estilo. Un mismo problema en varios archivos va en un solo hallazgo con todas sus ubicaciones. Si no puedes demostrar un disparador concreto, no lo presentes como hallazgo: ponlo en «Dudas abiertas».
+
+**Formato de salida.** Escribe el informe completo en el archivo indicado y muestra en tu respuesta el resumen y la tabla:
+1. Resumen: número de hallazgos por severidad, valoración breve del estado del código y áreas sin hallazgos.
+2. Tabla: # | Severidad | Confianza | Ubicación | Título.
+3. Detalle de cada hallazgo, ordenado por severidad y confianza, con todos los puntos anteriores.
+4. Cobertura: qué áreas y flujos revisaste, qué dejaste fuera y por qué.
+5. Dudas abiertas que no son hallazgos.
+6. Comandos ejecutados y su resultado (o «ninguno»).
+
+Si no hay hallazgos, dilo expresamente.
+
+**Criterios de aceptación.** Cada hallazgo se puede comprobar con la ubicación y el escenario dados; no hay afirmaciones sin evidencia; no hay duplicados ni problemas ya corregidos o aceptados; el repositorio queda sin cambios (`git status` igual que al empezar, salvo el cambio previo ya mencionado); el informe cubre las seis áreas y las decisiones se sostienen en `AGENTS.md`, los contratos y el código.
+
+## 8. Encargo de la auditoría de UX/UI (texto exacto del mensaje 12)
 
 Actúa como revisor senior de UX/UI y desarrollador frontend. Vas a revisar la Web App de Control Vehicular (apps/web-app) para pulirla al máximo, sin rediseñarla.
 
@@ -195,3 +634,4 @@ Al terminar lo aprobado, deja en Asesor_Técnico/Sesión_N (fuera del repositori
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 0.1 | 18 de diciembre de 2026 | Apertura: los cinco arreglos de la revisión de código, con sus pruebas antes y después |
+| 1.0 | 20 de diciembre de 2026 | Cierre: el resumen de lo que quedó en la app, la segunda revisión, la auditoría de UX/UI y la segunda parte de UX9, las capturas con sus fichas, las pruebas del cierre, los ocho prompts, los pendientes y el texto exacto de los dos encargos |
