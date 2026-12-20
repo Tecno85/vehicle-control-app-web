@@ -41,11 +41,13 @@ interface FormularioIngresoProps {
   cancelar?: ReactNode
   // El ingreso que ya tiene una fecha, si la página lo conoce: para señalarlo si se repite el día.
   ingresoDelDia?: (fecha: string) => Ingreso | undefined
+  // El siguiente día sin ingreso, después de guardar uno atrasado; sin él, se propone hoy.
+  fechaPropuesta?: string | null
 }
 
 // Pantallas 17, 18 y 31 de la evidencia de sesión 3: registrar y editar un ingreso.
-export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onGuardar, cancelar, ingresoDelDia }: FormularioIngresoProps) {
-  const { valores, setValores, editados, setEditados, conservarSiVencio, recuperado } = useBorrador(() => valoresIniciales(ingreso, reglas.cuotaReferencia))
+export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onGuardar, cancelar, ingresoDelDia, fechaPropuesta }: FormularioIngresoProps) {
+  const { valores, setValores, editados, setEditados, conservarSiVencio, recuperado } = useBorrador(() => valoresIniciales(ingreso, reglas.cuotaReferencia, fechaPropuesta ?? undefined))
   const [errores, setErrores] = useState<ErroresIngreso>({})
   useFechaAlDia(!ingreso && !editados.has('fecha'), setValores)
   const [enviando, setEnviando] = useState(false)
@@ -164,6 +166,11 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
     }
   }
 
+  // Mientras la fecha sea la propuesta, se dice por qué no es hoy.
+  const ayudaFecha = fechaPropuesta && !ingreso && valores.fecha === fechaPropuesta
+    ? `Es el siguiente día sin ingreso. Cámbiala si ${esTaxi ? 'el taxi' : 'el vehículo'} no trabajó ese día.`
+    : undefined
+
   // En un ingreso nuevo del taxi el valor ya trae la cuota; al editar, se recuerda la cuota de ese día.
   // Sin «hoy», porque la fecha puede ser otra; y con otro valor, dice cuál es la cuota y que el motivo
   // va abajo (UX12 de la auditoría de UX/UI de la sesión 28).
@@ -197,7 +204,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
         inputRef={guardarCampo('fecha')}
         required
         fullWidth
-        {...ayuda('fecha')}
+        {...ayuda('fecha', ayudaFecha)}
         error={Boolean(errores.fecha) || repetido !== null}
         slotProps={{ htmlInput: { max: fechaHoy(), ...(repetido && { 'aria-describedby': idRepetido }) } }}
       />

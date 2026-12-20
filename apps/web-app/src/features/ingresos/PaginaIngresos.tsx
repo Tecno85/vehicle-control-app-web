@@ -28,7 +28,7 @@ import { formatearPesos } from '../../utils/formato.ts'
 import { DialogoEliminarIngreso } from './DialogoEliminarIngreso.tsx'
 import { FormularioIngreso } from './FormularioIngreso.tsx'
 import { TODOS_LOS_MESES, formatearFecha, formatearFechaConDia, mesDe, mesDelFiltro, mesesDelFiltro, nombreMes } from '../../utils/fechas.ts'
-import type { ReglasIngreso } from './ingreso-formulario.ts'
+import { siguienteDiaSinIngreso, type ReglasIngreso } from './ingreso-formulario.ts'
 
 // /vehiculos/:id/ingresos: registrar un ingreso y consultar los del vehículo
 // por mes (pantallas 17, 18 y 32 de la evidencia de sesión 3).
@@ -63,6 +63,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
   const carga = useDatosRemotos(cargar)
   // Cambia después de guardar, para que el formulario vuelva a empezar vacío.
   const [formulario, setFormulario] = useState(0)
+  const [fechaPropuesta, setFechaPropuesta] = useState<string | null>(null)
   const [aEliminar, setAEliminar] = useState<Ingreso | null>(null)
   const tituloLista = useRef<HTMLHeadingElement>(null)
   const enfocarLista = useRef(false)
@@ -102,6 +103,9 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
 
   async function registrar(datos: DatosIngreso) {
     const guardado = await conSesion((token) => crearIngreso(vehiculo.id, datos, token))
+    // La lista todavía no trae el ingreso recién guardado: se suma su fecha.
+    const conIngreso = [...(carga.datos ?? []).map((x) => x.fecha), guardado.fecha]
+    setFechaPropuesta(siguienteDiaSinIngreso(guardado.fecha, conIngreso))
     setFormulario((anterior) => anterior + 1)
     // La lista pasa al mes del ingreso guardado, para que se vea.
     mostrarMes(mesDe(guardado.fecha), 'Ingreso guardado.')
@@ -170,6 +174,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
               textoGuardar="Guardar ingreso"
               onGuardar={registrar}
               ingresoDelDia={(fecha) => carga.datos?.find((x) => x.fecha === fecha)}
+              fechaPropuesta={fechaPropuesta}
             />
           </Card>
         )}

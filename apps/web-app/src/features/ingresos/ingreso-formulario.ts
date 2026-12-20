@@ -37,13 +37,28 @@ const LARGO_MAXIMO = 500
 // Un ingreso nuevo del taxi empieza con la cuota escrita: el día normal se guarda con un toque y, si
 // ese día recibió otro valor, se cambia y se cuenta el motivo (lo aprobó Katerin en la sesión 27).
 // inDrive no tiene cuota y empieza vacío. Al editar, se conserva lo guardado.
-export function valoresIniciales(ingreso?: Ingreso, cuota: number | null = null): ValoresIngreso {
-  if (!ingreso) return { fecha: fechaHoy(), valor: cuota === null ? '' : formatearMiles(cuota), motivo: '', nota: '' }
+export function valoresIniciales(ingreso?: Ingreso, cuota: number | null = null, fecha = fechaHoy()): ValoresIngreso {
+  if (!ingreso) return { fecha, valor: cuota === null ? '' : formatearMiles(cuota), motivo: '', nota: '' }
   return {
     fecha: ingreso.fecha,
     valor: formatearMiles(ingreso.valor),
     motivo: ingreso.motivo ?? '',
     nota: ingreso.nota ?? '',
+  }
+}
+
+// Después de guardar un día atrasado, el formulario propone el siguiente día sin ingreso, para poner
+// al día varios días seguidos sin cambiar la fecha cada vez. Salta los que ya tienen ingreso y no pasa
+// de hoy; si no queda ninguno, o si se guardó el de hoy, devuelve null y se propone hoy (segunda parte
+// de UX9 de la auditoría de UX/UI de la sesión 28, aprobada por Katerin).
+export function siguienteDiaSinIngreso(guardada: string, conIngreso: Iterable<string>, hoy = fechaHoy()): string | null {
+  const ocupados = new Set(conIngreso)
+  const dia = new Date(`${guardada}T00:00:00Z`)
+  for (;;) {
+    dia.setUTCDate(dia.getUTCDate() + 1)
+    const fecha = dia.toISOString().slice(0, 10)
+    if (fecha >= hoy) return null
+    if (!ocupados.has(fecha)) return fecha
   }
 }
 

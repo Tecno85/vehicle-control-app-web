@@ -6,6 +6,7 @@ import {
   primerCampoConError,
   validar,
   validarCampo,
+  siguienteDiaSinIngreso,
   valoresIniciales,
   type ReglasIngreso,
   type ValoresIngreso,
@@ -127,5 +128,24 @@ describe('valoresIniciales', () => {
   it('al editar se conserva el valor guardado, no la cuota', () => {
     const ingreso = { id: 1, vehiculo_id: 1, tipo: 'TAXI', fecha: '2026-11-25', valor: 40000, cuota_referencia: 60000, motivo: 'Pico y placa', nota: null } as const
     expect(valoresIniciales(ingreso, 65000).valor).toBe('40.000')
+  })
+})
+
+describe('siguienteDiaSinIngreso', () => {
+  const hoy = '2026-12-20'
+
+  it('propone el día siguiente al guardado, si no tiene ingreso', () => {
+    expect(siguienteDiaSinIngreso('2026-12-14', ['2026-12-14', '2026-12-18'], hoy)).toBe('2026-12-15')
+  })
+
+  it('salta los días que ya tienen ingreso, también al cambiar de mes', () => {
+    expect(siguienteDiaSinIngreso('2026-12-16', ['2026-12-16', '2026-12-17', '2026-12-18'], hoy)).toBe('2026-12-19')
+    expect(siguienteDiaSinIngreso('2026-11-30', ['2026-11-30'], hoy)).toBe('2026-12-01')
+  })
+
+  it('sin días libres antes de hoy, o al guardar el de hoy, deja que se proponga hoy', () => {
+    expect(siguienteDiaSinIngreso('2026-12-17', ['2026-12-17', '2026-12-18', '2026-12-19'], hoy)).toBeNull()
+    expect(siguienteDiaSinIngreso('2026-12-19', ['2026-12-19'], hoy)).toBeNull()
+    expect(siguienteDiaSinIngreso(hoy, [hoy], hoy)).toBeNull()
   })
 })
