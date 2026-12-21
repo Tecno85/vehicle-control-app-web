@@ -47,7 +47,7 @@ interface FormularioIngresoProps {
 
 // Pantallas 17, 18 y 31 de la evidencia de sesión 3: registrar y editar un ingreso.
 export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onGuardar, cancelar, ingresoDelDia, fechaPropuesta }: FormularioIngresoProps) {
-  const { valores, setValores, editados, setEditados, conservarSiVencio, recuperado } = useBorrador(() => valoresIniciales(ingreso, reglas.cuotaReferencia, fechaPropuesta ?? undefined))
+  const { valores, setValores, editados, setEditados, conservarSiVencio, guardar, recuperado } = useBorrador(() => valoresIniciales(ingreso, reglas.cuotaReferencia, fechaPropuesta ?? undefined))
   const [errores, setErrores] = useState<ErroresIngreso>({})
   useFechaAlDia(!ingreso && !editados.has('fecha'), setValores)
   const [enviando, setEnviando] = useState(false)
@@ -68,6 +68,10 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
   const aviso = useRef<HTMLDivElement>(null)
 
   const esTaxi = reglas.tipo === 'TAXI'
+  // Si la página ya sabe que la fecha tiene ingreso, lo dice antes de enviar: sin esto, después de
+  // guardar el de hoy el formulario volvía a proponer hoy, y la regla solo se veía en rojo al pulsar
+  // «Guardar» (R1 de la revisión independiente de la sesión 29). Después de enviar, manda el error.
+  const delDia = !ingreso && !repetido ? ingresoDelDia?.(valores.fecha) : undefined
   const motivoObligatorio = exigeMotivo(valores, reglas) || motivoPedido
   // «Motivo» aparece solo cuando hace falta: el día común, con el valor igual a la cuota, no ocupa
   // pantalla (revisión de las skills de la sesión 27). Si ya tiene texto, sigue a la vista para que
@@ -130,7 +134,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
 
     setEnviando(true)
     try {
-      await onGuardar(datosParaEnviar(valores, reglas))
+      await guardar(() => onGuardar(datosParaEnviar(valores, reglas)))
     } catch (e) {
       setEnviando(false)
       conservarSiVencio(e)
@@ -189,7 +193,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
           {errorGeneral}
         </Alert>
       )}
-      {recuperado && <AvisoBorrador boton={textoGuardar} />}
+      {recuperado && <AvisoBorrador boton={textoGuardar} motivo={recuperado} />}
       <Typography variant="body2" color="text.secondary">
         Los campos con * son obligatorios.
       </Typography>
@@ -206,12 +210,21 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
         fullWidth
         {...ayuda('fecha', ayudaFecha)}
         error={Boolean(errores.fecha) || repetido !== null}
-        slotProps={{ htmlInput: { max: fechaHoy(), ...(repetido && { 'aria-describedby': idRepetido }) } }}
+        slotProps={{ htmlInput: { max: fechaHoy(), ...((repetido || delDia) && { 'aria-describedby': idRepetido }) } }}
       />
+      {delDia && (
+        <Alert severity="info" id={idRepetido} sx={{ '&&': { mt: 1 } }}>
+          Ya registraste el {fechaDelAviso(delDia.fecha)} ({formatearPesos(delDia.valor)}).{' '}
+          <Link component={RouterLink} to={`/ingresos/${delDia.id}/editar`} color="inherit" sx={{ fontWeight: 600 }}>
+            Editar ese ingreso
+          </Link>{' '}
+          o elige otra fecha.
+        </Alert>
+      )}
       {repetido && (
         <Alert severity="error" id={idRepetido} sx={{ '&&': { mt: 1 } }}>
           {repetido.existente
-            ? `Ya hay un ingreso del ${enMinuscula(formatearFechaConDia(repetido.fecha, repetido.fecha.slice(0, 4) !== fechaHoy().slice(0, 4)))} (${formatearPesos(repetido.existente.valor)}). Edítalo en la lista o elige otra fecha.`
+            ? `Ya hay un ingreso del ${fechaDelAviso(repetido.fecha)} (${formatearPesos(repetido.existente.valor)}). Edítalo en la lista o elige otra fecha.`
             : 'Ya hay un ingreso de ese día. Búscalo en la lista o elige otra fecha.'}
           {repetido.existente && (
             <>
@@ -290,4 +303,9 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
 // «viernes, 18 de diciembre» dentro de una frase.
 function enMinuscula(texto: string): string {
   return texto.charAt(0).toLocaleLowerCase('es-CO') + texto.slice(1)
+}
+
+// «lunes, 21 de diciembre», con el año solo si no es el actual.
+function fechaDelAviso(fecha: string) {
+  return enMinuscula(formatearFechaConDia(fecha, fecha.slice(0, 4) !== fechaHoy().slice(0, 4)))
 }

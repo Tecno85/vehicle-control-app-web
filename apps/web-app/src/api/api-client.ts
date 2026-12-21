@@ -104,11 +104,12 @@ export function esObjeto(data: unknown): data is Record<string, unknown> {
 
 // core-service respondió, pero con una forma que esta versión de la web no conoce: lo más probable es
 // que se haya publicado una versión nueva con la página abierta. Hay conexión, así que no se trata
-// como «sin respuesta»: la página pide recargarla (UX3 de la auditoría de UX/UI de la sesión 28).
+// como «sin respuesta»: la página pide recargarla (UX3 de la auditoría de UX/UI de la sesión 28). El
+// mensaje no nombra la causa, porque puede ser otra (R5 de la revisión independiente de la sesión 29).
 export const FORMATO_INESPERADO = 'FORMATO_INESPERADO'
 
 export function formatoInesperado(): ApiError {
-  return new ApiError('La app se actualizó mientras estaba abierta. Recarga la página para seguir.', undefined, FORMATO_INESPERADO)
+  return new ApiError('Esta página no pudo leer tus datos. Recárgala para seguir.', undefined, FORMATO_INESPERADO)
 }
 
 // Cualquier error como ApiError, para mostrar siempre un mensaje claro.

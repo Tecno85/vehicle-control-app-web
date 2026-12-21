@@ -212,6 +212,21 @@ export const theme = createTheme({
     MuiIconButton: {
       defaultProps: { disableFocusRipple: true },
     },
+    MuiAlert: {
+      styleOverrides: {
+        // En el celular, el botón de un aviso va debajo del mensaje, alineado con el texto: a su lado,
+        // el mensaje quedaba en cuatro líneas angostas (UX20 de la sesión 28). Va en el tema para que
+        // lo cumplan todos los avisos, también el de la página de ingreso (R3 de la sesión 29).
+        root: ({ theme }) => ({
+          [theme.breakpoints.down('sm')]: {
+            flexWrap: 'wrap',
+            '& .MuiAlert-message': { flex: '1 1 0%', minWidth: 0 },
+            // 34 px: el ancho del ícono (22) y su margen (12).
+            '& .MuiAlert-action': { flexBasis: '100%', marginLeft: 34, paddingLeft: 0, paddingTop: 0 },
+          },
+        }),
+      },
+    },
     // En modo oscuro, Material UI aclaraba el diálogo con su capa de elevación y quedaba de un gris que
     // no es de la paleta: va con la superficie de las tarjetas y su borde (revisión de la sesión 27).
     MuiDialog: {

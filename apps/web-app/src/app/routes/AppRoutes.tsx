@@ -54,7 +54,11 @@ function PaginaNoEncontrada() {
   return (
     <AppShell acciones={<BotonCerrarSesion />}>
       <title>Página no encontrada · Control Vehicular</title>
-      <AvisoNoEncontrado titulo="No encontramos esa página." principal />
+      <AvisoNoEncontrado
+        titulo="No encontramos esa página."
+        detalle="Revisa que la dirección esté completa o vuelve a tus vehículos."
+        principal
+      />
     </AppShell>
   )
 }

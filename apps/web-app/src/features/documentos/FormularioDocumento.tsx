@@ -25,7 +25,7 @@ import {
 interface FormularioDocumentoProps {
   // Sin `documento` registra uno nuevo; con él, lo edita.
   documento?: Documento
-  // Al renovar un documento: su tipo ya viene elegido y el foco empieza en el nombre.
+  // Al renovar un documento: su tipo ya viene elegido y el foco empieza en el vencimiento, el campo que sigue.
   tipoInicial?: TipoDocumento
   // Nombre del formulario para el lector de pantalla: el id de su título.
   idTitulo: string
@@ -41,7 +41,7 @@ interface FormularioDocumentoProps {
 // cada campo al salir de él y, si algo falla al guardar, lleva el foco al primer
 // campo con error.
 export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioDocumentoProps) {
-  const { valores, setValores, editados, setEditados, conservarSiVencio, recuperado } = useBorrador(
+  const { valores, setValores, editados, setEditados, conservarSiVencio, guardar, recuperado } = useBorrador(
     () => valoresIniciales(documento, tipoInicial),
     tipoInicial ? ['tipo'] : [],
   )
@@ -62,7 +62,7 @@ export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGua
 
   // Sin desplazar la página: la que renueva ya lleva el formulario a la vista.
   useEffect(() => {
-    if (tipoInicial) campos.current.nombre?.focus({ preventScroll: true })
+    if (tipoInicial) campos.current.vencimiento?.focus({ preventScroll: true })
   }, [tipoInicial])
 
   // El foco se mueve después de pintar, cuando el campo o el aviso ya existen.
@@ -115,7 +115,7 @@ export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGua
 
     setEnviando(true)
     try {
-      await onGuardar(datosParaEnviar(valores))
+      await guardar(() => onGuardar(datosParaEnviar(valores)))
     } catch (e) {
       setEnviando(false)
       conservarSiVencio(e)
@@ -148,7 +148,7 @@ export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGua
           {errorGeneral}
         </Alert>
       )}
-      {recuperado && <AvisoBorrador boton={textoGuardar} />}
+      {recuperado && <AvisoBorrador boton={textoGuardar} motivo={recuperado} />}
       <Typography variant="body2" color="text.secondary">
         Los campos con * son obligatorios.
       </Typography>
@@ -174,18 +174,8 @@ export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGua
         <option value="SOAT">{NOMBRE_TIPO.SOAT}</option>
         <option value="TECNOMECANICA">{NOMBRE_TIPO.TECNOMECANICA}</option>
       </TextField>
-      <TextField
-        name="nombre"
-        label="Nombre"
-        value={valores.nombre}
-        onChange={(e) => cambiar('nombre', e.target.value)}
-        onBlur={() => alSalir('nombre')}
-        inputRef={guardarCampo('nombre')}
-        required
-        fullWidth
-        {...ayuda('nombre', `Hasta ${LARGO_NOMBRE_DOCUMENTO} caracteres. Por ejemplo, «SOAT 2027».`)}
-        slotProps={{ htmlInput: { maxLength: LARGO_NOMBRE_DOCUMENTO, autoComplete: 'off' } }}
-      />
+      {/* El vencimiento va antes que el nombre, porque el nombre se propone con su año (R2 de la
+          revisión independiente de la sesión 29). */}
       <TextField
         name="vencimiento"
         label="Vencimiento"
@@ -197,6 +187,18 @@ export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGua
         required
         fullWidth
         {...ayuda('vencimiento', 'El último día en que el documento está vigente.')}
+      />
+      <TextField
+        name="nombre"
+        label="Nombre"
+        value={valores.nombre}
+        onChange={(e) => cambiar('nombre', e.target.value)}
+        onBlur={() => alSalir('nombre')}
+        inputRef={guardarCampo('nombre')}
+        required
+        fullWidth
+        {...ayuda('nombre', `Hasta ${LARGO_NOMBRE_DOCUMENTO} caracteres. Por ejemplo, «SOAT 2027».`)}
+        slotProps={{ htmlInput: { maxLength: LARGO_NOMBRE_DOCUMENTO, autoComplete: 'off' } }}
       />
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ pt: 1 }}>

@@ -5,10 +5,9 @@ import {
   renovarSesion,
 } from '../../api/sesion.api.ts'
 import type { SesionIniciada, Titular } from '../../types/sesion.ts'
-import { AccesoContext, type Acceso, type EstadoAcceso } from './acceso-context.ts'
+import { AccesoContext, SESION_TERMINADA, type Acceso, type EstadoAcceso } from './acceso-context.ts'
 import { conRenovacion, esNoAutorizado, esOtraCuenta, exigirMismaCuenta } from './acceso-reglas.ts'
 
-const SESION_TERMINADA = 'Tu sesión terminó. Vuelve a ingresar.'
 const LLAVE_SESION = 'control-vehicular-sesion'
 
 // Si la misma renovación llega dos veces a core-service, este cierra ese ingreso.

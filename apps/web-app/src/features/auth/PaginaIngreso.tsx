@@ -11,7 +11,8 @@ import Typography from '@mui/material/Typography'
 import { Navigate, useSearchParams } from 'react-router'
 import { ApiError } from '../../api/api-client.ts'
 import { PantallaBienvenida } from '../../components/layout/PantallaBienvenida.tsx'
-import { useAcceso } from './acceso-context.ts'
+import { hayBorradorPorSesion } from '../../utils/useBorrador.ts'
+import { SESION_TERMINADA, useAcceso } from './acceso-context.ts'
 import { destinoDe } from './acceso-reglas.ts'
 import { CargandoSesion } from './CargandoSesion.tsx'
 import type { EstadoAlIngresar } from '../../components/layout/AppShell.tsx'
@@ -119,7 +120,15 @@ export function PaginaIngreso() {
           </Alert>
         )}
         {error && <Alert severity="error">{error}</Alert>}
-        {aviso && !intentoIngresar && <Alert severity="info">{aviso}</Alert>}
+        {aviso && !intentoIngresar && (
+          <Alert severity="info">
+            {/* Si la sesión venció con algo escrito, tranquiliza y advierte: al recargar, se pierde (R4 de
+                la revisión independiente de la sesión 29). */}
+            {aviso === SESION_TERMINADA && hayBorradorPorSesion()
+              ? 'Tu sesión terminó. Vuelve a ingresar: lo que estabas escribiendo te espera en el formulario. No recargues la página.'
+              : aviso}
+          </Alert>
+        )}
         <TextField
           label="Correo"
           name="correo"

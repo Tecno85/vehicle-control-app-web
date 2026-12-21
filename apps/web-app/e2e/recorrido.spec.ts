@@ -26,6 +26,9 @@ test('ingresa, sigue dentro al recargar y registra el ingreso del día', async (
 
   await expect(page.getByText('Ingreso guardado.')).toBeVisible()
   await expect(page.locator('main ul li').filter({ hasText: '60.000' })).toHaveCount(1)
+  // El formulario vuelve a proponer hoy, que ya tiene ingreso: lo dice antes de enviar (R1 de la sesión 29).
+  await expect(page.getByText(/^Ya registraste el .* \(\$\s60\.000\)\. Editar ese ingreso o elige otra fecha\.$/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Editar ese ingreso' })).toBeVisible()
 })
 
 // Hallazgo LOW-1 de la auditoría de la sesión 25: un destino disfrazado («/\otro.sitio», que el
@@ -51,6 +54,10 @@ async function llenarIngreso(page: Page, correo: string) {
   await page.getByLabel('Contraseña', { exact: true }).fill(process.env.CONTRASENA_E2E ?? '')
   await page.getByRole('button', { name: 'Ingresar' }).click()
 }
+
+// R4 de la revisión independiente de la sesión 29: si la sesión vence con algo escrito, la página de
+// ingreso dice que se conserva y que no hay que recargar.
+const SESION_CON_BORRADOR = 'Tu sesión terminó. Vuelve a ingresar: lo que estabas escribiendo te espera en el formulario. No recargues la página.'
 
 // La respuesta de core-service cuando ya pasaron los 15 minutos del token.
 function responderTokenVencido(ruta: Route) {
@@ -197,8 +204,40 @@ test('al volver de «Administrar», el gasto a medio escribir sigue igual', asyn
   await expect(page.getByLabel('Descripción')).toHaveValue('Cambio de aceite')
   await expect(page.getByLabel('Valor')).toHaveValue('45.000')
   await expect(page.getByRole('combobox', { name: 'Categoría' })).toHaveValue('5')
-  // No es la sesión que venció: no aparece ese aviso.
+  // No es la sesión que venció: el aviso dice que salió (R8 de la sesión 29).
   await expect(page.getByText('antes de que se cerrara la sesión', { exact: false })).toHaveCount(0)
+  await expect(page.getByText('Lo que escribiste antes de salir sigue aquí. Revísalo y pulsa «Guardar gasto».')).toBeVisible()
+})
+
+// El cambio de página va en una transición: la URL cambia antes de que se quite la página anterior.
+async function saleDeGastos(page: Page) {
+  await expect(page).toHaveURL(/\/vehiculos\/5$/)
+  await expect(page.getByRole('heading', { level: 1, name: /^Gastos de/ })).toHaveCount(0)
+}
+
+// R8 de la revisión independiente de la sesión 29: «Volver» o el gesto atrás descartaban lo escrito.
+// Lo que ya se guardó no vuelve.
+test('al salir de un gasto sin guardar y regresar, lo escrito sigue ahí', async ({ page }) => {
+  await ingresar(page, CORREO_CATEGORIAS)
+  await page.goto('/vehiculos/5/gastos')
+  await page.getByLabel('Valor').fill('30000')
+  await page.getByRole('combobox', { name: 'Categoría' }).selectOption({ label: 'Lavado' })
+  await page.getByLabel('Descripción').fill('Lavado completo')
+  await page.getByRole('button', { name: 'Volver' }).click()
+  await saleDeGastos(page)
+  await page.goBack()
+
+  await expect(page.getByLabel('Descripción')).toHaveValue('Lavado completo')
+  await expect(page.getByLabel('Valor')).toHaveValue('30.000')
+  await expect(page.getByText('Lo que escribiste antes de salir sigue aquí.', { exact: false })).toBeVisible()
+  await page.getByRole('button', { name: 'Guardar gasto' }).click()
+  await expect(page.getByText('Gasto guardado.')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Volver' }).click()
+  await saleDeGastos(page)
+  await page.goBack()
+  await expect(page.getByLabel('Descripción')).toHaveValue('')
+  await expect(page.getByText('Lo que escribiste antes de salir', { exact: false })).toHaveCount(0)
 })
 
 test('si la sesión vence al guardar un gasto, al ingresar sigue en la misma página con lo escrito', async ({ page }) => {
@@ -209,7 +248,7 @@ test('si la sesión vence al guardar un gasto, al ingresar sigue en la misma pá
   await page.getByLabel('Descripción').fill('Gasto con la sesión vencida')
   await vencerLaSesionAlGuardar(page, 'POST', '**/api/vehiculos/4/gastos')
   await page.getByRole('button', { name: 'Guardar gasto' }).click()
-  await expect(page.getByText('Tu sesión terminó. Vuelve a ingresar.')).toBeVisible()
+  await expect(page.getByText(SESION_CON_BORRADOR)).toBeVisible()
 
   await llenarIngreso(page, CORREO_VENCIDA)
   await expect(page).toHaveURL(/\/vehiculos\/4\/gastos$/)
@@ -232,7 +271,7 @@ test('al recuperar la edición de un vehículo, la cuota que cambió mientras ta
   await page.getByLabel('Conductor (opcional)').fill('Otro conductor')
   await vencerLaSesionAlGuardar(page, 'PATCH', '**/api/vehiculos/4')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByText('Tu sesión terminó. Vuelve a ingresar.')).toBeVisible()
+  await expect(page.getByText(SESION_CON_BORRADOR)).toBeVisible()
 
   // Como si la cuota hubiera cambiado en otro equipo.
   await page.route('**/api/vehiculos/4', async (ruta) => {
@@ -254,7 +293,7 @@ test('lo escrito en una cuenta no aparece si después ingresa otra', async ({ pa
   await page.getByLabel('Modelo').fill('Modelo de ejemplo')
   await vencerLaSesionAlGuardar(page, 'POST', '**/api/vehiculos')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByText('Tu sesión terminó. Vuelve a ingresar.')).toBeVisible()
+  await expect(page.getByText(SESION_CON_BORRADOR)).toBeVisible()
 
   await llenarIngreso(page, CORREO_SEGUNDA)
   await expect(page).toHaveURL(/\/vehiculos\/nuevo$/)

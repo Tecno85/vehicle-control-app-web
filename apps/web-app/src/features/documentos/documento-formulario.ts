@@ -17,7 +17,7 @@ export type CampoDocumento = keyof ValoresDocumento
 export type ErroresDocumento = Partial<Record<CampoDocumento, string>>
 
 // En el orden de la pantalla: el foco va al primero que tenga un error.
-const ORDEN: CampoDocumento[] = ['tipo', 'nombre', 'vencimiento']
+const ORDEN: CampoDocumento[] = ['tipo', 'vencimiento', 'nombre']
 export const LARGO_NOMBRE_DOCUMENTO = 80
 
 // Al renovar, el formulario nuevo empieza con el tipo del documento que se renueva.

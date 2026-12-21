@@ -217,7 +217,11 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
                   />
                 )}
               </Box>
-              <FiltroMes mes={mes} meses={meses} onCambiar={(nuevo) => setParametros({ mes: nuevo }, { replace: true })} />
+              {/* Si la lista no cargó, cambiar de mes no sirve: «Mes» vuelve con los datos (R7 de la revisión
+                  independiente de la sesión 29). */}
+              {carga.estado !== 'error' && (
+                <FiltroMes mes={mes} meses={meses} onCambiar={(nuevo) => setParametros({ mes: nuevo }, { replace: true })} />
+              )}
             </Stack>
 
             {/* Con los datos cargados, el contenido nunca está vacío: un mes sin ingresos no debe volver a

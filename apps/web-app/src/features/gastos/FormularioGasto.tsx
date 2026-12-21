@@ -45,7 +45,7 @@ interface FormularioGastoProps {
 // Funciona como el formulario de ingreso: revisa cada campo al salir de él y,
 // si algo falla al guardar, lleva el foco al primer campo con error.
 export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioGastoProps) {
-  const { valores, setValores, editados, setEditados, conservarSiVencio, conservarAlSalir, recuperado } = useBorrador(() => valoresIniciales(gasto))
+  const { valores, setValores, editados, setEditados, conservarSiVencio, guardar, recuperado } = useBorrador(() => valoresIniciales(gasto))
   const [errores, setErrores] = useState<ErroresGasto>({})
   useFechaAlDia(!gasto && !editados.has('fecha'), setValores)
   const [enviando, setEnviando] = useState(false)
@@ -114,7 +114,7 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
 
     setEnviando(true)
     try {
-      await onGuardar(datosParaEnviar(valores))
+      await guardar(() => onGuardar(datosParaEnviar(valores)))
     } catch (e) {
       setEnviando(false)
       conservarSiVencio(e)
@@ -147,7 +147,7 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
           {errorGeneral}
         </Alert>
       )}
-      {recuperado && <AvisoBorrador boton={textoGuardar} />}
+      {recuperado && <AvisoBorrador boton={textoGuardar} motivo={recuperado} />}
       <Typography variant="body2" color="text.secondary">
         Los campos con * son obligatorios.
       </Typography>
@@ -201,7 +201,7 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
           </option>
         ))}
       </TextField>
-      <NuevaCategoria onCreada={alCrearCategoria} onFallo={conservarSiVencio} onAdministrar={conservarAlSalir} />
+      <NuevaCategoria onCreada={alCrearCategoria} onFallo={conservarSiVencio} />
       <TextField
         name="descripcion"
         label="Descripción"

@@ -7,6 +7,9 @@ import type { Titular } from '../../types/sesion.ts'
 // sin-conexion: el servidor no respondió al comprobarla o al cargar una página.
 // La cookie puede seguir vigente: la página de ingreso ofrece reintentar sin
 // pedir la contraseña.
+// El aviso cuando la sesión vence mientras se usa la app.
+export const SESION_TERMINADA = 'Tu sesión terminó. Vuelve a ingresar.'
+
 export type EstadoAcceso = 'comprobando' | 'con-sesion' | 'sin-sesion' | 'sesion-vencida' | 'sin-conexion'
 
 export interface Acceso {

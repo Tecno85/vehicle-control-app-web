@@ -46,7 +46,7 @@ const CAMPOS_DEL_TIPO: CampoVehiculo[] = ['conductor', 'cuota', 'indrive']
 export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistros }) {
   const { conSesion } = useAcceso()
   const navigate = useNavigate()
-  const { valores, setValores, editados, setEditados, conservarSiVencio, recuperado } = useBorrador(() => valoresIniciales(vehiculo))
+  const { valores, setValores, editados, setEditados, conservarSiVencio, guardar, recuperado } = useBorrador(() => valoresIniciales(vehiculo))
   // El botón dice qué guarda, como en los demás formularios (UX13 de la auditoría de UX/UI de la sesión 28).
   const textoGuardar = vehiculo ? 'Guardar cambios' : 'Guardar vehículo'
   const [errores, setErrores] = useState<ErroresVehiculo>({})
@@ -111,11 +111,11 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
 
     setEnviando(true)
     try {
-      const guardado = await conSesion((token) =>
+      const guardado = await guardar(() => conSesion((token) =>
         vehiculo
           ? actualizarVehiculo(vehiculo.id, cambiosParaEnviar(valores, vehiculo), token)
           : crearVehiculo(datosParaEnviar(valores), token),
-      )
+      ))
       // Con replace, «Atrás» no vuelve al formulario que ya se guardó.
       navigate(`/vehiculos/${guardado.id}`, {
         replace: true,
@@ -153,7 +153,7 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
             {errorGeneral}
           </Alert>
         )}
-        {recuperado && <AvisoBorrador boton={textoGuardar} />}
+        {recuperado && <AvisoBorrador boton={textoGuardar} motivo={recuperado} />}
         <Typography variant="body2" color="text.secondary">
           Los campos con * son obligatorios.
         </Typography>

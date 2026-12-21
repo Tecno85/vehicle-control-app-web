@@ -44,22 +44,12 @@ export function EstadoDeCarga({ carga, textoCargando, children, principal = fals
 
   if (estado === 'error' && error) {
     // Sin respuesta o con el servicio caído vale la pena reintentar; si el
-    // vehículo no existe o la dirección está mal, no. Si la web quedó vieja, hay que recargarla.
+    // vehículo no existe o la dirección está mal, no. Si la página no pudo leer la respuesta, hay que recargarla.
     const recargarPagina = error.codigo === FORMATO_INESPERADO
     const sirveReintentar = !recargarPagina && (error.status === undefined || error.status >= 500)
     return (
       <Alert
         severity="error"
-        // En el celular, el botón va debajo del mensaje, alineado con el texto: a su lado, el mensaje
-        // quedaba en cuatro líneas angostas (UX20 de la auditoría de UX/UI de la sesión 28).
-        sx={(theme) => ({
-          [theme.breakpoints.down('sm')]: {
-            flexWrap: 'wrap',
-            '& .MuiAlert-message': { flex: '1 1 0%', minWidth: 0 },
-            // 34 px: el ancho del ícono (22) y su margen (12).
-            '& .MuiAlert-action': { flexBasis: '100%', ml: '34px', pl: 0, pt: 0 },
-          },
-        })}
         action={
           recargarPagina ? (
             <Button color="inherit" size="small" onClick={() => window.location.reload()}>
@@ -92,7 +82,16 @@ export function EstadoDeCarga({ carga, textoCargando, children, principal = fals
 
 // La página de algo que no existe: una placa vacía, el mensaje como título y un solo camino. La usan
 // el vehículo o el registro que no existe y, desde la sesión 28, cualquier dirección desconocida (UX21).
-export function AvisoNoEncontrado({ titulo, principal = false }: { titulo?: string; principal?: boolean }) {
+// La segunda frase cambia en la dirección desconocida: una página no se elimina (R6 de la sesión 29).
+export function AvisoNoEncontrado({
+  titulo,
+  detalle = 'Puede que se haya eliminado o que la dirección esté incompleta.',
+  principal = false,
+}: {
+  titulo?: string
+  detalle?: string
+  principal?: boolean
+}) {
   return (
     <Box role="alert" sx={{ pt: 1 }}>
       <Box aria-hidden sx={{ mb: 2.5, opacity: 0.55 }}>
@@ -101,7 +100,7 @@ export function AvisoNoEncontrado({ titulo, principal = false }: { titulo?: stri
       <Typography component={principal ? 'h1' : 'h2'} variant={principal ? 'h1' : 'h2'} sx={{ maxWidth: '22ch' }}>
         {titulo}
       </Typography>
-      <Typography sx={{ mt: 1, maxWidth: '46ch' }}>Puede que se haya eliminado o que la dirección esté incompleta.</Typography>
+      <Typography sx={{ mt: 1, maxWidth: '46ch' }}>{detalle}</Typography>
       <Button component={Link} to="/vehiculos" variant="outlined" sx={{ mt: 2.5 }}>
         Ir a Mis vehículos
       </Button>
