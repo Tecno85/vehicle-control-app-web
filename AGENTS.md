@@ -30,6 +30,7 @@ Aquí van solo las reglas vigentes. La historia de las decisiones y las fechas e
 - El ícono es un dibujo: el carro de lado sobre la línea de ruta, en un cuadro de tinta, con borde gris en modo oscuro. Las imágenes de vehículos van sin logos ni nombres de fabricantes.
 - Las etiquetas van fijas encima de su casilla. En el celular, «Cerrar sesión» va solo con ícono.
 - Las aprobaciones de Katerin están en `docs/contexto-proyecto.md`. No presentar como visto o aprobado por Katerin lo que no conste ahí o en una evidencia.
+- **Cambios visuales.** Seguir `.claude/skills/cambio-visual/SKILL.md`: qué skill usar, la maqueta y las comprobaciones.
 - **Skills de diseño.** Modern Web Guidance (con consultas sin nombres del proyecto ni de personas), `impeccable`, `mobile-native`, `break-ui` y `fix-layout-shift`, solo en el equipo de Ivan: sin hook, sin telemetría y sin archivos en el repositorio. Sus propuestas van a una maqueta fuera del repositorio, aunque choquen con Material UI o la identidad, e Ivan decide; mientras tanto rige lo aprobado. Lo que toque la letra, la paleta, la regla del amarillo o el ícono se marca «cambio de identidad» y se muestra junto a cómo se ve hoy. Ajustes medidos, no rediseños, salvo que Ivan los pida.
 
 ## Fuentes y precisión
@@ -70,7 +71,7 @@ Aquí van solo las reglas vigentes. La historia de las decisiones y las fechas e
 - No hacer commits, push ni etiquetas salvo que Ivan lo pida.
 - Prefijos `docs`, `feat`, `fix` y `chore`. Un commit por cambio terminado y probado. Debe entenderse solo, porque el instructor revisa los commits: en el cuerpo, en pocas líneas, qué cambió, por qué y cómo se probó, sin datos privados; sin commits solo para registrar el avance. Los cambios de orden de una revisión van en un solo `chore`, y los documentos del cierre, en un solo `docs`. Con dos herramientas a la vez, solo una hace commits.
 - `main` está protegida: no quitar la protección, forzar un push ni reescribir el historial.
-- Para terminar el día, seguir `.claude/skills/cerrar-dia/SKILL.md`.
+- Después de cualquier push, comprobar la revisión automática y la publicación (paso 4 de `.claude/skills/cerrar-dia/SKILL.md`). Para terminar el día, seguir esa skill completa.
 
 ## Documentación y evidencias
 

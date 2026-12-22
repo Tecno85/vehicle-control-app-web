@@ -13,7 +13,7 @@ Revisar `git status -sb`, `git diff` y los commits sin subir (`git log origin/ma
 
 ## 2. Comprobaciones
 
-Si hay código sin commit, correr `npm run check`, la compilación, las e2e y el recorrido del navegador (`npm run test:navegador`). Si solo cambió texto, basta `git diff --check`.
+Si hay código sin commit, correr `npm run check`, la compilación, las e2e y el recorrido del navegador (`npm run test:navegador`). No repetir las que ya pasaron si el código no cambió desde entonces. Si solo cambió texto, basta `git diff --check`.
 
 ## 3. Commit y push
 
@@ -21,7 +21,7 @@ Solo lo que Ivan haya pedido. Si no lo pidió, mostrarle qué falta y preguntarl
 
 ## 4. Revisión automática y publicación
 
-Después del push, esperar el resultado de la revisión del último commit (`gh run list --limit 1` y `gh run watch <id> --exit-status`). Si falla, decir qué paso falló.
+Este paso se hace después de cualquier push, no solo al terminar el día. Esperar el resultado de la revisión del último commit (`gh run list --limit 1` y `gh run watch <id> --exit-status`). Si falla, decir qué paso falló.
 
 Cada push a `main` publica la app. Comprobar también:
 
@@ -39,9 +39,16 @@ Actualizar `Asesor_Técnico/Estado_del_proyecto/estado-del-proyecto.md` y su PDF
 `Asesor_Técnico` no está en GitHub, y ahí están las evidencias: su única copia es Time Machine.
 
 - `tmutil isexcluded <ruta de Asesor_Técnico>` debe responder `[Included]`.
-- `defaults read /Library/Preferences/com.apple.TimeMachine | grep ReferenceLocalSnapshotDate` muestra la fecha de la última copia, en hora UTC (cinco horas más que en Colombia).
+- La última copia debe ser posterior al último cambio de la carpeta; que sea de hoy no basta. Estas líneas muestran la fecha de la copia, en hora UTC (cinco horas más que en Colombia), y cuántos archivos cambiaron después:
 
-Si está excluida o la última copia no es de hoy, avisarle a Ivan. Con los dos discos conectados, la copia se inicia con `tmutil startbackup`.
+```bash
+copia=$(defaults read /Library/Preferences/com.apple.TimeMachine | sed -n '/SnapshotDates/,/)/p' | grep -oE '[0-9-]{10} [0-9:]{8}' | sort | tail -1)
+echo "Última copia: $copia"
+marca=$(mktemp) && TZ=UTC touch -t "$(echo "$copia" | tr -d ' :-' | sed 's/..$/.&/')" "$marca" &&
+  find /Volumes/External500/DazaDev/Asesor_T*cnico -type f ! -name .DS_Store -newercm "$marca" -print > "$marca.lista" && wc -l < "$marca.lista"
+```
+
+El número debe ser 0. Si no sale un número, la comprobación falló: no darla por buena. Si la carpeta está excluida, no aparece la fecha o quedan archivos sin copiar, avisarle a Ivan. Con los dos discos conectados, la copia se inicia con `tmutil startbackup`, si Ivan está de acuerdo. Este paso va de último, después de actualizar el estado del proyecto y las evidencias.
 
 ## 7. Resumen
 

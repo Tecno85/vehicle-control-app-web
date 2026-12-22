@@ -41,7 +41,7 @@ Correr los comandos de la sección «Revisar el orden del repositorio» de `docs
 
 ## 5. Comprobaciones
 
-`npm run check`, la compilación, las e2e y el recorrido del navegador (`npm run test:navegador`), más los recorridos de Chrome de `Asesor_Técnico` que toquen lo que cambió. Anotar en la evidencia el resultado real de cada uno.
+Las del paso 1 no se repiten si el código no cambió desde que pasaron; `git diff --stat <commit probado> -- apps infra package.json package-lock.json` debe salir vacío. Si cambió, correrlas otra vez. A eso se suman `git diff --check` y los recorridos de Chrome de `Asesor_Técnico` que toquen lo que cambió. Anotar en la evidencia el resultado real de cada uno.
 
 ## 6. PDF
 
@@ -55,6 +55,6 @@ Cuando Ivan lo pida: un solo commit `docs` con los documentos del repositorio qu
 
 ## 8. Fuera del repositorio
 
-Mover el plan de la sesión, si existe, a `Asesor_Técnico/Sesión_N/`. La evidencia no está en GitHub: comprobar que la copia de Time Machine sea de hoy.
+Mover el plan de la sesión, si existe, a `Asesor_Técnico/Sesión_N/`. La evidencia no está en GitHub: el paso 6 de `cerrar-dia` comprueba que la copia de seguridad la incluya.
 
 Después, seguir los pasos 4 a 7 de la skill `cerrar-dia`. En el estado del proyecto, cambiar también la sesión en curso, en el título y en su apartado 1.
