@@ -4,17 +4,19 @@ Control Vehicular te ayuda a llevar las cuentas de tus vehículos: lo que recibe
 
 **Dirección de la app:** https://vehicle-control-flax.vercel.app. Funciona en el computador y en el celular.
 
+Este manual corresponde a la app publicada el 22 de diciembre de 2026. Las fotos usan datos de ejemplo.
+
 ## 1. Entrar y salir
 
 1. Escribe tu **correo** y tu **contraseña** y pulsa «Ingresar». El ojo de la casilla te deja ver la contraseña mientras la escribes.
 2. Para salir, pulsa «Cerrar sesión», arriba a la derecha. En el celular se ve solo su ícono.
 3. El botón del sol o la luna cambia entre el modo claro y el oscuro.
 
-Tu cuenta la creo yo. Si olvidas la contraseña, escríbeme: la app todavía no la recupera.
+Tu cuenta la creo yo, Ivan. Si olvidas la contraseña, escríbeme: la app todavía no la recupera.
 
 ## 2. Tus vehículos
 
-En «Mis vehículos» ves todos tus carros y, arriba, los **documentos por renovar**: los vencidos y los que vencen en los próximos 15 días. Al tocar uno, vas a los documentos de ese vehículo. Los vehículos desactivados aparecen al final, en su propio grupo.
+En «Mis vehículos» ves todos tus carros y, arriba, los **documentos por renovar**: los vencidos y los que vencen en los próximos 15 días. Al tocar uno, se abre el formulario para renovarlo. Los vehículos desactivados aparecen al final, en su propio grupo.
 
 - **Agregar un vehículo:** pulsa «Agregar vehículo», escoge primero el tipo (taxi o particular), escribe la placa, la marca y el modelo, y pulsa «Guardar vehículo».
   - **Taxi:** escribe su cuota diaria. El conductor es opcional.
@@ -28,10 +30,9 @@ En «Mis vehículos» ves todos tus carros y, arriba, los **documentos por renov
 
 ## 3. Ingresos del día
 
-En el vehículo, pulsa «Registrar ingreso». Escoge la fecha (sale la de hoy), escribe el valor y pulsa «Guardar ingreso». Cada vehículo tiene un solo ingreso por día: si ese día ya tiene uno, el aviso sale debajo de la fecha, con su valor y el enlace «Editar ese ingreso».
+En el vehículo, pulsa «Registrar ingreso». Escoge la fecha (sale la de hoy), escribe el valor y pulsa «Guardar ingreso». Cada vehículo tiene un solo ingreso por día: si la fecha que escogiste ya tiene uno, un aviso debajo de ella te lo dice antes de guardar, con su valor y el enlace «Editar ese ingreso».
 
-- **Días atrasados:** después de guardar un día anterior, la fecha pasa al siguiente día sin ingreso, para que pongas al día varios seguidos. Si el taxi no trabajó ese día, cambia la fecha.
-
+- **Días atrasados:** después de guardar un día anterior, la fecha pasa al siguiente día sin ingreso, para que pongas al día varios seguidos. Si el vehículo no trabajó ese día, cambia la fecha.
 - **Taxi:** el valor ya viene escrito con la cuota del taxi. Si recibiste otra cantidad, aunque sea $0, aparece la casilla **Motivo** y tienes que contar por qué. Guardar un valor distinto no cambia la cuota del taxi.
 - **Particular con inDrive:** escribe el total que hiciste ese día.
 - La **nota** es opcional, para lo que quieras recordar: pulsa «Agregar una nota» para escribirla.
@@ -44,13 +45,13 @@ En el vehículo, pulsa «Registrar gasto». Escoge la fecha (sale la de hoy) y e
 
 - **Ahorro para la prima del conductor:** cada día trabajado, registra los $5.000 como un gasto de la categoría «Ahorro prima conductor».
 - **Una categoría nueva:** pulsa «Nueva categoría», escribe el nombre y pulsa «Agregar categoría». Queda escogida en el gasto.
-- **Cambiar las categorías:** en «Administrar categorías» puedes cambiarles el nombre, desactivar las que ya no uses y volver a activarlas. No se eliminan, para que tus gastos anteriores no pierdan su categoría.
+- **Cambiar las categorías:** pulsa «Administrar», al lado de «Nueva categoría». Ahí puedes cambiarles el nombre, desactivar las que ya no uses y volver a activarlas. No se eliminan, para que tus gastos anteriores no pierdan su categoría.
 
 ![Un gasto con «Nueva categoría» abierta.](imagenes/manual/gasto-nueva-categoria.webp)
 
 ## 5. SOAT y tecnomecánica
 
-En el vehículo, pulsa «Registrar documento». Escoge el tipo y la fecha de vencimiento, que es el último día en que está vigente. El nombre se propone con el tipo y el año (por ejemplo, «SOAT 2027») y lo puedes cambiar. Pulsa «Guardar documento».
+En el vehículo, pulsa «Registrar documento». Escoge el tipo y escribe el vencimiento, que es el último día en que está vigente. El nombre sale solo, con el tipo y el año (por ejemplo, «SOAT 2027»), y lo puedes cambiar. Pulsa «Guardar documento».
 
 Cada documento muestra su estado:
 
@@ -61,22 +62,36 @@ Cada documento muestra su estado:
 | Vencido | Ya pasó su fecha |
 | Renovado | Ya registraste otro del mismo tipo que vence más tarde |
 
-**Para renovar,** pulsa «Renovar» en el documento vencido o por vencer (o tócalo en «Documentos por renovar»): el formulario queda con el tipo escogido y solo escribes el nombre y la fecha. También puedes registrar el nuevo desde «Registrar documento». El anterior se queda como historial, marcado «Renovado». Por ahora no se pueden adjuntar archivos.
+**Para renovar,** pulsa «Renovar» en el documento vencido o por vencer (o tócalo en «Documentos por renovar»): el formulario queda con el tipo escogido, escribes el nuevo vencimiento y revisas el nombre. También puedes registrar el nuevo desde «Registrar documento». El anterior se queda como historial, marcado «Renovado». Por ahora no se pueden adjuntar archivos.
 
 ![Los documentos de un taxi, con sus estados.](imagenes/manual/documentos.webp)
 
 ## 6. Consultar y corregir
 
-- **Por mes:** en los ingresos y los gastos, la casilla **Mes** muestra el mes actual. Puedes escoger otro o «Todos los meses».
-- **Totales:** en el vehículo ves lo que recibió y gastó en el mes, y el **neto**, que son los ingresos menos los gastos.
+- **Ver los registros:** en el vehículo, en «Registros», toca «Ingresos», «Gastos» o «Documentos».
+- **Por mes:** en las listas de ingresos y de gastos, escoge en la casilla **Mes** el que quieras ver, o «Todos los meses».
+- **Totales:** en el vehículo ves lo que recibió y gastó en el mes, y el **neto**, que son los ingresos menos los gastos. Si el mes apenas empieza y no tiene registros, ves los totales del mes anterior.
 - **Corregir:** pulsa «Editar» en el registro, cambia lo que necesites y pulsa «Guardar cambios».
 - **Borrar:** pulsa «Eliminar» y confirma. Se borra para siempre y no se puede deshacer.
 
-## 7. Si algo sale mal
+## 7. En el celular
 
-- **«No hay conexión con el servidor»:** espera un momento y pulsa «Reintentar».
+La app hace lo mismo que en el computador, con las partes una debajo de la otra:
+
+- «Cerrar sesión» es el ícono de la puerta con la flecha, arriba.
+- En los ingresos, los gastos y los documentos, primero está el formulario y más abajo, la lista de lo registrado.
+- «Editar» y «Desactivar» (o «Eliminar») están al final de la página del vehículo, en «Opciones del vehículo».
+
+![En el celular: «Mis vehículos», un taxi y el registro de su ingreso.](imagenes/manual/celular.webp)
+
+## 8. Si algo sale mal
+
+- **«No hay conexión con el servidor»:** espera un momento y pulsa «Reintentar». Si pasa al guardar, lo que escribiste sigue ahí: pulsa otra vez el botón de guardar.
 - **«Tu sesión terminó. Vuelve a ingresar.»:** escribe otra vez tu correo y tu contraseña. Vuelves a la página donde estabas; si estabas guardando algo, lo que escribiste sigue ahí: pulsa otra vez el botón de guardar. No recargues la página antes, porque se pierde.
 - **«En otra pestaña se ingresó con otra cuenta. Vuelve a ingresar.»:** ingresa otra vez con tu cuenta. Lo que estabas guardando sigue en el formulario: no se guardó en la otra cuenta.
+- **«Lo que enviaste antes sí se guardó y ya está en la lista»:** el registro quedó, aunque la conexión falló. Si querías corregirlo, edítalo en la lista. Si es otro registro, vuelve a guardar.
+- **Saliste sin guardar:** al volver a ese formulario, lo que escribiste sigue ahí. Se pierde si recargas la página o dejas otro formulario a medias.
+- **«Hiciste demasiados intentos»:** espera un minuto y vuelve a ingresar.
 - **No se guardó:** lo que escribiste se queda en el formulario. Lee el mensaje en rojo, corrige y vuelve a guardar.
 
 **Lo que la app todavía no hace:** crear tu propia cuenta, recuperar la contraseña, adjuntar archivos, mostrar un resumen mensual y registrar sola el ahorro de la prima.
