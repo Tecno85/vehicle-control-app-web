@@ -6,7 +6,6 @@ Cómo ejecutar y probar el proyecto en mi equipo. El [README](../README.md) tien
 
 **Requisitos:** Node.js 24 LTS, desde la 24.15, y npm 12. Node 24 trae npm 11; para pasar a npm 12, ejecuta `npm install -g npm@12` con Node 24. Con npm 11 el proyecto también se instala igual.
 - **fnm.** El archivo `.node-version` indica la 24. Si usas fnm, `fnm use` toma esa versión en esta carpeta, y `fnm install` la instala la primera vez.
-- **Prototipo.** El prototipo de la sesión 3 y su flujo de GitHub Pages siguen con Node 22 y su propio `package-lock.json`.
 
 1. Instala las dependencias desde la raíz: `npm install`. Para una instalación limpia, igual al lockfile, usa `npm ci`.
 2. Crea el archivo de entorno de la web: `cp apps/web-app/.env.example apps/web-app/.env`.
@@ -120,7 +119,7 @@ Lo que no está en el repositorio, porque son claves, es la cadena de conexión 
 4. **Comprobación.** Guarda la contraseña de `titular.prueba@example.com` como se explica en «Ingresar con las cuentas de prueba», con el editor SQL en la rama y la base nuevas: en la base de siempre cambiaría la contraseña de tu cuenta de prueba. Si `JWT_SECRET` falta o está vacía en tu `.env`, borra la línea vacía y créala como en el paso 3 de ese apartado; esa clave se queda al terminar. En `apps/core-service/.env`, pon `#` al comienzo de `HASURA_GRAPHQL_URL` y `HASURA_ADMIN_SECRET` para conservarlas, y agrega debajo esas dos variables con la dirección GraphQL y el secreto del proyecto nuevo; `HASURA_TIMEOUT_MS` se deja igual. Antes de reiniciar core-service, pulsa «Cerrar sesión» en la web: con la misma `JWT_SECRET`, una pestaña abierta seguiría entrando sin contraseña y la comprobación no probaría nada. Reinicia core-service, arranca la web e ingresa con esa cuenta: debe aparecer XYZ789, y no KLM456, que es de la segunda cuenta. Registra algo para comprobar que también guarda.
 5. **Al terminar.** Pulsa «Cerrar sesión» en la web. Si fue un ensayo, borra del `.env` las dos variables de Hasura que agregaste (no `JWT_SECRET`), quita los `#` de las originales y reinicia core-service; después borra el proyecto de Hasura (Settings → General → Delete Project) y la rama de Neon, revisando bien el nombre de cada uno. Si el proyecto nuevo reemplaza al de siempre, borra en cambio las dos líneas con `#` y crea una `JWT_SECRET` nueva, para que no sirvan las sesiones del entorno anterior. Ten en cuenta que la base nueva empieza solo con los datos de prueba y lo que registraste en el paso 4: los registros de la base de siempre no pasan a ella, y cómo pasarlos está por definir.
 
-El 20 de noviembre de 2026 seguí una versión anterior de estos pasos en una base y un proyecto nuevos, y funcionaron; entonces la comprobación era abrir `GET /api/health/hasura`, que todavía no exigía sesión y se retiró en la sesión 10, sin guardar un hash ni ingresar. Al terminar borré la base y el proyecto, aunque los pasos de entonces no lo decían. El detalle está en la [evidencia de sesión 7](evidencia-sesion-7-conexion-hasura.md). La migración de `sesiones` y la segunda cuenta se probaron en un PostgreSQL temporal ([evidencia de sesión 9](evidencia-sesion-9-acceso.md)); la metadata con `sesiones` se importó en un proyecto nuevo el 3 de diciembre de 2026, cuando seguí, paso a paso con Claude Code, una versión anterior de estos pasos en una rama nueva de Neon con las tres migraciones; la app ingresó, consultó y guardó ([evidencia de sesión 20](evidencia-sesion-20-manual-de-uso.md)). Esta versión se escribió a partir de ese ensayo y se ajustó el 4 de diciembre, después de tres revisiones de código. Ese día Claude Code ejecutó sus dos consultas de comprobación en un PostgreSQL temporal, no en Neon: la de las tablas dio 7 y 5; la del hash dio `false` en las dos cuentas, que en los datos de prueba no tienen contraseña, así que su resultado `true` no se ha visto. La migración de reglas se probó en un PostgreSQL temporal, con dos transacciones a la vez ([evidencia de sesión 18](evidencia-sesion-18-concurrencia.md)). En la base actual de Neon basta con ejecutar su `up.sql` en el editor SQL, porque no cambia tablas ni la metadata.
+El 20 de noviembre de 2026 seguí una versión anterior de estos pasos en una base y un proyecto nuevos, y funcionaron; entonces la comprobación era abrir `GET /api/health/hasura`, que todavía no exigía sesión y se retiró en la sesión 10, sin guardar un hash ni ingresar. Al terminar borré la base y el proyecto, aunque los pasos de entonces no lo decían. El detalle está en la evidencia de sesión 7. La migración de `sesiones` y la segunda cuenta se probaron en un PostgreSQL temporal (evidencia de sesión 9); la metadata con `sesiones` se importó en un proyecto nuevo el 3 de diciembre de 2026, cuando seguí, paso a paso con Claude Code, una versión anterior de estos pasos en una rama nueva de Neon con las tres migraciones; la app ingresó, consultó y guardó (evidencia de sesión 20). Esta versión se escribió a partir de ese ensayo y se ajustó el 4 de diciembre, después de tres revisiones de código. Ese día Claude Code ejecutó sus dos consultas de comprobación en un PostgreSQL temporal, no en Neon: la de las tablas dio 7 y 5; la del hash dio `false` en las dos cuentas, que en los datos de prueba no tienen contraseña, así que su resultado `true` no se ha visto. La migración de reglas se probó en un PostgreSQL temporal, con dos transacciones a la vez (evidencia de sesión 18). En la base actual de Neon basta con ejecutar su `up.sql` en el editor SQL, porque no cambia tablas ni la metadata.
 
 ## Ingresar con las cuentas de prueba
 
@@ -151,7 +150,7 @@ Cómo se comporta la sesión, qué permite cada ruta y qué errores responde cor
 
 ## Publicar en Railway y Vercel
 
-La app publicada está en https://vehicle-control-flax.vercel.app. La web vive en Vercel y core-service en Railway; los dos consultan una base de Neon y un proyecto de Hasura Cloud de producción, aparte de los de desarrollo. Vercel reenvía `/api` a core-service (`apps/web-app/vercel.json`): para el navegador, la web y la API son un solo sitio, y así guarda la cookie de renovación, también en Safari. La publiqué y comprobé el 8 de diciembre de 2026 con la cuenta de demostración ([evidencia de sesión 22](evidencia-sesion-22-despliegue.md)).
+La app publicada está en https://vehicle-control-flax.vercel.app. La web vive en Vercel y core-service en Railway; los dos consultan una base de Neon y un proyecto de Hasura Cloud de producción, aparte de los de desarrollo. Vercel reenvía `/api` a core-service (`apps/web-app/vercel.json`): para el navegador, la web y la API son un solo sitio, y así guarda la cookie de renovación, también en Safari. La publiqué y comprobé el 8 de diciembre de 2026 con la cuenta de demostración (evidencia de sesión 22).
 
 **Publicar un cambio.** Cada push a `main` publica solo: Vercel compila la web, y Railway despliega core-service cuando cambian `apps/core-service/`, `package.json`, `package-lock.json` o `.node-version`, después de que pase la revisión de GitHub. Como `main` es la app que usa la gente, antes de subir corre `npm run check`, la compilación, las e2e y el recorrido del navegador. Hay tres cosas que no se publican solas:
 - **Una variable que cambia.** En Railway, pulsa **Deploy** después de cambiarla. En Vercel, vuelve a publicar (**Redeploy**): `VITE_API_URL` queda fija al compilar.
@@ -190,7 +189,7 @@ delete from sesiones where familia_vence_en < now() - interval '1 day';
 
 ## Vehículos en la web
 
-Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-service los guarda en la base a través de Hasura. Las pantallas siguen la [evidencia de sesión 3](evidencia-sesion-3-diseno-pantallas.md) (08 a 12, 27 y 28). Desde la sesión 12 registra los ingresos de cada vehículo, y desde la sesión 13 los edita, los elimina y los filtra por mes. Desde la sesión 15 hace lo mismo con los gastos, administra sus categorías y ve los totales del mes en el detalle. Desde la sesión 16 registra, edita y elimina el SOAT y la tecnomecánica de cada vehículo, sin archivo, ve cómo están en el detalle y ve en «Mis vehículos» los documentos vencidos o que vencen en los próximos 15 días.
+Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-service los guarda en la base a través de Hasura. Las pantallas siguen la evidencia de sesión 3 (08 a 12, 27 y 28). Desde la sesión 12 registra los ingresos de cada vehículo, y desde la sesión 13 los edita, los elimina y los filtra por mes. Desde la sesión 15 hace lo mismo con los gastos, administra sus categorías y ve los totales del mes en el detalle. Desde la sesión 16 registra, edita y elimina el SOAT y la tecnomecánica de cada vehículo, sin archivo, ve cómo están en el detalle y ve en «Mis vehículos» los documentos vencidos o que vencen en los próximos 15 días.
 
 | Dirección | Qué muestra |
 |---|---|
@@ -247,39 +246,15 @@ Desde la sesión 17, la pantalla de bienvenida (el ingreso y «Comprobando tu se
 - **`MapaDeRuta.tsx`:** las curvas de nivel del fondo, en el color del texto y casi transparentes. Se dibujan una vez al abrir la página y quedan quietas si el equipo pide reducir el movimiento.
 - **`FirmaAlPie.tsx`:** mi firma al pie, adaptada de mi proyecto Artify, con sus íconos del corazón y de derechos de autor.
 
-Las imágenes del sedán y el taxi las generé con IA (ChatGPT y Gemini) y no llevan logos ni nombres de fabricantes. Los originales y el script que prepara las WebP (`procesar-imagenes.py`) están fuera del repositorio, en `Asesor_Técnico/Sesión_11/imagenes-ia/`. Las versiones de 276 px las prepara `procesar-276.py`, en `Asesor_Técnico/Sesión_14/imagenes-bahia/`; las de 340 y 510 px, `procesar-340-510.py`, en `Asesor_Técnico/Sesión_20/imagenes-bahia/`, y las de 200 y 400 px de la bienvenida, `procesar.py`, en `Asesor_Técnico/Sesión_17/imagenes-bienvenida/`. El ícono sale de la maqueta «Bitácora de ruta», en `Asesor_Técnico/Sesión_14/maqueta-bitacora-de-ruta/project/img/icono-b.svg`. Las evidencias de las sesiones [11](evidencia-sesion-11-identidad-visual.md), [14](evidencia-sesion-14-bitacora-de-ruta.md) y [17](evidencia-sesion-17-mejoras-visuales.md) explican cómo se hicieron.
+Las imágenes del sedán y el taxi las generé con IA (ChatGPT y Gemini) y no llevan logos ni nombres de fabricantes. Los originales y el script que prepara las WebP (`procesar-imagenes.py`) están fuera del repositorio, en `Asesor_Técnico/Sesión_11/imagenes-ia/`. Las versiones de 276 px las prepara `procesar-276.py`, en `Asesor_Técnico/Sesión_14/imagenes-bahia/`; las de 340 y 510 px, `procesar-340-510.py`, en `Asesor_Técnico/Sesión_20/imagenes-bahia/`, y las de 200 y 400 px de la bienvenida, `procesar.py`, en `Asesor_Técnico/Sesión_17/imagenes-bienvenida/`. El ícono sale de la maqueta «Bitácora de ruta», en `Asesor_Técnico/Sesión_14/maqueta-bitacora-de-ruta/project/img/icono-b.svg`. Las evidencias de las sesiones 11, 14 y 17 explican cómo se hicieron.
 
 **Etiquetas de los campos.** El tema deja la etiqueta de cada campo fija encima de su casilla. No pases `slotProps.inputLabel.shrink` en un `TextField`: volvería a abrir el hueco del borde, aunque la etiqueta no esté allí. Un campo con `required` muestra un asterisco en la etiqueta. En el ingreso, donde los dos campos son obligatorios, se quita con `slotProps.inputLabel.required: false`: el campo sigue marcado como obligatorio para el lector de pantalla.
-
-## Prototipo de la sesión 3
-
-El prototipo responsive de la sesión 3 sirve para revisar los recorridos. Representa las pantallas de acceso, creación de cuenta y recuperación de contraseña, pero sus acciones son simuladas. **El prototipo no es una aplicación lista para producción.** No implementa autenticación real, servidor ni almacenamiento persistente: usa datos de demostración y los cambios se pierden al recargar la página. Los archivos seleccionados solo se muestran durante la sesión del navegador. Katerin probó el prototipo el 20 de octubre de 2026 y revisó la identidad visual; sus observaciones y los ajustes acordados están en la [evidencia de sesión 3](evidencia-sesion-3-diseno-pantallas.md).
-
-### Abrir el prototipo en macOS
-
-El prototipo se prueba con Node 22, la misma versión de su flujo de GitHub Pages. Desde la carpeta raíz del repositorio ejecuta:
-
-```bash
-cd prototipo-web-sesion-3
-npm ci
-npm run dev
-```
-
-Vite mostrará en la terminal la dirección local para abrir en el navegador.
-
-### Publicar una nueva versión del prototipo
-
-La publicación no se ejecuta automáticamente al subir cambios. En GitHub, abre **Actions**, selecciona **Publicar prototipo de sesión 3** y ejecútalo manualmente. El flujo publica el prototipo en [GitHub Pages](https://tecno85.github.io/vehicle-control-app-web/), donde se puede recorrer en escritorio y en el celular.
 
 ## Versiones y referencias
 
 El monorepo se ejecuta con Node 24 LTS. Lo comprobé con Node 24.22.2, npm 12.2.3 y NestJS 12.6.3 (sesión 25). Las dos apps usan versiones distintas de TypeScript a propósito: la web, la 7, que es la estable recomendada; core-service, la 6, porque `@nestjs/cli`, que compila core-service, exige `~6.0.2`. Cuando una versión nueva del CLI acepte la 7, se puede unificar (sesión 24). Hasta el 19 de noviembre de 2026 usé npm 11.19.1. El 19 de noviembre de 2026, Hasura Cloud estaba en la versión v2.51.8-cloud.2 y Neon usaba PostgreSQL 18.7. Esos dos servicios actualizan sus versiones por su cuenta.
 
 El modelo de datos está cargado en PostgreSQL en Neon, y Hasura Cloud lo expone. core-service se conecta a Hasura con su cliente interno: desde la sesión 9, para el ingreso y la sesión, desde la sesión 10, para leer y guardar vehículos, desde las sesiones 12 y 13, para los ingresos, desde la sesión 15, para los gastos y las categorías, y desde la sesión 16, para los documentos. La validación de los datos que llegan a core-service usa class-validator y class-transformer, y `@nestjs/mapped-types` para que editar reutilice las reglas de crear.
-
-El prototipo de la sesión 3 sigue hecho con React y Vite en JavaScript. Sirve para revisar pantallas y no es el código del producto.
-
-El [diseño previo en Figma](https://www.figma.com/design/pyVd1exSYW5O5B2Qt2cy2V) se conserva como referencia visual de la evidencia; no se actualizó al preparar el prototipo HTML.
 
 ## Revisar el orden del repositorio
 
@@ -292,16 +267,8 @@ Los comandos están escritos para zsh o bash. En fish, que no los entiende, prim
 git ls-tree -r -l HEAD | awk '{s+=$4} END {printf "%.1f MB\n", s/1e6}'
 
 # Peso por carpeta
-for d in docs apps infra prototipo-web-sesion-3; do
+for d in docs apps infra; do
   git ls-tree -r -l HEAD -- "$d" | awk -v d="$d" '{s+=$4} END {printf "%s: %.2f MB\n", d, s/1e6}'
-done
-
-# Capturas sin citar en su evidencia: busca la ruta exacta, para no confundir 1-x.png con 21-x.png
-for d in $(find docs -path '*/evidencia-sesion-*/capturas' -type d); do
-  n=$(basename "$(dirname "$d")")
-  md=$(find docs -maxdepth 1 \( -name "$n-*.md" -o -name "$n.md" \) | head -1)
-  [ -n "$md" ] || continue
-  for b in $(ls "$d"); do grep -qF "/$b" "$md" || echo "$d/$b"; done
 done
 
 # Archivos de la web sin importadores: busca «/Nombre.tsx'», para no confundir Placa con OtraPlaca
@@ -311,4 +278,4 @@ for f in $(find apps/web-app/src \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.
 done
 ```
 
-Las capturas sin citar no se borran: se anotan y se decide con Ivan. Las que la evidencia describe como archivo conservado, sin nombrarlas una por una, no son un hallazgo. Un archivo sin importadores tampoco se borra sin más: primero se avisa, como pide AGENTS.md, y después se retira. No cuentan las entradas de la app (`main.tsx`, `guia/main.tsx`), las declaraciones de tipos (`.d.ts`), las pruebas (`*.spec.ts`, que el comando ya salta) ni los scripts que se ejecutan con `npm run`.
+Un archivo sin importadores no se borra sin más: primero se avisa, como pide AGENTS.md, y después se retira. No cuentan las entradas de la app (`main.tsx`, `guia/main.tsx`), las declaraciones de tipos (`.d.ts`), las pruebas (`*.spec.ts`, que el comando ya salta) ni los scripts que se ejecutan con `npm run`.

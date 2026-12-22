@@ -36,7 +36,7 @@ Actualizar `Asesor_Técnico/Estado_del_proyecto/estado-del-proyecto.md` y su PDF
 
 ## 6. Copia de seguridad
 
-`Asesor_Técnico` no está en GitHub: su copia es Time Machine.
+`Asesor_Técnico` no está en GitHub, y ahí están las evidencias: su única copia es Time Machine.
 
 - `tmutil isexcluded <ruta de Asesor_Técnico>` debe responder `[Included]`.
 - `defaults read /Library/Preferences/com.apple.TimeMachine | grep ReferenceLocalSnapshotDate` muestra la fecha de la última copia, en hora UTC (cinco horas más que en Colombia).

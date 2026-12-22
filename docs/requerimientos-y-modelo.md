@@ -2,17 +2,17 @@
 
 Qué quedó hecho de cada historia de usuario, dónde se ve en la app y qué prueba lo protege, y cómo es hoy la base de datos. Estado al 3 de diciembre de 2026, en desarrollo local. Desde el 8 de diciembre de 2026 la app está publicada: la web en Vercel y core-service en Railway.
 
-Los demás documentos que pide el paquete final:
-- Las historias originales, con sus criterios BDD: [evidencia de sesión 2](evidencia-sesion-2-requerimientos-backlog.md), registro histórico.
-- Las pantallas del prototipo: [evidencia de sesión 3](evidencia-sesion-3-diseno-pantallas.md).
+Los demás documentos que pide el paquete final (las evidencias se guardan fuera del repositorio desde el 22 de diciembre de 2026):
+- Las historias originales, con sus criterios BDD: evidencia de sesión 2, registro histórico.
+- Las pantallas del prototipo: evidencia de sesión 3.
 - Las rutas de la web: [guía de desarrollo](guia-desarrollo.md), «Vehículos en la web».
 - Los contratos de core-service: [API de core-service](api-core-service.md).
-- El diseño del modelo antes de programar: [evidencia de sesiones 4 y 5](evidencia-sesion-4-modelo-datos-servicios.md).
+- El diseño del modelo antes de programar: evidencia de sesiones 4 y 5.
 - Lo que no entró en la primera versión: [backlog futuro](backlog-futuro.md).
 
 ## 1. Historias de usuario
 
-**Pruebas.** Las e2e de vehículos, ingresos, gastos, categorías y documentos están en `vehiculos.e2e-spec.ts`. Las de core-service corren con `npm test` (unitarias) y `npm run test:e2e`; el recorrido del navegador, con `npm run test:navegador`. La revisión automática de GitHub las corre todas en cada cambio. La matriz completa está en la [evidencia de sesión 19](evidencia-sesion-19-pruebas-ci.md).
+**Pruebas.** Las e2e de vehículos, ingresos, gastos, categorías y documentos están en `vehiculos.e2e-spec.ts`. Las de core-service corren con `npm test` (unitarias) y `npm run test:e2e`; el recorrido del navegador, con `npm run test:navegador`. La revisión automática de GitHub las corre todas en cada cambio. La matriz completa está en la evidencia de sesión 19.
 
 ### HU-01 — Crear y clasificar vehículos
 

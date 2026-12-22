@@ -19,8 +19,6 @@ core-service es la única puerta de la web-app a los datos: la web-app le habla 
 
 ## Qué permite cada ruta
 
-El detalle está en la [evidencia de sesión 9](evidencia-sesion-9-acceso.md).
-
 | Ruta | Quién puede usarla |
 |---|---|
 | `GET /api/health` | Cualquiera |

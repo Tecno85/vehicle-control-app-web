@@ -24,7 +24,7 @@ En «Mis vehículos» ves todos tus carros y, arriba, los **documentos por renov
 - **Cambiar sus datos:** en el vehículo, pulsa «Editar». Si ya tiene ingresos, no puede cambiar de tipo.
 - **Quitarlo:** si no tiene registros, puedes **eliminarlo**. Si ya tiene registros, solo puedes **desactivarlo**: deja de contar en tu flota y no recibe registros nuevos, pero puedes seguir viendo, corrigiendo y eliminando los que tiene. Cuando vuelva a trabajar, por ejemplo al salir del taller, pulsa «Activar» en el vehículo. Mientras esté desactivado no recibe gastos: los de la reparación los registras al activarlo, con su fecha real.
 
-![«Mis vehículos», con los documentos por renovar arriba.](evidencia-sesion-20/capturas/mis-vehiculos.webp)
+![«Mis vehículos», con los documentos por renovar arriba.](imagenes/manual/mis-vehiculos.webp)
 
 ## 3. Ingresos del día
 
@@ -36,7 +36,7 @@ En el vehículo, pulsa «Registrar ingreso». Escoge la fecha (sale la de hoy), 
 - **Particular con inDrive:** escribe el total que hiciste ese día.
 - La **nota** es opcional, para lo que quieras recordar: pulsa «Agregar una nota» para escribirla.
 
-![El ingreso de un taxi que recibió menos que la cuota: aparece la casilla «Motivo».](evidencia-sesion-20/capturas/ingreso-taxi.webp)
+![El ingreso de un taxi que recibió menos que la cuota: aparece la casilla «Motivo».](imagenes/manual/ingreso-taxi.webp)
 
 ## 4. Gastos
 
@@ -46,7 +46,7 @@ En el vehículo, pulsa «Registrar gasto». Escoge la fecha (sale la de hoy) y e
 - **Una categoría nueva:** pulsa «Nueva categoría», escribe el nombre y pulsa «Agregar categoría». Queda escogida en el gasto.
 - **Cambiar las categorías:** en «Administrar categorías» puedes cambiarles el nombre, desactivar las que ya no uses y volver a activarlas. No se eliminan, para que tus gastos anteriores no pierdan su categoría.
 
-![Un gasto con «Nueva categoría» abierta.](evidencia-sesion-20/capturas/gasto-nueva-categoria.webp)
+![Un gasto con «Nueva categoría» abierta.](imagenes/manual/gasto-nueva-categoria.webp)
 
 ## 5. SOAT y tecnomecánica
 
@@ -63,7 +63,7 @@ Cada documento muestra su estado:
 
 **Para renovar,** pulsa «Renovar» en el documento vencido o por vencer (o tócalo en «Documentos por renovar»): el formulario queda con el tipo escogido y solo escribes el nombre y la fecha. También puedes registrar el nuevo desde «Registrar documento». El anterior se queda como historial, marcado «Renovado». Por ahora no se pueden adjuntar archivos.
 
-![Los documentos de un taxi, con sus estados.](evidencia-sesion-20/capturas/documentos.webp)
+![Los documentos de un taxi, con sus estados.](imagenes/manual/documentos.webp)
 
 ## 6. Consultar y corregir
 
