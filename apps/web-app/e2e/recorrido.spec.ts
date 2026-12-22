@@ -420,13 +420,6 @@ async function guardarYLeer(page: Page, boton: string, direccion: string) {
   return (await respuesta.json()) as Record<string, unknown>[]
 }
 
-// Después de guardar, la página hace un fundido al quitar el aviso de la navegación, y lo que se escribe
-// en ese instante se pierde: un problema anterior a estos arreglos, anotado en la evidencia de la sesión 29.
-// Las pruebas que escriben enseguida corren como en un navegador que no tiene fundidos.
-async function sinFundidos(page: Page) {
-  await page.addInitScript('delete Document.prototype.startViewTransition')
-}
-
 // Sale con «Volver» y espera a que la página anterior se quite, como `saleDeGastos`.
 async function volverALaFicha(page: Page, titulo: RegExp) {
   await page.getByRole('button', { name: 'Volver' }).click()
@@ -466,7 +459,6 @@ test('si la sesión vence con un día atrasado propuesto, el ingreso se guarda e
 })
 
 test('al salir y regresar, el día atrasado propuesto sigue con lo escrito', async ({ page }) => {
-  await sinFundidos(page)
   await ingresarEn(page, CORREO_BORRADOR, '/vehiculos/6/ingresos')
   const fecha = page.getByLabel('Fecha')
   await fecha.fill(haceDias(20))
@@ -610,4 +602,33 @@ test('si el día se registró en otra pestaña, el aviso muestra ese ingreso y l
   await page.getByRole('link', { name: 'Editar ese ingreso' }).click()
   await expect(page.getByRole('heading', { level: 1, name: /^Editar ingreso/ })).toBeVisible()
   await expect(page.getByLabel('Fecha')).toHaveValue(haceDias(30))
+})
+
+// C6 de la sesión 29: el fundido de las páginas también corría al guardar, sin cambiar de página, y lo
+// que se escribía mientras tanto se borraba.
+test('lo que se escribe apenas se guarda no se borra, y el fundido queda para el cambio de página', async ({ page }) => {
+  await page.addInitScript(`
+    window.fundidos = 0
+    const original = Document.prototype.startViewTransition
+    Document.prototype.startViewTransition = function (...datos) {
+      window.fundidos += 1
+      return original.apply(this, datos)
+    }`)
+  const fundidos = () => page.evaluate<number>('window.fundidos')
+  await ingresarEn(page, CORREO_FECHAS, '/vehiculos/3/gastos')
+  await page.getByLabel('Valor').fill('20000')
+  await page.getByRole('combobox', { name: 'Categoría' }).selectOption({ label: 'Lavado' })
+  const descripcion = page.getByLabel('Descripción')
+  await descripcion.fill('Primer gasto seguido')
+  const antes = await fundidos()
+  await page.getByRole('button', { name: 'Guardar gasto' }).click()
+  await expect(descripcion).toHaveValue('')
+  // Letra por letra durante un segundo, como una persona: cubre lo que tardaban los fundidos.
+  await descripcion.pressSequentially('Segundo gasto seguido', { delay: 50 })
+  await expect(descripcion).toHaveValue('Segundo gasto seguido')
+  await expect(page.getByText('Gasto guardado.')).toBeVisible()
+  expect(await fundidos()).toBe(antes)
+
+  await volverALaFicha(page, /^Gastos de/)
+  expect(await fundidos()).toBeGreaterThan(antes)
 })

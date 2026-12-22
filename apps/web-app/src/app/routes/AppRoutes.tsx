@@ -1,4 +1,4 @@
-import { ViewTransition } from 'react'
+import { useEffect, useState, ViewTransition } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { PaginaIngreso } from '../../features/auth/PaginaIngreso.tsx'
 import { RutaProtegida } from '../../features/auth/RutaProtegida.tsx'
@@ -24,10 +24,17 @@ import { BotonCerrarSesion } from '../../features/auth/BotonCerrarSesion.tsx'
 // es el inicio: / lleva a /vehiculos. Otra dirección muestra «No encontramos esa página.»: antes
 // llevaba a la flota sin decir nada (UX21 de la auditoría de UX/UI de la sesión 28).
 // El router cambia de página dentro de una transición de React; `ViewTransition` la vuelve un
-// fundido corto (opción A de la maqueta 8 de la sesión 27). Su duración está en el tema.
+// fundido corto (opción A de la maqueta 8 de la sesión 27). Su duración está en el tema. Dentro de una
+// página, como al guardar o al cambiar de mes, el router también usa transiciones: ahí va sin fundido,
+// porque lo que se escribía mientras tanto se borraba (sesión 29).
 export function AppRoutes() {
+  const { pathname } = useLocation()
+  // La página que ya se ve: solo es distinta de `pathname` mientras se cambia de una a otra.
+  const [mostrada, setMostrada] = useState(pathname)
+  useEffect(() => setMostrada(pathname), [pathname])
+
   return (
-    <ViewTransition default="fundido">
+    <ViewTransition default={pathname === mostrada ? 'none' : 'fundido'}>
       <Routes>
         <Route path="/ingresar" element={<PaginaIngreso />} />
         <Route element={<RutaProtegida />}>
