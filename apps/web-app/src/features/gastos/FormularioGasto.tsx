@@ -7,6 +7,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { Categoria, DatosGasto, Gasto } from '../../types/gasto.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
+import type { DatosRemotos } from '../../utils/useDatosRemotos.ts'
 import { useBorrador } from '../../utils/useBorrador.ts'
 import { useFechaAlDia } from '../../utils/useFechaAlDia.ts'
 import { conPuntosDeMiles } from '../../utils/formato.ts'
@@ -26,10 +27,12 @@ import {
 } from './gasto-formulario.ts'
 import { NuevaCategoria } from './NuevaCategoria.tsx'
 import { AvisoBorrador } from '../../components/AvisoBorrador.tsx'
+import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
 
 interface FormularioGastoProps {
-  // Todas las de la cuenta; el formulario ofrece las que se pueden elegir.
-  categorias: Categoria[]
+  // Todas las de la cuenta, o null mientras cargan; el formulario ofrece las que se pueden elegir.
+  categorias: Categoria[] | null
+  cargaCategorias: DatosRemotos<Categoria[]>
   // Sin `gasto` registra uno nuevo; con él, lo edita.
   gasto?: Gasto
   // Nombre del formulario para el lector de pantalla: el id de su título.
@@ -44,7 +47,7 @@ interface FormularioGastoProps {
 // Pantallas 19 y 21 de la evidencia de sesión 3: registrar y editar un gasto.
 // Funciona como el formulario de ingreso: revisa cada campo al salir de él y,
 // si algo falla al guardar, lleva el foco al primer campo con error.
-export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioGastoProps) {
+export function FormularioGasto({ categorias, cargaCategorias, gasto, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioGastoProps) {
   const { valores, setValores, editados, setEditados, conservarSiVencio, guardar, recuperado } = useBorrador(() => valoresIniciales(gasto))
   const [errores, setErrores] = useState<ErroresGasto>({})
   useFechaAlDia(!gasto && !editados.has('fecha'), setValores)
@@ -57,7 +60,7 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
   const campos = useRef<Partial<Record<CampoGasto, HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>>>({})
   const aviso = useRef<HTMLDivElement>(null)
 
-  const opciones = categoriasParaElegir(unirCategorias(categorias, creadas), gasto)
+  const opciones = categorias ? categoriasParaElegir(unirCategorias(categorias, creadas), gasto) : []
 
   useEffect(() => {
     const destino = destinoFoco.current
@@ -180,28 +183,33 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
           htmlInput: { inputMode: 'numeric', autoComplete: 'off' },
         }}
       />
-      {/* Una lista nativa: el celular la abre con su propio selector. */}
-      <TextField
-        select
-        name="categoria"
-        label="Categoría"
-        value={valores.categoria}
-        onChange={(e) => cambiar('categoria', e.target.value)}
-        onBlur={() => alSalir('categoria')}
-        inputRef={guardarCampo('categoria')}
-        required
-        fullWidth
-        {...ayuda('categoria')}
-        slotProps={{ select: { native: true } }}
-      >
-        <option value="">Elige una categoría</option>
-        {opciones.map((categoria) => (
-          <option key={categoria.id} value={String(categoria.id)}>
-            {categoria.activo ? categoria.nombre : `${categoria.nombre} (desactivada)`}
-          </option>
-        ))}
-      </TextField>
-      <NuevaCategoria onCreada={alCrearCategoria} onFallo={conservarSiVencio} />
+      {/* El formulario se muestra completo desde el principio y solo la categoría espera: si aparecía al
+          llegar las categorías, en el celular empujaba la lista de gastos 529 px (opción A de la maqueta
+          del 22/12/2026, sesión 29). Si no cargan, el aviso va aquí y lo escrito sigue. */}
+      <EstadoDeCarga carga={cargaCategorias} textoCargando="Cargando las categorías…">
+        {/* Una lista nativa: el celular la abre con su propio selector. */}
+        <TextField
+          select
+          name="categoria"
+          label="Categoría"
+          value={categorias ? valores.categoria : ''}
+          onChange={(e) => cambiar('categoria', e.target.value)}
+          onBlur={() => alSalir('categoria')}
+          inputRef={guardarCampo('categoria')}
+          required
+          fullWidth
+          {...ayuda('categoria')}
+          slotProps={{ select: { native: true, disabled: !categorias } }}
+        >
+          <option value="">{categorias ? 'Elige una categoría' : 'Cargando las categorías…'}</option>
+          {opciones.map((categoria) => (
+            <option key={categoria.id} value={String(categoria.id)}>
+              {categoria.activo ? categoria.nombre : `${categoria.nombre} (desactivada)`}
+            </option>
+          ))}
+        </TextField>
+        <NuevaCategoria deshabilitada={!categorias} onCreada={alCrearCategoria} onFallo={conservarSiVencio} />
+      </EstadoDeCarga>
       <TextField
         name="descripcion"
         label="Descripción"
@@ -218,7 +226,7 @@ export function FormularioGasto({ categorias, gasto, idTitulo, textoGuardar, onG
       />
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ pt: 1 }}>
-        <Button type="submit" variant="contained" disabled={enviando}>
+        <Button type="submit" variant="contained" disabled={enviando || !categorias}>
           {enviando ? 'Guardando…' : textoGuardar}
         </Button>
         {cancelar}

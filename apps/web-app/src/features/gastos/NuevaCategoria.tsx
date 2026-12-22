@@ -17,6 +17,8 @@ import {
 } from './categoria-formulario.ts'
 
 interface NuevaCategoriaProps {
+  // Mientras cargan las categorías, no hay lista donde elegir la nueva.
+  deshabilitada: boolean
   // El formulario elige la categoría creada y lleva el foco a la lista.
   onCreada: (categoria: Categoria) => void
   // Si la sesión venció, el formulario conserva lo que ya se escribió del gasto.
@@ -27,7 +29,7 @@ interface NuevaCategoriaProps {
 // prueba del prototipo: crear una categoría («Seguros») sin salir del gasto.
 // Está dentro del <form> del gasto, que no puede tener otro <form>: el campo no
 // envía nada por sí solo, y Enter agrega la categoría en lugar de guardar el gasto.
-export function NuevaCategoria({ onCreada, onFallo }: NuevaCategoriaProps) {
+export function NuevaCategoria({ deshabilitada, onCreada, onFallo }: NuevaCategoriaProps) {
   const { conSesion } = useAcceso()
   const { pathname, search } = useLocation()
   const [abierta, setAbierta] = useState(false)
@@ -102,6 +104,7 @@ export function NuevaCategoria({ onCreada, onFallo }: NuevaCategoriaProps) {
         <Button
           ref={botonAbrir}
           size="small"
+          disabled={deshabilitada}
           startIcon={<Add />}
           aria-expanded={abierta}
           aria-controls={idPanel}

@@ -336,3 +336,63 @@ for (const caso of ['nuevo', 'editado']) {
     await expect(page.getByLabel('Descripción')).toHaveValue(caso === 'nuevo' ? 'Gasto nuevo' : 'Gasto editado otra vez')
   })
 }
+
+// Salto de Gastos (sesión 29, 22/12/2026): el formulario aparecía cuando llegaban las categorías y, en
+// el celular, empujaba la lista. Ahora está desde el principio y solo la categoría espera.
+test('mientras cargan las categorías se puede escribir el gasto, y la lista no se mueve', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await ingresar(page, CORREO_CATEGORIAS)
+  let soltar = () => {}
+  const espera = new Promise<void>((resolver) => {
+    soltar = resolver
+  })
+  await page.route('**/api/categorias', async (ruta) => {
+    await espera
+    await ruta.fallback()
+  })
+  await page.goto('/vehiculos/5/gastos')
+  const categoria = page.getByRole('combobox', { name: 'Categoría' })
+  await expect(categoria).toBeDisabled()
+  await expect(categoria).toContainText('Cargando las categorías…')
+  await expect(page.getByRole('button', { name: 'Guardar gasto' })).toBeDisabled()
+  await page.getByLabel('Valor').fill('12000')
+  await page.getByLabel('Descripción').fill('Escrito mientras carga')
+  const lista = page.getByRole('heading', { level: 2, name: 'Gastos registrados' })
+  // Se mide desde el título de la página, para que no cuente si la página se desplazó.
+  const titulo = page.getByRole('heading', { level: 1, name: /^Gastos de/ })
+  const arriba = async () => Math.round(((await lista.boundingBox())?.y ?? NaN) - ((await titulo.boundingBox())?.y ?? NaN))
+  await page.evaluate('document.fonts.ready.then(() => true)')
+  const antes = await arriba()
+  expect(antes).toBeGreaterThan(500)
+
+  soltar()
+  await expect(categoria).toBeEnabled()
+  expect(await arriba()).toBe(antes)
+  await expect(page.getByLabel('Descripción')).toHaveValue('Escrito mientras carga')
+  await categoria.selectOption({ label: 'Lavado' })
+  await page.getByRole('button', { name: 'Guardar gasto' }).click()
+  await expect(page.getByText('Gasto guardado.')).toBeVisible()
+})
+
+test('si las categorías no cargan, se reintenta sin perder lo escrito', async ({ page }) => {
+  await ingresar(page, CORREO_CATEGORIAS)
+  let falla = true
+  await page.route('**/api/categorias', (ruta) =>
+    falla
+      ? ruta.fulfill({
+          status: 503,
+          headers: { 'Access-Control-Allow-Origin': 'http://localhost:5173', 'Access-Control-Allow-Credentials': 'true' },
+          json: { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'Vuelve a intentarlo.' },
+        })
+      : ruta.fallback(),
+  )
+  await page.goto('/vehiculos/5/gastos')
+  await expect(page.getByText('Vuelve a intentarlo.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Guardar gasto' })).toBeDisabled()
+  await page.getByLabel('Descripción').fill('Escrito con el error a la vista')
+
+  falla = false
+  await page.getByRole('button', { name: 'Reintentar' }).click()
+  await expect(page.getByRole('combobox', { name: 'Categoría' })).toBeEnabled()
+  await expect(page.getByLabel('Descripción')).toHaveValue('Escrito con el error a la vista')
+})

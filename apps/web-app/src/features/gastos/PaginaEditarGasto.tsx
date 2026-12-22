@@ -75,23 +75,20 @@ export function PaginaEditarGasto() {
                 La categoría «{gasto.categoria.nombre}» está desactivada. Puedes conservarla en este gasto, pero no elegirla en otros.
               </Alert>
             )}
-            <EstadoDeCarga carga={cargaCategorias} textoCargando="Cargando las categorías…">
-              {categorias && (
-                <FormularioGasto
-                  key={gasto.id}
-                  categorias={categorias}
-                  gasto={gasto}
-                  idTitulo={idTitulo}
-                  textoGuardar="Guardar cambios"
-                  onGuardar={guardar}
-                  cancelar={
-                    <Button component={Link} to={lista} variant="outlined">
-                      Cancelar
-                    </Button>
-                  }
-                />
-              )}
-            </EstadoDeCarga>
+            <FormularioGasto
+              key={gasto.id}
+              categorias={categorias}
+              cargaCategorias={cargaCategorias}
+              gasto={gasto}
+              idTitulo={idTitulo}
+              textoGuardar="Guardar cambios"
+              onGuardar={guardar}
+              cancelar={
+                <Button component={Link} to={lista} variant="outlined">
+                  Cancelar
+                </Button>
+              }
+            />
           </Card>
         )}
       </EstadoDeCarga>

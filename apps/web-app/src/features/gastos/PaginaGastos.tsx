@@ -259,17 +259,14 @@ function RegistrarGasto({ vehiculoId, previos, idTitulo, onGuardado, onYaGuardad
   }
 
   return (
-    <EstadoDeCarga carga={cargaCategorias} textoCargando="Cargando las categorías…">
-      {categorias && (
-        <FormularioGasto
-          key={formulario}
-          categorias={categorias}
-          idTitulo={idTitulo}
-          textoGuardar="Guardar gasto"
-          onGuardar={registrar}
-        />
-      )}
-    </EstadoDeCarga>
+    <FormularioGasto
+      key={formulario}
+      categorias={categorias}
+      cargaCategorias={cargaCategorias}
+      idTitulo={idTitulo}
+      textoGuardar="Guardar gasto"
+      onGuardar={registrar}
+    />
   )
 }
 
