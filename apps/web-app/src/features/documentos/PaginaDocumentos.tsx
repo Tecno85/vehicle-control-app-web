@@ -161,6 +161,7 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
               idTitulo={ids.registrar}
               textoGuardar="Guardar documento"
               onGuardar={registrar}
+              envioDudoso={envioDudoso}
             />
           </Card>
         ) : (

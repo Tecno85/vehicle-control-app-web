@@ -11,6 +11,8 @@ interface Borrador {
   // Solo los campos que la persona cambió. Los demás se toman otra vez de core-service, para no
   // devolverlos a un valor anterior si cambiaron mientras tanto.
   cambios: Record<string, unknown>
+  // Si se perdió la respuesta de un envío, lo que se envió: al volver a guardar, se busca antes de repetirlo.
+  envioDudoso: unknown
 }
 
 // Si la sesión vence al guardar, la app pasa a la página de ingreso y el formulario desaparece con lo
@@ -26,18 +28,28 @@ export function hayBorradorPorSesion() {
 }
 
 // Los valores de un formulario y los campos que la persona ya cambió. Empieza con lo que se conservó,
-// si es de esta misma página y de la misma cuenta. `elegidos` son los campos que ya vienen escogidos
-// por la persona, como el tipo al renovar un documento.
-export function useBorrador<V extends object>(iniciales: () => V, elegidos: readonly (keyof V & string)[] = []) {
+// si es de esta misma página y de la misma cuenta. `elegidos` son los campos que ya vienen escogidos,
+// como el tipo al renovar un documento o el día atrasado que se propone: se conservan con lo escrito.
+// `envioDudosoRef` es la ref de la página que usa `registrarSinRepetir`. Va y vuelve con lo escrito: si el
+// formulario empieza vacío, no se recuerda, porque un segundo registro igual es válido.
+export function useBorrador<V extends object>(
+  iniciales: () => V,
+  elegidos: readonly (keyof V & string)[] = [],
+  envioDudosoRef?: { current: unknown },
+) {
   const { titular } = useAcceso()
   const { pathname } = useLocation()
   const correo = titular?.correo
   const esDeAqui = borrador !== null && borrador.ruta === pathname && borrador.correo === correo
-  const [cambios] = useState(() => (esDeAqui && borrador ? borrador.cambios : {}) as Partial<V>)
-  // Si el formulario empezó con lo que se conservó, y por qué, para avisarlo.
-  const [recuperado] = useState(() => (esDeAqui && borrador ? borrador.motivo : null))
   // Los valores sin nada de la persona: al salir, solo se conserva lo que es distinto.
   const [base] = useState(iniciales)
+  // Lo que se acaba de escoger manda: al pedir la tecnomecánica, un SOAT a medio escribir se descarta.
+  const [conservado] = useState(() =>
+    esDeAqui && borrador && elegidos.every((campo) => (borrador?.cambios[campo] ?? base[campo]) === base[campo]) ? borrador : null,
+  )
+  const cambios = (conservado?.cambios ?? {}) as Partial<V>
+  // Si el formulario empezó con lo que se conservó, y por qué, para avisarlo.
+  const recuperado = conservado?.motivo ?? null
   const [valores, setValores] = useState<V>(() => ({ ...base, ...cambios }))
   const [editados, setEditados] = useState<ReadonlySet<keyof V>>(
     () => new Set([...elegidos, ...(Object.keys(cambios) as (keyof V)[])]),
@@ -45,8 +57,10 @@ export function useBorrador<V extends object>(iniciales: () => V, elegidos: read
 
   // Ya está en el formulario: no debe volver a aparecer en el siguiente registro.
   useEffect(() => {
-    if (borrador?.ruta === pathname && borrador.correo === correo) borrador = null
-  }, [pathname, correo])
+    if (borrador?.ruta !== pathname || borrador.correo !== correo) return
+    if (recuperado && envioDudosoRef) envioDudosoRef.current = borrador.envioDudoso
+    borrador = null
+  }, [pathname, correo, recuperado, envioDudosoRef])
 
   const conservar = useCallback(
     (motivo: Borrador['motivo']) => {
@@ -56,9 +70,10 @@ export function useBorrador<V extends object>(iniciales: () => V, elegidos: read
         correo,
         motivo,
         cambios: Object.fromEntries(Object.entries(valores).filter(([campo]) => editados.has(campo as keyof V))),
+        envioDudoso: envioDudosoRef?.current ?? null,
       }
     },
-    [pathname, correo, valores, editados],
+    [pathname, correo, valores, editados, envioDudosoRef],
   )
 
   // Para llamarla cuando falla un envío. Solo conserva lo escrito si el motivo es la sesión: con otro
@@ -83,14 +98,14 @@ export function useBorrador<V extends object>(iniciales: () => V, elegidos: read
     }
   }, [])
 
-  // Al desaparecer el formulario, conserva lo que la persona cambió. No cuenta lo que ya venía
-  // escogido (el tipo al renovar) ni un campo que volvió a quedar como estaba.
+  // Al desaparecer el formulario, conserva lo que la persona cambió. No cuenta un campo que sigue o
+  // volvió a quedar como estaba, tampoco lo que ya venía escogido.
   const alSalir = useRef(() => {})
   useEffect(() => {
     alSalir.current = () => {
       if (guardando.current) return
       if (borrador?.ruta === pathname && borrador.correo === correo) return
-      const cambiados = [...editados].filter((campo) => !elegidos.includes(campo as keyof V & string) && valores[campo] !== base[campo])
+      const cambiados = [...editados].filter((campo) => valores[campo] !== base[campo])
       if (cambiados.length > 0) conservar('salida')
     }
   })

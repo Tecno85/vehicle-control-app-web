@@ -16,6 +16,7 @@ import { Placa } from '../../components/Placa.tsx'
 import { TituloConPlaca } from '../../components/TituloConPlaca.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { crearIngreso, listarIngresos } from '../../api/vehiculos.api.ts'
+import { comoApiError } from '../../api/api-client.ts'
 import type { DatosIngreso, Ingreso, VehiculoConRegistros } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
@@ -102,7 +103,14 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
   }
 
   async function registrar(datos: DatosIngreso) {
-    const guardado = await conSesion((token) => crearIngreso(vehiculo.id, datos, token))
+    let guardado: Ingreso
+    try {
+      guardado = await conSesion((token) => crearIngreso(vehiculo.id, datos, token))
+    } catch (e) {
+      // El ingreso de ese día se registró en otra pestaña o en otro equipo: la lista todavía no lo muestra.
+      if (comoApiError(e).codigo === 'INGRESO_DUPLICADO') carga.recargar()
+      throw e
+    }
     // La lista todavía no trae el ingreso recién guardado: se suma su fecha.
     const conIngreso = [...(carga.datos ?? []).map((x) => x.fecha), guardado.fecha]
     setFechaPropuesta(siguienteDiaSinIngreso(guardado.fecha, conIngreso))

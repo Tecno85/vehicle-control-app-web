@@ -266,6 +266,7 @@ function RegistrarGasto({ vehiculoId, previos, idTitulo, onGuardado, onYaGuardad
       idTitulo={idTitulo}
       textoGuardar="Guardar gasto"
       onGuardar={registrar}
+      envioDudoso={envioDudoso}
     />
   )
 }

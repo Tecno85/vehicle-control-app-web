@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
@@ -6,6 +6,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { DatosDocumento, Documento, TipoDocumento } from '../../types/documento.ts'
 import { comoApiError } from '../../api/api-client.ts'
+import type { EnvioDudoso } from '../../utils/registrar-sin-repetir.ts'
 import { useBorrador } from '../../utils/useBorrador.ts'
 import { NOMBRE_TIPO } from './documento-formato.ts'
 import { AvisoBorrador } from '../../components/AvisoBorrador.tsx'
@@ -33,6 +34,8 @@ interface FormularioDocumentoProps {
   // Guarda y sigue. Si core-service rechaza los datos, lanza el error y el
   // formulario lo muestra.
   onGuardar: (datos: DatosDocumento) => Promise<void>
+  // El envío sin respuesta que recuerda la página, para conservarlo con lo escrito.
+  envioDudoso?: RefObject<EnvioDudoso<DatosDocumento> | null>
   cancelar?: ReactNode
 }
 
@@ -40,10 +43,11 @@ interface FormularioDocumentoProps {
 // editar un documento. Funciona como los formularios de ingreso y gasto: revisa
 // cada campo al salir de él y, si algo falla al guardar, lleva el foco al primer
 // campo con error.
-export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioDocumentoProps) {
+export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGuardar, onGuardar, envioDudoso, cancelar }: FormularioDocumentoProps) {
   const { valores, setValores, editados, setEditados, conservarSiVencio, guardar, recuperado } = useBorrador(
     () => valoresIniciales(documento, tipoInicial),
     tipoInicial ? ['tipo'] : [],
+    envioDudoso,
   )
   const [errores, setErrores] = useState<ErroresDocumento>({})
   const [enviando, setEnviando] = useState(false)
@@ -52,6 +56,9 @@ export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGua
   const destinoFoco = useRef<CampoDocumento | 'aviso' | null>(null)
   const campos = useRef<Partial<Record<CampoDocumento, HTMLInputElement | HTMLSelectElement | null>>>({})
   const aviso = useRef<HTMLDivElement>(null)
+  // El último nombre que propuso el formulario. No se calcula con la fecha anterior: al cambiar el año
+  // queda vacía o a medio escribir, y el nombre propuesto parecía escrito por la persona.
+  const ultimoPropuesto = useRef(nombrePropuesto(valores))
 
   useEffect(() => {
     const destino = destinoFoco.current
@@ -78,7 +85,8 @@ export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGua
     // persona no escriba otro: solo se cambia si está vacío o tiene el que se propuso antes.
     if (!documento && campo !== 'nombre') {
       const propuesto = nombrePropuesto(siguientes)
-      if (propuesto && (valores.nombre === '' || valores.nombre === nombrePropuesto(valores))) {
+      if (propuesto && (valores.nombre === '' || valores.nombre === ultimoPropuesto.current)) {
+        ultimoPropuesto.current = propuesto
         siguientes.nombre = propuesto
         cambiados.push('nombre')
       }

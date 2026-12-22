@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
-import { CORREO, CORREO_CATEGORIAS, CORREO_FECHAS, CORREO_SEGUNDA, CORREO_VENCIDA } from './hasura-falso.ts'
+import { CORREO, CORREO_BORRADOR, CORREO_CATEGORIAS, CORREO_FECHAS, CORREO_RENOVAR, CORREO_SEGUNDA, CORREO_VENCIDA } from './hasura-falso.ts'
 
 // El flujo principal, como lo haría Katerin: ingresar, recargar sin volver a
 // escribir la contraseña y registrar el ingreso del día de su taxi.
@@ -395,4 +395,219 @@ test('si las categorías no cargan, se reintenta sin perder lo escrito', async (
   await page.getByRole('button', { name: 'Reintentar' }).click()
   await expect(page.getByRole('combobox', { name: 'Categoría' })).toBeEnabled()
   await expect(page.getByLabel('Descripción')).toHaveValue('Escrito con el error a la vista')
+})
+
+// Los cinco hallazgos de la revisión de código del 22/12/2026 (sesión 29).
+
+function haceDias(dias: number) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(Date.now() - dias * 24 * 60 * 60 * 1000)
+}
+
+// Entra directo a la página: core-service acepta 60 renovaciones de sesión por minuto entre todas las
+// cuentas, y cada carga de página usa una.
+async function ingresarEn(page: Page, correo: string, direccion: string) {
+  await page.goto(`/ingresar?volver=${direccion}`)
+  await llenarIngreso(page, correo)
+  await expect(page).toHaveURL(`http://localhost:5173${direccion}`)
+}
+
+// Guarda y devuelve la lista que core-service entrega después: el mensaje de éxito no demuestra qué quedó.
+async function guardarYLeer(page: Page, boton: string, direccion: string) {
+  const [respuesta] = await Promise.all([
+    page.waitForResponse((r) => r.url().endsWith(`/api${direccion}`) && r.request().method() === 'GET'),
+    page.getByRole('button', { name: boton }).click(),
+  ])
+  return (await respuesta.json()) as Record<string, unknown>[]
+}
+
+// Después de guardar, la página hace un fundido al quitar el aviso de la navegación, y lo que se escribe
+// en ese instante se pierde: un problema anterior a estos arreglos, anotado en la evidencia de la sesión 29.
+// Las pruebas que escriben enseguida corren como en un navegador que no tiene fundidos.
+async function sinFundidos(page: Page) {
+  await page.addInitScript('delete Document.prototype.startViewTransition')
+}
+
+// Sale con «Volver» y espera a que la página anterior se quite, como `saleDeGastos`.
+async function volverALaFicha(page: Page, titulo: RegExp) {
+  await page.getByRole('button', { name: 'Volver' }).click()
+  await expect(page).toHaveURL(/\/vehiculos\/\d+$/)
+  await expect(page.getByRole('heading', { level: 1, name: titulo })).toHaveCount(0)
+}
+
+// core-service guarda el primer envío, pero su respuesta se pierde; los demás pasan. Devuelve cuántos hubo.
+async function perderLaPrimeraRespuesta(page: Page, direccion: string) {
+  let envios = 0
+  await page.route(direccion, async (ruta) => {
+    if (ruta.request().method() !== 'POST') return ruta.fallback()
+    envios += 1
+    if (envios > 1) return ruta.fallback()
+    expect((await ruta.fetch()).status()).toBe(201)
+    return ruta.abort()
+  })
+  return () => envios
+}
+
+test('si la sesión vence con un día atrasado propuesto, el ingreso se guarda en ese día y no hoy', async ({ page }) => {
+  await ingresarEn(page, CORREO_BORRADOR, '/vehiculos/6/ingresos')
+  const fecha = page.getByLabel('Fecha')
+  await fecha.fill(haceDias(5))
+  await page.getByRole('button', { name: 'Guardar ingreso' }).click()
+  await expect(page.getByText('Ingreso guardado.')).toBeVisible()
+  await expect(fecha).toHaveValue(haceDias(4))
+
+  await vencerLaSesionAlGuardar(page, 'POST', '**/api/vehiculos/6/ingresos')
+  await page.getByRole('button', { name: 'Guardar ingreso' }).click()
+  await expect(page.getByText(SESION_CON_BORRADOR)).toBeVisible()
+  await llenarIngreso(page, CORREO_BORRADOR)
+  await expect(page.getByText('Lo que escribiste antes de que se cerrara la sesión sigue aquí.', { exact: false })).toBeVisible()
+  const ingresos = await guardarYLeer(page, 'Guardar ingreso', '/vehiculos/6/ingresos')
+  const fechas = ingresos.map((ingreso) => ingreso.fecha)
+  expect(fechas.sort()).toEqual([haceDias(5), haceDias(4)])
+})
+
+test('al salir y regresar, el día atrasado propuesto sigue con lo escrito', async ({ page }) => {
+  await sinFundidos(page)
+  await ingresarEn(page, CORREO_BORRADOR, '/vehiculos/6/ingresos')
+  const fecha = page.getByLabel('Fecha')
+  await fecha.fill(haceDias(20))
+  await page.getByRole('button', { name: 'Guardar ingreso' }).click()
+  await expect(fecha).toHaveValue(haceDias(19))
+
+  // Si la persona solo cambia la fecha propuesta, también se conserva.
+  await fecha.fill(haceDias(17))
+  await volverALaFicha(page, /^Ingresos de/)
+  await page.goBack()
+  await expect(fecha).toHaveValue(haceDias(17))
+  await page.getByRole('button', { name: 'Guardar ingreso' }).click()
+  await expect(fecha).toHaveValue(haceDias(16))
+
+  await page.getByLabel('Valor recibido').fill('45000')
+  await volverALaFicha(page, /^Ingresos de/)
+  await page.goBack()
+  await expect(page.getByLabel('Valor recibido')).toHaveValue('45.000')
+  await expect(fecha).toHaveValue(haceDias(16))
+})
+
+test('si se pierde la respuesta de un gasto, salir y regresar no lo repite', async ({ page }) => {
+  await ingresarEn(page, CORREO_RENOVAR, '/vehiculos/7/gastos')
+  const escribir = async () => {
+    await page.getByLabel('Valor').fill('20000')
+    await page.getByRole('combobox', { name: 'Categoría' }).selectOption({ label: 'Lavado' })
+    await page.getByLabel('Descripción').fill('Lavado sin respuesta')
+  }
+  const enLaLista = page.locator('main ul li').filter({ hasText: 'Lavado sin respuesta' })
+  const envios = await perderLaPrimeraRespuesta(page, '**/api/vehiculos/7/gastos')
+  await escribir()
+  await page.getByRole('button', { name: 'Guardar gasto' }).click()
+  await expect(page.getByText('No se pudo conectar con el servidor. Vuelve a intentarlo.')).toBeVisible()
+
+  await volverALaFicha(page, /^Gastos de/)
+  await page.goBack()
+  await expect(page.getByLabel('Descripción')).toHaveValue('Lavado sin respuesta')
+  await expect(enLaLista).toHaveCount(1)
+  await page.getByRole('button', { name: 'Guardar gasto' }).click()
+  await expect(page.getByText('Gasto guardado.')).toBeVisible()
+  expect(envios()).toBe(1)
+
+  // Dos gastos iguales son válidos: con el formulario vacío, uno escrito a propósito sí se guarda.
+  await volverALaFicha(page, /^Gastos de/)
+  await page.goBack()
+  await expect(page.getByLabel('Descripción')).toHaveValue('')
+  await escribir()
+  expect(await guardarYLeer(page, 'Guardar gasto', '/vehiculos/7/gastos')).toHaveLength(2)
+  await expect(enLaLista).toHaveCount(2)
+})
+
+test('si se pierde la respuesta de un documento, salir y regresar no lo repite', async ({ page }) => {
+  await ingresarEn(page, CORREO_BORRADOR, '/vehiculos/6/documentos')
+  const envios = await perderLaPrimeraRespuesta(page, '**/api/vehiculos/6/documentos')
+  await page.getByLabel('Tipo').selectOption('SOAT')
+  await page.getByLabel('Vencimiento').fill('2027-03-15')
+  await page.getByRole('button', { name: 'Guardar documento' }).click()
+  await expect(page.getByText('No se pudo conectar con el servidor. Vuelve a intentarlo.')).toBeVisible()
+
+  await volverALaFicha(page, /^Documentos de/)
+  await page.goBack()
+  await expect(page.getByLabel('Vencimiento')).toHaveValue('2027-03-15')
+  await expect(page.locator('main ul li').filter({ hasText: 'SOAT 2027' })).toHaveCount(1)
+  const documentos = await guardarYLeer(page, 'Guardar documento', '/vehiculos/6/documentos')
+  await expect(page.getByText('Documento guardado.')).toBeVisible()
+  expect(envios()).toBe(1)
+  expect(documentos).toHaveLength(1)
+})
+
+test('al pedir la tecnomecánica desde la ficha, no aparece el SOAT que quedó a medias', async ({ page }) => {
+  await ingresarEn(page, CORREO_RENOVAR, '/vehiculos/7/documentos')
+  await page.getByLabel('Tipo').selectOption('SOAT')
+  await page.getByLabel('Vencimiento').fill('2027-12-19')
+
+  // Si se pide el mismo tipo, lo escrito sigue.
+  await volverALaFicha(page, /^Documentos de/)
+  await page.getByRole('link', { name: 'Registrar el SOAT' }).click()
+  await expect(page.getByLabel('Vencimiento')).toHaveValue('2027-12-19')
+  await expect(page.getByLabel('Nombre')).toHaveValue('SOAT 2027')
+
+  await volverALaFicha(page, /^Documentos de/)
+  await page.getByRole('link', { name: 'Registrar la tecnomecánica' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /^Documentos de/ })).toBeVisible()
+  await expect(page.getByLabel('Tipo')).toHaveValue('TECNOMECANICA')
+  await expect(page.getByLabel('Vencimiento')).toHaveValue('')
+  await expect(page.getByLabel('Nombre')).toHaveValue('')
+  await expect(page.getByText('Lo que escribiste antes de salir', { exact: false })).toHaveCount(0)
+
+  await page.getByLabel('Vencimiento').fill('2028-05-10')
+  expect(await guardarYLeer(page, 'Guardar documento', '/vehiculos/7/documentos')).toMatchObject([
+    { tipo: 'TECNOMECANICA', nombre: 'Tecnomecánica 2028', vencimiento: '2028-05-10' },
+  ])
+})
+
+for (const forma of ['borrando la fecha', 'con el teclado']) {
+  test(`al cambiar el año del vencimiento ${forma}, el nombre propuesto cambia`, async ({ page }) => {
+    await ingresarEn(page, CORREO_RENOVAR, '/vehiculos/7/documentos')
+    const vencimiento = page.getByLabel('Vencimiento')
+    const nombre = page.getByLabel('Nombre')
+    const pasarA2028 = async () => {
+      if (forma === 'borrando la fecha') {
+        await vencimiento.fill('')
+        await vencimiento.fill('2028-12-19')
+      } else {
+        // Mes, día y año: el año se escribe cifra por cifra, y pasa por fechas que no son válidas.
+        await vencimiento.blur()
+        await vencimiento.focus()
+        await page.keyboard.press('ArrowRight')
+        await page.keyboard.press('ArrowRight')
+        await page.keyboard.type('2028')
+      }
+      await expect(vencimiento).toHaveValue('2028-12-19')
+    }
+    await page.getByLabel('Tipo').selectOption('SOAT')
+    await vencimiento.fill('2027-12-19')
+    await expect(nombre).toHaveValue('SOAT 2027')
+    await pasarA2028()
+    await expect(nombre).toHaveValue('SOAT 2028')
+
+    // El que escribió la persona no se toca.
+    await vencimiento.fill('2027-12-19')
+    await nombre.fill('Seguro del taxi')
+    await pasarA2028()
+    await expect(nombre).toHaveValue('Seguro del taxi')
+  })
+}
+
+test('si el día se registró en otra pestaña, el aviso muestra ese ingreso y lleva a editarlo', async ({ page, context }) => {
+  await ingresarEn(page, CORREO_BORRADOR, '/vehiculos/6/ingresos')
+  await page.getByLabel('Fecha').fill(haceDias(30))
+
+  const otra = await context.newPage()
+  await otra.goto('/vehiculos/6/ingresos')
+  await otra.getByLabel('Fecha').fill(haceDias(30))
+  await otra.getByRole('button', { name: 'Guardar ingreso' }).click()
+  await expect(otra.getByText('Ingreso guardado.')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Guardar ingreso' }).click()
+  await expect(page.getByText(/^Ya hay un ingreso/)).toBeVisible()
+  await expect(page.getByText(/^Ya hay un ingreso del .* \(\$\s60\.000\)\. Edítalo en la lista o elige otra fecha\./)).toBeVisible()
+  await page.getByRole('link', { name: 'Editar ese ingreso' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /^Editar ingreso/ })).toBeVisible()
+  await expect(page.getByLabel('Fecha')).toHaveValue(haceDias(30))
 })

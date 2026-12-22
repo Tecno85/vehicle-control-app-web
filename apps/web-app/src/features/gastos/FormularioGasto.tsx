@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import InputAdornment from '@mui/material/InputAdornment'
@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography'
 import type { Categoria, DatosGasto, Gasto } from '../../types/gasto.ts'
 import { fechaHoy } from '../../utils/fechas.ts'
 import type { DatosRemotos } from '../../utils/useDatosRemotos.ts'
+import type { EnvioDudoso } from '../../utils/registrar-sin-repetir.ts'
 import { useBorrador } from '../../utils/useBorrador.ts'
 import { useFechaAlDia } from '../../utils/useFechaAlDia.ts'
 import { conPuntosDeMiles } from '../../utils/formato.ts'
@@ -41,14 +42,16 @@ interface FormularioGastoProps {
   // Guarda y sigue (vuelve a la lista o limpia el formulario). Si core-service
   // rechaza los datos, lanza el error y el formulario lo muestra.
   onGuardar: (datos: DatosGasto) => Promise<void>
+  // El envío sin respuesta que recuerda la página, para conservarlo con lo escrito.
+  envioDudoso?: RefObject<EnvioDudoso<DatosGasto> | null>
   cancelar?: ReactNode
 }
 
 // Pantallas 19 y 21 de la evidencia de sesión 3: registrar y editar un gasto.
 // Funciona como el formulario de ingreso: revisa cada campo al salir de él y,
 // si algo falla al guardar, lleva el foco al primer campo con error.
-export function FormularioGasto({ categorias, cargaCategorias, gasto, idTitulo, textoGuardar, onGuardar, cancelar }: FormularioGastoProps) {
-  const { valores, setValores, editados, setEditados, conservarSiVencio, guardar, recuperado } = useBorrador(() => valoresIniciales(gasto))
+export function FormularioGasto({ categorias, cargaCategorias, gasto, idTitulo, textoGuardar, onGuardar, envioDudoso, cancelar }: FormularioGastoProps) {
+  const { valores, setValores, editados, setEditados, conservarSiVencio, guardar, recuperado } = useBorrador(() => valoresIniciales(gasto), [], envioDudoso)
   const [errores, setErrores] = useState<ErroresGasto>({})
   useFechaAlDia(!gasto && !editados.has('fecha'), setValores)
   const [enviando, setEnviando] = useState(false)

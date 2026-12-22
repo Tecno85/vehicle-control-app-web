@@ -47,7 +47,12 @@ interface FormularioIngresoProps {
 
 // Pantallas 17, 18 y 31 de la evidencia de sesión 3: registrar y editar un ingreso.
 export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onGuardar, cancelar, ingresoDelDia, fechaPropuesta }: FormularioIngresoProps) {
-  const { valores, setValores, editados, setEditados, conservarSiVencio, guardar, recuperado } = useBorrador(() => valoresIniciales(ingreso, reglas.cuotaReferencia, fechaPropuesta ?? undefined))
+  const { valores, setValores, editados, setEditados, conservarSiVencio, guardar, recuperado } = useBorrador(
+    () => valoresIniciales(ingreso, reglas.cuotaReferencia, fechaPropuesta ?? undefined),
+    // La página olvida el día propuesto al salir: sin conservarlo, el ingreso quedaba con la fecha de hoy
+    // (revisión de código del 22/12/2026).
+    fechaPropuesta ? ['fecha'] : [],
+  )
   const [errores, setErrores] = useState<ErroresIngreso>({})
   useFechaAlDia(!ingreso && !editados.has('fecha'), setValores)
   const [enviando, setEnviando] = useState(false)
@@ -61,7 +66,9 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
   const [motivoPedido, setMotivoPedido] = useState(false)
   // El día ya tiene un ingreso: el aviso va debajo de «Fecha», con el valor del que existe y el camino
   // para editarlo, en lugar de un aviso general arriba (UX9 de la auditoría de UX/UI de la sesión 28).
-  const [repetido, setRepetido] = useState<{ fecha: string; existente?: Ingreso } | null>(null)
+  // El ingreso se busca al dibujar, porque puede llegar después, con la lista recargada.
+  const [fechaRepetida, setFechaRepetida] = useState<string | null>(null)
+  const repetido = fechaRepetida === null ? null : { fecha: fechaRepetida, existente: ingresoDelDia?.(fechaRepetida) }
   const idRepetido = useId()
   const destinoFoco = useRef<CampoIngreso | 'aviso' | null>(null)
   const campos = useRef<Partial<Record<CampoIngreso, HTMLInputElement | HTMLTextAreaElement | null>>>({})
@@ -96,7 +103,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
   }
 
   function cambiar(campo: CampoIngreso, valor: string) {
-    if (campo === 'fecha') setRepetido(null)
+    if (campo === 'fecha') setFechaRepetida(null)
     setValores((anteriores) => ({ ...anteriores, [campo]: valor }))
     setEditados((anteriores) => (anteriores.has(campo) ? anteriores : new Set(anteriores).add(campo)))
     // El mensaje se borra mientras se corrige y vuelve a revisarse al salir del
@@ -123,7 +130,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
     evento.preventDefault()
     if (enviando) return
     setErrorGeneral(null)
-    setRepetido(null)
+    setFechaRepetida(null)
     const encontrados = validar(valores, reglas)
     const primero = primerCampoConError(encontrados)
     setErrores(encontrados)
@@ -140,7 +147,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
       conservarSiVencio(e)
       const error = comoApiError(e)
       if (error.codigo === 'INGRESO_DUPLICADO') {
-        setRepetido({ fecha: valores.fecha, existente: ingresoDelDia?.(valores.fecha) })
+        setFechaRepetida(valores.fecha)
         rechazar('fecha')
         return
       }
