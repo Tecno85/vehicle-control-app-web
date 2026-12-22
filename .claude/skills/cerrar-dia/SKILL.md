@@ -13,15 +13,22 @@ Revisar `git status -sb`, `git diff` y los commits sin subir (`git log origin/ma
 
 ## 2. Comprobaciones
 
-Si hay código sin commit, correr `npm run check`, la compilación y las e2e. Si solo cambió texto, basta `git diff --check`.
+Si hay código sin commit, correr `npm run check`, la compilación, las e2e y el recorrido del navegador (`npm run test:navegador`). Si solo cambió texto, basta `git diff --check`.
 
 ## 3. Commit y push
 
 Solo lo que Ivan haya pedido. Si no lo pidió, mostrarle qué falta y preguntarle. Si GitHub rechaza el push, no forzarlo: revisar qué cambió en el remoto y contárselo.
 
-## 4. Revisión automática de GitHub
+## 4. Revisión automática y publicación
 
 Después del push, esperar el resultado de la revisión del último commit (`gh run list --limit 1` y `gh run watch <id> --exit-status`). Si falla, decir qué paso falló.
+
+Cada push a `main` publica la app. Comprobar también:
+
+- Vercel y Railway: `gh api repos/{owner}/{repo}/commits/<sha>/status` muestra el estado de cada uno. Railway solo despliega si cambió core-service.
+- Que la app publicada responda: `/api/health`, en la dirección que da `docs/guia-desarrollo.md`, debe decir «ok».
+
+Si algo falla, avisarle a Ivan de inmediato: la guía explica cómo volver a la versión anterior.
 
 ## 5. Estado del proyecto
 

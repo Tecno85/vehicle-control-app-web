@@ -9,7 +9,7 @@ Las reglas generales están en `AGENTS.md`; aquí va solo el paso a paso. Ivan d
 
 ## 1. Código
 
-Si queda un cambio de código sin commit, hacerlo primero (un commit por cambio, con el prefijo de lo que cambió), cuando Ivan lo pida. Correr antes `npm run check`, la compilación y las e2e.
+Si queda un cambio de código sin commit, hacerlo primero (un commit por cambio, con el prefijo de lo que cambió), cuando Ivan lo pida. Correr antes `npm run check`, la compilación, las e2e y el recorrido del navegador (`npm run test:navegador`).
 
 ## 2. Evidencia de la sesión
 
@@ -41,7 +41,7 @@ Correr los comandos de la sección «Revisar el orden del repositorio» de `docs
 
 ## 5. Comprobaciones
 
-`npm run check`, la compilación y las e2e, más los recorridos de Chrome que toquen lo que cambió. Anotar en la evidencia el resultado real de cada uno.
+`npm run check`, la compilación, las e2e y el recorrido del navegador (`npm run test:navegador`), más los recorridos de Chrome de `Asesor_Técnico` que toquen lo que cambió. Anotar en la evidencia el resultado real de cada uno.
 
 ## 6. PDF
 
