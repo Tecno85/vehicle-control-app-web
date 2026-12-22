@@ -42,6 +42,17 @@ Las rutas que exigen sesión también exigen que la cuenta siga activa. Los `POS
 
 Desde la sesión 10, toda respuesta de error de `/api` trae `{ "codigo", "mensaje" }`, con un mensaje listo para mostrar. Los errores de validación (400 `DATOS_INVALIDOS`) suman `campos`, con un mensaje por campo. Una ruta de `/api` que no existe responde 404 `RUTA_NO_ENCONTRADA`; fuera de `/api` responde Express, con su página en HTML.
 
+Los de cada recurso están en su apartado. Estos son los del acceso y los generales:
+
+| Estado y código | Cuándo |
+|---|---|
+| 401 `CREDENCIALES_INVALIDAS` | El correo o la contraseña no coinciden, o la cuenta está desactivada. El mensaje es el mismo, para no decir qué correos existen |
+| 401 `SESION_VENCIDA` | La renovación venció, ya se usó o se cerró: hay que volver a ingresar |
+| 429 `DEMASIADOS_INTENTOS` | Se pasó uno de los límites por minuto de «Qué permite cada ruta» |
+| 503 `ACCESO_NO_CONFIGURADO` | Falta `JWT_SECRET`. Solo pasa en desarrollo, porque publicado core-service no arranca sin ella |
+| 403 `ACCESO_DENEGADO` y otros 4xx `SOLICITUD_RECHAZADA` | Rechazos de NestJS o de Express que no tienen un código propio |
+| 500 `ERROR_INTERNO` | Un error que core-service no esperaba. El detalle queda en sus registros, no en la respuesta |
+
 Si Hasura falla, core-service responde 503 con `{ "codigo": "SERVICIO_NO_DISPONIBLE", "mensaje": "No pudimos consultar tus datos en este momento. Intenta de nuevo en unos minutos." }`, y la causa queda en su terminal. Las consultas a Hasura son fijas, están en el código de core-service y reciben los datos como variables: el navegador no puede enviar otras.
 
 **Reglas que la base revisa al guardar (sesión 18).** core-service lee el vehículo antes de guardar, y la base lo vuelve a revisar en el momento de guardar. Así, si en otra pestaña se desactiva el vehículo o se le cambia el tipo justo en medio, no se guarda nada y la respuesta es el 409 de las tablas: `VEHICULO_INACTIVO`, `VEHICULO_CAMBIO` o `VEHICULO_CON_INGRESOS`.

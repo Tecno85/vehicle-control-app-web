@@ -1,6 +1,6 @@
 # Requerimientos y modelo de datos de la primera versión
 
-Qué quedó hecho de cada historia de usuario, dónde se ve en la app y qué prueba lo protege, y cómo es hoy la base de datos. Estado al 3 de diciembre de 2026, en desarrollo local. Desde el 8 de diciembre de 2026 la app está publicada: la web en Vercel y core-service en Railway.
+Qué quedó hecho de cada historia de usuario, dónde se ve en la app y qué prueba lo protege, y cómo es hoy la base de datos. Estado al 22 de diciembre de 2026. La app está publicada desde el 8 de diciembre: la web en Vercel y core-service en Railway.
 
 Los demás documentos que pide el paquete final (las evidencias se guardan fuera del repositorio desde el 22 de diciembre de 2026):
 - Las historias originales, con sus criterios BDD: evidencia de sesión 2, registro histórico.
@@ -40,10 +40,10 @@ Además: un solo ingreso por vehículo y fecha, sin fechas futuras. El recorrido
 | Criterio | Estado | Dónde se ve | Prueba |
 |---|---|---|---|
 | Registrar un gasto con fecha, valor, descripción y categoría | Hecho (sesión 15) | Los gastos del vehículo | `gastos.service.spec.ts`, e2e |
-| Agregar una categoría y usarla en el gasto | Hecho: desde el gasto («Nueva categoría») o desde «Administrar categorías» | Los gastos y las categorías | `categorias.service.spec.ts`, e2e |
-| Editar una categoría | Hecho: se renombra, y los gastos que la usan muestran el nombre nuevo | «Administrar categorías» | `categorias.service.spec.ts` |
+| Agregar una categoría y usarla en el gasto | Hecho: desde el gasto («Nueva categoría») o desde «Administrar» | Los gastos y las categorías | `categorias.service.spec.ts`, e2e |
+| Editar una categoría | Hecho: se renombra, y los gastos que la usan muestran el nombre nuevo | «Administrar», en el formulario del gasto | `categorias.service.spec.ts` |
 | Categorías iniciales | Combustible, Lavado, Mantenimiento y Repuestos, más «Ahorro prima conductor»; las crea el script SQL de la cuenta | — | — |
-| Pendiente de entonces: qué pasa con una categoría usada | Resuelto: no se elimina; se desactiva y se puede volver a activar | «Administrar categorías» | `categorias.service.spec.ts`, e2e |
+| Pendiente de entonces: qué pasa con una categoría usada | Resuelto: no se elimina; se desactiva y se puede volver a activar | «Administrar», en el formulario del gasto | `categorias.service.spec.ts`, e2e |
 
 ### HU-04 — Registrar y consultar documentos
 
@@ -54,7 +54,7 @@ Además: un solo ingreso por vehículo y fecha, sin fechas futuras. El recorrido
 | Ver y descargar el archivo de soporte | Fase posterior ([backlog futuro](backlog-futuro.md)) | — | — |
 | Pendiente de entonces: extensiones y límites de los archivos | Fase posterior | — | — |
 
-Además, agregado en la sesión 16: el estado de cada documento (vigente, por vencer, vencido o renovado), calculado con la fecha de Bogotá, y los próximos vencimientos en «Mis vehículos».
+Además, agregado en la sesión 16: el estado de cada documento (vigente, por vencer, vencido o renovado), calculado con la fecha de Bogotá, y «Documentos por renovar» en «Mis vehículos», con los vencidos y los que vencen en 15 días o menos.
 
 ### HU-05 — Consultar información por vehículo
 

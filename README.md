@@ -1,6 +1,10 @@
 # Control Vehicular
 
-Control Vehicular es la versión web, para escritorio y celular, de VehicleControlApp, la app Android. DazaDev desarrolla el producto e Ivan Dario Madrid Daza es el responsable. El trabajo es individual. Katerin, propietaria y administradora de una pequeña flota, es la usuaria inicial.
+Control Vehicular es una aplicación web, para computador y celular, que lleva las cuentas de una pequeña flota de taxis y particulares: los ingresos de cada día, los gastos y los vencimientos del SOAT y la tecnomecánica.
+
+**Está publicada en https://vehicle-control-flax.vercel.app.** Se ingresa con una cuenta creada antes; todavía no hay registro propio.
+
+La desarrolla DazaDev, y yo, Ivan Dario Madrid Daza, soy el responsable; el trabajo es individual. Es la versión web de VehicleControlApp, la app Android. La usuaria inicial es Katerin, propietaria y administradora de la flota.
 
 <p align="center">
   <picture>
@@ -11,23 +15,31 @@ Control Vehicular es la versión web, para escritorio y celular, de VehicleContr
 
 ## Objetivo
 
-Quiero pasar a una aplicación web el control de vehículos, ingresos, gastos y documentos que actualmente se lleva en un cuaderno, para consultar esa información por vehículo.
+Quiero pasar a una aplicación web el control que Katerin llevaba en un cuaderno cuando empezó el proyecto, para consultar la información de cada vehículo en un solo lugar.
 
 ## Alcance inicial
 
-El MVP contempla:
+Por recomendación del instructor técnico (27 de octubre de 2026), la primera versión se limita a lo principal:
 
-- Crear vehículos y clasificarlos como taxi o particular.
-- Registrar los ingresos diarios: cuota del taxi, que Katerin puede cambiar, o total variable de inDrive en particulares habilitados.
-- Registrar gastos por fecha, valor, descripción y categoría. Las categorías iniciales son Combustible, Lavado, Mantenimiento, Repuestos y Ahorro prima conductor.
-- Registrar SOAT y tecnomecánica con su vencimiento, adjuntar un archivo y luego visualizarlo o descargarlo.
-- Consultar la información por vehículo.
+- **Vehículos:** se clasifican como taxi o particular, y se consulta la información de cada uno.
+- **Ingresos diarios:** la cuota del taxi, que Katerin puede cambiar, o el total de inDrive en los particulares habilitados.
+- **Gastos:** con fecha, valor, descripción y categoría.
+- **Documentos:** el SOAT y la tecnomecánica, con su vencimiento y sin archivo.
+- **Acceso:** con correo y contraseña. Cada cuenta ve solo su propia flota.
 
-Por recomendación del instructor técnico (27 de octubre de 2026), la primera versión se limita a vehículos, ingresos, gastos, categorías, registro de SOAT y tecnomecánica sin archivo, consulta por vehículo e ingreso con correo y contraseña. Pasan a una fase posterior el registro propio y la recuperación de contraseña, el almacenamiento de archivos, el resumen mensual y el registro automático del ahorro diario para la prima del conductor.
+Quedan para una fase posterior el registro propio, la recuperación de la contraseña, los archivos de los documentos, el resumen mensual y el registro automático del ahorro para la prima del conductor. El detalle está en el [backlog futuro](docs/backlog-futuro.md).
 
 ## Estado actual
 
-Es un monorepo con `apps/web-app` (React, TypeScript y Material UI) y `apps/core-service` (NestJS). En desarrollo local, la titular ingresa, gestiona sus vehículos y registra, consulta por mes, edita y elimina los ingresos y los gastos de cada vehículo, administra sus categorías de gasto y ve los totales del mes en el detalle. También registra, edita y elimina el SOAT y la tecnomecánica de cada vehículo, sin archivo, ve su estado en el detalle y ve en «Mis vehículos» los documentos vencidos o que vencen en los próximos 15 días. Probé este flujo manualmente con la cuenta de prueba conectada a Neon y Hasura Cloud. Desde la sesión 14, todas las pantallas usan el estilo «Bitácora de ruta»: tinta, papel y amarillo de ruta. Con la sesión 16, la primera versión quedó completa en desarrollo local; adjuntar archivos queda para una fase posterior. La sesión 17 renovó la parte visual, con la letra Saira y una nueva pantalla de ingreso, y si el servidor no responde, la app lleva al ingreso. Con la sesión 18, la base revisa al guardar que el vehículo siga activo y que el ingreso corresponda a su tipo, para que dos acciones al mismo tiempo no dejen datos que rompan esas reglas. Desde la sesión 19, GitHub revisa los tipos, la compilación y las pruebas en cada push, incluido un recorrido del navegador. La sesión 20 sumó el manual de uso para Katerin, la opción de volver a activar un vehículo y ajustes de tamaño en celular y escritorio. Con la sesión 21, recargar dos veces seguidas ya no cierra la sesión, la app muestra un aviso con «Recargar la página» si una pantalla falla y la web tiene pruebas unitarias de sus formularios. Con la sesión 22, la app está publicada en https://vehicle-control-flax.vercel.app: la web en Vercel y core-service en Railway, con una base y un Hasura de producción. La comprobé con la cuenta de demostración en Chrome, Safari y el celular, y el 8 de diciembre de 2026 Katerin la usó con su cuenta, desde su celular, en una validación con dos usuarios. Cómo se publica está en la [guía de desarrollo](docs/guia-desarrollo.md#publicar-en-railway-y-vercel). La sesión 23 pulió «Mis vehículos» con skills de diseño: papel gris en modo claro, los conteos en una línea, «Documentos por renovar» y los vehículos desactivados en su propio grupo; Katerin lo aprobó. Con la sesión 24, a partir de un diagnóstico técnico, la web se revisa en modo `strict`, core-service no arranca publicado sin la dirección de la web y el repositorio tiene licencia MIT. Con la sesión 25, a partir de una auditoría técnica, el ingreso tiene también un límite total de intentos, una cifra con los puntos mal puestos ya no se guarda con otro valor y GitHub prueba las reglas de la base con PostgreSQL. Con la sesión 27, la parte visual tiene detalles propios (el botón sol y luna, el carro en la ruta al cargar, el saludo según la hora y el sello al guardar) y ajustes de uso diario, espacios y accesibilidad, que Katerin aprobó. Con la sesión 28, dos revisiones de código cerraron casos en que se podía perder o repetir lo escrito, y una auditoría de UX/UI pulió mensajes, avisos y formularios.
+La primera versión está completa y publicada desde el 8 de diciembre de 2026, con todo lo del alcance inicial. Además, la app muestra los totales de cada mes, avisa de los documentos vencidos o que vencen en los próximos 15 días y permite corregir o eliminar lo registrado.
+
+<p align="center">
+  <img src="docs/imagenes/manual/mis-vehiculos.webp" width="720" alt="«Mis vehículos», con datos de ejemplo: arriba, los documentos por renovar; debajo, una tarjeta por vehículo con su placa y el botón para registrar.">
+</p>
+
+**Cómo está hecha.** La web (React, TypeScript, Vite y Material UI) solo habla con core-service (NestJS), que revisa la sesión y las reglas y consulta la base de datos, PostgreSQL en Neon, a través de Hasura Cloud. La web está en Vercel y core-service, en Railway; cómo se publican está en la [guía de desarrollo](docs/guia-desarrollo.md#publicar-en-railway-y-vercel).
+
+**Cómo se comprueba.** En cada push, GitHub revisa el estilo, los tipos, la compilación y las pruebas, incluidos un recorrido del navegador y las reglas de la base con PostgreSQL. Katerin la usó con su cuenta, desde su celular, el 8 de diciembre de 2026, y después aprobó los cambios que le fui mostrando.
 
 Los acuerdos, las decisiones con su fecha y lo pendiente están en el [contexto del proyecto](docs/contexto-proyecto.md).
 
@@ -35,22 +47,29 @@ Los acuerdos, las decisiones con su fecha y lo pendiente están en el [contexto 
 
 Necesitas Node.js 24 LTS y npm 12. Si usas fnm, `fnm use` toma la versión del archivo `.node-version`.
 
-1. Instala las dependencias desde la raíz: `npm install`.
+1. Descarga el proyecto e instala sus dependencias:
+
+   ```sh
+   git clone https://github.com/Tecno85/vehicle-control-app-web.git
+   cd vehicle-control-app-web
+   npm install
+   ```
+
 2. Crea el archivo de entorno de la web: `cp apps/web-app/.env.example apps/web-app/.env`.
-3. Crea y completa el de core-service, como explica la [guía de desarrollo](docs/guia-desarrollo.md) en «Conectar core-service con Hasura».
+3. Crea y completa el de core-service, como explica la guía en [Conectar core-service con Hasura](docs/guia-desarrollo.md#conectar-core-service-con-hasura).
 4. En una terminal, arranca core-service: `npm run dev:api`. En otra, la web: `npm run dev:web`.
-5. Abre http://localhost:5173 e ingresa con una cuenta de prueba («Ingresar con las cuentas de prueba», en la guía).
+5. Abre http://localhost:5173 e ingresa con una cuenta de prueba, creada como explica [Ingresar con las cuentas de prueba](docs/guia-desarrollo.md#ingresar-con-las-cuentas-de-prueba).
+
+Para revisar el código no hacen falta la base ni claves: después del paso 1, todos estos comandos funcionan con datos ficticios.
 
 | Comando | Qué hace |
 |---|---|
+| `npm run check` | La comprobación rápida: el estilo, los tipos y las pruebas unitarias de las dos apps |
+| `npm run test:e2e` | Las pruebas de core-service, con un Hasura simulado |
+| `npm run test:navegador` | El recorrido en un navegador real, con Playwright. La primera vez, `npx playwright install chromium` desde `apps/web-app` |
 | `npm run build` | Compila las dos apps |
-| `npm test` | Pruebas unitarias de las dos apps: las reglas de core-service y, en la web, las de los formularios y el acceso |
-| `npm run test:e2e` | Pruebas de core-service con un Hasura simulado |
-| `npm run lint` | Revisión de estilo con oxlint en las dos apps |
-| `npm run check` | El lint, los tipos y las pruebas unitarias de las dos apps juntos, en unos segundos |
-| `npm run test:navegador` | El recorrido del navegador con Playwright. La primera vez, `npx playwright install chromium` desde `apps/web-app` |
 
-Si algo falla, la guía de desarrollo tiene una tabla de «Solución de problemas».
+Si algo falla, mira [Solución de problemas](docs/guia-desarrollo.md#solución-de-problemas) en la guía.
 
 ## Documentación
 
@@ -59,8 +78,8 @@ Si algo falla, la guía de desarrollo tiene una tabla de «Solución de problema
 | [Manual de uso](docs/manual-de-uso.md) | Cómo usar la app, en palabras sencillas, para la titular de la flota |
 | [Requerimientos y modelo de datos](docs/requerimientos-y-modelo.md) | Qué quedó hecho de cada historia, dónde se ve y qué prueba lo protege, y las tablas de la base |
 | [Backlog futuro y defectos conocidos](docs/backlog-futuro.md) | Lo que falta, lo que conviene mejorar y los límites de la primera versión |
-| [Guía de desarrollo](docs/guia-desarrollo.md) | Requisitos, solución de problemas, conexión con Hasura y cómo reconstruirla, cuentas de prueba, pantallas de vehículos, guía visual y versiones comprobadas |
-| [API de core-service](docs/api-core-service.md) | Qué permite cada ruta, cómo funciona la sesión, los errores y el contrato de vehículos |
+| [Guía de desarrollo](docs/guia-desarrollo.md) | Requisitos, solución de problemas, conexión con Hasura y cómo reconstruirla, cuentas de prueba, publicación, pantallas de la web, guía visual y versiones comprobadas |
+| [API de core-service](docs/api-core-service.md) | Qué permite cada ruta, cómo funciona la sesión, los errores y el contrato de cada recurso |
 | [Contexto del proyecto](docs/contexto-proyecto.md) | Alcance, acuerdos con Katerin y con el instructor, y decisiones pendientes |
 
 ## Organización del repositorio
@@ -68,14 +87,15 @@ Si algo falla, la guía de desarrollo tiene una tabla de «Solución de problema
 ```text
 .
 ├── apps/
-│   ├── core-service/          # NestJS: ingreso, sesión, vehículos y cliente de Hasura
+│   ├── core-service/          # NestJS: ingreso, sesión, vehículos con sus registros y cliente de Hasura
 │   └── web-app/               # React, TypeScript, Vite y Material UI
 ├── docs/                      # Manual, guía, API, requerimientos, contexto y backlog
-├── infra/hasura/              # Migraciones, datos de prueba y metadata de Hasura
+├── infra/hasura/              # Migraciones, reglas de la base, datos de prueba y metadata
 ├── .github/workflows/         # Revisión automática
 ├── .node-version              # Node 24 para el monorepo
 ├── LICENSE                    # Licencia MIT
+├── AGENTS.md                  # Reglas del proyecto para las herramientas de IA
 └── package.json               # Workspaces de npm y atajos del monorepo
 ```
 
-Por indicación del instructor en la sesión 6, el monorepo usa React con TypeScript, Vite y Material UI, NestJS y npm workspaces.
+Es un monorepo con npm workspaces. Las tecnologías principales las indicó el instructor.

@@ -29,7 +29,7 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 | `npm run lint` | Revisión de estilo con oxlint en las dos apps |
 | `npm run check` | El lint, los tipos y las pruebas unitarias juntos, en unos 4 segundos: la comprobación rápida después de cada cambio. La compilación y las e2e se corren aparte |
 | `npm run typecheck` | Revisa los tipos de core-service, incluidas sus pruebas, los de la web (`tsc -b`, como en su compilación) y los del recorrido del navegador, que la compilación no revisa |
-| `npm run test:navegador` | El recorrido del navegador con Playwright: ingresar, recargar sin perder la sesión y registrar un ingreso, que un destino de otro sitio en `volver` lleve a «Mis vehículos», que lo escrito en una cuenta no se guarde en otra, que reintentar no repita un gasto, que corregir el conductor no devuelva una cuota cambiada, que una página abierta desde ayer proponga la fecha de hoy, que lo escrito vuelva después de que venza la sesión, que el gasto a medio escribir siga al volver de «Administrar» categorías y que siga si falla la recarga de categorías. Ver «Recorrido del navegador y revisión automática» |
+| `npm run test:navegador` | El recorrido del navegador con Playwright: el ingreso, los registros y lo que se conserva al escribir. Ver «Recorrido del navegador y revisión automática» |
 
 **Notas:**
 - **core-service** lee `apps/core-service/.env` si existe. Sin ese archivo arranca igual, pero no se conecta con Hasura ni permite ingresar. En desarrollo usa el puerto 3000; publicado, el que le asigna la plataforma en `PORT`.
@@ -69,7 +69,17 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 
 ## Recorrido del navegador y revisión automática
 
-**El recorrido** (`apps/web-app/e2e/`) abre Chromium y hace lo que haría Katerin: ingresa, recarga sin volver a escribir la contraseña y registra el ingreso del día de su taxi. Una segunda prueba ingresa con un destino de otro sitio en `volver` y comprueba que llega a «Mis vehículos». La tercera abre otra cuenta en otra pestaña y comprueba que lo escrito en la primera no se guarda en ella; la cuarta pierde la respuesta al guardar un gasto y comprueba que reintentar no lo repite; la quinta corrige el conductor con una cuota cambiada en otra pestaña y comprueba que la cuota nueva sigue. Las dos siguientes adelantan el reloj un día, en gastos y en ingresos, y comprueban que el formulario propone la fecha nueva. Otra va a «Administrar» categorías con un gasto a medio escribir y comprueba que, al volver, sigue igual. Otras tres vencen la sesión al guardar y comprueban que, al ingresar, vuelve lo escrito, sin pisar una cuota que cambió y sin mostrarlo a otra cuenta. Las dos últimas hacen fallar la recarga de categorías y comprueban que el formulario del gasto sigue. Como core-service acepta 5 ingresos por minuto y por correo, una prueba nueva debe usar una cuenta ficticia con cupo o agregar otra en `hasura-falso.ts`. No usa Neon ni los `.env`:
+**El recorrido** (`apps/web-app/e2e/`) abre Chromium y hace lo que haría Katerin. Comprueba:
+
+- **El flujo principal:** ingresar, recargar sin volver a escribir la contraseña y registrar el ingreso del día del taxi.
+- **El acceso:** un destino de otro sitio en `volver` lleva a «Mis vehículos», y lo escrito en una cuenta no se guarda ni aparece en otra.
+- **Lo escrito se conserva:** al ir a «Administrar» categorías, al salir sin guardar y volver, al vencer la sesión y si las categorías no cargan.
+- **Nada se repite ni se pisa:** si se pierde la respuesta de un gasto o de un documento, reintentar no lo repite, tampoco después de salir y volver; y editar un vehículo no devuelve una cuota que cambió en otra pestaña.
+- **Las fechas:** una página abierta desde ayer propone la fecha de hoy, y un día atrasado propuesto no se cambia por hoy.
+- **Los avisos y los nombres:** el día que ya tiene ingreso muestra su valor y lleva a editarlo; el nombre propuesto del documento sigue al año del vencimiento, y pedir la tecnomecánica no trae un SOAT a medias.
+- **La pantalla no estorba:** la lista de gastos no se mueve mientras cargan las categorías, y lo que se escribe apenas se guarda no se borra.
+
+Como core-service acepta 5 ingresos por minuto y por correo, una prueba nueva debe usar una cuenta ficticia con cupo o agregar otra en `hasura-falso.ts`. El recorrido no usa Neon ni los `.env`:
 - enciende un Hasura falso en el puerto 8099, con el Hasura simulado de las pruebas de core-service, datos ficticios y una contraseña nueva en cada corrida;
 - compila y arranca core-service desde `apps/web-app/e2e/`, una carpeta sin `.env`;
 - compila la web y la sirve en el puerto 5173.
@@ -144,7 +154,7 @@ La web-app pide correo y contraseña. core-service busca la cuenta en la base a 
    ```
 
    Debe tener al menos 32 caracteres. Si algún día la cambias, la web-app renueva la sesión sola y no hace falta volver a ingresar.
-4. **Ingresar.** Reinicia core-service (`npm run dev:api`), arranca la web (`npm run dev:web`) y abre http://localhost:5173. Ingresa con el correo y la contraseña de una cuenta: verás «Hola», su nombre y la página «Mis vehículos», con los vehículos de esa cuenta.
+4. **Ingresar.** Reinicia core-service (`npm run dev:api`), arranca la web (`npm run dev:web`) y abre http://localhost:5173. Ingresa con el correo y la contraseña de una cuenta: verás un saludo según la hora («Buenos días», por ejemplo) con su nombre, y la página «Mis vehículos», con los vehículos de esa cuenta.
 
 Cómo se comporta la sesión, qué permite cada ruta y qué errores responde core-service está en la [API de core-service](api-core-service.md).
 
@@ -193,16 +203,16 @@ Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-serv
 
 | Dirección | Qué muestra |
 |---|---|
-| `/vehiculos` | «Mis vehículos»: el saludo, los conteos de vehículos activos, los documentos por renovar (vencidos o que vencen en 15 días o menos; cada aviso lleva a los documentos de su vehículo), una tarjeta por vehículo y «Agregar vehículo». Es el inicio: `/` y cualquier dirección desconocida llevan aquí |
+| `/vehiculos` | «Mis vehículos»: el saludo, los conteos de vehículos activos, los documentos por renovar (vencidos o que vencen en 15 días o menos; cada aviso lleva a los documentos de su vehículo, con el tipo ya escogido para renovar), una tarjeta por vehículo y «Agregar vehículo». Es el inicio: `/` lleva aquí. Una dirección desconocida muestra «No encontramos esa página.», con el camino de vuelta |
 | `/vehiculos/nuevo` | El formulario para agregar un taxi o un particular |
-| `/vehiculos/:id` | El detalle: sus datos, la cuota en pesos, cómo están su SOAT y su tecnomecánica, cuántos registros tiene, los totales del mes actual (ingresos, gastos y neto), «Editar», y «Desactivar», «Activar» o «Eliminar» según su estado |
+| `/vehiculos/:id` | El detalle: sus datos, la cuota en pesos, cómo están su SOAT y su tecnomecánica, cuántos registros tiene, los totales del mes actual (ingresos, gastos y neto; si el mes todavía no tiene registros, los del anterior), «Editar», y «Desactivar», «Activar» o «Eliminar» según su estado |
 | `/vehiculos/:id/editar` | El mismo formulario, con los datos guardados |
 | `/vehiculos/:id/ingresos` | Los ingresos del vehículo: el formulario para registrar uno (si el vehículo está activo y recibe ingresos) y la lista filtrada por mes, con su total. El mes va en la dirección (`?mes=2026-11` o `?mes=todos`); sin él, abre el mes actual |
 | `/ingresos/:id/editar` | El formulario de un ingreso guardado. Al guardar o cancelar, vuelve a la lista en el mes del ingreso |
 | `/vehiculos/:id/gastos` | Los gastos del vehículo: el formulario para registrar uno (si el vehículo está activo), con las categorías activas, y la lista filtrada por mes, con su total. El mes va en la dirección, como en los ingresos |
 | `/gastos/:id/editar` | El formulario de un gasto guardado. Ofrece su categoría aunque esté desactivada. Al guardar o cancelar, vuelve a la lista en el mes del gasto |
-| `/gastos/categorias` | Las categorías de gasto: agregar, renombrar, desactivar y volver a activar. Se abre desde «Administrar categorías» en el formulario del gasto, y «Volver» regresa allí. En el formulario, «Nueva categoría» crea una sin salir del gasto |
-| `/vehiculos/:id/documentos` | Los documentos del vehículo: el formulario para registrar un SOAT o una tecnomecánica (si el vehículo está activo) y todos sus documentos, del que vence más tarde al que vence primero, con su estado: «Vigente», «Por vencer», «Vencido» o «Renovado». Sin filtro por mes |
+| `/gastos/categorias` | Las categorías de gasto: agregar, renombrar, desactivar y volver a activar. Se abre desde «Administrar» en el formulario del gasto, y «Volver» regresa allí. En el formulario, «Nueva categoría» crea una sin salir del gasto |
+| `/vehiculos/:id/documentos` | Los documentos del vehículo: el formulario para registrar un SOAT o una tecnomecánica (si el vehículo está activo) y todos sus documentos, agrupados por tipo, con su estado; arriba va el tipo cuyo documento actual vence primero. Los estados son «Vigente», «Por vencer», «Vencido» y «Renovado». Sin filtro por mes |
 | `/documentos/:id/editar` | El formulario de un documento guardado. Al guardar o cancelar, vuelve a los documentos de su vehículo |
 
 **Cómo probarlo:**
