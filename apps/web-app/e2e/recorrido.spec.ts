@@ -729,3 +729,30 @@ test('en el celular, al eliminar un gasto la página se queda en la lista, con s
   // El aviso del guardado anterior no se queda arriba.
   await expect(page.getByText('Gasto guardado.')).toHaveCount(0)
 })
+
+// Sesión 29, 22/12/2026: al salir de un campo con el ratón, el error aparecía con el botón todavía
+// presionado, corría lo que se estaba tocando y el clic se perdía.
+test('el error que aparece al salir de un campo no hace perder el clic', async ({ page }) => {
+  // Presiona y suelta en el mismo punto, con una pausa, como una persona: click() no la hace.
+  async function clicConPausa(nombre: string) {
+    const caja = await page.getByRole('button', { name: nombre }).boundingBox()
+    if (!caja) throw new Error(`No está el botón «${nombre}»`)
+    await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(120)
+    await page.mouse.up()
+  }
+  await ingresarEn(page, CORREO_FECHAS, '/vehiculos/3/ingresos')
+  const valor = page.getByLabel('Valor recibido')
+  await valor.fill('')
+  await clicConPausa('Agregar una nota')
+  await expect(page.getByLabel('Nota (opcional)')).toBeFocused()
+  await expect(page.getByText('Escribe el valor recibido. Puede ser 0.')).toBeVisible()
+
+  // Con el teclado, el error sale apenas se deja el campo.
+  await valor.fill('5000')
+  await expect(page.getByText('Escribe el valor recibido. Puede ser 0.')).toBeHidden()
+  await valor.fill('')
+  await valor.press('Tab')
+  await expect(page.getByText('Escribe el valor recibido. Puede ser 0.')).toBeVisible()
+})

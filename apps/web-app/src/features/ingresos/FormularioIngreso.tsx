@@ -14,6 +14,7 @@ import { conPuntosDeMiles, formatearPesos } from '../../utils/formato.ts'
 import { fechaHoy, formatearFechaConDia } from '../../utils/fechas.ts'
 import { useBorrador } from '../../utils/useBorrador.ts'
 import { useFechaAlDia } from '../../utils/useFechaAlDia.ts'
+import { alTerminarElClic } from '../../utils/al-terminar-el-clic.ts'
 import { AvisoBorrador } from '../../components/AvisoBorrador.tsx'
 import {
   datosParaEnviar,
@@ -123,7 +124,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
     // El valor se muestra con sus puntos de miles, como en la lista: así se nota un cero de más.
     if (campo === 'valor') setValores((anteriores) => ({ ...anteriores, valor: conPuntosDeMiles(anteriores.valor) }))
     const mensaje = validarCampo(campo, valores, reglas)
-    if (mensaje) setErrores((anteriores) => ({ ...anteriores, [campo]: mensaje }))
+    if (mensaje) alTerminarElClic(() => setErrores((anteriores) => ({ ...anteriores, [campo]: mensaje })))
   }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {

@@ -12,6 +12,7 @@ import type { EnvioDudoso } from '../../utils/registrar-sin-repetir.ts'
 import { useBorrador } from '../../utils/useBorrador.ts'
 import { useFechaAlDia } from '../../utils/useFechaAlDia.ts'
 import { conPuntosDeMiles } from '../../utils/formato.ts'
+import { alTerminarElClic } from '../../utils/al-terminar-el-clic.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import {
   LARGO_DESCRIPCION,
@@ -103,7 +104,7 @@ export function FormularioGasto({ categorias, cargaCategorias, gasto, idTitulo, 
     // El valor se muestra con sus puntos de miles, como en la lista: así se nota un cero de más.
     if (campo === 'valor') setValores((anteriores) => ({ ...anteriores, valor: conPuntosDeMiles(anteriores.valor) }))
     const mensaje = validarCampo(campo, valores)
-    if (mensaje) setErrores((anteriores) => ({ ...anteriores, [campo]: mensaje }))
+    if (mensaje) alTerminarElClic(() => setErrores((anteriores) => ({ ...anteriores, [campo]: mensaje })))
   }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {

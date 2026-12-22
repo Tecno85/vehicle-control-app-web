@@ -8,6 +8,7 @@ import type { DatosDocumento, Documento, TipoDocumento } from '../../types/docum
 import { comoApiError } from '../../api/api-client.ts'
 import type { EnvioDudoso } from '../../utils/registrar-sin-repetir.ts'
 import { useBorrador } from '../../utils/useBorrador.ts'
+import { alTerminarElClic } from '../../utils/al-terminar-el-clic.ts'
 import { NOMBRE_TIPO } from './documento-formato.ts'
 import { AvisoBorrador } from '../../components/AvisoBorrador.tsx'
 import {
@@ -106,7 +107,7 @@ export function FormularioDocumento({ documento, tipoInicial, idTitulo, textoGua
   function alSalir(campo: CampoDocumento) {
     if (!editados.has(campo)) return
     const mensaje = validarCampo(campo, valores)
-    if (mensaje) setErrores((anteriores) => ({ ...anteriores, [campo]: mensaje }))
+    if (mensaje) alTerminarElClic(() => setErrores((anteriores) => ({ ...anteriores, [campo]: mensaje })))
   }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {

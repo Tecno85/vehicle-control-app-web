@@ -23,6 +23,7 @@ import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import type { EstadoConAviso } from '../../components/AvisoExito.tsx'
 import { useBorrador } from '../../utils/useBorrador.ts'
+import { alTerminarElClic } from '../../utils/al-terminar-el-clic.ts'
 import { AvisoBorrador } from '../../components/AvisoBorrador.tsx'
 import {
   cambiosParaEnviar,
@@ -94,7 +95,7 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
   function alSalir(campo: CampoVehiculo) {
     if (!editados.has(campo)) return
     const mensaje = validarCampo(campo, valores)
-    if (mensaje) setErrores((anteriores) => ({ ...anteriores, [campo]: mensaje }))
+    if (mensaje) alTerminarElClic(() => setErrores((anteriores) => ({ ...anteriores, [campo]: mensaje })))
   }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
