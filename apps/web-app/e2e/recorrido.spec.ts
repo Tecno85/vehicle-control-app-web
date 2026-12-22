@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test'
+import { expect, test, type BrowserContext, type Page, type Route } from '@playwright/test'
 import { CORREO, CORREO_BORRADOR, CORREO_CATEGORIAS, CORREO_FECHAS, CORREO_RENOVAR, CORREO_SEGUNDA, CORREO_VENCIDA } from './hasura-falso.ts'
 
 // El flujo principal, como lo haría Katerin: ingresar, recargar sin volver a
@@ -405,10 +405,22 @@ function haceDias(dias: number) {
 
 // Entra directo a la página: core-service acepta 60 renovaciones de sesión por minuto entre todas las
 // cuentas, y cada carga de página usa una.
+// Ingresa una vez por cuenta y después usa la misma sesión: core-service acepta 30 ingresos por minuto
+// entre todas, y el recorrido completo ya los pasaba.
+const sesiones = new Map<string, Awaited<ReturnType<BrowserContext['cookies']>>>()
+
 async function ingresarEn(page: Page, correo: string, direccion: string) {
-  await page.goto(`/ingresar?volver=${direccion}`)
-  await llenarIngreso(page, correo)
+  const guardada = sesiones.get(correo)
+  if (guardada) {
+    await page.context().addCookies(guardada)
+    await page.goto(direccion)
+    await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible()
+  } else {
+    await page.goto(`/ingresar?volver=${direccion}`)
+    await llenarIngreso(page, correo)
+  }
   await expect(page).toHaveURL(`http://localhost:5173${direccion}`)
+  if (!guardada) sesiones.set(correo, await page.context().cookies('http://localhost:3000/api/sesion/renovar'))
 }
 
 // Guarda y devuelve la lista que core-service entrega después: el mensaje de éxito no demuestra qué quedó.
@@ -631,4 +643,89 @@ test('lo que se escribe apenas se guarda no se borra, y el fundido queda para el
 
   await volverALaFicha(page, /^Gastos de/)
   expect(await fundidos()).toBeGreaterThan(antes)
+})
+
+// M1 a M4 de la maqueta del 22/12/2026 (sesión 29): los avisos salían arriba de la página y, en el
+// celular, no se veían o sacaban de la lista.
+const ORIGEN_WEB = { 'Access-Control-Allow-Origin': 'http://localhost:5173', 'Access-Control-Allow-Credentials': 'true' }
+
+test('en el celular, el aviso de una categoría se ve junto a ella y al agregar no mueve la casilla', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  // Una lista más larga que la pantalla, como la de una cuenta real; las escrituras cambian esta copia.
+  const categorias = ['Ahorro prima conductor', 'Combustible', 'Lavado', 'Mantenimiento', 'Parqueadero', 'Repuestos']
+    .map((nombre, i) => ({ id: 900 + i, nombre, activo: true }))
+  let falla = true
+  await page.route(/\/api\/categorias(\/\d+)?$/, async (ruta) => {
+    const metodo = ruta.request().method()
+    if (metodo === 'GET') return ruta.fulfill({ headers: ORIGEN_WEB, json: categorias })
+    if (metodo === 'POST') {
+      const nueva = { id: 990, nombre: 'Seguros', activo: true }
+      categorias.push(nueva)
+      return ruta.fulfill({ status: 201, headers: ORIGEN_WEB, json: nueva })
+    }
+    if (metodo !== 'PATCH') return ruta.fallback()
+    await new Promise((listo) => setTimeout(listo, 500))
+    if (falla) return ruta.abort()
+    const categoria = categorias.find((c) => ruta.request().url().endsWith(`/${c.id}`))
+    Object.assign(categoria ?? {}, ruta.request().postDataJSON())
+    return ruta.fulfill({ headers: ORIGEN_WEB, json: categoria })
+  })
+  await ingresarEn(page, CORREO_FECHAS, '/gastos/categorias')
+
+  // Agregar: la casilla donde se escribe la siguiente no se mueve.
+  const casilla = page.getByLabel('Nombre')
+  await casilla.fill('Seguros')
+  const antes = await casilla.boundingBox()
+  await casilla.press('Enter')
+  await expect(page.getByText('Agregaste la categoría «Seguros».')).toBeInViewport({ ratio: 1 })
+  expect((await casilla.boundingBox())?.y).toBe(antes?.y)
+
+  // Con un error, el aviso verde de la anterior se quita.
+  await casilla.press('Enter')
+  await expect(page.getByText('Agregaste la categoría «Seguros».')).toBeHidden()
+
+  // Desactivar: los dos botones siguen en un renglón mientras responde.
+  const fila = page.getByRole('listitem').filter({ hasText: 'Repuestos' })
+  await fila.getByRole('button', { name: /^Desactivar/ }).click()
+  const dialogo = page.getByRole('dialog')
+  await dialogo.getByRole('button', { name: 'Desactivar' }).click()
+  const enCurso = await dialogo.getByRole('button', { name: 'Desactivando…' }).boundingBox()
+  expect((await dialogo.getByRole('button', { name: 'Cancelar' }).boundingBox())?.y).toBe(enCurso?.y)
+  await expect(dialogo.getByRole('alert')).toBeVisible()
+
+  // Si sale bien, el aviso queda completo a la vista en la fila, que bajó a «Desactivadas».
+  falla = false
+  await dialogo.getByRole('button', { name: 'Desactivar' }).click()
+  await expect(fila.getByText(/^Desactivaste/)).toBeInViewport({ ratio: 1 })
+
+  // Si falla al activar, el error también se ve ahí.
+  falla = true
+  await fila.getByRole('button', { name: /^Activar/ }).click()
+  await expect(fila.getByRole('alert')).toBeInViewport({ ratio: 1 })
+  falla = false
+  await fila.getByRole('button', { name: /^Activar/ }).click()
+  await expect(fila.getByText(/^Activaste/)).toBeInViewport({ ratio: 1 })
+  await expect(fila.getByRole('alert')).toHaveCount(0)
+})
+
+test('en el celular, al eliminar un gasto la página se queda en la lista, con su aviso', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await ingresarEn(page, CORREO_FECHAS, '/vehiculos/3/gastos')
+  await page.getByLabel('Valor').fill('18000')
+  await page.getByRole('combobox', { name: 'Categoría' }).selectOption({ label: 'Lavado' })
+  await page.getByLabel('Descripción').fill('Gasto para eliminar')
+  await page.getByRole('button', { name: 'Guardar gasto' }).click()
+  await expect(page.getByText('Gasto guardado.')).toBeInViewport()
+
+  const fila = page.getByRole('listitem').filter({ hasText: 'Gasto para eliminar' })
+  await fila.getByRole('button', { name: /^Eliminar/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click()
+  await expect(fila).toHaveCount(0)
+
+  const lista = page.getByRole('region', { name: 'Gastos registrados' })
+  await expect(lista.getByText(/^Eliminaste/)).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('heading', { name: 'Gastos registrados' })).toBeInViewport()
+  await expect(page.getByRole('heading', { name: 'Gastos registrados' })).toBeFocused()
+  // El aviso del guardado anterior no se queda arriba.
+  await expect(page.getByText('Gasto guardado.')).toHaveCount(0)
 })

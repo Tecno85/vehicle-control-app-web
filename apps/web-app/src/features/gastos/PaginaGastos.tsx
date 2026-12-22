@@ -82,10 +82,10 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
     }
   }, [carga.estado, carga.datos])
 
-  function mostrarMes(nuevo: string, aviso?: string) {
+  function mostrarMes(nuevo: string, aviso?: EstadoConAviso) {
     navigate(
       { pathname, search: `?mes=${nuevo}` },
-      { replace: true, state: aviso ? ({ aviso } satisfies EstadoConAviso) : null },
+      { replace: true, state: aviso ?? null },
     )
   }
 
@@ -98,14 +98,14 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
 
   function alGuardar(guardado: Gasto) {
     // La lista pasa al mes del gasto guardado, para que se vea.
-    mostrarMes(mesDe(guardado.fecha), 'Gasto guardado.')
+    mostrarMes(mesDe(guardado.fecha), { aviso: 'Gasto guardado.' })
     carga.recargar()
   }
 
   function alEliminar(gasto: Gasto) {
     setAEliminar(null)
     enfocarLista.current = true
-    mostrarMes(mes, `Eliminaste ${nombreDelGasto(gasto)}.`)
+    mostrarMes(mes, { aviso: `Eliminaste ${nombreDelGasto(gasto)}.`, enLista: true })
     carga.recargar()
   }
 
@@ -198,6 +198,8 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
               <FiltroMes mes={mes} meses={meses} onCambiar={(nuevo) => setParametros({ mes: nuevo }, { replace: true })} />
             )}
           </Stack>
+
+          <AvisoExito enLista />
 
           {/* Con los datos cargados, el contenido nunca está vacío: un mes sin gastos no debe volver a
               mostrar «Cargando los gastos…». El resumen ya dice que no hay gastos. */}

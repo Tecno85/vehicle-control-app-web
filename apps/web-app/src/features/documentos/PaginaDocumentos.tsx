@@ -87,8 +87,8 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
     }
   }, [carga.estado, carga.datos])
 
-  function avisar(aviso: string) {
-    navigate(pathname, { replace: true, state: { aviso } satisfies EstadoConAviso })
+  function avisar(aviso: string, enLista = false) {
+    navigate(pathname, { replace: true, state: { aviso, enLista } satisfies EstadoConAviso })
   }
 
   async function registrar(datos: DatosDocumento) {
@@ -119,7 +119,7 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
   function alEliminar(documento: Documento) {
     setAEliminar(null)
     enfocarLista.current = true
-    avisar(`Eliminaste ${nombreDelDocumento(documento)}.`)
+    avisar(`Eliminaste ${nombreDelDocumento(documento)}.`, true)
     carga.recargar()
   }
 
@@ -192,6 +192,8 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
               </Typography>
             )}
           </Box>
+
+          <AvisoExito enLista />
 
           <EstadoDeCarga carga={carga} textoCargando="Cargando los documentos…">
             {/* Con la lista vacía también va un fragmento: si no, EstadoDeCarga seguiría mostrando «Cargando». */}

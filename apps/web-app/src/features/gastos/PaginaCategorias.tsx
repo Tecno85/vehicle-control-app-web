@@ -67,6 +67,15 @@ export function PaginaCategorias() {
   )
 }
 
+// El aviso sale junto a lo que se tocó: bajo «Agregar» o en la fila de la categoría. Arriba de la
+// página no se veía desde la lista en el celular, y movía la casilla al agregar varias (M1 y M2 de la
+// maqueta del 22/12/2026, sesión 29).
+interface AvisoDeCategorias {
+  lugar: 'agregar' | number
+  texto: string
+  error?: boolean
+}
+
 interface CategoriasProps {
   cargadas: Categoria[]
   recargar: () => void
@@ -84,9 +93,8 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
   }
   const [editando, setEditando] = useState<number | null>(null)
   const [aDesactivar, setADesactivar] = useState<Categoria | null>(null)
-  const [aviso, setAviso] = useState<string | null>(null)
-  const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
-  const avisoPendiente = useRef<string | null>(null)
+  const [aviso, setAviso] = useState<AvisoDeCategorias | null>(null)
+  const avisoPendiente = useRef<AvisoDeCategorias | null>(null)
   const botones = useRef(new Map<number, HTMLButtonElement | null>())
   // Al terminar de renombrar, el foco vuelve a «Renombrar» de esa fila. Se mueve
   // en un efecto, cuando la fila ya se volvió a pintar con su botón.
@@ -97,13 +105,15 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
     if (focoEnFila) botones.current.get(focoEnFila.id)?.focus()
   }, [focoEnFila])
 
-  // Una sola región de estado para toda la página. El texto llega un momento
-  // después del cambio, para que el lector de pantalla no lo pierda mientras
-  // anuncia el foco.
-  function anunciar(texto: string) {
+  // El texto llega un momento después del cambio, para que el lector de pantalla
+  // no lo pierda mientras anuncia el foco. El aviso anterior se cambia de una vez
+  // por el nuevo: si se quitara antes, la página subiría y volvería a bajar.
+  function anunciar(nuevo: AvisoDeCategorias) {
+    setTimeout(() => setAviso(nuevo), 100)
+  }
+
+  function quitarAviso() {
     setAviso(null)
-    setErrorGeneral(null)
-    setTimeout(() => setAviso(texto), 100)
   }
 
   function reemplazar(categoria: Categoria) {
@@ -112,14 +122,22 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
 
   function alAgregar(categoria: Categoria) {
     reemplazar(categoria)
-    anunciar(`Agregaste ${nombreDeLaCategoria(categoria)}.`)
+    anunciar({ lugar: 'agregar', texto: `Agregaste ${nombreDeLaCategoria(categoria)}.` })
   }
 
   function alRenombrar(categoria: Categoria) {
     reemplazar(categoria)
     setEditando(null)
-    anunciar(`Ahora se llama «${categoria.nombre}». Los gastos que ya la usan muestran el nombre nuevo.`)
+    anunciar({
+      lugar: categoria.id,
+      texto: `Ahora se llama «${categoria.nombre}». Los gastos que ya la usan muestran el nombre nuevo.`,
+    })
     setFocoEnFila({ id: categoria.id })
+  }
+
+  function empezarRenombre(id: number) {
+    quitarAviso()
+    setEditando(id)
   }
 
   function cancelarRenombre(id: number) {
@@ -130,10 +148,9 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
   async function activar(categoria: Categoria) {
     try {
       reemplazar(await conSesion((token) => activarCategoria(categoria.id, token)))
-      anunciar(`Activaste ${nombreDeLaCategoria(categoria)}. Ya aparece al registrar gastos.`)
+      anunciar({ lugar: categoria.id, texto: `Activaste ${nombreDeLaCategoria(categoria)}. Ya aparece al registrar gastos.` })
     } catch (e) {
-      setAviso(null)
-      setErrorGeneral(comoApiError(e).message)
+      setAviso({ lugar: categoria.id, texto: comoApiError(e).message, error: true })
       recargar()
     }
   }
@@ -143,7 +160,10 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
     setADesactivar(null)
     // Mientras el diálogo está abierto, el resto de la página está oculto para
     // el lector de pantalla: el aviso espera a que termine de cerrarse.
-    avisoPendiente.current = `Desactivaste ${nombreDeLaCategoria(categoria)}. Ya no aparece al registrar gastos.`
+    avisoPendiente.current = {
+      lugar: categoria.id,
+      texto: `Desactivaste ${nombreDeLaCategoria(categoria)}. Ya no aparece al registrar gastos.`,
+    }
   }
 
   function alCerrarDialogo(huboError: boolean) {
@@ -162,11 +182,6 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
 
   return (
     <Stack spacing={3}>
-      <Box role="status">
-        {aviso && <AvisoSellado>{aviso}</AvisoSellado>}
-      </Box>
-      {errorGeneral && <Alert severity="error">{errorGeneral}</Alert>}
-
       {/* Desde unos 900 px, agregar a la izquierda y la lista a la derecha, como en los gastos. */}
       <Box
         sx={{
@@ -180,7 +195,8 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
           <Typography component="h2" variant="h3" id={ids.agregar} sx={{ mb: 2 }}>
             Agregar categoría
           </Typography>
-          <AgregarCategoria idTitulo={ids.agregar} onAgregada={alAgregar} />
+          <AgregarCategoria idTitulo={ids.agregar} onAgregada={alAgregar} onFallo={quitarAviso} />
+          <AvisoEnSuLugar aviso={aviso?.lugar === 'agregar' ? aviso : null} />
         </Card>
 
         <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 } }}>
@@ -222,11 +238,12 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
                   <FilaCategoria
                     categoria={categoria}
                     refRenombrar={(boton) => botones.current.set(categoria.id, boton)}
-                    onRenombrar={() => setEditando(categoria.id)}
+                    onRenombrar={() => empezarRenombre(categoria.id)}
                     onDesactivar={() => setADesactivar(categoria)}
                     onActivar={() => void activar(categoria)}
                   />
                 )}
+                <AvisoEnSuLugar aviso={aviso?.lugar === categoria.id ? aviso : null} />
               </Box>
             ))}
           </Box>
@@ -240,6 +257,27 @@ function Categorias({ cargadas, recargar }: CategoriasProps) {
         onCerrado={alTerminarDeCerrar}
       />
     </Stack>
+  )
+}
+
+// La región de estado está desde el principio en cada lugar, para que el lector de pantalla anuncie el
+// texto cuando llega. Un error lleva su propio role="alert".
+function AvisoEnSuLugar({ aviso }: { aviso: AvisoDeCategorias | null }) {
+  const caja = useRef<HTMLDivElement>(null)
+
+  // Al desactivar, la fila baja a su grupo y el aviso puede quedar a medias: se muestra completo.
+  // Si ya se ve, no se mueve nada.
+  useEffect(() => {
+    if (!aviso) return
+    const suave = window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+    caja.current?.scrollIntoView({ block: 'nearest', behavior: suave ? 'smooth' : 'auto' })
+  }, [aviso])
+
+  return (
+    <Box ref={caja} sx={{ scrollMarginBlock: 16 }}>
+      <Box role="status">{aviso && !aviso.error && <AvisoSellado sx={{ mt: 2 }}>{aviso.texto}</AvisoSellado>}</Box>
+      {aviso?.error && <Alert severity="error" sx={{ mt: 2 }}>{aviso.texto}</Alert>}
+    </Box>
   )
 }
 
@@ -383,10 +421,12 @@ function Renombrar({ categoria, onRenombrada, onCancelar }: RenombrarProps) {
 interface AgregarCategoriaProps {
   idTitulo: string
   onAgregada: (categoria: Categoria) => void
+  // Si falla, no quedan juntos el error y el aviso verde de la anterior.
+  onFallo: () => void
 }
 
 // Pantalla 20. Después de agregar, el campo queda vacío y con el foco, para agregar otra.
-function AgregarCategoria({ idTitulo, onAgregada }: AgregarCategoriaProps) {
+function AgregarCategoria({ idTitulo, onAgregada, onFallo }: AgregarCategoriaProps) {
   const { conSesion } = useAcceso()
   const [nombre, setNombre] = useState('')
   const [error, setError] = useState<string | undefined>()
@@ -399,6 +439,7 @@ function AgregarCategoria({ idTitulo, onAgregada }: AgregarCategoriaProps) {
     const mensaje = validarNombreCategoria(nombre)
     if (mensaje) {
       setError(mensaje)
+      onFallo()
       campo.current?.focus()
       return
     }
@@ -409,6 +450,7 @@ function AgregarCategoria({ idTitulo, onAgregada }: AgregarCategoriaProps) {
       onAgregada(creada)
     } catch (e) {
       setError(mensajeDelNombre(e))
+      onFallo()
     } finally {
       setEnviando(false)
       campo.current?.focus()

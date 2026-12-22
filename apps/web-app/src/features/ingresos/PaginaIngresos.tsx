@@ -88,10 +88,10 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
     }
   }, [carga.estado, carga.datos])
 
-  function mostrarMes(nuevo: string, aviso?: string) {
+  function mostrarMes(nuevo: string, aviso?: EstadoConAviso) {
     navigate(
       { pathname, search: `?mes=${nuevo}` },
-      { replace: true, state: aviso ? ({ aviso } satisfies EstadoConAviso) : null },
+      { replace: true, state: aviso ?? null },
     )
   }
 
@@ -116,14 +116,16 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
     setFechaPropuesta(siguienteDiaSinIngreso(guardado.fecha, conIngreso))
     setFormulario((anterior) => anterior + 1)
     // La lista pasa al mes del ingreso guardado, para que se vea.
-    mostrarMes(mesDe(guardado.fecha), 'Ingreso guardado.')
+    mostrarMes(mesDe(guardado.fecha), { aviso: 'Ingreso guardado.' })
     carga.recargar()
   }
 
   function alEliminar(ingreso: Ingreso) {
     setAEliminar(null)
     enfocarLista.current = true
-    mostrarMes(mes, `Eliminaste el ingreso del ${formatearFecha(ingreso.fecha)}.`)
+    // Un particular sin inDrive pierde la lista al eliminar su último ingreso: el aviso va arriba.
+    const quedaLista = recibeIngresos(vehiculo) || ingresos.length > 1
+    mostrarMes(mes, { aviso: `Eliminaste el ingreso del ${formatearFecha(ingreso.fecha)}.`, enLista: quedaLista })
     carga.recargar()
   }
 
@@ -231,6 +233,8 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
                 <FiltroMes mes={mes} meses={meses} onCambiar={(nuevo) => setParametros({ mes: nuevo }, { replace: true })} />
               )}
             </Stack>
+
+            <AvisoExito enLista />
 
             {/* Con los datos cargados, el contenido nunca está vacío: un mes sin ingresos no debe volver a
                 mostrar «Cargando los ingresos…». El resumen ya dice que no hay ingresos. */}

@@ -96,7 +96,9 @@ export function DialogoQuitarVehiculo({
           </Alert>
         )}
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2.5, gap: 1, flexWrap: 'wrap' }}>
+      {/* En el celular, con 24 px a los lados, «Desactivando…» no cabía junto a «Cancelar» y los botones se
+          partían en dos renglones (M4 de la maqueta del 22/12/2026, sesión 29). */}
+      <DialogActions sx={{ px: { xs: 2, sm: 3 }, pb: 2.5, gap: 1, flexWrap: 'wrap' }}>
         <Button onClick={cerrar} disabled={enviando} ref={botonCancelar}>
           Cancelar
         </Button>
