@@ -4,7 +4,7 @@ Control Vehicular te ayuda a llevar las cuentas de tus vehículos: lo que recibe
 
 **Dirección de la app:** https://vehicle-control-flax.vercel.app. Funciona en el computador y en el celular.
 
-Este manual corresponde a la app publicada el 22 de diciembre de 2026. Las fotos usan datos de ejemplo.
+Este manual corresponde a la app publicada el 23 de diciembre de 2026. Las fotos usan datos de ejemplo.
 
 ## 1. Entrar y salir
 

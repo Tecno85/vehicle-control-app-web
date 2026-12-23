@@ -77,7 +77,8 @@ Para comprobar core-service sin la web, abre http://localhost:3000/api/health. D
 - **Nada se repite ni se pisa:** si se pierde la respuesta de un gasto o de un documento, reintentar no lo repite, tampoco después de salir y volver; y editar un vehículo no devuelve una cuota que cambió en otra pestaña.
 - **Las fechas:** una página abierta desde ayer propone la fecha de hoy, y un día atrasado propuesto no se cambia por hoy.
 - **Los avisos y los nombres:** el día que ya tiene ingreso muestra su valor y lleva a editarlo; el nombre propuesto del documento sigue al año del vencimiento, y pedir la tecnomecánica no trae un SOAT a medias.
-- **La pantalla no estorba:** la lista de gastos no se mueve mientras cargan las categorías, y lo que se escribe apenas se guarda no se borra.
+- **La pantalla no estorba:** la lista de gastos no se mueve mientras cargan las categorías, lo que se escribe apenas se guarda no se borra, los avisos salen junto a lo que se tocó y un error que aparece no hace perder el clic.
+- **La ficha y el límite:** un particular sin inDrive muestra solo sus gastos, y si se llega al límite de solicitudes al recargar, el aviso lo dice y «Reintentar» recupera la sesión.
 
 Como core-service acepta 5 ingresos por minuto y por correo, una prueba nueva debe usar una cuenta ficticia con cupo o agregar otra en `hasura-falso.ts`. El recorrido no usa Neon ni los `.env`:
 - enciende un Hasura falso en el puerto 8099, con el Hasura simulado de las pruebas de core-service, datos ficticios y una contraseña nueva en cada corrida;
