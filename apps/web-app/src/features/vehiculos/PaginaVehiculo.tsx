@@ -32,7 +32,7 @@ import { ROTULO_REGISTROS, TotalesDelMes } from './TotalesDelMes.tsx'
 import { comoApiError } from '../../api/api-client.ts'
 import { useFichaVehiculo } from './useVehiculo.ts'
 import { contar } from '../../utils/formato.ts'
-import { recibeIngresos } from './vehiculo-formato.ts'
+import { muestraIngresos, recibeIngresos } from './vehiculo-formato.ts'
 
 // Pantallas 11 y 12 de la evidencia de sesión 3: los datos del vehículo, cuántos
 // registros tiene, los totales del mes actual (o del anterior si este aún está
@@ -86,6 +86,7 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
   // tipos de registro que tiene, y su acción principal es «Activar» (revisión visual de la sesión 27).
   const { activo } = vehiculo
   const conIngresos = recibeIngresos(vehiculo)
+  const verIngresos = muestraIngresos(vehiculo)
   const enlaces = activo
     ? [
         ...(conIngresos ? [{ ruta: 'ingresos', texto: 'Registrar ingreso' }] : []),
@@ -220,14 +221,16 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
             <Typography component="h3" variant="overline" sx={{ ...ROTULO_REGISTROS, mb: 1.5 }}>
               Todos los meses
             </Typography>
-            {/* Los contadores van en tres columnas si la tarjeta las tiene; si no, uno debajo del otro,
+            {/* Los contadores van en columnas (tres, o dos sin los ingresos) si caben en la tarjeta; si no, uno debajo del otro,
                 como las filas de los totales: por debajo de 360 px y entre 600 y unos 750 px,
                 «Documentos ›» se partía a mitad de palabra (decisión de Ivan del 18/12/2026). */}
             <Box sx={{ containerType: 'inline-size' }}>
-              <Box component="dl" sx={{ display: 'grid', m: 0, [ENTRAN_TRES]: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' } }}>
+              <Box component="dl" sx={{ display: 'grid', m: 0, [ENTRAN_TRES]: { gridTemplateColumns: `repeat(${verIngresos ? 3 : 2}, minmax(0, 1fr))` } }}>
                 {/* Ingresos y gastos abren «Todos los meses», que es lo que cuentan: con el mes actual, «3
                     ingresos» llevaba a una lista de 2 (UX7 de la auditoría de UX/UI de la sesión 28). */}
-                <Registro nombre="Ingresos" cantidad={ingresos} ruta={`/vehiculos/${vehiculo.id}/ingresos?mes=${TODOS_LOS_MESES}`} />
+                {verIngresos && (
+                  <Registro nombre="Ingresos" cantidad={ingresos} ruta={`/vehiculos/${vehiculo.id}/ingresos?mes=${TODOS_LOS_MESES}`} />
+                )}
                 <Registro nombre="Gastos" cantidad={gastos} ruta={`/vehiculos/${vehiculo.id}/gastos?mes=${TODOS_LOS_MESES}`} />
                 <Registro nombre="Documentos" cantidad={documentos} ruta={`/vehiculos/${vehiculo.id}/documentos`} />
               </Box>
@@ -238,7 +241,8 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
               {ingresos + gastos === 0 ? (
                 <>
                   <Typography>
-                    Aún no tiene ingresos ni gastos.{activo && ' Cuando registres uno, aquí verás los totales del mes.'}
+                    Aún no tiene {verIngresos ? 'ingresos ni gastos' : 'gastos'}.
+                    {activo && ` Cuando registres uno, aquí verás ${verIngresos ? 'los totales' : 'el total'} del mes.`}
                   </Typography>
                   {activo && (
                     <Button component={Link} to={`/vehiculos/${vehiculo.id}/${enlaces[0].ruta}`} variant="outlined" sx={{ mt: 1.5 }}>
@@ -250,6 +254,7 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
                 <TotalesDelMes
                   totales={vehiculo.totalesAnteriores ?? vehiculo.totales}
                   mesVacio={vehiculo.totalesAnteriores ? vehiculo.totales.mes : undefined}
+                  soloGastos={!verIngresos}
                 />
               )}
             </Box>
@@ -293,7 +298,7 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         <OpcionesDelVehiculo vehiculoId={vehiculo.id} accion={accion} variante="outlined" onQuitar={() => setDialogoAbierto(true)} />
         <Typography variant="body2" color="text.secondary">
           {!tieneRegistros
-            ? 'Aún no tiene ingresos, gastos ni documentos: se puede eliminar.'
+            ? `Aún no tiene ${verIngresos ? 'ingresos, gastos' : 'gastos'} ni documentos: se puede eliminar.`
             : vehiculo.activo
               ? `Tiene ${contar(totalRegistros, 'registro', 'registros')}: se puede desactivar para ${totalRegistros === 1 ? 'conservarlo' : 'conservarlos'}, pero no eliminar.`
               : `Tiene ${contar(totalRegistros, 'registro', 'registros')}: por eso no se puede eliminar.`}

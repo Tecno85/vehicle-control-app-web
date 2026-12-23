@@ -11,6 +11,7 @@ import type { Vehiculo } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import { useCerrarConAtras } from '../../utils/useCerrarConAtras.ts'
+import { recibeIngresos } from './vehiculo-formato.ts'
 
 export type AccionQuitar = 'desactivar' | 'eliminar'
 
@@ -73,7 +74,7 @@ export function DialogoQuitarVehiculo({
 
   const { placa } = vehiculo
   const texto = eliminar
-    ? `${placa} no tiene ingresos, gastos ni documentos. Se borra de tu flota para siempre y no se puede deshacer.`
+    ? `${placa} no tiene ${recibeIngresos(vehiculo) ? 'ingresos, gastos' : 'gastos'} ni documentos. Se borra de tu flota para siempre y no se puede deshacer.`
     : `${placa} tiene registros, así que no se puede eliminar: se desactiva para conservarlos. Dejará de contar en tu flota y no recibirá registros nuevos. Podrás activarlo cuando quieras.`
 
   useCerrarConAtras(abierto, cerrar)

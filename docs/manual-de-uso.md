@@ -70,7 +70,7 @@ Cada documento muestra su estado:
 
 - **Ver los registros:** en el vehículo, en «Registros», toca «Ingresos», «Gastos» o «Documentos».
 - **Por mes:** en las listas de ingresos y de gastos, escoge en la casilla **Mes** el que quieras ver, o «Todos los meses».
-- **Totales:** en el vehículo ves lo que recibió y gastó en el mes, y el **neto**, que son los ingresos menos los gastos. Si el mes apenas empieza y no tiene registros, ves los totales del mes anterior.
+- **Totales:** en el vehículo ves lo que recibió y gastó en el mes, y el **neto**, que son los ingresos menos los gastos. Si el mes apenas empieza y no tiene registros, ves los totales del mes anterior. Un particular que no está en inDrive muestra solo el total de gastos.
 - **Corregir:** pulsa «Editar» en el registro, cambia lo que necesites y pulsa «Guardar cambios».
 - **Borrar:** pulsa «Eliminar» y confirma. Se borra para siempre y no se puede deshacer.
 

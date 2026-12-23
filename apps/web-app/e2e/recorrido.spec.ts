@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page, type Route } from '@playwright/test'
-import { CORREO, CORREO_BORRADOR, CORREO_CATEGORIAS, CORREO_FECHAS, CORREO_RENOVAR, CORREO_SEGUNDA, CORREO_VENCIDA } from './hasura-falso.ts'
+import { CORREO, CORREO_BORRADOR, CORREO_CATEGORIAS, CORREO_FECHAS, CORREO_PARTICULAR, CORREO_RENOVAR, CORREO_SEGUNDA, CORREO_VENCIDA } from './hasura-falso.ts'
 
 // El flujo principal, como lo haría Katerin: ingresar, recargar sin volver a
 // escribir la contraseña y registrar el ingreso del día de su taxi.
@@ -755,4 +755,35 @@ test('el error que aparece al salir de un campo no hace perder el clic', async (
   await valor.fill('')
   await valor.press('Tab')
   await expect(page.getByText('Escribe el valor recibido. Puede ser 0.')).toBeVisible()
+})
+
+// Un particular sin inDrive no registra ingresos: su ficha solo habla de los gastos, y al habilitarlo
+// para inDrive vuelven los ingresos y el neto (sesión 29).
+// Se mueve con los enlaces: cada recarga renueva la sesión, y core-service limita cuántas acepta por minuto.
+test('la ficha de un particular sin inDrive no muestra ingresos ni neto', async ({ page }) => {
+  await ingresar(page, CORREO_PARTICULAR)
+  const principal = page.getByRole('main')
+  await principal.locator('a[href="/vehiculos/8"]').click()
+  await expect(page.getByText('Aún no tiene gastos. Cuando registres uno, aquí verás el total del mes.')).toBeVisible()
+  await expect(principal.getByRole('link', { name: 'Gastos' })).toBeVisible()
+  await expect(principal.getByRole('link', { name: 'Ingresos' })).toHaveCount(0)
+
+  await principal.getByRole('link', { name: 'Registrar gasto' }).first().click()
+  await page.getByLabel('Valor').fill('45000')
+  await page.getByRole('combobox', { name: 'Categoría' }).selectOption({ label: 'Lavado' })
+  await page.getByLabel('Descripción').fill('Lavado completo')
+  await page.getByRole('button', { name: 'Guardar gasto' }).click()
+  await expect(page.getByText('Gasto guardado.')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Volver' }).click()
+  const total = principal.locator('dl > div').filter({ hasText: 'Total de gastos' })
+  await expect(total).toContainText('45.000')
+  await expect(principal.getByText('Neto', { exact: true })).toHaveCount(0)
+  await expect(principal.getByRole('link', { name: 'Ingresos' })).toHaveCount(0)
+
+  await principal.getByRole('link', { name: 'Editar' }).click()
+  await page.getByLabel(/inDrive/).check()
+  await page.getByRole('button', { name: 'Guardar cambios' }).click()
+  await expect(principal.getByRole('link', { name: 'Ingresos' })).toBeVisible()
+  await expect(principal.getByText('Neto', { exact: true })).toBeVisible()
 })

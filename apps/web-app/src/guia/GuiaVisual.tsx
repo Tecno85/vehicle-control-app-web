@@ -456,6 +456,14 @@ function PiecesSection() {
             <TotalesDelMes totales={{ mes: '2026-11', ingresos: 60000, gastos: 155000, neto: -95000, registros: { ingresos: 1, gastos: 3 } }} />
           </Card>
         </Box>
+        <Box sx={{ maxWidth: 420 }}>
+          <Typography variant="overline" component="h3" sx={{ color: 'text.secondary', mb: 1 }}>
+            Total del mes de un particular sin inDrive
+          </Typography>
+          <Card sx={{ p: 2.5 }}>
+            <TotalesDelMes soloGastos totales={{ mes: '2026-11', ingresos: 0, gastos: 155000, neto: -155000, registros: { ingresos: 0, gastos: 3 } }} />
+          </Card>
+        </Box>
       </Stack>
     </GuideSection>
   )

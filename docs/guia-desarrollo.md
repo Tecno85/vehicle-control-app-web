@@ -205,7 +205,7 @@ Desde la sesión 10, la titular maneja sus vehículos en la web-app, y core-serv
 |---|---|
 | `/vehiculos` | «Mis vehículos»: el saludo, los conteos de vehículos activos, los documentos por renovar (vencidos o que vencen en 15 días o menos; cada aviso lleva a los documentos de su vehículo, con el tipo ya escogido para renovar), una tarjeta por vehículo y «Agregar vehículo». Es el inicio: `/` lleva aquí. Una dirección desconocida muestra «No encontramos esa página.», con el camino de vuelta |
 | `/vehiculos/nuevo` | El formulario para agregar un taxi o un particular |
-| `/vehiculos/:id` | El detalle: sus datos, la cuota en pesos, cómo están su SOAT y su tecnomecánica, cuántos registros tiene, los totales del mes actual (ingresos, gastos y neto; si el mes todavía no tiene registros, los del anterior), «Editar», y «Desactivar», «Activar» o «Eliminar» según su estado |
+| `/vehiculos/:id` | El detalle: sus datos, la cuota en pesos, cómo están su SOAT y su tecnomecánica, cuántos registros tiene, los totales del mes actual (ingresos, gastos y neto; si el mes todavía no tiene registros, los del anterior; un particular sin inDrive y sin ingresos guardados muestra solo los gastos), «Editar», y «Desactivar», «Activar» o «Eliminar» según su estado |
 | `/vehiculos/:id/editar` | El mismo formulario, con los datos guardados |
 | `/vehiculos/:id/ingresos` | Los ingresos del vehículo: el formulario para registrar uno (si el vehículo está activo y recibe ingresos) y la lista filtrada por mes, con su total. El mes va en la dirección (`?mes=2026-11` o `?mes=todos`); sin él, abre el mes actual |
 | `/ingresos/:id/editar` | El formulario de un ingreso guardado. Al guardar o cancelar, vuelve a la lista en el mes del ingreso |
