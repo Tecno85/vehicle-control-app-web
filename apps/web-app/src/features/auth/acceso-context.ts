@@ -4,7 +4,7 @@ import type { Titular } from '../../types/sesion.ts'
 // comprobando: al abrir la página, mientras se intenta renovar con la cookie.
 // sesion-vencida: la sesión terminó mientras se usaba la app, sin pulsar «Cerrar
 // sesión»; al volver a ingresar, regresa a la página donde estaba.
-// sin-conexion: el servidor no respondió al comprobarla o al cargar una página.
+// sin-conexion: no se pudo comprobar la sesión, o el servidor no respondió al cargar una página.
 // La cookie puede seguir vigente: la página de ingreso ofrece reintentar sin
 // pedir la contraseña.
 // El aviso cuando la sesión vence mientras se usa la app.
@@ -15,7 +15,7 @@ export type EstadoAcceso = 'comprobando' | 'con-sesion' | 'sin-sesion' | 'sesion
 export interface Acceso {
   estado: EstadoAcceso
   titular: Titular | null
-  // Mensaje para la página de ingreso después de cerrar la sesión o de que venza.
+  // Mensaje para la página de ingreso después de cerrar la sesión, de que venza o de una falla al comprobarla.
   aviso: string | null
   ingresar: (correo: string, contrasena: string) => Promise<void>
   // Falla si core-service no confirma el cierre: la cookie de renovación sigue

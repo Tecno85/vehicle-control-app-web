@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/api-client.ts'
-import { conRenovacion, destinoDe, esOtraCuenta, esSesionRequerida, exigirMismaCuenta } from './acceso-reglas.ts'
+import { avisoSinComprobar, conRenovacion, destinoDe, esOtraCuenta, esSesionRequerida, exigirMismaCuenta, SIN_CONEXION } from './acceso-reglas.ts'
 
 const sesionRequerida = () => new ApiError('Necesitas ingresar…', 401, 'SESION_REQUERIDA')
 const sesionVencida = () => new ApiError('Tu sesión terminó…', 401, 'SESION_VENCIDA')
@@ -28,6 +28,23 @@ describe('a dónde volver después de ingresar', () => {
   it('no vuelve a la misma página de ingreso', () => {
     expect(destinoDe('/ingresar')).toBe('/')
     expect(destinoDe('/ingresar?volver=/vehiculos')).toBe('/')
+  })
+})
+
+describe('por qué no se pudo comprobar la sesión', () => {
+  it('solo habla de conexión si el servidor no respondió', () => {
+    expect(avisoSinComprobar(new ApiError('No se pudo conectar con el servidor.'))).toBe(SIN_CONEXION)
+    // El 503 del alojamiento, sin el cuerpo de core-service.
+    expect(avisoSinComprobar(new ApiError('Sin cuerpo', 503))).toBe(SIN_CONEXION)
+  })
+
+  it('con el límite de solicitudes, pide esperar un minuto', () => {
+    expect(avisoSinComprobar(new ApiError('Límite', 429, 'DEMASIADOS_INTENTOS'))).toContain('Espera un minuto')
+  })
+
+  it('si core-service respondió con otro error, dice que no pudo consultar', () => {
+    expect(avisoSinComprobar(new ApiError('Hasura', 503, 'SERVICIO_NO_DISPONIBLE'))).toContain('No pudimos consultar tus datos')
+    expect(avisoSinComprobar(new ApiError('Interno', 500, 'ERROR_INTERNO'))).toContain('No pudimos consultar tus datos')
   })
 })
 

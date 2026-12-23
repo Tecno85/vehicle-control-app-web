@@ -1,4 +1,4 @@
-import { ApiError } from '../../api/api-client.ts'
+import { ApiError, esSinRespuesta } from '../../api/api-client.ts'
 import type { SesionIniciada } from '../../types/sesion.ts'
 
 // Reglas del acceso sin React, para probarlas por separado: a dónde volver después de
@@ -20,6 +20,18 @@ export function destinoDe(volver: string | null): string {
 
 export function esNoAutorizado(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401
+}
+
+export const SIN_CONEXION = 'No hay conexión con el servidor. Cuando vuelva, pulsa «Reintentar».'
+
+// Por qué no se pudo comprobar la sesión. Si el servidor respondió con un error, no falta la conexión:
+// con el límite de solicitudes hay que esperar un minuto (decisión de Ivan del 23/12/2026).
+export function avisoSinComprobar(error: unknown): string {
+  if (esSinRespuesta(error)) return SIN_CONEXION
+  if (error instanceof ApiError && error.status === 429) {
+    return 'Hay demasiadas solicitudes en este momento. Espera un minuto y pulsa «Reintentar».'
+  }
+  return 'No pudimos consultar tus datos en este momento. Espera un momento y pulsa «Reintentar».'
 }
 
 const OTRA_CUENTA = 'OTRA_CUENTA'

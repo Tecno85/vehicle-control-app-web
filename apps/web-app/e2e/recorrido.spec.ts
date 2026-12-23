@@ -787,3 +787,21 @@ test('la ficha de un particular sin inDrive no muestra ingresos ni neto', async 
   await expect(principal.getByRole('link', { name: 'Ingresos' })).toBeVisible()
   await expect(principal.getByText('Neto', { exact: true })).toBeVisible()
 })
+
+// Si core-service responde con un error al comprobar la sesión, el aviso dice qué pasó y no que falta
+// la conexión; «Reintentar» recupera la sesión sin pedir la contraseña (sesión 29).
+test('si se llega al límite de solicitudes al recargar, el aviso lo dice y «Reintentar» vuelve a la página', async ({ page }) => {
+  await ingresar(page, CORREO_PARTICULAR)
+  await page.route('**/api/sesion/renovar', (ruta) => ruta.fulfill({
+    status: 429,
+    headers: { 'Access-Control-Allow-Origin': 'http://localhost:5173', 'Access-Control-Allow-Credentials': 'true' },
+    json: { codigo: 'DEMASIADOS_INTENTOS', mensaje: 'Hay demasiadas solicitudes en este momento.' },
+  }))
+  await page.goto('/vehiculos/8')
+  await expect(page.getByText('Hay demasiadas solicitudes en este momento. Espera un minuto y pulsa «Reintentar».')).toHaveCount(1)
+  await expect(page.getByText('No hay conexión con el servidor', { exact: false })).toHaveCount(0)
+
+  await page.unroute('**/api/sesion/renovar')
+  await page.getByRole('button', { name: 'Reintentar' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /PAR888/ })).toBeVisible()
+})

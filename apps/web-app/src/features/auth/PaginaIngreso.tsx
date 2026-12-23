@@ -51,7 +51,7 @@ export function PaginaIngreso() {
   if (estado === 'comprobando') return <CargandoSesion />
   if (estado === 'con-sesion') return <Navigate to={destinoDe(parametros.get('volver'))} replace state={{ alIngresar: true } satisfies EstadoAlIngresar} />
 
-  // Sin respuesta del servidor, la cookie de renovación puede seguir vigente: «Reintentar» comprueba
+  // Si no se pudo comprobar la sesión, la cookie de renovación puede seguir vigente: «Reintentar» comprueba
   // la sesión otra vez y, si sigue abierta, vuelve a la página donde estaba sin pedir la contraseña.
   function reintentarAhora() {
     reintento.current = true
@@ -116,11 +116,11 @@ export function PaginaIngreso() {
               </Button>
             }
           >
-            No hay conexión con el servidor. Cuando vuelva, pulsa «Reintentar».
+            {aviso}
           </Alert>
         )}
         {error && <Alert severity="error">{error}</Alert>}
-        {aviso && !intentoIngresar && (
+        {aviso && estado !== 'sin-conexion' && !intentoIngresar && (
           <Alert severity="info">
             {/* Si la sesión venció con algo escrito, tranquiliza y advierte: al recargar, se pierde (R4 de
                 la revisión independiente de la sesión 29). */}

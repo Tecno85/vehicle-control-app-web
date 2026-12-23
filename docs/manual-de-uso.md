@@ -87,6 +87,7 @@ La app hace lo mismo que en el computador, con las partes una debajo de la otra:
 ## 8. Si algo sale mal
 
 - **«No hay conexión con el servidor»:** espera un momento y pulsa «Reintentar». Si pasa al guardar, lo que escribiste sigue ahí: pulsa otra vez el botón de guardar.
+- **«Hay demasiadas solicitudes en este momento» o «No pudimos consultar tus datos en este momento»:** espera un minuto y pulsa «Reintentar». Tu sesión sigue abierta.
 - **«Tu sesión terminó. Vuelve a ingresar.»:** escribe otra vez tu correo y tu contraseña. Vuelves a la página donde estabas; si estabas guardando algo, lo que escribiste sigue ahí: pulsa otra vez el botón de guardar. No recargues la página antes, porque se pierde.
 - **«En otra pestaña se ingresó con otra cuenta. Vuelve a ingresar.»:** ingresa otra vez con tu cuenta. Lo que estabas guardando sigue en el formulario: no se guardó en la otra cuenta.
 - **«Lo que enviaste antes sí se guardó y ya está en la lista»:** el registro quedó, aunque la conexión falló. Si querías corregirlo, edítalo en la lista. Si es otro registro, vuelve a guardar.

@@ -6,7 +6,7 @@ import {
 } from '../../api/sesion.api.ts'
 import type { SesionIniciada, Titular } from '../../types/sesion.ts'
 import { AccesoContext, SESION_TERMINADA, type Acceso, type EstadoAcceso } from './acceso-context.ts'
-import { conRenovacion, esNoAutorizado, esOtraCuenta, exigirMismaCuenta } from './acceso-reglas.ts'
+import { avisoSinComprobar, conRenovacion, esNoAutorizado, esOtraCuenta, exigirMismaCuenta, SIN_CONEXION } from './acceso-reglas.ts'
 
 const LLAVE_SESION = 'control-vehicular-sesion'
 
@@ -66,7 +66,10 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
   const comprobar = useCallback(() => {
     renovar().catch((error: unknown) => {
       if (esNoAutorizado(error)) terminar(esOtraCuenta(error) ? error.message : null)
-      else setEstado('sin-conexion')
+      else {
+        setAviso(avisoSinComprobar(error))
+        setEstado('sin-conexion')
+      }
     })
   }, [renovar, terminar])
 
@@ -80,7 +83,10 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
     comprobar()
   }, [comprobar])
 
-  const perderConexion = useCallback(() => setEstado('sin-conexion'), [])
+  const perderConexion = useCallback(() => {
+    setAviso(SIN_CONEXION)
+    setEstado('sin-conexion')
+  }, [])
 
   const conSesion = useCallback(
     <T,>(peticion: (token: string) => Promise<T>): Promise<T> =>
