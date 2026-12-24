@@ -2,7 +2,7 @@
 
 Lo que la primera versión no hace todavía, lo que conviene mejorar en el código y los límites que hay que conocer antes de usarla. Ninguna de estas cosas está terminada. Las decisiones con su fecha están en el [contexto del proyecto](contexto-proyecto.md). Las evidencias que se nombran aquí se guardan fuera del repositorio.
 
-Estado al 22 de diciembre de 2026: la primera versión está publicada en Vercel y Railway, con una base y un Hasura de producción, aparte de los de desarrollo, que usan datos ficticios.
+Estado al 23 de diciembre de 2026: la primera versión está publicada en Vercel y Railway, con una base y un Hasura de producción, aparte de los de desarrollo, que usan datos ficticios.
 
 ## 1. Defectos conocidos
 
@@ -36,7 +36,6 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 | El recorrido del navegador está configurado solo para el tamaño de escritorio | El celular se revisa a mano y con capturas | Después de la entrega |
 | La base no exige el correo en minúsculas | Las cuentas se crean con SQL, y una con mayúsculas no podría ingresar. El 9 de diciembre de 2026 no había ninguna en producción | Migración, después de la entrega |
 | Dos detalles del código de la web: el lint no revisa promesas sin esperar y un `setTimeout` de las categorías no se limpia | No causan fallas visibles | Después de la entrega |
-| `npm audit` avisa de dos vulnerabilidades bajas en `minimatch`, que solo usa `@nestjs/cli` | Es una herramienta de desarrollo: no llega a la app publicada | Cuando salga una versión de `@nestjs/cli` que lo actualice |
 | Falta probar la web con VoiceOver, el lector de pantalla del iPhone, en un celular real | La revisión de accesibilidad no lo pudo automatizar | Después de la entrega |
 
 ## 5. Restricciones conocidas
