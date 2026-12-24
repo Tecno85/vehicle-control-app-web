@@ -98,11 +98,22 @@ Para correr esa prueba en tu equipo, en una base vacía y con un usuario adminis
 core-service consulta la base de datos de Neon a través de Hasura Cloud, con el secreto de administración. La web-app nunca habla con Hasura ni conoce ese secreto: solo habla con core-service.
 
 1. Crea el archivo de entorno de core-service: `cp apps/core-service/.env.example apps/core-service/.env`.
-2. En [Hasura Cloud](https://cloud.hasura.io/projects), entra al proyecto. En la pestaña **General** copia **GraphQL API** en `HASURA_GRAPHQL_URL` y **Admin Secret** en `HASURA_ADMIN_SECRET`. Si el secreto tiene espacios o `#`, escríbelo entre comillas dobles.
+2. En [Hasura Cloud](https://cloud.hasura.io/projects), entra a `cv-desarrollo`, el proyecto de desarrollo, **nunca al de producción** (ver «Desarrollo y producción, separados»). En la pestaña **General** copia **GraphQL API** en `HASURA_GRAPHQL_URL` y **Admin Secret** en `HASURA_ADMIN_SECRET`. Si el secreto tiene espacios o `#`, escríbelo entre comillas dobles.
 3. Arranca core-service: `npm run dev:api`.
 4. Comprueba la conexión ingresando en la web, como explica «Ingresar con las cuentas de prueba»: el ingreso busca la cuenta en la base a través de Hasura. Si algo falla, la página de ingreso dice «No pudimos consultar tus datos en este momento…», y la terminal de core-service muestra el tipo de falla (ver «Solución de problemas»).
 
 Si la conexión funciona, después de ingresar verás tu flota en «Mis vehículos». Si Hasura falla, core-service responde 503 `SERVICIO_NO_DISPONIBLE`, y la causa queda en su terminal (ver «Solución de problemas»). La respuesta completa está en la [API de core-service](api-core-service.md).
+
+### Desarrollo y producción, separados
+
+Cada ambiente tiene su propio proyecto de Hasura y de Neon:
+
+| Ambiente | Proyecto de Hasura | Proyecto de Neon | Dónde está su secreto |
+|---|---|---|---|
+| Desarrollo | `cv-desarrollo` | `vehicle-control-app-web` | `apps/core-service/.env` |
+| Producción | `vehicle-control-app` | `control-vehicular-produccion` | Variables de Railway |
+
+Los nombres engañan: `vehicle-control-app` es el de producción, y la rama principal se llama `production` en los dos proyectos de Neon. Para ver a qué ambiente apunta tu equipo sin mostrar el secreto, ejecuta `grep '^HASURA_GRAPHQL_URL' apps/core-service/.env`: debe decir `cv-desarrollo`. Otra señal: `titular.prueba@example.com`, la cuenta de demostración, solo existe en producción, así que en `localhost` no debe poder ingresar.
 
 **Dónde se cambia la dirección de Hasura:** en `HASURA_GRAPHQL_URL`, dentro de `apps/core-service/.env`. Después de cambiarla, reinicia core-service. En el mismo archivo están el secreto y `HASURA_TIMEOUT_MS`, el tiempo máximo que core-service espera a Hasura (5000 ms si no se indica).
 
@@ -161,10 +172,11 @@ Cómo se comporta la sesión, qué permite cada ruta y qué errores responde cor
 
 ## Publicar en Railway y Vercel
 
-La app publicada está en https://vehicle-control-flax.vercel.app. La web vive en Vercel y core-service en Railway; los dos consultan una base de Neon y un proyecto de Hasura Cloud de producción, aparte de los de desarrollo. Vercel reenvía `/api` a core-service (`apps/web-app/vercel.json`): para el navegador, la web y la API son un solo sitio, y así guarda la cookie de renovación, también en Safari. La publiqué y comprobé el 8 de diciembre de 2026 con la cuenta de demostración (evidencia de sesión 22).
+La app publicada está en https://vehicle-control-flax.vercel.app. La web vive en Vercel y core-service en Railway; los dos consultan una base de Neon y un proyecto de Hasura Cloud de producción, aparte de los de desarrollo (los nombres están en «Desarrollo y producción, separados»). Vercel reenvía `/api` a core-service (`apps/web-app/vercel.json`): para el navegador, la web y la API son un solo sitio, y así guarda la cookie de renovación, también en Safari. La publiqué y comprobé el 8 de diciembre de 2026 con la cuenta de demostración (evidencia de sesión 22).
 
-**Publicar un cambio.** Cada push a `main` publica solo: Vercel compila la web, y Railway despliega core-service cuando cambian `apps/core-service/`, `package.json`, `package-lock.json` o `.node-version`, después de que pase la revisión de GitHub. Como `main` es la app que usa la gente, antes de subir corre `npm run check`, la compilación, las e2e y el recorrido del navegador. Hay tres cosas que no se publican solas:
+**Publicar un cambio.** Cada push a `main` publica solo: Vercel compila la web, y Railway despliega core-service cuando cambian `apps/core-service/`, `package.json`, `package-lock.json` o `.node-version`, después de que pase la revisión de GitHub. Como `main` es la app que usa la gente, antes de subir corre `npm run check`, la compilación, las e2e y el recorrido del navegador. Hay cuatro cosas que no se publican solas:
 - **Una variable que cambia.** En Railway, pulsa **Deploy** después de cambiarla. En Vercel, vuelve a publicar (**Redeploy**): `VITE_API_URL` queda fija al compilar.
+- **El secreto de Hasura.** Se cambia en `HASURA_GRAPHQL_ADMIN_SECRET`, en Env vars del proyecto de producción, y enseguida en `HASURA_ADMIN_SECRET` de Railway, con **Deploy**. Entre los dos cambios la app no puede consultar datos.
 - **Una migración.** Ejecuta su `up.sql` en el SQL Editor de Neon del proyecto `control-vehicular-produccion`, y si cambia la metadata, impórtala en el Hasura de producción, **antes** de subir el código que la necesita.
 - **La dirección de Railway.** Está escrita en `vercel.json`; si cambia, hay que cambiarla ahí.
 

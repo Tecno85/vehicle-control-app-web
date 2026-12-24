@@ -1,7 +1,7 @@
 # Contexto del proyecto Control Vehicular
 
-**Estado del contexto:** 22 de diciembre de 2026
-**Actividad actual:** la sesión 29, revisión independiente de la UX/UI (fuera de la cartilla), está abierta. La última cerrada es la 28, el 20 de diciembre de 2026. La app está publicada en https://vehicle-control-flax.vercel.app: la web en Vercel y core-service en Railway, con una base y un Hasura de producción. Antes del 6 de enero de 2027 debo pasar Railway al plan Free o al Hobby.
+**Estado del contexto:** 23 de diciembre de 2026
+**Actividad actual:** la sesión 30, revisión de seguridad y separación de los ambientes (fuera de la cartilla), está abierta. La última cerrada es la 29, el 23 de diciembre de 2026. La app está publicada en https://vehicle-control-flax.vercel.app: la web en Vercel y core-service en Railway, con una base y un Hasura de producción. Antes del 6 de enero de 2027 debo pasar Railway al plan Free o al Hobby.
 **Modalidad de trabajo:** individual.
 **Evidencias:** desde el 22 de diciembre de 2026 las guardo en mi equipo, fuera del repositorio. Las que se nombran aquí, y el prototipo de la sesión 3, se pueden ver como estaban en la etiqueta `archivo-evidencias`.
 
@@ -132,6 +132,7 @@
 | 23 dic 2026 | Katerin vio la ficha del particular sin inDrive y los avisos al comprobar la sesión, reportado por Ivan | Le gustaron. | La fecha es la del día en que lo conté; cuándo y cómo los vio no quedó registrado. |
 | 23 dic 2026 | Aprobación de Katerin de los avisos junto a lo que se tocó (sesión 29), reportada por Ivan | Katerin vio y aprobó los cuatro cambios del 22 de diciembre (M1 a M4): los avisos salen junto a lo que se tocó y ya no sacan de la lista. | La fecha es la del día en que lo conté; cuándo y cómo los vio no quedó registrado. |
 | 23 dic 2026 | Cierre de la sesión 29, decidido por Ivan | Cerré la sesión con todos los cambios publicados y probados. | — |
+| 23 dic 2026 | Un Hasura propio para desarrollo (sesión 30), decidido por Ivan | El `.env` de mi equipo usaba el mismo Hasura que la app publicada, conectado a la base de producción. Creé `cv-desarrollo`, conectado a la base de desarrollo, y cambié el secreto de administración de producción. | El segundo proyecto de Hasura que creé el 7 de diciembre no aparece en mis cuentas; no sé por qué. No se movieron ni se borraron datos. |
 | Sin fecha especificada | Observación previa de Katerin sobre Android | El término “Registro de documentos” le resultó confuso; también sugirió adjuntar imágenes de facturas. | Mantener como observación distinta de la retroalimentación del 2 de octubre. La propuesta de facturas no se incorpora automáticamente al alcance inicial. |
 | Fechas y condiciones distintas, no detalladas aquí | Antecedente de pruebas Android | Katerin y Jean Carlos probaron el MVP Android en momentos y condiciones distintos. | No combinar sus pruebas ni atribuir resultados específicos sin evidencia separada. |
 
