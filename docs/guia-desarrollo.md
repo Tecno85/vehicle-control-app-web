@@ -185,7 +185,7 @@ La app publicada está en https://vehicle-control-flax.vercel.app. La web vive e
 | Dónde | Qué |
 |---|---|
 | Railway, servicio `core-service` | Root Directory vacío (la raíz del repositorio); build `npm run build --workspace apps/core-service`; start `npm run start:prod --workspace apps/core-service`; Watch Paths `/apps/core-service/**`, `/package.json`, `/package-lock.json` y `/.node-version`; healthcheck `/api/health`; «Wait for CI» activado; región US East |
-| Railway, variables | `NODE_ENV=production`, `HASURA_GRAPHQL_URL`, `HASURA_ADMIN_SECRET`, `HASURA_TIMEOUT_MS=5000`, `JWT_SECRET` (propia de producción) y `WEB_APP_ORIGIN=https://vehicle-control-flax.vercel.app`, sin barra al final. Con `NODE_ENV=production`, core-service no arranca si falta una de las demás |
+| Railway, variables | `NODE_ENV=production`, `HASURA_GRAPHQL_URL`, `HASURA_ADMIN_SECRET`, `HASURA_TIMEOUT_MS=5000`, `JWT_SECRET` (propia de producción) y `WEB_APP_ORIGIN=https://vehicle-control-flax.vercel.app`, sin barra al final. Con `NODE_ENV=production`, core-service no arranca si falta una de las demás ni si `HASURA_GRAPHQL_URL` no empieza por `https://` |
 | Vercel, proyecto `vehicle-control` | Importado con «Import single project» en `apps/web-app`: Root Directory `apps/web-app`, preset Vite y los comandos que propone. Variable `VITE_API_URL=/api` |
 | GitHub | Railway y Vercel tienen acceso solo a este repositorio |
 

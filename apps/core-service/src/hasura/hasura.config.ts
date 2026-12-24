@@ -31,6 +31,12 @@ export function readHasuraConfig(env: NodeJS.ProcessEnv): HasuraConfig | null {
       'HASURA_GRAPHQL_URL no es una dirección válida: debe empezar por https:// o http://.',
     );
   }
+  // El secreto de administración viaja en cada consulta: publicado, nunca sin cifrar.
+  if (env.NODE_ENV === 'production' && new URL(url).protocol !== 'https:') {
+    throw new Error(
+      'HASURA_GRAPHQL_URL debe empezar por https://: en producción core-service no envía el secreto sin cifrar.',
+    );
+  }
 
   const timeoutText = env.HASURA_TIMEOUT_MS?.trim();
   const timeoutMs = timeoutText ? Number(timeoutText) : DEFAULT_TIMEOUT_MS;

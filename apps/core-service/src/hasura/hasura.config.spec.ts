@@ -27,6 +27,20 @@ describe('readHasuraConfig', () => {
     ).toThrow(/^Falta HASURA_GRAPHQL_URL:/);
   });
 
+  it('en producción exige https, para no enviar el secreto sin cifrar', () => {
+    const base = { HASURA_ADMIN_SECRET: 'secreto', NODE_ENV: 'production' };
+    expect(() =>
+      readHasuraConfig({ ...base, HASURA_GRAPHQL_URL: 'http://proyecto.hasura.app/v1/graphql' }),
+    ).toThrow('HASURA_GRAPHQL_URL debe empezar por https://');
+    expect(readHasuraConfig({ ...base, HASURA_GRAPHQL_URL: URL_DE_PRUEBA })?.url).toBe(URL_DE_PRUEBA);
+
+    // En desarrollo se acepta http, como en el Hasura falso del recorrido del navegador.
+    const local = 'http://localhost:8099/v1/graphql';
+    expect(
+      readHasuraConfig({ HASURA_ADMIN_SECRET: 'secreto', HASURA_GRAPHQL_URL: local })?.url,
+    ).toBe(local);
+  });
+
   it('usa 5000 ms de tiempo límite si no se indica otro', () => {
     expect(
       readHasuraConfig({
