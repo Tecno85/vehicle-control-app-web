@@ -15,6 +15,8 @@ export function destinoDe(volver: string | null): string {
   if (!volver?.startsWith('/') || !URL.canParse(volver, ORIGEN_PROPIO)) return '/'
   const destino = new URL(volver, ORIGEN_PROPIO)
   if (destino.origin !== ORIGEN_PROPIO || destino.pathname.startsWith('/ingresar')) return '/'
+  // Al resolver «/.//otro.sitio», URL quita el punto y la ruta queda como «//otro.sitio».
+  if (destino.pathname.startsWith('//')) return '/'
   return destino.pathname + destino.search + destino.hash
 }
 

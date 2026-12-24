@@ -23,6 +23,10 @@ describe('a dónde volver después de ingresar', () => {
     expect(destinoDe('//otro.sitio')).toBe('/')
     expect(destinoDe('/\\otro.sitio/vehiculos')).toBe('/')
     expect(destinoDe('/\t/otro.sitio')).toBe('/')
+    // URL quita los segmentos con puntos y deja las dos barras al principio.
+    expect(destinoDe('/.//otro.sitio')).toBe('/')
+    expect(destinoDe('/x/..//otro.sitio/vehiculos')).toBe('/')
+    expect(destinoDe('/%2e//otro.sitio')).toBe('/')
   })
 
   it('no vuelve a la misma página de ingreso', () => {
