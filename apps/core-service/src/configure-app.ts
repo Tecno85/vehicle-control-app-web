@@ -36,6 +36,13 @@ export function readServidorConfig(env: NodeJS.ProcessEnv): ServidorConfig {
       'WEB_APP_ORIGIN debe ser solo el origen de la web, como https://mi-app.vercel.app, sin barra ni ruta al final.',
     );
   }
+  // CORS y la protección de origen confían en esta dirección: sin cifrar, alguien en la
+  // misma red podría hacerse pasar por la web.
+  if (env.NODE_ENV === 'production' && new URL(webAppOrigin).protocol !== 'https:') {
+    throw new Error(
+      'WEB_APP_ORIGIN debe empezar por https://: en producción core-service solo confía en la web si su dirección va cifrada.',
+    );
+  }
 
   return { puerto, webAppOrigin };
 }
