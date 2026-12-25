@@ -10,7 +10,7 @@ import type { DatosRemotos } from '../utils/useDatosRemotos.ts'
 import { Placa } from './Placa.tsx'
 
 interface EstadoDeCargaProps {
-  carga: Pick<DatosRemotos<unknown>, 'estado' | 'error' | 'recargar'>
+  carga: Pick<DatosRemotos<unknown>, 'estado' | 'error' | 'recargar' | 'tardando'>
   textoCargando: string
   // Lo que se muestra cuando ya hay datos; null mientras no los hay.
   children: ReactNode
@@ -77,7 +77,7 @@ export function EstadoDeCarga({ carga, textoCargando, children, principal = fals
 
   if (children) return children
 
-  return <Cargando texto={textoCargando} />
+  return <Cargando texto={textoCargando} tardando={carga.tardando} />
 }
 
 // La página de algo que no existe: una placa vacía, el mensaje como título y un solo camino. La usan
@@ -121,8 +121,9 @@ const rodar = keyframes`
 // El aviso de carga de las páginas y de «Comprobando tu sesión…»: el carro del ícono de la app
 // sobre la línea de ruta, como si fuera manejando (opción B de la maqueta de la sesión 27). El
 // dibujo es decorativo; el texto es lo que anuncian los lectores de pantalla. Con «reducir
-// movimiento», el carro queda quieto sobre la vía.
-export function Cargando({ texto, centrado = false }: { texto: string; centrado?: boolean }) {
+// movimiento», el carro queda quieto sobre la vía. Si se demora, el texto cambia para explicar la
+// espera (D1, opción B, de la maqueta del 25/12/2026, sesión 32).
+export function Cargando({ texto, tardando = false, centrado = false }: { texto: string; tardando?: boolean; centrado?: boolean }) {
   return (
     <Box
       role="status"
@@ -176,7 +177,14 @@ export function Cargando({ texto, centrado = false }: { texto: string; centrado?
           <circle className="llanta" cx="45.5" cy="41" r="4" />
         </Box>
       </Box>
-      <Typography>{texto}</Typography>
+      {tardando ? (
+        <Box sx={{ ...(centrado && { textAlign: { xs: 'center', sm: 'left' } }) }}>
+          <Typography sx={{ fontWeight: 600 }}>El servidor está despertando</Typography>
+          <Typography>Puede tardar unos segundos. No tienes que hacer nada.</Typography>
+        </Box>
+      ) : (
+        <Typography>{texto}</Typography>
+      )}
     </Box>
   )
 }

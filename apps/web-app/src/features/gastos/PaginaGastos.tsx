@@ -209,7 +209,7 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
                 {visibles.length > 0 && (
                   <Bitacora>
                     {visibles.map((gasto) => (
-                      <FilaGasto key={gasto.id} gasto={gasto} conAno={todos} onEliminar={() => setAEliminar(gasto)} />
+                      <FilaGasto key={gasto.id} gasto={gasto} todosLosMeses={todos} onEliminar={() => setAEliminar(gasto)} />
                     ))}
                   </Bitacora>
                 )}
@@ -275,41 +275,44 @@ function RegistrarGasto({ vehiculoId, previos, idTitulo, onGuardado, onYaGuardad
 
 interface FilaGastoProps {
   gasto: Gasto
-  conAno: boolean
+  todosLosMeses: boolean
   onEliminar: () => void
 }
 
-function FilaGasto({ gasto, conAno, onEliminar }: FilaGastoProps) {
+// Cada botón nombra su gasto para el lector de pantalla; el nombre empieza con el texto visible.
+// «Eliminar» va en gris, como en documentos: el rojo queda para el diálogo que confirma (decisión de
+// Ivan del 17/12/2026).
+function FilaGasto({ gasto, todosLosMeses, onEliminar }: FilaGastoProps) {
   const nombre = nombreDelGasto(gasto)
   return (
-    <AsientoGasto gasto={gasto} conAno={conAno}>
-      {/* Cada botón nombra su gasto para el lector de pantalla; el nombre empieza con el texto visible. Van
-         sin borde para no repetir un recuadro en cada asiento; el margen negativo alinea el ícono con
-         el texto de arriba (revisión visual de la sesión 27). «Eliminar» va en gris, como en documentos: el rojo
-         queda para el diálogo que confirma (decisión de Ivan del 17/12/2026). */}
-      <Stack direction="row" sx={{ gap: 1, mt: 1, ml: -1.5, flexWrap: 'wrap' }}>
-        <Button
-          component={Link}
-          to={`/gastos/${gasto.id}/editar`}
-          size="small"
-          variant="text"
-          startIcon={<EditOutlined />}
-          aria-label={`Editar ${nombre}`}
-        >
-          Editar
-        </Button>
-        <Button
-          onClick={onEliminar}
-          size="small"
-          variant="text"
-          color="inherit"
-          startIcon={<DeleteOutlined />}
-          aria-label={`Eliminar ${nombre}`}
-          sx={{ color: 'text.secondary' }}
-        >
-          Eliminar
-        </Button>
-      </Stack>
-    </AsientoGasto>
+    <AsientoGasto
+      gasto={gasto}
+      todosLosMeses={todosLosMeses}
+      acciones={
+        <>
+          <Button
+            component={Link}
+            to={`/gastos/${gasto.id}/editar`}
+            size="small"
+            variant="text"
+            startIcon={<EditOutlined />}
+            aria-label={`Editar ${nombre}`}
+          >
+            Editar
+          </Button>
+          <Button
+            onClick={onEliminar}
+            size="small"
+            variant="text"
+            color="inherit"
+            startIcon={<DeleteOutlined />}
+            aria-label={`Eliminar ${nombre}`}
+            sx={{ color: 'text.secondary' }}
+          >
+            Eliminar
+          </Button>
+        </>
+      }
+    />
   )
 }

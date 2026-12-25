@@ -443,7 +443,7 @@ function PiecesSection() {
           <Card sx={{ px: 2.5, py: 1 }}>
             <Bitacora>
               {gastosDeEjemplo.map((gasto) => (
-                <AsientoGasto key={gasto.id} gasto={gasto} conAno={false} />
+                <AsientoGasto key={gasto.id} gasto={gasto} todosLosMeses={false} acciones={<Button size="small">Editar</Button>} />
               ))}
             </Bitacora>
           </Card>

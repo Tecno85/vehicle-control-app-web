@@ -4,9 +4,9 @@ import type { Titular } from '../../types/sesion.ts'
 // comprobando: al abrir la página, mientras se intenta renovar con la cookie.
 // sesion-vencida: la sesión terminó mientras se usaba la app, sin pulsar «Cerrar
 // sesión»; al volver a ingresar, regresa a la página donde estaba.
-// sin-conexion: no se pudo comprobar la sesión, o el servidor no respondió al cargar una página.
-// La cookie puede seguir vigente: la página de ingreso ofrece reintentar sin
-// pedir la contraseña.
+// sin-conexion: no se pudo comprobar la sesión, o el servidor no respondió al cargar una página,
+// después de insistir. La cookie puede seguir vigente: la página de ingreso ofrece reintentar; si
+// no hubo respuesta, sin las casillas del correo y la contraseña.
 // El aviso cuando la sesión vence mientras se usa la app.
 export const SESION_TERMINADA = 'Tu sesión terminó. Vuelve a ingresar.'
 
@@ -17,6 +17,8 @@ export interface Acceso {
   titular: Titular | null
   // Mensaje para la página de ingreso después de cerrar la sesión, de que venza o de una falla al comprobarla.
   aviso: string | null
+  // La comprobación de la sesión se está demorando: el servidor puede estar despertando.
+  tardando: boolean
   ingresar: (correo: string, contrasena: string) => Promise<void>
   // Falla si core-service no confirma el cierre: la cookie de renovación sigue
   // vigente, así que la sesión no se da por cerrada.

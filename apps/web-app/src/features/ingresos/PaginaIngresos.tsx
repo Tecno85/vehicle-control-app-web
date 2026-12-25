@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { BackButton } from '../../components/BackButton.tsx'
-import { Asiento, Bitacora, CabezaAsiento } from '../../components/Bitacora.tsx'
+import { AsientoPlegable, Bitacora } from '../../components/Bitacora.tsx'
 import { FiltroMes } from '../../components/FiltroMes.tsx'
 import { ResumenDelMes } from '../../components/ResumenDelMes.tsx'
 import { Placa } from '../../components/Placa.tsx'
@@ -28,7 +28,7 @@ import { recibeIngresos } from '../vehiculos/vehiculo-formato.ts'
 import { formatearPesos } from '../../utils/formato.ts'
 import { DialogoEliminarIngreso } from './DialogoEliminarIngreso.tsx'
 import { FormularioIngreso } from './FormularioIngreso.tsx'
-import { TODOS_LOS_MESES, formatearFecha, formatearFechaConDia, mesDe, mesDelFiltro, mesesDelFiltro, nombreMes } from '../../utils/fechas.ts'
+import { TODOS_LOS_MESES, fechaEnLista, formatearFecha, mesDe, mesDelFiltro, mesesDelFiltro, nombreMes } from '../../utils/fechas.ts'
 import { siguienteDiaSinIngreso, type ReglasIngreso } from './ingreso-formulario.ts'
 
 // /vehiculos/:id/ingresos: registrar un ingreso y consultar los del vehículo
@@ -244,7 +244,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
                   {visibles.length > 0 && (
                     <Bitacora>
                       {visibles.map((ingreso) => (
-                        <FilaIngreso key={ingreso.id} ingreso={ingreso} conAno={todos} onEliminar={() => setAEliminar(ingreso)} />
+                        <FilaIngreso key={ingreso.id} ingreso={ingreso} todosLosMeses={todos} onEliminar={() => setAEliminar(ingreso)} />
                       ))}
                     </Bitacora>
                   )}
@@ -262,7 +262,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
 
 interface FilaIngresoProps {
   ingreso: Ingreso
-  conAno: boolean
+  todosLosMeses: boolean
   onEliminar: () => void
 }
 
@@ -273,7 +273,10 @@ function detalleTaxi(valor: number, cuota: number | null): string {
   return `Taxi · ${diferencia} ${valor < cuota ? 'menos' : 'más'} que la cuota de ${formatearPesos(cuota)}`
 }
 
-function FilaIngreso({ ingreso, conAno, onEliminar }: FilaIngresoProps) {
+// Cada botón nombra su ingreso para el lector de pantalla; el nombre empieza con el texto visible.
+// «Eliminar» va en gris, como en documentos: el rojo queda para el diálogo que confirma (decisión de
+// Ivan del 17/12/2026).
+function FilaIngreso({ ingreso, todosLosMeses, onEliminar }: FilaIngresoProps) {
   const fecha = formatearFecha(ingreso.fecha)
   const esTaxi = ingreso.tipo === 'TAXI'
   // En el taxi, si el valor fue distinto de la cuota de ese día, la diferencia va ya restada
@@ -281,48 +284,48 @@ function FilaIngreso({ ingreso, conAno, onEliminar }: FilaIngresoProps) {
   const detalle = !esTaxi ? 'inDrive' : detalleTaxi(ingreso.valor, ingreso.cuota_referencia)
 
   return (
-    <Asiento>
-      <CabezaAsiento fecha={formatearFechaConDia(ingreso.fecha, conAno)} valor={formatearPesos(ingreso.valor)} />
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+    <AsientoPlegable
+      fecha={fechaEnLista(ingreso.fecha, todosLosMeses)}
+      valor={formatearPesos(ingreso.valor)}
+      acciones={
+        <>
+          <Button
+            component={Link}
+            to={`/ingresos/${ingreso.id}/editar`}
+            size="small"
+            variant="text"
+            startIcon={<EditOutlined />}
+            aria-label={`Editar el ingreso del ${fecha}`}
+          >
+            Editar
+          </Button>
+          <Button
+            onClick={onEliminar}
+            size="small"
+            variant="text"
+            color="inherit"
+            startIcon={<DeleteOutlined />}
+            aria-label={`Eliminar el ingreso del ${fecha}`}
+            sx={{ color: 'text.secondary' }}
+          >
+            Eliminar
+          </Button>
+        </>
+      }
+    >
+      <Typography variant="body2" color="text.secondary">
         {detalle}
       </Typography>
       {ingreso.motivo && (
-        <Typography variant="body2" sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>
+        <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
           <strong>Motivo:</strong> {ingreso.motivo}
         </Typography>
       )}
       {ingreso.nota && (
-        <Typography variant="body2" sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>
+        <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
           <strong>Nota:</strong> {ingreso.nota}
         </Typography>
       )}
-      {/* Cada botón nombra su ingreso para el lector de pantalla; el nombre empieza con el texto visible. Van
-         sin borde para no repetir un recuadro en cada asiento; el margen negativo alinea el ícono con
-         el texto de arriba (revisión visual de la sesión 27). «Eliminar» va en gris, como en documentos: el rojo
-         queda para el diálogo que confirma (decisión de Ivan del 17/12/2026). */}
-      <Stack direction="row" sx={{ gap: 1, mt: 1, ml: -1.5, flexWrap: 'wrap' }}>
-        <Button
-          component={Link}
-          to={`/ingresos/${ingreso.id}/editar`}
-          size="small"
-          variant="text"
-          startIcon={<EditOutlined />}
-          aria-label={`Editar el ingreso del ${fecha}`}
-        >
-          Editar
-        </Button>
-        <Button
-          onClick={onEliminar}
-          size="small"
-          variant="text"
-          color="inherit"
-          startIcon={<DeleteOutlined />}
-          aria-label={`Eliminar el ingreso del ${fecha}`}
-          sx={{ color: 'text.secondary' }}
-        >
-          Eliminar
-        </Button>
-      </Stack>
-    </Asiento>
+    </AsientoPlegable>
   )
 }

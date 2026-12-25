@@ -6,6 +6,7 @@ import {
 } from '../../api/sesion.api.ts'
 import type { SesionIniciada, Titular } from '../../types/sesion.ts'
 import { AccesoContext, SESION_TERMINADA, type Acceso, type EstadoAcceso } from './acceso-context.ts'
+import { esperarServidor } from '../../utils/esperar-servidor.ts'
 import { avisoSinComprobar, conRenovacion, esNoAutorizado, esOtraCuenta, exigirMismaCuenta, SIN_CONEXION } from './acceso-reglas.ts'
 
 const LLAVE_SESION = 'control-vehicular-sesion'
@@ -21,6 +22,7 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<EstadoAcceso>('comprobando')
   const [titular, setTitular] = useState<Titular | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [tardando, setTardando] = useState(false)
   // El token de acceso vive solo en memoria, nunca en localStorage ni sessionStorage.
   // Al recargar se pierde, y la cookie de renovación trae uno nuevo.
   const token = useRef<string | null>(null)
@@ -62,15 +64,16 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
   // Si la cookie de renovación sigue vigente, la sesión continúa sin pedir la
   // contraseña. Un 401 quiere decir que no hay sesión y lleva a la página de
   // ingreso; cualquier otra falla (sin conexión, tiempo agotado o Hasura
-  // caído) no dice nada de la sesión, así que se ofrece reintentar.
+  // caído) no dice nada de la sesión, así que se ofrece reintentar. Si el servidor
+  // no responde, antes se insiste unos segundos: puede estar despertando.
   const comprobar = useCallback(() => {
-    renovar().catch((error: unknown) => {
+    esperarServidor(renovar, { alTardar: () => setTardando(true) }).catch((error: unknown) => {
       if (esNoAutorizado(error)) terminar(esOtraCuenta(error) ? error.message : null)
       else {
         setAviso(avisoSinComprobar(error))
         setEstado('sin-conexion')
       }
-    })
+    }).finally(() => setTardando(false))
   }, [renovar, terminar])
 
   // Al abrir la página.
@@ -111,8 +114,8 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
   }, [terminar])
 
   const valor = useMemo<Acceso>(
-    () => ({ estado, titular, aviso, ingresar, cerrarSesion, reintentar, perderConexion, conSesion }),
-    [estado, titular, aviso, ingresar, cerrarSesion, reintentar, perderConexion, conSesion],
+    () => ({ estado, titular, aviso, tardando, ingresar, cerrarSesion, reintentar, perderConexion, conSesion }),
+    [estado, titular, aviso, tardando, ingresar, cerrarSesion, reintentar, perderConexion, conSesion],
   )
 
   return <AccesoContext value={valor}>{children}</AccesoContext>

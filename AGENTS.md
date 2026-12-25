@@ -19,7 +19,7 @@ Aquí van solo las reglas vigentes. La historia de las decisiones y las fechas e
 
 - La primera versión está completa y publicada: la web en Vercel y core-service en Railway, con una base de Neon y un Hasura Cloud de producción, aparte de los de desarrollo. **Cada push a `main` publica**: comprobar antes de subir. Cómo se publica y se recupera está en `docs/guia-desarrollo.md`.
 - Monorepo con `apps/web-app` (React, TypeScript, Vite y Material UI) y `apps/core-service` (NestJS). La web solo habla con core-service, y core-service consulta Hasura.
-- Sin respuesta del servidor al cargar una página, la web lleva al ingreso; al guardar, el formulario conserva lo escrito.
+- Sin respuesta del servidor al cargar una página, la web insiste sola hasta 30 segundos sin salir de ella; si no responde, lleva al ingreso con «Reintentar» y sin el formulario. Guardar nunca se repite solo: el formulario conserva lo escrito.
 - La entrega sería la primera semana de febrero de 2027; el día está por definir.
 - El prototipo de la sesión 3 ya no está en el repositorio. Fue una demostración, no arquitectura.
 

@@ -24,7 +24,7 @@ export function esNoAutorizado(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401
 }
 
-export const SIN_CONEXION = 'No hay conexión con el servidor. Cuando vuelva, pulsa «Reintentar».'
+export const SIN_CONEXION = 'Revisa tu internet y vuelve a intentarlo.'
 
 // Por qué no se pudo comprobar la sesión. Si el servidor respondió con un error, no falta la conexión:
 // con el límite de solicitudes hay que esperar un minuto (decisión de Ivan del 23/12/2026).

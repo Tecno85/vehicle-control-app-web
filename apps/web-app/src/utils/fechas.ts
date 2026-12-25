@@ -5,6 +5,7 @@
 const fechaLarga = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const fechaConDia = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
 const fechaConDiaYAno = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const diaDeLaSemana = new Intl.DateTimeFormat('es-CO', { weekday: 'long', timeZone: 'UTC' })
 const mesLargo = new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const mesSinAno = new Intl.DateTimeFormat('es-CO', { month: 'long', timeZone: 'UTC' })
 
@@ -62,6 +63,13 @@ export function formatearFecha(fecha: string): string {
 // «Jueves, 26 de noviembre»; con el año cuando la lista muestra todos los meses.
 export function formatearFechaConDia(fecha: string, conAno: boolean): string {
   return conMayuscula((conAno ? fechaConDiaYAno : fechaConDia).format(comoFecha(fecha)))
+}
+
+// La fecha de un registro en su lista: «Jueves 26» cuando el filtro ya dice el mes, o completa, con el
+// año, cuando se ven todos los meses (L1 y L2 de la maqueta del 25/12/2026, sesión 32).
+export function fechaEnLista(fecha: string, todosLosMeses: boolean): string {
+  if (todosLosMeses) return formatearFechaConDia(fecha, true)
+  return `${conMayuscula(diaDeLaSemana.format(comoFecha(fecha)))} ${Number(fecha.slice(8))}`
 }
 
 // «noviembre de 2026»; con mayúscula al empezar una frase; sin el año, «noviembre».

@@ -43,8 +43,20 @@ test('con un destino de otro sitio en «volver», al ingresar va a Mis vehículo
   await expect(page).toHaveURL('http://localhost:5173/vehiculos')
 })
 
+// Sin sesión, la página de ingreso pregunta a core-service, que responde 401. Aquí se responde sin
+// llegar a él, porque acepta 60 renovaciones por minuto entre todas las cuentas y el recorrido completo
+// ya las pasaba (sesión 32). La primera prueba sí hace la pregunta real.
+async function abrirIngreso(page: Page, direccion: string) {
+  await page.route('**/api/sesion/renovar', (ruta) => ruta.fulfill({
+    status: 401,
+    headers: { 'Access-Control-Allow-Origin': 'http://localhost:5173', 'Access-Control-Allow-Credentials': 'true' },
+    json: { codigo: 'SESION_REQUERIDA', mensaje: 'Necesitas ingresar.' },
+  }), { times: 1 })
+  await page.goto(direccion)
+}
+
 async function ingresar(page: Page, correo: string) {
-  await page.goto('/ingresar')
+  await abrirIngreso(page, '/ingresar')
   await llenarIngreso(page, correo)
   await expect(page.getByRole('heading', { level: 1, name: 'Mis vehículos' })).toBeVisible()
 }
@@ -312,6 +324,7 @@ for (const caso of ['nuevo', 'editado']) {
     if (caso === 'editado') {
       await page.getByRole('button', { name: 'Guardar gasto' }).click()
       await expect(page.getByText('Gasto guardado.')).toBeVisible()
+      await page.getByRole('listitem').getByRole('button', { expanded: false }).first().click()
       await page.getByRole('link', { name: /^Editar/ }).first().click()
       await expect(page.getByRole('heading', { level: 1, name: /Editar gasto de/ })).toBeVisible()
       await expect(page.getByLabel('Descripción')).toHaveValue('Gasto editado')
@@ -416,7 +429,7 @@ async function ingresarEn(page: Page, correo: string, direccion: string) {
     await page.goto(direccion)
     await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible()
   } else {
-    await page.goto(`/ingresar?volver=${direccion}`)
+    await abrirIngreso(page, `/ingresar?volver=${direccion}`)
     await llenarIngreso(page, correo)
   }
   await expect(page).toHaveURL(`http://localhost:5173${direccion}`)
@@ -718,6 +731,11 @@ test('en el celular, al eliminar un gasto la página se queda en la lista, con s
   await expect(page.getByText('Gasto guardado.')).toBeInViewport()
 
   const fila = page.getByRole('listitem').filter({ hasText: 'Gasto para eliminar' })
+  // La fila es corta: sus botones aparecen al tocarla, en cualquier parte (sesión 32).
+  await expect(fila.getByRole('button', { name: /^Eliminar/ })).toHaveCount(0)
+  await fila.click({ position: { x: 60, y: 45 } })
+  await expect(fila.getByRole('button', { expanded: true })).toBeVisible()
+  await expect(fila.getByRole('link', { name: /^Editar/ })).toBeVisible()
   await fila.getByRole('button', { name: /^Eliminar/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click()
   await expect(fila).toHaveCount(0)
@@ -799,9 +817,48 @@ test('si se llega al límite de solicitudes al recargar, el aviso lo dice y «Re
   }))
   await page.goto('/vehiculos/8')
   await expect(page.getByText('Hay demasiadas solicitudes en este momento. Espera un minuto y pulsa «Reintentar».')).toHaveCount(1)
-  await expect(page.getByText('No hay conexión con el servidor', { exact: false })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'No pudimos conectarnos' })).toHaveCount(0)
+  // El servidor sí respondió: las casillas siguen, porque todavía se puede ingresar (sesión 32).
+  await expect(page.getByLabel('Correo')).toBeVisible()
 
   await page.unroute('**/api/sesion/renovar')
   await page.getByRole('button', { name: 'Reintentar' }).click()
   await expect(page.getByRole('heading', { level: 1, name: /PAR888/ })).toBeVisible()
+})
+
+// Con el servidor dormido, la primera respuesta puede ser un 502 del alojamiento, sin el cuerpo de
+// core-service. La web insiste sola, explica la demora y no saca de la página (sesión 32).
+function despiertaDespues(veces: number) {
+  let faltan = veces
+  return (ruta: Route) => faltan-- > 0
+    ? ruta.fulfill({ status: 502, headers: { 'Access-Control-Allow-Origin': 'http://localhost:5173', 'Access-Control-Allow-Credentials': 'true' }, body: '' })
+    : ruta.fallback()
+}
+
+test('si el servidor está dormido al abrir, la app espera y entra sola', async ({ page }) => {
+  await ingresar(page, CORREO_PARTICULAR)
+  await page.route('**/api/sesion/renovar', despiertaDespues(2))
+  await page.goto('/vehiculos/8')
+  await expect(page.getByText('El servidor está despertando')).toBeVisible()
+  await expect(page).toHaveURL(/\/vehiculos\/8$/)
+  await expect(page.getByRole('heading', { level: 1, name: /PAR888/ })).toBeVisible({ timeout: 10_000 })
+})
+
+test('si el servidor se durmió con la app abierta, se queda en la página; si no despierta, ofrece reintentar', async ({ page }) => {
+  await ingresar(page, CORREO_PARTICULAR)
+  await page.route('**/api/vehiculos/8', despiertaDespues(2))
+  await page.getByRole('main').locator('a[href="/vehiculos/8"]').click()
+  await expect(page.getByText('El servidor está despertando')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /PAR888/ })).toBeVisible({ timeout: 10_000 })
+
+  // Sin internet no insiste: pasa a la página de ingreso, sin las casillas, y recuerda a dónde volver.
+  await page.context().setOffline(true)
+  await page.getByRole('main').getByRole('link', { name: 'Gastos' }).click()
+  await expect(page.getByRole('heading', { name: 'No pudimos conectarnos' })).toBeVisible()
+  await expect(page).toHaveURL(/\/ingresar\?volver=/)
+  await expect(page.getByLabel('Correo')).toHaveCount(0)
+  await page.context().setOffline(false)
+  await page.getByRole('button', { name: 'Reintentar' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /Gastos de/ })).toBeVisible()
 })

@@ -71,6 +71,7 @@ Cada documento muestra su estado:
 - **Ver los registros:** en el vehículo, en «Registros», toca «Ingresos», «Gastos» o «Documentos».
 - **Por mes:** en las listas de ingresos y de gastos, escoge en la casilla **Mes** el que quieras ver, o «Todos los meses».
 - **Totales:** en el vehículo ves lo que recibió y gastó en el mes, y el **neto**, que son los ingresos menos los gastos. Si el mes apenas empieza y no tiene registros, ves los totales del mes anterior. Un particular que no está en inDrive muestra solo el total de gastos.
+- **Abrir un registro:** en los ingresos y los gastos, toca la fila para ver «Editar» y «Eliminar». En los documentos ya están a la vista.
 - **Corregir:** pulsa «Editar» en el registro, cambia lo que necesites y pulsa «Guardar cambios».
 - **Borrar:** pulsa «Eliminar» y confirma. Se borra para siempre y no se puede deshacer.
 
@@ -86,7 +87,9 @@ La app hace lo mismo que en el computador, con las partes una debajo de la otra:
 
 ## 8. Si algo sale mal
 
-- **«No hay conexión con el servidor»:** espera un momento y pulsa «Reintentar». Si pasa al guardar, lo que escribiste sigue ahí: pulsa otra vez el botón de guardar.
+- **«El servidor está despertando»:** espera unos segundos. La app sigue sola.
+- **«No pudimos conectarnos»:** revisa tu internet y pulsa «Reintentar».
+- **«El servidor no respondió» o «No se pudo conectar con el servidor» al guardar:** lo que escribiste sigue ahí. Pulsa otra vez el botón de guardar.
 - **«Hay demasiadas solicitudes en este momento» o «No pudimos consultar tus datos en este momento»:** espera un minuto y pulsa «Reintentar». Tu sesión sigue abierta.
 - **«Tu sesión terminó. Vuelve a ingresar.»:** escribe otra vez tu correo y tu contraseña. Vuelves a la página donde estabas; si estabas guardando algo, lo que escribiste sigue ahí: pulsa otra vez el botón de guardar. No recargues la página antes, porque se pierde.
 - **«En otra pestaña se ingresó con otra cuenta. Vuelve a ingresar.»:** ingresa otra vez con tu cuenta. Lo que estabas guardando sigue en el formulario: no se guardó en la otra cuenta.

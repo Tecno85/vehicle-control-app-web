@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { comoApiError, esSinRespuesta, type ApiError } from '../api/api-client.ts'
 import { useAcceso } from '../features/auth/acceso-context.ts'
+import { esperarServidor } from './esperar-servidor.ts'
 
 export type EstadoDatos = 'cargando' | 'listo' | 'error'
 
@@ -10,6 +11,8 @@ export interface DatosRemotos<T> {
   // desaparece ni pierde el foco en cada recarga.
   datos: T | null
   error: ApiError | null
+  // La carga se está demorando: el servidor puede estar despertando.
+  tardando: boolean
   recargar: () => void
 }
 
@@ -28,17 +31,24 @@ export function useDatosRemotos<T>(cargar: (token: string) => Promise<T>): Datos
   const { conSesion, perderConexion } = useAcceso()
   const [version, setVersion] = useState(0)
   const [respuesta, setRespuesta] = useState<Respuesta<T> | null>(null)
+  // La carga que se está demorando, para no confundirla con una nueva.
+  const [demorada, setDemorada] = useState<Pick<Respuesta<T>, 'cargar' | 'version'> | null>(null)
 
   useEffect(() => {
     let vigente = true
-    conSesion(cargar).then(
+    esperarServidor(() => conSesion(cargar), {
+      alTardar: () => {
+        if (vigente) setDemorada({ cargar, version })
+      },
+      sigueVigente: () => vigente,
+    }).then(
       (datos) => {
         if (vigente) setRespuesta({ cargar, version, datos, error: null })
       },
       (error: unknown) => {
         if (!vigente) return
         setRespuesta({ cargar, version, datos: null, error: comoApiError(error) })
-        // Si el servidor no responde, la app pasa a la página de ingreso. Solo al
+        // Si el servidor no responde después de insistir, la app pasa a la página de ingreso. Solo al
         // cargar: si falla al guardar, el formulario se queda con lo escrito.
         if (esSinRespuesta(error)) perderConexion()
       },
@@ -58,6 +68,7 @@ export function useDatosRemotos<T>(cargar: (token: string) => Promise<T>): Datos
     estado: !alDia ? 'cargando' : propia.error ? 'error' : 'listo',
     datos: propia?.datos ?? null,
     error: alDia ? propia.error : null,
+    tardando: !alDia && demorada?.cargar === cargar && demorada.version === version,
     recargar,
   }
 }

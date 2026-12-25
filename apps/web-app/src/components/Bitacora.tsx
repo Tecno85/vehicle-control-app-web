@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
+import ExpandMore from '@mui/icons-material/ExpandMore'
 import Box from '@mui/material/Box'
+import ButtonBase from '@mui/material/ButtonBase'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 
@@ -42,13 +44,15 @@ const SIGNO_ALERTA = encodeURIComponent(
 // vencer) lleva un signo de alerta dibujado en tinta oscura dentro del marcador, para que no se
 // distinga solo por el texto (F5 de la maqueta de los últimos ajustes, decisión de Ivan del
 // 18/12/2026). Es decorativo: el estado va escrito en el asiento.
-export function Asiento({ children, apagado = false, alerta = false }: { children: ReactNode; apagado?: boolean; alerta?: boolean }) {
+// Compacto, para las filas cortas de los ingresos y los gastos.
+export function Asiento({ children, apagado = false, alerta = false, compacto = false }: { children: ReactNode; apagado?: boolean; alerta?: boolean; compacto?: boolean }) {
+  const arriba = compacto ? 12 : 20
   return (
     <Box
       component="li"
       sx={(theme) => ({
         position: 'relative',
-        py: 2.25,
+        py: compacto ? 1.25 : 2.25,
         pl: 4.5,
         borderBottom: 1,
         borderColor: 'divider',
@@ -57,7 +61,7 @@ export function Asiento({ children, apagado = false, alerta = false }: { childre
           content: '""',
           position: 'absolute',
           left: 0,
-          top: 20,
+          top: arriba,
           width: 20,
           height: 20,
           borderRadius: '50%',
@@ -71,7 +75,7 @@ export function Asiento({ children, apagado = false, alerta = false }: { childre
             content: '""',
             position: 'absolute',
             left: 0,
-            top: 20,
+            top: arriba,
             width: 20,
             height: 20,
             // La tinta oscura que va encima del amarillo, recortada con la forma del signo.
@@ -86,22 +90,77 @@ export function Asiento({ children, apagado = false, alerta = false }: { childre
   )
 }
 
-// La fecha y el valor de un asiento. En el celular, el valor va debajo de la fecha: lado a lado,
-// la fecha se partía en dos líneas casi siempre y el valor más alto se salía a 320 px (maqueta 7
-// de la sesión 27, opción B). Desde 600 px van en la misma línea.
-export function CabezaAsiento({ fecha, valor }: { fecha: string; valor: string }) {
-  return (
-    <Stack
-      sx={{
-        flexDirection: { xs: 'column', sm: 'row' },
-        justifyContent: 'space-between',
-        alignItems: { xs: 'flex-start', sm: 'baseline' },
-        columnGap: 2,
-        rowGap: 0.25,
-      }}
+interface AsientoPlegableProps {
+  fecha: string
+  valor: string
+  // Lo que siempre se ve debajo de la fecha y el valor.
+  children: ReactNode
+  // Los botones que aparecen al abrir la fila; sin ellos, la fila no se abre.
+  acciones?: ReactNode
+}
+
+// Un ingreso o un gasto en una fila corta: un mes completo ocupaba unas ocho pantallas del celular,
+// en parte porque cada fila repetía «Editar» y «Eliminar». Al tocar la fila aparecen sus botones (L1 y
+// L2, opción A, de la maqueta del 25/12/2026, sesión 32). El botón es la línea de la fecha y el valor,
+// pero responde en toda la fila.
+export function AsientoPlegable({ fecha, valor, children, acciones }: AsientoPlegableProps) {
+  const [abierto, setAbierto] = useState(false)
+  const idAcciones = useId()
+  // Si no caben en una línea (una cifra muy larga o la fecha completa), el valor baja.
+  const cabeza = (
+    <Box
+      component="span"
+      sx={{ flex: 1, minWidth: 0, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: 2 }}
     >
-      <Typography sx={{ fontWeight: 700, fontSize: '1.125rem', lineHeight: '1.5rem' }}>{fecha}</Typography>
-      <Typography sx={{ fontWeight: 700, fontSize: '1.25rem', lineHeight: '1.5rem', whiteSpace: 'nowrap' }}>{valor}</Typography>
-    </Stack>
+      <Typography component="span" sx={{ fontWeight: 700, fontSize: '1.125rem', lineHeight: '1.5rem' }}>
+        {fecha}
+      </Typography>{' '}
+      <Typography component="span" sx={{ fontWeight: 700, fontSize: '1.25rem', lineHeight: '1.5rem', whiteSpace: 'nowrap' }}>
+        {valor}
+      </Typography>
+    </Box>
+  )
+  return (
+    <Asiento compacto>
+      {acciones ? (
+        <ButtonBase
+          disableRipple
+          aria-expanded={abierto}
+          aria-controls={abierto ? idAcciones : undefined}
+          onClick={() => setAbierto((anterior) => !anterior)}
+          sx={{
+            // Sin posición propia, para que ::after cubra toda la fila y no solo esta línea.
+            position: 'static',
+            display: 'flex',
+            width: '100%',
+            gap: 1,
+            font: 'inherit',
+            textAlign: 'left',
+            borderRadius: 1,
+            '&::after': { content: '""', position: 'absolute', inset: 0 },
+          }}
+        >
+          {cabeza}
+          <ExpandMore
+            aria-hidden
+            sx={{
+              color: 'text.secondary',
+              transform: abierto ? 'rotate(180deg)' : 'none',
+              '@media (prefers-reduced-motion: no-preference)': { transition: 'transform 150ms ease-out' },
+            }}
+          />
+        </ButtonBase>
+      ) : (
+        cabeza
+      )}
+      {/* El margen deja libre la columna de la flecha. */}
+      <Box sx={{ pr: acciones ? 4 : 0 }}>{children}</Box>
+      {/* Por encima de la zona que abre la fila. El margen negativo alinea el ícono con el texto. */}
+      {abierto && (
+        <Stack id={idAcciones} direction="row" sx={{ position: 'relative', zIndex: 1, width: 'fit-content', gap: 1, mt: 0.5, ml: -1.5, flexWrap: 'wrap' }}>
+          {acciones}
+        </Stack>
+      )}
+    </Asiento>
   )
 }

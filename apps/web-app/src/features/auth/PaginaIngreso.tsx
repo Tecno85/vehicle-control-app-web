@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import VisibilityOffOutlined from '@mui/icons-material/VisibilityOffOutlined'
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined'
 import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
@@ -13,7 +14,7 @@ import { ApiError } from '../../api/api-client.ts'
 import { PantallaBienvenida } from '../../components/layout/PantallaBienvenida.tsx'
 import { hayBorradorPorSesion } from '../../utils/useBorrador.ts'
 import { SESION_TERMINADA, useAcceso } from './acceso-context.ts'
-import { destinoDe } from './acceso-reglas.ts'
+import { destinoDe, SIN_CONEXION } from './acceso-reglas.ts'
 import { CargandoSesion } from './CargandoSesion.tsx'
 import type { EstadoAlIngresar } from '../../components/layout/AppShell.tsx'
 
@@ -56,6 +57,28 @@ export function PaginaIngreso() {
   function reintentarAhora() {
     reintento.current = true
     reintentar()
+  }
+
+  // Sin servidor no se puede ingresar: en lugar de las casillas, un solo mensaje y un solo botón, en
+  // esta misma dirección (D3 de la maqueta del 25/12/2026, sesión 32). Si el servidor respondió con un
+  // error, como el límite de solicitudes, las casillas siguen: todavía se puede ingresar.
+  if (estado === 'sin-conexion' && aviso === SIN_CONEXION) {
+    return (
+      <PantallaBienvenida>
+        <title>No pudimos conectarnos · Control Vehicular</title>
+        <Stack spacing={2.5} sx={{ textAlign: 'center' }}>
+          <Box role="alert">
+            <Typography variant="h4" component="h1" sx={{ mb: 1 }}>
+              No pudimos conectarnos
+            </Typography>
+            <Typography>{aviso}</Typography>
+          </Box>
+          <Button variant="contained" size="large" onClick={reintentarAhora} ref={botonReintentar} fullWidth>
+            Reintentar
+          </Button>
+        </Stack>
+      </PantallaBienvenida>
+    )
   }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
