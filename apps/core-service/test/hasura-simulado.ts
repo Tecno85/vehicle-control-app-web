@@ -7,7 +7,7 @@ import { HasuraError } from '../src/hasura/hasura.errors.js';
 // foráneas de sus registros; en ingresos, una fecha por vehículo y el motivo
 // del taxi; en categorias_gasto, el nombre único por cuenta sin distinguir
 // mayúsculas; en gastos, el valor mayor que cero y la clave foránea de su
-// categoría; en documentos, el tipo SOAT o TECNOMECANICA. Rechaza los campos
+// categoría, y un ahorro por ingreso; en documentos, el tipo SOAT o TECNOMECANICA. Rechaza los campos
 // que no son de la tabla, como Hasura con vehiculos_insert_input,
 // vehiculos_set_input, ingresos_set_input y los de gastos, categorías y documentos.
 export interface UsuarioSimulado {
@@ -57,6 +57,7 @@ export interface CategoriaSimulada {
   usuario_id: number;
   nombre: string;
   activo: boolean;
+  es_ahorro_prima?: boolean;
 }
 
 export interface GastoSimulado {
@@ -66,6 +67,8 @@ export interface GastoSimulado {
   fecha: string;
   valor: number;
   descripcion: string;
+  // El ingreso que creó este gasto como ahorro para la prima.
+  ingreso_id?: number | null;
 }
 
 export interface DocumentoSimulado {
@@ -236,7 +239,8 @@ export class HasuraSimulado {
           habilitado_indrive: vehiculo.habilitado_indrive, cuota_diaria: vehiculo.cuota_diaria,
         })) };
       case 'CrearIngreso': {
-        const ingreso = v.ingreso as Omit<IngresoSimulado, 'id'>;
+        // Como Hasura: el ingreso y su ahorro, en una transacción.
+        const { gastos, ...ingreso } = v.ingreso as Omit<IngresoSimulado, 'id'> & { gastos?: { data: Array<Omit<GastoSimulado, 'id'>> } };
         camposDesconocidos(ingreso, ['vehiculo_id', 'tipo', 'fecha', 'valor', 'cuota_referencia', 'motivo', 'nota']);
         this.exigirVehiculoActivo(ingreso.vehiculo_id);
         const delIngreso = this.vehiculos.find((x) => x.id === ingreso.vehiculo_id);
@@ -248,24 +252,46 @@ export class HasuraSimulado {
         this.ingresos.push(nuevo);
         const registros = this.registros[nuevo.vehiculo_id] ?? { ingresos: 0, gastos: 0, documentos: 0 };
         this.registros[nuevo.vehiculo_id] = { ...registros, ingresos: registros.ingresos + 1 };
-        return { insert_ingresos_one: nuevo };
+        try {
+          this.insertarAhorro((gastos?.data ?? []).map((x) => ({ ...x, ingreso_id: nuevo.id })));
+        } catch (error) {
+          this.ingresos.pop();
+          this.registros[nuevo.vehiculo_id] = registros;
+          throw error;
+        }
+        return { insert_ingresos_one: { ...nuevo } };
       }
       case 'IngresosDelVehiculo': {
         const vehiculos = this.deLaCuenta(v.id as number, v.usuarioId as number);
         return { vehiculos: vehiculos.map((vehiculo) => ({
-          ingresos: this.ingresos.filter((x) => x.vehiculo_id === vehiculo.id).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id),
+          ingresos: this.ingresos.filter((x) => x.vehiculo_id === vehiculo.id).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id)
+            .map((x) => this.conAhorro(x)),
         })) };
       }
       case 'IngresoDeLaCuenta':
         return { ingresos: this.ingresosDeLaCuenta(v.id as number, v.usuarioId as number).map((x) => {
           const vehiculo = this.vehiculos.find((y) => y.id === x.vehiculo_id)!;
-          return { ...x, vehiculo: { id: vehiculo.id, placa: vehiculo.placa, tipo: vehiculo.tipo, activo: vehiculo.activo } };
+          return { ...this.conAhorro(x), vehiculo: { id: vehiculo.id, placa: vehiculo.placa, tipo: vehiculo.tipo, activo: vehiculo.activo } };
         }) };
+      case 'AhorroDelDia': {
+        const esAhorro = (x: CategoriaSimulada) => x.usuario_id === v.usuarioId && x.es_ahorro_prima === true;
+        return {
+          categorias_gasto: this.categorias.filter((x) => esAhorro(x) && x.activo).map(({ id }) => ({ id })),
+          gastos: this.gastos
+            .filter((x) => x.vehiculo_id === v.vehiculoId && x.fecha === v.fecha && this.categorias.some((y) => y.id === x.categoria_id && esAhorro(y)))
+            .map(({ id }) => ({ id })),
+        };
+      }
       case 'ActualizarIngreso': {
         camposDesconocidos(v.cambios, ['fecha', 'valor', 'motivo', 'nota']);
         const afectados = this.ingresosDeLaCuenta(v.id as number, v.usuarioId as number);
         const cambiados = afectados.map((x) => this.revisarIngreso({ ...x, ...v.cambios }));
+        // Primero el ahorro que se crea, lo único que puede fallar: así, como en una
+        // transacción, un rechazo no cambia nada.
+        this.insertarAhorro(v.ahorro as Array<Omit<GastoSimulado, 'id'>>);
         cambiados.forEach((x) => Object.assign(this.ingresos.find((y) => y.id === x.id)!, x));
+        if (v.quitarAhorro) afectados.forEach((x) => this.quitarAhorro(x.id));
+        for (const g of this.gastos) if (afectados.some((x) => x.id === g.ingreso_id)) g.fecha = v.fecha as string;
         return { update_ingresos: { returning: cambiados.map((x) => ({ ...x })) } };
       }
       case 'EliminarIngreso': {
@@ -273,6 +299,8 @@ export class HasuraSimulado {
         for (const x of afectados) {
           const r = this.registros[x.vehiculo_id];
           if (r) this.registros[x.vehiculo_id] = { ...r, ingresos: r.ingresos - 1 };
+          // gastos_ingreso_id_fkey: on delete cascade.
+          this.quitarAhorro(x.id);
         }
         this.ingresos.splice(0, this.ingresos.length, ...this.ingresos.filter((x) => !afectados.includes(x)));
         return { delete_ingresos: { affected_rows: afectados.length } };
@@ -325,7 +353,7 @@ export class HasuraSimulado {
         return { update_gastos: { returning: cambiados.map((x) => this.conCategoria(x)) } };
       }
       case 'EliminarGasto': {
-        const afectados = this.gastosDeLaCuenta(v.id as number, v.usuarioId as number);
+        const afectados = this.gastosDeLaCuenta(v.id as number, v.usuarioId as number).filter((x) => x.ingreso_id == null);
         for (const x of afectados) {
           const r = this.registros[x.vehiculo_id];
           if (r) this.registros[x.vehiculo_id] = { ...r, gastos: r.gastos - 1 };
@@ -399,6 +427,32 @@ export class HasuraSimulado {
     return this.ingresos.filter((x) => x.id === id && this.deLaCuenta(x.vehiculo_id, usuarioId).length > 0);
   }
 
+  // El ingreso con los gastos que creó, como la relación ingresos.gastos de la metadata.
+  private conAhorro(x: IngresoSimulado) {
+    return { ...x, gastos: this.gastos.filter((g) => g.ingreso_id === x.id).map(({ valor }) => ({ valor })) };
+  }
+
+  // Los gastos que crea un ingreso, con las reglas de la tabla.
+  private insertarAhorro(ahorro: Array<Omit<GastoSimulado, 'id'>>): void {
+    for (const x of ahorro) {
+      camposDesconocidos(x, ['vehiculo_id', 'categoria_id', 'fecha', 'valor', 'descripcion', 'ingreso_id']);
+      this.exigirVehiculoActivo(x.vehiculo_id);
+      if (this.gastos.some((y) => y.ingreso_id === x.ingreso_id)) throw rechazo('gastos_ingreso_id_key');
+      if (!this.ingresos.some((y) => y.id === x.ingreso_id)) throw rechazo('gastos_ingreso_id_fkey');
+      this.gastos.push(this.revisarGasto({ ...x, id: Math.max(0, ...this.gastos.map((y) => y.id)) + 1 }));
+      const registros = this.registros[x.vehiculo_id] ?? { ingresos: 0, gastos: 0, documentos: 0 };
+      this.registros[x.vehiculo_id] = { ...registros, gastos: registros.gastos + 1 };
+    }
+  }
+
+  private quitarAhorro(ingresoId: number): void {
+    const ahorro = this.gastos.find((x) => x.ingreso_id === ingresoId);
+    if (!ahorro) return;
+    this.gastos.splice(this.gastos.indexOf(ahorro), 1);
+    const r = this.registros[ahorro.vehiculo_id];
+    if (r) this.registros[ahorro.vehiculo_id] = { ...r, gastos: r.gastos - 1 };
+  }
+
   private categoriasDeLaCuenta(id: number, usuarioId: number): CategoriaSimulada[] {
     return this.categorias.filter((x) => x.id === id && x.usuario_id === usuarioId);
   }
@@ -417,7 +471,7 @@ export class HasuraSimulado {
 
   // El gasto con su categoría, como la relación gastos.categoria de la metadata.
   private conCategoria(x: GastoSimulado) {
-    return { ...x, categoria: categoriaSinCuenta(this.categorias.find((y) => y.id === x.categoria_id)!) };
+    return { ...x, ingreso_id: x.ingreso_id ?? null, categoria: categoriaSinCuenta(this.categorias.find((y) => y.id === x.categoria_id)!) };
   }
 
   // El índice único categorias_gasto_usuario_nombre_key: (usuario_id, lower(nombre)).
@@ -484,6 +538,6 @@ function revisarDocumento(x: DocumentoSimulado): DocumentoSimulado {
   return x;
 }
 
-function categoriaSinCuenta({ usuario_id: _cuenta, ...categoria }: CategoriaSimulada) {
+function categoriaSinCuenta({ usuario_id: _cuenta, es_ahorro_prima: _ahorro, ...categoria }: CategoriaSimulada) {
   return categoria;
 }

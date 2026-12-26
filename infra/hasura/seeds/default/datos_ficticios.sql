@@ -10,8 +10,8 @@
 insert into usuarios (nombre, correo, contrasena_hash)
 values ('Titular de prueba', 'titular.prueba@example.com', 'sin-contrasena: cuenta de prueba');
 
-insert into categorias_gasto (usuario_id, nombre)
-select u.id, c.nombre
+insert into categorias_gasto (usuario_id, nombre, es_ahorro_prima)
+select u.id, c.nombre, c.nombre = 'Ahorro prima conductor'
 from usuarios u
 cross join (values
   ('Combustible'),

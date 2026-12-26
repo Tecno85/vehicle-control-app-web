@@ -7,33 +7,43 @@ import type { ActualizarIngresoDto } from './dto/actualizar-ingreso.dto.js';
 import type { CrearIngresoDto } from './dto/crear-ingreso.dto.js';
 import { INGRESO_SEGUN_TIPO, VEHICULO_ACTIVO_AL_REGISTRAR } from './reglas-de-la-base.js';
 import {
-  ACTUALIZAR_INGRESO, CREAR_INGRESO, ELIMINAR_INGRESO, INGRESO_DE_LA_CUENTA, INGRESOS_DEL_VEHICULO, VEHICULO_PARA_INGRESO,
+  ACTUALIZAR_INGRESO, AHORRO_DEL_DIA, CREAR_INGRESO, ELIMINAR_INGRESO, INGRESO_DE_LA_CUENTA, INGRESOS_DEL_VEHICULO, VEHICULO_PARA_INGRESO,
 } from './ingresos.graphql.js';
 
 export type TipoIngreso = 'TAXI' | 'INDRIVE';
 export interface Ingreso {
   id: number; vehiculo_id: number; tipo: TipoIngreso; fecha: string; valor: number;
   cuota_referencia: number | null; motivo: string | null; nota: string | null;
+  // El valor del ahorro para la prima que se guardó con el ingreso, o null si no tiene.
+  ahorro_prima: number | null;
 }
 // Para la página de edición: el ingreso con la placa y el estado de su vehículo.
 export interface IngresoConVehiculo extends Ingreso {
   vehiculo: { id: number; placa: string; tipo: 'TAXI' | 'PARTICULAR'; activo: boolean };
 }
+type IngresoGuardado = Omit<Ingreso, 'ahorro_prima'>;
+interface ConGastos { gastos: Array<{ valor: number }> }
 interface VehiculoIngreso { id: number; activo: boolean; tipo: 'TAXI' | 'PARTICULAR'; habilitado_indrive: boolean; cuota_diaria: number | null }
 
 const RESTRICCION_FECHA = 'ingresos_vehiculo_id_fecha_key';
+const RESTRICCION_INGRESO_DEL_AHORRO = 'gastos_ingreso_id_fkey';
+const RESTRICCION_UN_AHORRO = 'gastos_ingreso_id_key';
+
+// Katerin deja este valor de cada ingreso del taxi, aunque no se complete la
+// cuota. Con un ingreso menor no alcanza, y no se crea el ahorro.
+export const AHORRO_PRIMA = 5000;
 
 @Injectable()
 export class IngresosService {
   constructor(private readonly hasura: HasuraService) {}
 
   async listar(vehiculoId: number, cuentaId: number): Promise<Ingreso[]> {
-    const { vehiculos } = await this.hasura.request<{ vehiculos?: Array<{ ingresos?: Ingreso[] }> }>(INGRESOS_DEL_VEHICULO, { id: vehiculoId, usuarioId: cuentaId });
+    const { vehiculos } = await this.hasura.request<{ vehiculos?: Array<{ ingresos?: Array<IngresoGuardado & ConGastos> }> }>(INGRESOS_DEL_VEHICULO, { id: vehiculoId, usuarioId: cuentaId });
     if (!Array.isArray(vehiculos)) throw formatoInesperado();
     // Un vehículo de otra cuenta o inexistente: 404, como al registrar.
     if (!vehiculos[0]) throw vehiculoNoEncontrado();
     if (!Array.isArray(vehiculos[0].ingresos)) throw formatoInesperado();
-    return vehiculos[0].ingresos;
+    return vehiculos[0].ingresos.map(conAhorro);
   }
 
   async crear(vehiculoId: number, dto: CrearIngresoDto, cuentaId: number): Promise<Ingreso> {
@@ -47,20 +57,25 @@ export class IngresosService {
     const cuotaReferencia = taxi ? vehiculo.cuota_diaria : null;
     const datos = { fecha: dto.fecha, valor: dto.valor, motivo: dto.motivo || null, nota: dto.nota || null };
     revisarReglas(datos, cuotaReferencia);
+    const ahorro = taxi && datos.valor >= AHORRO_PRIMA ? await this.prepararAhorro(vehiculoId, datos.fecha, cuentaId) : null;
     try {
-      const { insert_ingresos_one: ingreso } = await this.hasura.request<{ insert_ingresos_one?: Ingreso | null }>(CREAR_INGRESO, { ingreso: { vehiculo_id: vehiculoId, tipo: taxi ? 'TAXI' : 'INDRIVE', cuota_referencia: cuotaReferencia, ...datos } });
+      // El ahorro va dentro del ingreso: Hasura guarda los dos o ninguno.
+      const { insert_ingresos_one: ingreso } = await this.hasura.request<{ insert_ingresos_one?: IngresoGuardado | null }>(CREAR_INGRESO, { ingreso: {
+        vehiculo_id: vehiculoId, tipo: taxi ? 'TAXI' : 'INDRIVE', cuota_referencia: cuotaReferencia, ...datos,
+        ...(ahorro && { gastos: { data: [ahorro] } }),
+      } });
       if (!ingreso) throw formatoInesperado();
-      return ingreso;
+      return { ...ingreso, ahorro_prima: ahorro && AHORRO_PRIMA };
     } catch (error) {
       throw fechaRepetidaOError(error);
     }
   }
 
   async obtener(id: number, cuentaId: number): Promise<IngresoConVehiculo> {
-    const { ingresos } = await this.hasura.request<{ ingresos?: IngresoConVehiculo[] }>(INGRESO_DE_LA_CUENTA, { id, usuarioId: cuentaId });
+    const { ingresos } = await this.hasura.request<{ ingresos?: Array<Omit<IngresoConVehiculo, 'ahorro_prima'> & ConGastos> }>(INGRESO_DE_LA_CUENTA, { id, usuarioId: cuentaId });
     if (!Array.isArray(ingresos)) throw formatoInesperado();
     if (!ingresos[0]) throw ingresoNoEncontrado();
-    return ingresos[0];
+    return conAhorro(ingresos[0]);
   }
 
   // S10: se juntan los cambios con el ingreso guardado y se revisan las mismas
@@ -76,12 +91,16 @@ export class IngresosService {
       nota: dto.nota === undefined ? actual.nota : dto.nota || null,
     };
     revisarReglas(datos, actual.cuota_referencia);
+    const { quitarAhorro, ahorro } = await this.cambiosDelAhorro(actual, datos, cuentaId);
     try {
-      const { update_ingresos: resultado } = await this.hasura.request<{ update_ingresos?: { returning?: Ingreso[] } | null }>(ACTUALIZAR_INGRESO, { id, usuarioId: cuentaId, cambios: datos });
+      const { update_ingresos: resultado } = await this.hasura.request<{ update_ingresos?: { returning?: IngresoGuardado[] } | null }>(ACTUALIZAR_INGRESO, {
+        id, usuarioId: cuentaId, cambios: datos, fecha: datos.fecha, quitarAhorro, ahorro: ahorro ? [{ ...ahorro, ingreso_id: id }] : [],
+      });
       if (!resultado || !Array.isArray(resultado.returning)) throw formatoInesperado();
       // Si se eliminó en otra pestaña entre la lectura y el cambio.
       if (!resultado.returning[0]) throw ingresoNoEncontrado();
-      return resultado.returning[0];
+      const conservado = quitarAhorro ? null : actual.ahorro_prima;
+      return { ...resultado.returning[0], ahorro_prima: ahorro ? AHORRO_PRIMA : conservado };
     } catch (error) {
       throw fechaRepetidaOError(error);
     }
@@ -92,6 +111,40 @@ export class IngresosService {
     if (typeof resultado?.affected_rows !== 'number') throw formatoInesperado();
     if (resultado.affected_rows === 0) throw ingresoNoEncontrado();
   }
+
+  // El gasto del ahorro para ese día, o null si no corresponde crearlo: la cuenta
+  // no tiene su categoría activa, o Katerin ya registró ese ahorro a mano.
+  private async prepararAhorro(vehiculoId: number, fecha: string, cuentaId: number) {
+    const { categoriaId, yaRegistrado } = await this.ahorroDelDia(vehiculoId, fecha, cuentaId);
+    if (categoriaId === undefined || yaRegistrado) return null;
+    return { vehiculo_id: vehiculoId, categoria_id: categoriaId, fecha, valor: AHORRO_PRIMA, descripcion: 'Ahorro para la prima del conductor' };
+  }
+
+  // El ahorro sigue a su ingreso. Uno guardado sin ahorro solo lo recibe cuando
+  // su valor pasa a alcanzar: así, corregir la nota de un ingreso anterior a esta
+  // función no le agrega un gasto. Un vehículo desactivado no recibe gastos nuevos.
+  private async cambiosDelAhorro(actual: IngresoConVehiculo, datos: { fecha: string; valor: number }, cuentaId: number) {
+    const alcanza = actual.tipo === 'TAXI' && datos.valor >= AHORRO_PRIMA;
+    if (actual.ahorro_prima !== null) {
+      // Si pasa a un día con el ahorro registrado a mano, queda solo ese.
+      const repetido = alcanza && datos.fecha !== actual.fecha && (await this.ahorroDelDia(actual.vehiculo_id, datos.fecha, cuentaId)).yaRegistrado;
+      return { quitarAhorro: !alcanza || repetido, ahorro: null };
+    }
+    const empiezaAAlcanzar = alcanza && actual.valor < AHORRO_PRIMA && actual.vehiculo.activo;
+    return { quitarAhorro: false, ahorro: empiezaAAlcanzar ? await this.prepararAhorro(actual.vehiculo_id, datos.fecha, cuentaId) : null };
+  }
+
+  private async ahorroDelDia(vehiculoId: number, fecha: string, cuentaId: number) {
+    const { categorias_gasto: categorias, gastos } = await this.hasura.request<{ categorias_gasto?: Array<{ id: number }>; gastos?: unknown[] }>(AHORRO_DEL_DIA, { vehiculoId, usuarioId: cuentaId, fecha });
+    if (!Array.isArray(categorias) || !Array.isArray(gastos)) throw formatoInesperado();
+    return { categoriaId: categorias[0]?.id, yaRegistrado: gastos.length > 0 };
+  }
+}
+
+// En la API, el ahorro es un valor del ingreso y no la lista de gastos de Hasura.
+function conAhorro<T extends ConGastos>({ gastos, ...ingreso }: T) {
+  if (!Array.isArray(gastos)) throw formatoInesperado();
+  return { ...ingreso, ahorro_prima: gastos[0]?.valor ?? null };
 }
 
 // Reglas de S03 que también aplican al editar (S10). La base las repite, pero
@@ -105,6 +158,9 @@ function fechaRepetidaOError(error: unknown): unknown {
   if (esRechazoPor(error, RESTRICCION_FECHA)) return errorApi(HttpStatus.CONFLICT, 'INGRESO_DUPLICADO', 'Ya existe un ingreso para ese vehículo y esa fecha.');
   // El vehículo se desactivó o cambió de tipo mientras se guardaba el ingreso.
   if (esRechazoPor(error, VEHICULO_ACTIVO_AL_REGISTRAR)) return vehiculoInactivo();
+  // El ingreso se eliminó, o recibió su ahorro, en otra pestaña mientras se guardaba.
+  if (esRechazoPor(error, RESTRICCION_INGRESO_DEL_AHORRO)) return ingresoNoEncontrado();
+  if (esRechazoPor(error, RESTRICCION_UN_AHORRO)) return errorApi(HttpStatus.CONFLICT, 'INGRESO_CAMBIO', 'El ingreso cambió mientras guardabas. Vuelve a cargar la página e inténtalo otra vez.');
   if (esRechazoPor(error, INGRESO_SEGUN_TIPO)) return errorApi(HttpStatus.CONFLICT, 'VEHICULO_CAMBIO', 'El vehículo cambió mientras guardabas. Vuelve a cargar la página e inténtalo otra vez.');
   return error;
 }

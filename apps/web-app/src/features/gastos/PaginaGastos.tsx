@@ -18,7 +18,7 @@ import { AppShell } from '../../components/layout/AppShell.tsx'
 import { crearGasto, listarGastos } from '../../api/gastos.api.ts'
 import type { DatosGasto, Gasto } from '../../types/gasto.ts'
 import type { VehiculoConRegistros } from '../../types/vehiculo.ts'
-import { TODOS_LOS_MESES, mesDe, mesDelFiltro, mesesDelFiltro, nombreMes } from '../../utils/fechas.ts'
+import { TODOS_LOS_MESES, formatearFecha, mesDe, mesDelFiltro, mesesDelFiltro, nombreMes } from '../../utils/fechas.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { AvisoExito, type EstadoConAviso } from '../../components/AvisoExito.tsx'
@@ -269,6 +269,7 @@ function RegistrarGasto({ vehiculoId, previos, idTitulo, onGuardado, onYaGuardad
       textoGuardar="Guardar gasto"
       onGuardar={registrar}
       envioDudoso={envioDudoso}
+      previos={previos}
     />
   )
 }
@@ -284,6 +285,32 @@ interface FilaGastoProps {
 // Ivan del 17/12/2026).
 function FilaGasto({ gasto, todosLosMeses, onEliminar }: FilaGastoProps) {
   const nombre = nombreDelGasto(gasto)
+  // El ahorro que creó un ingreso solo se cambia desde él: core-service rechaza editarlo o eliminarlo aquí.
+  if (gasto.ingreso_id !== null) {
+    return (
+      <AsientoGasto
+        gasto={gasto}
+        todosLosMeses={todosLosMeses}
+        acciones={
+          <>
+            <Typography variant="body2" sx={{ flexBasis: '100%', ml: 1.5 }}>
+              Se creó con el ingreso de ese día. Para cambiarlo, edita el ingreso.
+            </Typography>
+            <Button
+              component={Link}
+              to={`/ingresos/${gasto.ingreso_id}/editar`}
+              size="small"
+              variant="text"
+              startIcon={<EditOutlined />}
+              aria-label={`Editar el ingreso del ${formatearFecha(gasto.fecha)}`}
+            >
+              Editar el ingreso
+            </Button>
+          </>
+        }
+      />
+    )
+  }
   return (
     <AsientoGasto
       gasto={gasto}

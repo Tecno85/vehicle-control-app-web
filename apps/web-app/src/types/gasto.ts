@@ -17,6 +17,8 @@ export interface Gasto {
   fecha: string
   valor: number
   descripcion: string
+  // El ingreso que creó este gasto como ahorro para la prima, o null si se registró a mano.
+  ingreso_id: number | null
   // Con el nombre actual: si la categoría se renombra, el gasto muestra el nombre nuevo.
   categoria: Categoria
 }

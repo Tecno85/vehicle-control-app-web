@@ -43,7 +43,7 @@ En el vehículo, pulsa «Registrar ingreso». Escoge la fecha (sale la de hoy), 
 
 En el vehículo, pulsa «Registrar gasto». Escoge la fecha (sale la de hoy) y escribe el valor, la categoría y una descripción corta, y pulsa «Guardar gasto».
 
-- **Ahorro para la prima del conductor:** cada día trabajado, registra los $5.000 como un gasto de la categoría «Ahorro prima conductor».
+- **Ahorro para la prima del conductor:** al guardar el ingreso del taxi, la app registra sola los $5.000 en los gastos, en la categoría «Ahorro prima conductor». Escribe el valor completo que recibiste, sin restarlos: la app los descuenta del neto. Con un ingreso de menos de $5.000 no los registra. Para cambiar o quitar ese gasto, edita o elimina el ingreso. En los días anteriores a este cambio, regístralo a mano como hasta ahora.
 - **Una categoría nueva:** pulsa «Nueva categoría», escribe el nombre y pulsa «Agregar categoría». Queda escogida en el gasto.
 - **Cambiar las categorías:** pulsa «Administrar», al lado de «Nueva categoría». Ahí puedes cambiarles el nombre, desactivar las que ya no uses y volver a activarlas. No se eliminan, para que tus gastos anteriores no pierdan su categoría.
 
@@ -98,4 +98,4 @@ La app hace lo mismo que en el computador, con las partes una debajo de la otra:
 - **«Hiciste demasiados intentos»:** espera un minuto y vuelve a ingresar.
 - **No se guardó:** lo que escribiste se queda en el formulario. Lee el mensaje en rojo, corrige y vuelve a guardar.
 
-**Lo que la app todavía no hace:** crear tu propia cuenta, recuperar la contraseña, adjuntar archivos, mostrar un resumen mensual y registrar sola el ahorro de la prima.
+**Lo que la app todavía no hace:** crear tu propia cuenta, recuperar la contraseña, adjuntar archivos y mostrar un resumen mensual.

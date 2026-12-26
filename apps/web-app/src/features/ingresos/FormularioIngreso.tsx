@@ -192,7 +192,9 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
       ? `Cuota de referencia: ${formatearPesos(reglas.cuotaReferencia)}. Guardar un valor distinto no cambia la cuota.`
       : exigeMotivo(valores, reglas)
         ? `La cuota diaria es ${formatearPesos(reglas.cuotaReferencia)}. Como recibiste otro valor, cuenta abajo el motivo.`
-        : 'Es la cuota diaria. Si recibiste otro valor, cámbialo y cuenta el motivo.'
+        // El valor va completo: si se restara el ahorro antes de escribirlo, se descontaría dos veces
+        // (A2 de la maqueta del 25/12/2026, sesión 32).
+        : 'Es la cuota diaria completa: de ahí se guardan $\u00a05.000 para la prima. Si recibiste otro valor, cámbialo y cuenta el motivo.'
 
   return (
     <Stack component="form" spacing={2.5} onSubmit={enviar} noValidate aria-labelledby={idTitulo}>

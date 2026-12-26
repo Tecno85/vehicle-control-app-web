@@ -74,7 +74,11 @@ export function DialogoEliminarIngreso({ ingreso, onCerrar, onHecho }: DialogoEl
     >
       <DialogTitle>{mostrado ? `¿Eliminar el ingreso de ${formatearPesos(mostrado.valor)} del ${formatearFecha(mostrado.fecha)}?` : '¿Eliminar el ingreso?'}</DialogTitle>
       <DialogContent>
-        <DialogContentText id={idTexto}>Se borra para siempre y cambia los totales del vehículo.</DialogContentText>
+        <DialogContentText id={idTexto}>
+          {mostrado && mostrado.ahorro_prima !== null
+            ? `Se borra para siempre, junto con su ahorro de ${formatearPesos(mostrado.ahorro_prima)} para la prima, y cambia los totales del vehículo.`
+            : 'Se borra para siempre y cambia los totales del vehículo.'}
+        </DialogContentText>
         {error && (
           <Alert severity="error" sx={{ mt: 2 }}>
             {error}

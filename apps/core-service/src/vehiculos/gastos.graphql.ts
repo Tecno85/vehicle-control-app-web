@@ -2,7 +2,7 @@
 // través del vehículo: un gasto de otra cuenta no aparece, no cambia ni se
 // elimina. Cada gasto trae su categoría, para mostrar su nombre actual.
 
-const CAMPOS = 'id vehiculo_id categoria_id fecha valor descripcion categoria { id nombre activo }';
+const CAMPOS = 'id vehiculo_id categoria_id fecha valor descripcion ingreso_id categoria { id nombre activo }';
 
 export const VEHICULO_PARA_GASTO = `query VehiculoParaGasto($id: Int!, $usuarioId: Int!) {
   vehiculos(where: { id: { _eq: $id }, usuario_id: { _eq: $usuarioId } }) {
@@ -33,8 +33,9 @@ export const ACTUALIZAR_GASTO = `mutation ActualizarGasto($id: Int!, $usuarioId:
   }
 }`;
 
+// El ahorro que creó un ingreso no se elimina aparte: se cambia desde su ingreso.
 export const ELIMINAR_GASTO = `mutation EliminarGasto($id: Int!, $usuarioId: Int!) {
-  delete_gastos(where: { id: { _eq: $id }, vehiculo: { usuario_id: { _eq: $usuarioId } } }) {
+  delete_gastos(where: { id: { _eq: $id }, ingreso_id: { _is_null: true }, vehiculo: { usuario_id: { _eq: $usuarioId } } }) {
     affected_rows
   }
 }`;

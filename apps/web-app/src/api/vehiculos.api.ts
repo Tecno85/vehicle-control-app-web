@@ -146,7 +146,8 @@ function esIngreso(data: unknown): data is Ingreso {
   return esObjeto(data) && Number.isInteger(data.id) && Number.isInteger(data.vehiculo_id) &&
     (data.tipo === 'TAXI' || data.tipo === 'INDRIVE') && typeof data.fecha === 'string' &&
     Number.isInteger(data.valor) && (Number.isInteger(data.cuota_referencia) || data.cuota_referencia === null) &&
-    (typeof data.motivo === 'string' || data.motivo === null) && (typeof data.nota === 'string' || data.nota === null)
+    (typeof data.motivo === 'string' || data.motivo === null) && (typeof data.nota === 'string' || data.nota === null) &&
+    (Number.isInteger(data.ahorro_prima) || data.ahorro_prima === null)
 }
 
 export async function listarIngresos(id: number, token: string): Promise<Ingreso[]> {

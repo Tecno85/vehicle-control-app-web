@@ -121,6 +121,13 @@ Desde la sesión 12, core-service registra y consulta los ingresos de un vehícu
 - Un vehículo desactivado no recibe ingresos nuevos, pero sus ingresos se pueden leer, editar y eliminar (decisión del 27 de noviembre de 2026).
 - Al editar, el tipo y la cuota de referencia no cambian: el valor se compara con la cuota que tenía el taxi ese día, aunque su cuota haya cambiado después. Se revisan las mismas reglas de fecha y motivo que al registrar.
 
+**Ahorro automático para la prima (sesión 32).** Cada ingreso trae `ahorro_prima`: el valor del ahorro que se guardó con él, o `null` si no tiene.
+
+- Al registrar un ingreso de taxi de $5.000 o más, core-service crea en la misma operación un gasto de $5.000, con esa fecha, en la categoría del ahorro de la cuenta. El ingreso conserva su valor completo. Si algo falla, no se guarda ninguno de los dos.
+- No se crea si la cuenta no tiene esa categoría activa o si el vehículo ya tiene ese día un gasto en ella. La categoría se reconoce por `es_ahorro_prima`, no por su nombre.
+- Al editar el ingreso, el ahorro sigue su fecha. Se elimina si el valor baja de $5.000 o si pasa a un día con el ahorro ya registrado a mano, y se crea si el valor pasa de menos de $5.000 a $5.000 o más, salvo en un vehículo desactivado.
+- Al eliminar el ingreso se elimina su ahorro. Los ingresos anteriores a esta función no reciben uno al corregir su fecha, su motivo o su nota.
+
 | Estado y código | Cuándo |
 |---|---|
 | 400 `DATOS_INVALIDOS` | Falta un campo, llega un campo no permitido, la fecha no existe o no tiene la forma `AAAA-MM-DD`, o el valor no es un entero entre 0 y 2.147.483.647. Trae `campos` |
@@ -130,6 +137,7 @@ Desde la sesión 12, core-service registra y consulta los ingresos de un vehícu
 | 409 `INGRESO_DUPLICADO` | Ya hay un ingreso para el vehículo en esa fecha, al registrar o al cambiar la fecha |
 | 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado, también si se desactiva mientras se guarda |
 | 409 `VEHICULO_CAMBIO` | El vehículo cambió de tipo, o dejó de estar habilitado para inDrive, mientras se guardaba el ingreso: «El vehículo cambió mientras guardabas. Vuelve a cargar la página e inténtalo otra vez.» |
+| 409 `INGRESO_CAMBIO` | El ingreso recibió su ahorro en otra pestaña mientras se guardaba: «El ingreso cambió mientras guardabas. Vuelve a cargar la página e inténtalo otra vez.» |
 | 422 `MOTIVO_REQUERIDO` | El valor de un taxi no coincide con su cuota y no llega motivo |
 | 422 `VEHICULO_SIN_INDRIVE` | Se intenta registrar inDrive en un particular no habilitado |
 | 422 `FECHA_FUTURA` | La fecha es posterior al día actual |
@@ -149,7 +157,7 @@ Desde la sesión 15, core-service registra, consulta, edita y elimina los gastos
 Un gasto, como lo devuelve core-service:
 
 ```json
-{ "id": 1, "vehiculo_id": 1, "categoria_id": 1, "fecha": "2026-11-20", "valor": 85000, "descripcion": "Tanqueada", "categoria": { "id": 1, "nombre": "Combustible", "activo": true } }
+{ "id": 1, "vehiculo_id": 1, "categoria_id": 1, "fecha": "2026-11-20", "valor": 85000, "descripcion": "Tanqueada", "ingreso_id": null, "categoria": { "id": 1, "nombre": "Combustible", "activo": true } }
 ```
 
 **Reglas:**
@@ -159,6 +167,7 @@ Un gasto, como lo devuelve core-service:
 - **Fecha:** no puede ser posterior al día actual en Bogotá. Puede haber varios gastos el mismo día.
 - **Categoría:** al registrar, debe ser de la cuenta y estar activa. Al editar, el gasto puede conservar su categoría aunque esté desactivada; si cambia de categoría, la nueva debe ser de la cuenta y estar activa.
 - **Vehículo desactivado:** no recibe gastos nuevos, pero sus gastos se pueden leer, editar y eliminar (decisión del 27 de noviembre de 2026).
+- **Ahorro automático:** `ingreso_id` es el ingreso que creó el gasto, o `null` si se registró a mano. El que creó un ingreso no se edita ni se elimina aquí: se cambia desde su ingreso.
 - **Campos reservados:** `vehiculo_id`, `usuario_id` o cualquier campo que no sea del gasto responden 400.
 
 | Estado y código | Cuándo |
@@ -168,6 +177,7 @@ Un gasto, como lo devuelve core-service:
 | 404 `VEHICULO_NO_ENCONTRADO` | El vehículo no existe o es de otra cuenta, al registrar o al listar |
 | 404 `GASTO_NO_ENCONTRADO` | El gasto no existe o es de un vehículo de otra cuenta |
 | 409 `VEHICULO_INACTIVO` | Se intenta registrar en un vehículo desactivado, también si se desactiva mientras se guarda |
+| 409 `GASTO_DE_UN_INGRESO` | Se intenta editar o eliminar el ahorro que creó un ingreso: «Este ahorro se creó con un ingreso. Para cambiarlo, edita o elimina ese ingreso.» |
 | 422 `CATEGORIA_NO_VALIDA` | La categoría no existe, es de otra cuenta o está desactivada. Trae `campos.categoria_id` |
 | 422 `FECHA_FUTURA` | La fecha es posterior al día actual. Trae `campos.fecha` |
 

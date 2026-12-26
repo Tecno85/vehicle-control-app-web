@@ -16,7 +16,7 @@ async function rechazo(promesa: Promise<unknown>) {
 
 const COMBUSTIBLE = { id: 1, nombre: 'Combustible', activo: true };
 const GUARDADO = {
-  id: 5, vehiculo_id: 1, categoria_id: 3, fecha: '2026-11-20', valor: 120000, descripcion: 'Frenos',
+  id: 5, vehiculo_id: 1, categoria_id: 3, fecha: '2026-11-20', valor: 120000, descripcion: 'Frenos', ingreso_id: null,
   categoria: { id: 3, nombre: 'Mantenimiento', activo: false }, vehiculo: { id: 1, placa: 'XYZ789', tipo: 'TAXI' as const, activo: true },
 };
 

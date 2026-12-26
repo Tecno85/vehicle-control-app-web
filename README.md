@@ -27,7 +27,7 @@ Por recomendación del instructor técnico (27 de octubre de 2026), la primera v
 - **Documentos:** el SOAT y la tecnomecánica, con su vencimiento y sin archivo.
 - **Acceso:** con correo y contraseña. Cada cuenta ve solo su propia flota.
 
-Quedan para una fase posterior el registro propio, la recuperación de la contraseña, los archivos de los documentos, el resumen mensual y el registro automático del ahorro para la prima del conductor. El detalle está en el [backlog futuro](docs/backlog-futuro.md).
+Quedan para una fase posterior el registro propio, la recuperación de la contraseña, los archivos de los documentos y el resumen mensual. El detalle está en el [backlog futuro](docs/backlog-futuro.md).
 
 ## Estado actual
 

@@ -62,6 +62,12 @@
                 }
               },
               {
+                "name": "ingreso",
+                "using": {
+                  "foreign_key_constraint_on": "ingreso_id"
+                }
+              },
+              {
                 "name": "vehiculo",
                 "using": {
                   "foreign_key_constraint_on": "vehiculo_id"
@@ -79,6 +85,20 @@
                 "name": "vehiculo",
                 "using": {
                   "foreign_key_constraint_on": "vehiculo_id"
+                }
+              }
+            ],
+            "array_relationships": [
+              {
+                "name": "gastos",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "ingreso_id",
+                    "table": {
+                      "name": "gastos",
+                      "schema": "public"
+                    }
+                  }
                 }
               }
             ]

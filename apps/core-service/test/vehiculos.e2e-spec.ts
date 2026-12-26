@@ -169,7 +169,7 @@ describe('vehículos (e2e)', () => {
       expect(visto.status).toBe(200);
       expect(visto.body).toEqual({
         id: 2, vehiculo_id: 1, tipo: 'TAXI', fecha: '2026-11-25', valor: 40000, cuota_referencia: 60000,
-        motivo: 'Reparación', nota: 'Pagó tarde', vehiculo: { id: 1, placa: 'XYZ789', tipo: 'TAXI', activo: true },
+        motivo: 'Reparación', nota: 'Pagó tarde', ahorro_prima: null, vehiculo: { id: 1, placa: 'XYZ789', tipo: 'TAXI', activo: true },
       });
     });
 
@@ -178,7 +178,7 @@ describe('vehículos (e2e)', () => {
       const editado = await editarIngreso(2, { fecha: '2026-11-23', valor: 60000, motivo: '', nota: null });
       expect(editado.status).toBe(200);
       // Vuelve a la cuota de ese día ($60.000), así que el motivo ya no hace falta; la cuota nueva no cuenta.
-      expect(editado.body).toEqual({ id: 2, vehiculo_id: 1, tipo: 'TAXI', fecha: '2026-11-23', valor: 60000, cuota_referencia: 60000, motivo: null, nota: null });
+      expect(editado.body).toEqual({ id: 2, vehiculo_id: 1, tipo: 'TAXI', fecha: '2026-11-23', valor: 60000, cuota_referencia: 60000, motivo: null, nota: null, ahorro_prima: null });
       expect((await ingresos(1)).body.map((x: { fecha: string }) => x.fecha)).toEqual(['2026-11-24', '2026-11-23']);
     });
 
@@ -260,6 +260,114 @@ describe('vehículos (e2e)', () => {
         }
       }
       expect(hasura.consultas).toHaveLength(antes);
+    });
+  });
+
+  // La regla de Katerin: siempre deja $5.000, aunque no se complete la cuota.
+  describe('el ahorro automático para la prima (sesión 32)', () => {
+    const CATEGORIA_AHORRO = 5;
+    const ahorros = async () => ((await gastos(1)).body as Array<{ fecha: string; valor: number; categoria_id: number; ingreso_id: number | null }>)
+      .map(({ fecha, valor, categoria_id, ingreso_id }) => ({ fecha, valor, categoria_id, ingreso_id }));
+    const ahorro = (fecha: string, ingreso_id: number | null = 1) => ({ fecha, valor: 5000, categoria_id: CATEGORIA_AHORRO, ingreso_id });
+    const aMano = (fecha: string) => registrarGasto(1, { fecha, valor: 5000, descripcion: 'Ahorro', categoria_id: CATEGORIA_AHORRO });
+    const marcada = () => hasura.categorias.find((x) => x.id === CATEGORIA_AHORRO)!;
+
+    beforeEach(() => {
+      marcada().es_ahorro_prima = true;
+    });
+
+    it('con $50.000 quedan $5.000 de ahorro y $45.000 de neto; el ingreso conserva su valor', async () => {
+      const creado = await registrarIngreso(1, { fecha: '2026-11-24', valor: 50000, motivo: 'No completó' });
+      expect(creado.status).toBe(201);
+      expect(creado.body).toMatchObject({ valor: 50000, ahorro_prima: 5000 });
+      expect(await ahorros()).toEqual([ahorro('2026-11-24')]);
+      expect(await totales(1, '2026-11')).toMatchObject({ ingresos: 50000, gastos: 5000, neto: 45000 });
+      expect((await verIngreso(1)).body.ahorro_prima).toBe(5000);
+      expect((await ingresos(1)).body[0].ahorro_prima).toBe(5000);
+    });
+
+    it.each([[0, null], [4999, null], [5000, 5000]])('con un ingreso de %i, el ahorro es %s', async (valor, esperado) => {
+      const creado = await registrarIngreso(1, { fecha: '2026-11-24', valor, motivo: 'Taller' });
+      expect(creado.body.ahorro_prima).toBe(esperado);
+      expect(await ahorros()).toHaveLength(esperado ? 1 : 0);
+    });
+
+    it('reconoce la categoría aunque se renombre; desactivada, no crea ahorros', async () => {
+      expect((await editarCategoria(CATEGORIA_AHORRO, { nombre: 'Prima' })).status).toBe(200);
+      expect((await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 })).body.ahorro_prima).toBe(5000);
+      expect((await editarCategoria(CATEGORIA_AHORRO, { activo: false })).status).toBe(204);
+      expect((await registrarIngreso(1, { fecha: '2026-11-25', valor: 60000 })).body.ahorro_prima).toBeNull();
+    });
+
+    it('un ingreso de inDrive no crea ahorro', async () => {
+      hasura.categorias.find((x) => x.id === 6)!.es_ahorro_prima = true;
+      const creado = await registrarIngreso(3, { fecha: '2026-11-24', valor: 85000 }, 2);
+      expect(creado.status).toBe(201);
+      expect(creado.body.ahorro_prima).toBeNull();
+      expect(hasura.gastos).toEqual([]);
+    });
+
+    it('si ese día ya se registró a mano, no crea otro; al mover un ingreso a ese día, queda solo el registrado', async () => {
+      expect((await aMano('2026-11-24')).status).toBe(201);
+      expect((await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 })).body.ahorro_prima).toBeNull();
+      expect(await ahorros()).toEqual([ahorro('2026-11-24', null)]);
+
+      expect((await aMano('2026-11-20')).status).toBe(201);
+      expect((await registrarIngreso(1, { fecha: '2026-11-21', valor: 60000 })).body.ahorro_prima).toBe(5000);
+      expect((await editarIngreso(2, { fecha: '2026-11-20' })).body.ahorro_prima).toBeNull();
+      expect(await ahorros()).toEqual([ahorro('2026-11-24', null), ahorro('2026-11-20', null)]);
+    });
+
+    it('sigue la fecha del ingreso, se quita si el valor deja de alcanzar y vuelve si alcanza otra vez', async () => {
+      await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 });
+      expect((await editarIngreso(1, { fecha: '2026-11-23' })).body.ahorro_prima).toBe(5000);
+      expect(await ahorros()).toEqual([ahorro('2026-11-23')]);
+      expect((await editarIngreso(1, { valor: 0, motivo: 'Taller' })).body.ahorro_prima).toBeNull();
+      expect(await ahorros()).toEqual([]);
+      expect((await editarIngreso(1, { valor: 60000, motivo: '' })).body.ahorro_prima).toBe(5000);
+      expect(await ahorros()).toEqual([ahorro('2026-11-23')]);
+      expect((await ver(1)).body.registros).toMatchObject({ ingresos: 2, gastos: 2 });
+    });
+
+    it('eliminar el ingreso elimina su ahorro y ningún otro gasto', async () => {
+      await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 });
+      await aMano('2026-11-20');
+      expect((await eliminarIngreso(1)).status).toBe(204);
+      expect(await ahorros()).toEqual([ahorro('2026-11-20', null)]);
+    });
+
+    it('un ingreso anterior no recibe ahorro al corregirlo, ni uno de un vehículo desactivado', async () => {
+      marcada().es_ahorro_prima = false;
+      await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 });
+      await registrarIngreso(1, { fecha: '2026-11-25', valor: 0, motivo: 'Taller' });
+      marcada().es_ahorro_prima = true;
+      expect((await editarIngreso(1, { fecha: '2026-11-23', nota: 'Corregida' })).body.ahorro_prima).toBeNull();
+      expect((await editar(1, { activo: false })).status).toBe(200);
+      const editado = await editarIngreso(2, { valor: 60000 });
+      expect(editado.status).toBe(200);
+      expect(editado.body.ahorro_prima).toBeNull();
+      expect(await ahorros()).toEqual([]);
+    });
+
+    it('el ahorro automático no se edita ni se elimina desde los gastos', async () => {
+      await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 });
+      expect((await verGasto(1)).body.ingreso_id).toBe(1);
+      for (const respuesta of [await editarGasto(1, { valor: 1 }), await eliminarGasto(1)]) {
+        expect(respuesta.status).toBe(409);
+        expect(respuesta.body).toEqual({ codigo: 'GASTO_DE_UN_INGRESO', mensaje: 'Este ahorro se creó con un ingreso. Para cambiarlo, edita o elimina ese ingreso.' });
+      }
+      expect(await ahorros()).toEqual([ahorro('2026-11-24')]);
+    });
+
+    it('si el ahorro no se puede guardar, el ingreso tampoco queda', async () => {
+      // La categoría desaparece entre la lectura y la inserción.
+      const responder = hasura.request.bind(hasura);
+      vi.spyOn(hasura, 'request').mockImplementation((query, variables) => {
+        if (query.includes('mutation CrearIngreso')) hasura.categorias = [];
+        return responder(query, variables) as Promise<never>;
+      });
+      expect((await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 })).status).toBe(503);
+      expect(hasura.ingresos).toEqual([]);
     });
   });
 
@@ -498,7 +606,7 @@ describe('vehículos (e2e)', () => {
     it('registra gastos, varios el mismo día, y los lista del más reciente al más antiguo con su categoría', async () => {
       const creado = await registrarGasto(1, { fecha: '2026-11-20', valor: 85000, descripcion: '  Tanqueada  ', categoria_id: 1 });
       expect(creado.status).toBe(201);
-      expect(creado.body).toEqual({ id: 1, vehiculo_id: 1, categoria_id: 1, fecha: '2026-11-20', valor: 85000, descripcion: 'Tanqueada', categoria: COMBUSTIBLE });
+      expect(creado.body).toEqual({ id: 1, vehiculo_id: 1, categoria_id: 1, fecha: '2026-11-20', valor: 85000, descripcion: 'Tanqueada', ingreso_id: null, categoria: COMBUSTIBLE });
       expect((await registrarGasto(1, { fecha: '2026-11-20', valor: 5000, descripcion: 'Ahorro del día', categoria_id: 5 })).status).toBe(201);
       expect((await registrarGasto(1, { fecha: '2026-11-18', valor: 20000, descripcion: 'Lavado', categoria_id: 2 })).status).toBe(201);
 
@@ -579,7 +687,7 @@ describe('vehículos (e2e)', () => {
         const visto = await verGasto(1);
         expect(visto.status).toBe(200);
         expect(visto.body).toEqual({
-          id: 1, vehiculo_id: 1, categoria_id: 3, fecha: '2026-11-19', valor: 120000, descripcion: 'Cambio de frenos',
+          id: 1, vehiculo_id: 1, categoria_id: 3, fecha: '2026-11-19', valor: 120000, descripcion: 'Cambio de frenos', ingreso_id: null,
           categoria: { id: 3, nombre: 'Mantenimiento', activo: true }, vehiculo: { id: 1, placa: 'XYZ789', tipo: 'TAXI', activo: true },
         });
       });
@@ -588,7 +696,7 @@ describe('vehículos (e2e)', () => {
         const editado = await editarGasto(2, { fecha: '2026-11-22', valor: 90000, descripcion: ' Tanqueada completa ', categoria_id: 4 });
         expect(editado.status).toBe(200);
         expect(editado.body).toEqual({
-          id: 2, vehiculo_id: 1, categoria_id: 4, fecha: '2026-11-22', valor: 90000, descripcion: 'Tanqueada completa',
+          id: 2, vehiculo_id: 1, categoria_id: 4, fecha: '2026-11-22', valor: 90000, descripcion: 'Tanqueada completa', ingreso_id: null,
           categoria: { id: 4, nombre: 'Repuestos', activo: true },
         });
         await expect(editarGasto(2, { fecha: '2099-01-01' })).resolves.toMatchObject({ status: 422, body: { codigo: 'FECHA_FUTURA' } });

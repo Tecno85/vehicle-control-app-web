@@ -116,7 +116,9 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
     setFechaPropuesta(siguienteDiaSinIngreso(guardado.fecha, conIngreso))
     setFormulario((anterior) => anterior + 1)
     // La lista pasa al mes del ingreso guardado, para que se vea.
-    mostrarMes(mesDe(guardado.fecha), { aviso: 'Ingreso guardado.' })
+    mostrarMes(mesDe(guardado.fecha), {
+      aviso: guardado.ahorro_prima === null ? 'Ingreso guardado.' : `Ingreso guardado, con ${formatearPesos(guardado.ahorro_prima)} de ahorro para la prima.`,
+    })
     carga.recargar()
   }
 

@@ -68,7 +68,18 @@ export function PaginaEditarGasto() {
         )}
       </TituloConPlaca>
       <EstadoDeCarga carga={carga} textoCargando="Cargando el gasto…">
-        {gasto && (
+        {/* Se llega con una dirección guardada: la lista no ofrece editar este ahorro. */}
+        {gasto && gasto.ingreso_id !== null && (
+          <Alert severity="info" sx={{ maxWidth: 560 }}>
+            Este ahorro se creó con el ingreso de ese día. Para cambiarlo, edita el ingreso.
+            <Box sx={{ mt: 1.5 }}>
+              <Button component={Link} to={`/ingresos/${gasto.ingreso_id}/editar`} variant="contained">
+                Editar el ingreso
+              </Button>
+            </Box>
+          </Alert>
+        )}
+        {gasto && gasto.ingreso_id === null && (
           <Card sx={{ p: { xs: 2, sm: 3 }, maxWidth: 560 }}>
             {!gasto.categoria.activo && (
               <Alert severity="info" sx={{ mb: 2.5 }}>

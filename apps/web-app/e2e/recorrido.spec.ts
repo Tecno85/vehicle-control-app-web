@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page, type Route } from '@playwright/test'
-import { CORREO, CORREO_BORRADOR, CORREO_CATEGORIAS, CORREO_FECHAS, CORREO_PARTICULAR, CORREO_RENOVAR, CORREO_SEGUNDA, CORREO_VENCIDA } from './hasura-falso.ts'
+import { CORREO, CORREO_AHORRO, CORREO_BORRADOR, CORREO_CATEGORIAS, CORREO_FECHAS, CORREO_PARTICULAR, CORREO_RENOVAR, CORREO_SEGUNDA, CORREO_VENCIDA } from './hasura-falso.ts'
 
 // El flujo principal, como lo haría Katerin: ingresar, recargar sin volver a
 // escribir la contraseña y registrar el ingreso del día de su taxi.
@@ -861,4 +861,49 @@ test('si el servidor se durmió con la app abierta, se queda en la página; si n
   await page.context().setOffline(false)
   await page.getByRole('button', { name: 'Reintentar' }).click()
   await expect(page.getByRole('heading', { level: 1, name: /Gastos de/ })).toBeVisible()
+})
+
+// La regla de Katerin (25/12/2026): de cada ingreso del taxi deja $5.000 para la prima, aunque no se
+// complete la cuota. Como registraba ese gasto a mano, la app avisa si ya está.
+test('el ingreso del taxi guarda el ahorro de la prima, que se ve en los gastos y se cambia desde el ingreso', async ({ page }) => {
+  await ingresarEn(page, CORREO_AHORRO, '/vehiculos/9/ingresos')
+  await expect(page.getByText(/Es la cuota diaria completa: de ahí se guardan \$\s5\.000 para la prima/)).toBeVisible()
+  await page.getByLabel('Valor recibido').fill('50000')
+  await page.getByLabel('Motivo').fill('No completó la cuota')
+  await page.getByRole('button', { name: 'Guardar ingreso' }).click()
+  await expect(page.getByText(/^Ingreso guardado, con \$\s5\.000 de ahorro para la prima\.$/)).toBeVisible()
+
+  await page.goto('/vehiculos/9/gastos')
+  const fila = page.locator('main ul li').filter({ hasText: 'Ahorro para la prima del conductor' })
+  await expect(fila).toHaveCount(1)
+  await page.getByRole('combobox', { name: 'Categoría' }).selectOption({ label: 'Ahorro prima conductor' })
+  await expect(page.getByText(/^Este día ya tiene \$\s5\.000 de ahorro para la prima/)).toBeVisible()
+  await fila.getByRole('button').first().click()
+  await expect(fila.getByText('Se creó con el ingreso de ese día.')).toBeVisible()
+  await expect(fila.getByRole('button', { name: /Eliminar/ })).toHaveCount(0)
+
+  // Sin ingreso ese día, el ahorro se quita.
+  await fila.getByRole('link', { name: /Editar el ingreso/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /Editar ingreso/ })).toBeVisible()
+  await page.getByLabel('Valor recibido').fill('0')
+  await page.getByRole('button', { name: 'Guardar cambios' }).click()
+  await expect(page.getByText('Ingreso actualizado, sin ahorro para la prima.')).toBeVisible()
+
+  // Con la cuota vuelve, y al eliminar el ingreso se va con él.
+  const ingreso = page.locator('main ul li').filter({ hasText: 'No completó la cuota' })
+  await ingreso.getByRole('button').first().click()
+  await ingreso.getByRole('link', { name: /Editar/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /Editar ingreso/ })).toBeVisible()
+  await page.getByLabel('Valor recibido').fill('60000')
+  await page.getByRole('button', { name: 'Guardar cambios' }).click()
+  await expect(page.getByText(/^Ingreso actualizado, con \$\s5\.000 de ahorro para la prima\.$/)).toBeVisible()
+  const conCuota = page.locator('main ul li').filter({ hasText: '60.000' })
+  await conCuota.getByRole('button').first().click()
+  await conCuota.getByRole('button', { name: /^Eliminar/ }).click()
+  const dialogo = page.getByRole('dialog')
+  await expect(dialogo.getByText(/junto con su ahorro de \$\s5\.000 para la prima/)).toBeVisible()
+  await dialogo.getByRole('button', { name: 'Eliminar', exact: true }).click()
+  await expect(page.getByText(/^Eliminaste el ingreso/)).toBeVisible()
+  await page.goto('/vehiculos/9/gastos')
+  await expect(page.getByText(/^Aún no hay gastos|^No hay gastos en/)).toBeVisible()
 })

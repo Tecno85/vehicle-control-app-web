@@ -74,7 +74,7 @@ Además, agregado en la sesión 16: el estado de cada documento (vigente, por ve
 
 ## 2. Modelo de datos actual
 
-La base tiene siete tablas. Las seis del diseño de las sesiones 4 y 5 se crearon tal como se diseñaron (migración `modelo_inicial`). La sesión 9 agregó `sesiones`, y la sesión 18, reglas que la base revisa al guardar. El campo `es_ahorro_prima` no está en el modelo: queda para cuando se cree su migración.
+La base tiene siete tablas. Las seis del diseño de las sesiones 4 y 5 se crearon tal como se diseñaron (migración `modelo_inicial`). La sesión 9 agregó `sesiones`, y la sesión 18, reglas que la base revisa al guardar. La sesión 32 agregó `es_ahorro_prima` y `ingreso_id`, para el ahorro automático de la prima (migración `ahorro_prima`).
 
 ```mermaid
 erDiagram
@@ -85,6 +85,7 @@ erDiagram
   vehiculos ||--o{ gastos : tiene
   vehiculos ||--o{ documentos : tiene
   categorias_gasto ||--o{ gastos : clasifica
+  ingresos |o--o| gastos : "crea el ahorro"
 ```
 
 | Tabla | Qué guarda | Reglas que revisa la base |
@@ -92,8 +93,8 @@ erDiagram
 | `usuarios` | La cuenta: nombre, correo, el hash de la contraseña y si está activa | Correo único |
 | `vehiculos` | Placa, marca, modelo, tipo, conductor, cuota diaria, si trabaja en inDrive y si está activo | Placa en mayúsculas y única en cada cuenta; tipo TAXI o PARTICULAR; solo el taxi tiene conductor y cuota (obligatoria); solo un particular se habilita para inDrive. Si tiene ingresos, no cambia a un tipo que ya no les corresponda (sesión 18) |
 | `ingresos` | Fecha, valor, tipo (TAXI o INDRIVE), la cuota de ese día, motivo y nota | Uno por vehículo y fecha; valor de cero o más; en el taxi, motivo cuando el valor es distinto de la cuota. Que el vehículo esté activo y que el ingreso corresponda a su tipo (sesión 18) |
-| `categorias_gasto` | Las categorías de cada cuenta y si están activas | Nombre único en la cuenta, sin distinguir mayúsculas |
-| `gastos` | Fecha, valor, descripción y categoría | Valor mayor que cero; que el vehículo esté activo (sesión 18) |
+| `categorias_gasto` | Las categorías de cada cuenta, si están activas y cuál es la del ahorro para la prima | Nombre único en la cuenta, sin distinguir mayúsculas; una sola categoría del ahorro por cuenta |
+| `gastos` | Fecha, valor, descripción, categoría y, en el ahorro automático, el ingreso que lo creó | Valor mayor que cero; que el vehículo esté activo (sesión 18); un ahorro por ingreso, que se elimina con él |
 | `documentos` | Tipo (SOAT o TECNOMECANICA), nombre y vencimiento | Que el vehículo esté activo (sesión 18) |
 | `sesiones` | Las renovaciones de cada ingreso: un resumen (hash) del token, su familia y sus vencimientos | Token único; ninguna renovación vence después que su familia |
 

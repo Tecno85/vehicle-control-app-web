@@ -14,6 +14,8 @@ import {
 export interface Gasto {
   id: number; vehiculo_id: number; categoria_id: number; fecha: string; valor: number;
   descripcion: string; categoria: Categoria;
+  // El ingreso que creó este gasto como ahorro para la prima, o null si se registró a mano.
+  ingreso_id: number | null;
 }
 // Para la página de edición: el gasto con la placa y el estado de su vehículo.
 export interface GastoConVehiculo extends Gasto {
@@ -63,6 +65,7 @@ export class GastosService {
   // desactivada; si cambia de categoría, la nueva debe estar activa.
   async actualizar(id: number, dto: ActualizarGastoDto, cuentaId: number): Promise<Gasto> {
     const actual = await this.obtener(id, cuentaId);
+    if (actual.ingreso_id !== null) throw gastoDeUnIngreso();
     const cambios = {
       fecha: dto.fecha ?? actual.fecha,
       valor: dto.valor ?? actual.valor,
@@ -81,7 +84,10 @@ export class GastosService {
   async eliminar(id: number, cuentaId: number): Promise<void> {
     const { delete_gastos: resultado } = await this.hasura.request<{ delete_gastos?: { affected_rows?: number } | null }>(ELIMINAR_GASTO, { id, usuarioId: cuentaId });
     if (typeof resultado?.affected_rows !== 'number') throw formatoInesperado();
-    if (resultado.affected_rows === 0) throw gastoNoEncontrado();
+    if (resultado.affected_rows > 0) return;
+    // No se eliminó: no existe en la cuenta (obtener responde 404) o es el ahorro de un ingreso.
+    await this.obtener(id, cuentaId);
+    throw gastoDeUnIngreso();
   }
 
   // La base solo revisa que la categoría exista; que sea de la cuenta y esté
@@ -96,4 +102,5 @@ export class GastosService {
 }
 
 function vehiculoInactivo() { return errorApi(HttpStatus.CONFLICT, 'VEHICULO_INACTIVO', 'Este vehículo está desactivado y no recibe nuevos gastos.'); }
+function gastoDeUnIngreso() { return errorApi(HttpStatus.CONFLICT, 'GASTO_DE_UN_INGRESO', 'Este ahorro se creó con un ingreso. Para cambiarlo, edita o elimina ese ingreso.'); }
 function gastoNoEncontrado() { return errorApi(HttpStatus.NOT_FOUND, 'GASTO_NO_ENCONTRADO', 'No encontramos ese gasto en tu cuenta.'); }

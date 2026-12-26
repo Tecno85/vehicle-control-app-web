@@ -23,6 +23,9 @@ export const CORREO_RENOVAR = 'renovar@ejemplo.test'
 // La de la ficha de un particular sin inDrive, el de `id` 8.
 export const CORREO_PARTICULAR = 'particular@ejemplo.test'
 
+// La del ahorro automático de la prima, con el taxi de `id` 9.
+export const CORREO_AHORRO = 'ahorro@ejemplo.test'
+
 // El taxi de una cuenta, con su mismo `id`.
 function taxi(id: number, placa: string) {
   return {
@@ -47,9 +50,10 @@ export default async function encenderHasuraFalso() {
       { id: 6, nombre: 'Titular de los borradores', correo: CORREO_BORRADOR, activo: true, contrasena_hash },
       { id: 7, nombre: 'Titular de las renovaciones', correo: CORREO_RENOVAR, activo: true, contrasena_hash },
       { id: 8, nombre: 'Titular del particular', correo: CORREO_PARTICULAR, activo: true, contrasena_hash },
+      { id: 9, nombre: 'Titular del ahorro', correo: CORREO_AHORRO, activo: true, contrasena_hash },
     ],
     [
-      taxi(1, 'XYZ789'), taxi(3, 'FEC333'), taxi(4, 'VEN444'), taxi(5, 'CAT555'), taxi(6, 'BOR666'), taxi(7, 'REN777'),
+      taxi(1, 'XYZ789'), taxi(3, 'FEC333'), taxi(4, 'VEN444'), taxi(5, 'CAT555'), taxi(6, 'BOR666'), taxi(7, 'REN777'), taxi(9, 'AHO999'),
       { ...taxi(8, 'PAR888'), modelo: 'Particular', tipo: 'PARTICULAR', conductor: null, cuota_diaria: null },
     ],
   )
@@ -60,6 +64,7 @@ export default async function encenderHasuraFalso() {
     { id: 5, usuario_id: 5, nombre: 'Lavado', activo: true },
     { id: 7, usuario_id: 7, nombre: 'Lavado', activo: true },
     { id: 8, usuario_id: 8, nombre: 'Lavado', activo: true },
+    { id: 9, usuario_id: 9, nombre: 'Ahorro prima conductor', activo: true, es_ahorro_prima: true },
   )
 
   const servidor = createServer((peticion, respuesta) => {

@@ -126,7 +126,7 @@ describe('valoresIniciales', () => {
   })
 
   it('al editar se conserva el valor guardado, no la cuota', () => {
-    const ingreso = { id: 1, vehiculo_id: 1, tipo: 'TAXI', fecha: '2026-11-25', valor: 40000, cuota_referencia: 60000, motivo: 'Pico y placa', nota: null } as const
+    const ingreso = { id: 1, vehiculo_id: 1, tipo: 'TAXI', fecha: '2026-11-25', valor: 40000, cuota_referencia: 60000, motivo: 'Pico y placa', nota: null, ahorro_prima: null } as const
     expect(valoresIniciales(ingreso, 65000).valor).toBe('40.000')
   })
 })

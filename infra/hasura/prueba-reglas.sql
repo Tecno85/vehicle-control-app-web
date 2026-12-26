@@ -59,6 +59,8 @@ select id, 'TAXI01', 'Marca', 'Modelo', 'TAXI', 50000 from usuarios where correo
 
 insert into categorias_gasto (usuario_id, nombre)
 select id, 'Combustible' from usuarios where correo = 'titular@prueba.test';
+insert into categorias_gasto (usuario_id, nombre, es_ahorro_prima)
+select id, 'Ahorro prima conductor', true from usuarios where correo = 'titular@prueba.test';
 
 -- Un registro de cada tipo, cada uno en su vehículo, para probar la eliminación por separado.
 insert into ingresos (vehiculo_id, tipo, fecha, valor, cuota_referencia)
@@ -67,7 +69,7 @@ insert into ingresos (vehiculo_id, tipo, fecha, valor)
 select id, 'INDRIVE', date '2026-12-01', 85000 from vehiculos where placa = 'INDR01';
 insert into gastos (vehiculo_id, categoria_id, fecha, valor, descripcion)
 select v.id, c.id, date '2026-12-01', 5000, 'Gasto de prueba'
-from vehiculos v cross join categorias_gasto c where v.placa = 'PART01';
+from vehiculos v cross join categorias_gasto c where v.placa = 'PART01' and c.nombre = 'Combustible';
 
 create temporary table ids as
 select
@@ -135,7 +137,28 @@ begin
     i.taxi), 'tipo_con_ingresos');
   perform pg_temp.exigir_rechazo(format(
     'update vehiculos set habilitado_indrive = false where id = %s', i.indrive), 'tipo_con_ingresos');
+
+  -- El ahorro para la prima: una categoría por cuenta y un ahorro por ingreso, de un ingreso que exista.
+  perform pg_temp.exigir_rechazo(format(
+    $q$insert into categorias_gasto (usuario_id, nombre, es_ahorro_prima) values (%s, 'Otro ahorro', true)$q$,
+    i.titular), 'categorias_gasto_ahorro_prima_key');
+  insert into gastos (vehiculo_id, categoria_id, fecha, valor, descripcion, ingreso_id)
+  select i.taxi, c.id, n.fecha, 5000, 'Ahorro', n.id
+  from ingresos n, categorias_gasto c where n.vehiculo_id = i.taxi and c.es_ahorro_prima;
+  perform pg_temp.exigir_rechazo(
+    'insert into gastos (vehiculo_id, categoria_id, fecha, valor, descripcion, ingreso_id)
+     select vehiculo_id, categoria_id, fecha, valor, descripcion, ingreso_id from gastos where ingreso_id is not null',
+    'gastos_ingreso_id_key');
+  perform pg_temp.exigir_rechazo(format(
+    $q$insert into gastos (vehiculo_id, categoria_id, fecha, valor, descripcion, ingreso_id) values (%s, %s, date '2026-12-02', 5000, 'Ahorro', 0)$q$,
+    i.taxi, i.categoria), 'gastos_ingreso_id_fkey');
+
+  -- Al eliminar el ingreso se elimina su ahorro, y solo ese gasto.
+  delete from ingresos where vehiculo_id = i.taxi;
+  if exists (select 1 from gastos where vehiculo_id = i.taxi) or not exists (select 1 from gastos where vehiculo_id = i.particular) then
+    raise exception 'Eliminar el ingreso debía eliminar su ahorro y ningún otro gasto.';
+  end if;
 end;
 $$;
 
-\echo 'Las reglas de la base rechazaron los 14 casos con el nombre que espera core-service.'
+\echo 'Las reglas de la base rechazaron los 17 casos con el nombre que espera core-service.'

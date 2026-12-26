@@ -11,7 +11,7 @@ import type { DatosRemotos } from '../../utils/useDatosRemotos.ts'
 import type { EnvioDudoso } from '../../utils/registrar-sin-repetir.ts'
 import { useBorrador } from '../../utils/useBorrador.ts'
 import { useFechaAlDia } from '../../utils/useFechaAlDia.ts'
-import { conPuntosDeMiles } from '../../utils/formato.ts'
+import { conPuntosDeMiles, formatearPesos } from '../../utils/formato.ts'
 import { alTerminarElClic } from '../../utils/al-terminar-el-clic.ts'
 import { comoApiError } from '../../api/api-client.ts'
 import {
@@ -45,13 +45,15 @@ interface FormularioGastoProps {
   onGuardar: (datos: DatosGasto) => Promise<void>
   // El envío sin respuesta que recuerda la página, para conservarlo con lo escrito.
   envioDudoso?: RefObject<EnvioDudoso<DatosGasto> | null>
+  // Los gastos del vehículo, para avisar si el día ya tiene el ahorro que se guardó con su ingreso.
+  previos?: Gasto[] | null
   cancelar?: ReactNode
 }
 
 // Pantallas 19 y 21 de la evidencia de sesión 3: registrar y editar un gasto.
 // Funciona como el formulario de ingreso: revisa cada campo al salir de él y,
 // si algo falla al guardar, lleva el foco al primer campo con error.
-export function FormularioGasto({ categorias, cargaCategorias, gasto, idTitulo, textoGuardar, onGuardar, envioDudoso, cancelar }: FormularioGastoProps) {
+export function FormularioGasto({ categorias, cargaCategorias, gasto, idTitulo, textoGuardar, onGuardar, envioDudoso, previos, cancelar }: FormularioGastoProps) {
   const { valores, setValores, editados, setEditados, conservarSiVencio, guardar, recuperado } = useBorrador(() => valoresIniciales(gasto), [], envioDudoso)
   const [errores, setErrores] = useState<ErroresGasto>({})
   useFechaAlDia(!gasto && !editados.has('fecha'), setValores)
@@ -65,6 +67,10 @@ export function FormularioGasto({ categorias, cargaCategorias, gasto, idTitulo, 
   const aviso = useRef<HTMLDivElement>(null)
 
   const opciones = categorias ? categoriasParaElegir(unirCategorias(categorias, creadas), gasto) : []
+
+  // Antes los $5.000 se registraban a mano: por costumbre, quedarían dos en el mismo día (A5 de la
+  // maqueta del 25/12/2026, sesión 32). Solo avisa; no impide guardar.
+  const ahorroDelDia = previos?.find((x) => x.ingreso_id !== null && x.fecha === valores.fecha && String(x.categoria_id) === valores.categoria)
 
   useEffect(() => {
     const destino = destinoFoco.current
@@ -212,6 +218,11 @@ export function FormularioGasto({ categorias, cargaCategorias, gasto, idTitulo, 
             </option>
           ))}
         </TextField>
+        {ahorroDelDia && (
+          <Alert severity="info" sx={{ mt: 1 }}>
+            Este día ya tiene {formatearPesos(ahorroDelDia.valor)} de ahorro para la prima: se guardó con el ingreso. No hace falta registrarlo otra vez.
+          </Alert>
+        )}
         <NuevaCategoria deshabilitada={!categorias} onCreada={alCrearCategoria} onFallo={conservarSiVencio} />
       </EstadoDeCarga>
       <TextField

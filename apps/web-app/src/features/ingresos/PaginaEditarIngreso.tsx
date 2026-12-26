@@ -15,6 +15,7 @@ import { EstadoDeCarga } from '../../components/EstadoDeCarga.tsx'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
 import type { EstadoConAviso } from '../../components/AvisoExito.tsx'
 import { FormularioIngreso } from './FormularioIngreso.tsx'
+import { formatearPesos } from '../../utils/formato.ts'
 import { mesDe } from '../../utils/fechas.ts'
 
 // /ingresos/:id/editar (pantalla 31 de la evidencia de sesión 3). Se puede
@@ -34,10 +35,17 @@ export function PaginaEditarIngreso() {
   async function guardar(datos: DatosIngreso) {
     if (!ingreso) return
     const guardado = await conSesion((token) => actualizarIngreso(ingreso.id, datos, token))
+    // Solo se nombra el ahorro si esta edición lo quitó o lo creó.
+    let aviso = 'Ingreso actualizado.'
+    if (guardado.ahorro_prima !== ingreso.ahorro_prima) {
+      aviso = guardado.ahorro_prima === null
+        ? 'Ingreso actualizado, sin ahorro para la prima.'
+        : `Ingreso actualizado, con ${formatearPesos(guardado.ahorro_prima)} de ahorro para la prima.`
+    }
     // Con replace, «Atrás» no vuelve al formulario que ya se guardó.
     navigate(`/vehiculos/${guardado.vehiculo_id}/ingresos?mes=${mesDe(guardado.fecha)}`, {
       replace: true,
-      state: { aviso: 'Ingreso actualizado.' } satisfies EstadoConAviso,
+      state: { aviso } satisfies EstadoConAviso,
     })
   }
 

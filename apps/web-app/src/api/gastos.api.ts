@@ -16,7 +16,7 @@ function comoCategoria(data: unknown): Categoria {
 function esGasto(data: unknown): data is Gasto {
   return esObjeto(data) && Number.isInteger(data.id) && Number.isInteger(data.vehiculo_id) &&
     Number.isInteger(data.categoria_id) && typeof data.fecha === 'string' && Number.isInteger(data.valor) &&
-    typeof data.descripcion === 'string' && esCategoria(data.categoria)
+    typeof data.descripcion === 'string' && (Number.isInteger(data.ingreso_id) || data.ingreso_id === null) && esCategoria(data.categoria)
 }
 
 function comoGasto(data: unknown): Gasto {

@@ -74,6 +74,8 @@ export interface Ingreso {
   cuota_referencia: number | null
   motivo: string | null
   nota: string | null
+  // El ahorro para la prima que core-service guardó con el ingreso, o null si no tiene.
+  ahorro_prima: number | null
 }
 
 // Un ingreso con la placa y el estado de su vehículo, para la página de edición.

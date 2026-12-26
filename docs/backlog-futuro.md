@@ -17,8 +17,7 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 | Adjuntar el archivo de cada documento, para verlo o descargarlo | Katerin pidió adjuntos el 2 de octubre de 2026 | El almacenamiento, los formatos (PDF, Word, JPG y PNG son candidatos, no una lista cerrada), el tamaño máximo y cuánto tiempo se conservan |
 | Registro propio y recuperación de la contraseña | Diseñados en la evidencia de sesión 3; hoy la cuenta la crea Ivan con un script SQL | Las reglas de la contraseña, la verificación del correo y cómo se recupera |
 | Resumen mensual | Pantalla propuesta en el prototipo de la sesión 3; hoy el detalle de cada vehículo muestra los totales del mes | Qué muestra y si reúne todos los vehículos |
-| Registro automático del ahorro para la prima del conductor | Los $5.000 de cada día trabajado se registran a mano como gasto de «Ahorro prima conductor». El prototipo mostró el registro automático solo como demostración | El campo `es_ahorro_prima` (necesita su migración) y si se calcula el ahorro acumulado |
-| Un atajo para registrar el ahorro de la prima después de guardar el ingreso del taxi | Una propuesta de la revisión de las tareas diarias, del 18 de diciembre de 2026 | Si solo lleva al gasto o si también lo registra; se decide con Katerin después de la entrega |
+| Mostrar cuánto va acumulado del ahorro para la prima del conductor | El registro automático de los $5.000 se hizo en la sesión 32, sin acumulado | Si Katerin lo necesita y qué pasa al pagar la prima |
 
 ## 3. Decisiones por definir
 
