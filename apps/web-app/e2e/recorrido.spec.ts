@@ -890,6 +890,35 @@ test('si el servidor se durmió con la app abierta, se queda en la página; si n
   await expect(page.getByRole('heading', { level: 1, name: /Gastos de/ })).toBeVisible()
 })
 
+// Si la lista se rinde mientras se guarda, pasar a la página de ingreso quitaría el formulario sin
+// decir si se guardó (revisión de código del 26/12/2026).
+test('si la lista no carga mientras se guarda un ingreso, el formulario sigue con lo escrito', async ({ page }) => {
+  await ingresar(page, CORREO_AHORRO)
+  let soltarLista = () => {}
+  let soltarEnvio = () => {}
+  const listaRetenida = new Promise<void>((seguir) => { soltarLista = seguir })
+  const envioRetenido = new Promise<void>((seguir) => { soltarEnvio = seguir })
+  await page.route('**/api/vehiculos/9/ingresos', async (ruta) => {
+    await (ruta.request().method() === 'POST' ? envioRetenido : listaRetenida)
+    return ruta.abort()
+  })
+  await page.goto('/vehiculos/9/ingresos')
+  await page.getByLabel('Valor recibido').fill('50000')
+  await page.getByLabel('Motivo').fill('Sin respuesta')
+  await page.getByRole('button', { name: 'Guardar ingreso' }).click()
+  await expect(page.getByRole('button', { name: 'Guardando…' })).toBeVisible()
+
+  // Sin internet la lista se rinde de una vez, sin esperar los 30 segundos.
+  await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { value: false, configurable: true }))
+  soltarLista()
+  await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible()
+  await expect(page).toHaveURL(/\/vehiculos\/9\/ingresos$/)
+  soltarEnvio()
+  await expect(page.getByRole('button', { name: 'Guardar ingreso' })).toBeEnabled()
+  await expect(page.getByLabel('Valor recibido')).toHaveValue(/^50\.?000$/)
+  await expect(page.getByLabel('Motivo')).toHaveValue('Sin respuesta')
+})
+
 // La regla de Katerin (25/12/2026): de cada ingreso del taxi deja $5.000 para la prima, aunque no se
 // complete la cuota. Como registraba ese gasto a mano, la app avisa si ya está.
 test('el ingreso del taxi guarda el ahorro de la prima, que se ve en los gastos y se cambia desde el ingreso', async ({ page }) => {

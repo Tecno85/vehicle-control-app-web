@@ -22,6 +22,8 @@ export interface IngresoConVehiculo extends Ingreso {
   vehiculo: { id: number; placa: string; tipo: 'TAXI' | 'PARTICULAR'; activo: boolean };
 }
 type IngresoGuardado = Omit<Ingreso, 'ahorro_prima'>;
+// Solo para decidir sobre el ahorro: `creado_en` no sale en la API.
+interface IngresoLeido extends IngresoConVehiculo { creado_en: string }
 interface ConGastos { gastos: Array<{ valor: number }> }
 interface VehiculoIngreso { id: number; activo: boolean; tipo: 'TAXI' | 'PARTICULAR'; habilitado_indrive: boolean; cuota_diaria: number | null }
 
@@ -32,6 +34,10 @@ const RESTRICCION_UN_AHORRO = 'gastos_ingreso_id_key';
 // Katerin deja este valor de cada ingreso del taxi, aunque no se complete la
 // cuota. Con un ingreso menor no alcanza, y no se crea el ahorro.
 export const AHORRO_PRIMA = 5000;
+
+// Cuando ya estaba publicado el ahorro automático (26/12/2026, 10:00 a. m. en
+// Bogotá). El de los ingresos registrados antes se guardó a mano, si se guardó.
+const AHORRO_AUTOMATICO_DESDE = Date.parse('2026-12-26T10:00:00-05:00');
 
 @Injectable()
 export class IngresosService {
@@ -72,7 +78,12 @@ export class IngresosService {
   }
 
   async obtener(id: number, cuentaId: number): Promise<IngresoConVehiculo> {
-    const { ingresos } = await this.hasura.request<{ ingresos?: Array<Omit<IngresoConVehiculo, 'ahorro_prima'> & ConGastos> }>(INGRESO_DE_LA_CUENTA, { id, usuarioId: cuentaId });
+    const { creado_en: _creado, ...ingreso } = await this.leer(id, cuentaId);
+    return ingreso;
+  }
+
+  private async leer(id: number, cuentaId: number): Promise<IngresoLeido> {
+    const { ingresos } = await this.hasura.request<{ ingresos?: Array<Omit<IngresoLeido, 'ahorro_prima'> & ConGastos> }>(INGRESO_DE_LA_CUENTA, { id, usuarioId: cuentaId });
     if (!Array.isArray(ingresos)) throw formatoInesperado();
     if (!ingresos[0]) throw ingresoNoEncontrado();
     return conAhorro(ingresos[0]);
@@ -83,7 +94,7 @@ export class IngresosService {
   // la cuota no cambian. Se permite aunque el vehículo esté desactivado
   // (decisión de Ivan del 27/11/2026).
   async actualizar(id: number, dto: ActualizarIngresoDto, cuentaId: number): Promise<Ingreso> {
-    const actual = await this.obtener(id, cuentaId);
+    const actual = await this.leer(id, cuentaId);
     const datos = {
       fecha: dto.fecha ?? actual.fecha,
       valor: dto.valor ?? actual.valor,
@@ -120,18 +131,21 @@ export class IngresosService {
     return { vehiculo_id: vehiculoId, categoria_id: categoriaId, fecha, valor: AHORRO_PRIMA, descripcion: 'Ahorro para la prima del conductor' };
   }
 
-  // El ahorro sigue a su ingreso. Uno guardado sin ahorro solo lo recibe cuando
-  // su valor pasa a alcanzar: así, corregir la nota de un ingreso anterior a esta
-  // función no le agrega un gasto. Un vehículo desactivado no recibe gastos nuevos.
-  private async cambiosDelAhorro(actual: IngresoConVehiculo, datos: { fecha: string; valor: number }, cuentaId: number) {
+  // El ahorro sigue a su ingreso. Uno guardado sin ahorro lo recibe cuando su valor
+  // pasa a alcanzar, o cuando cambia de fecha: pudo perderlo al pasar por error a un
+  // día que ya lo tenía a mano. Lo segundo no aplica a los ingresos anteriores a
+  // esta función. Un vehículo desactivado no recibe gastos nuevos.
+  private async cambiosDelAhorro(actual: IngresoLeido, datos: { fecha: string; valor: number }, cuentaId: number) {
     const alcanza = actual.tipo === 'TAXI' && datos.valor >= AHORRO_PRIMA;
     if (actual.ahorro_prima !== null) {
       // Si pasa a un día con el ahorro registrado a mano, queda solo ese.
       const repetido = alcanza && datos.fecha !== actual.fecha && (await this.ahorroDelDia(actual.vehiculo_id, datos.fecha, cuentaId)).yaRegistrado;
       return { quitarAhorro: !alcanza || repetido, ahorro: null };
     }
-    const empiezaAAlcanzar = alcanza && actual.valor < AHORRO_PRIMA && actual.vehiculo.activo;
-    return { quitarAhorro: false, ahorro: empiezaAAlcanzar ? await this.prepararAhorro(actual.vehiculo_id, datos.fecha, cuentaId) : null };
+    const empiezaAAlcanzar = actual.valor < AHORRO_PRIMA;
+    const cambiaDeDia = datos.fecha !== actual.fecha && Date.parse(actual.creado_en) >= AHORRO_AUTOMATICO_DESDE;
+    const leCorresponde = alcanza && actual.vehiculo.activo && (empiezaAAlcanzar || cambiaDeDia);
+    return { quitarAhorro: false, ahorro: leCorresponde ? await this.prepararAhorro(actual.vehiculo_id, datos.fecha, cuentaId) : null };
   }
 
   private async ahorroDelDia(vehiculoId: number, fecha: string, cuentaId: number) {

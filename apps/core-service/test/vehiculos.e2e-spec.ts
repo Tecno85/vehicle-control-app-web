@@ -318,6 +318,16 @@ describe('vehículos (e2e)', () => {
       expect(await ahorros()).toEqual([ahorro('2026-11-24', null), ahorro('2026-11-20', null)]);
     });
 
+    it('si se mueve por error a un día con el ahorro registrado a mano, al corregir la fecha lo recupera', async () => {
+      expect((await aMano('2026-11-20')).status).toBe(201);
+      expect((await registrarIngreso(1, { fecha: '2026-11-21', valor: 60000 })).body.ahorro_prima).toBe(5000);
+      expect((await editarIngreso(1, { fecha: '2026-11-20' })).body.ahorro_prima).toBeNull();
+      expect((await editarIngreso(1, { fecha: '2026-11-21' })).body.ahorro_prima).toBe(5000);
+      const guardados = await ahorros();
+      expect(guardados).toHaveLength(2);
+      expect(guardados).toEqual(expect.arrayContaining([ahorro('2026-11-20', null), ahorro('2026-11-21')]));
+    });
+
     it('sigue la fecha del ingreso, se quita si el valor deja de alcanzar y vuelve si alcanza otra vez', async () => {
       await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 });
       expect((await editarIngreso(1, { fecha: '2026-11-23' })).body.ahorro_prima).toBe(5000);
@@ -341,6 +351,7 @@ describe('vehículos (e2e)', () => {
       await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 });
       await registrarIngreso(1, { fecha: '2026-11-25', valor: 0, motivo: 'Taller' });
       marcada().es_ahorro_prima = true;
+      for (const x of hasura.ingresos) x.creado_en = '2026-12-20T12:00:00+00:00';
       expect((await editarIngreso(1, { fecha: '2026-11-23', nota: 'Corregida' })).body.ahorro_prima).toBeNull();
       expect((await editar(1, { activo: false })).status).toBe(200);
       const editado = await editarIngreso(2, { valor: 60000 });

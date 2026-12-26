@@ -92,7 +92,7 @@ describe('ingresos', () => {
       id: 5, vehiculo_id: 1, tipo: 'TAXI' as const, fecha: '2026-11-20', valor: 40000, cuota_referencia: 50000,
       motivo: 'Reparación', nota: 'Pagó el lunes', vehiculo: { id: 1, placa: 'XYZ789', tipo: 'TAXI' as const, activo: false },
     };
-    const DE_HASURA = { ...GUARDADO, gastos: [] };
+    const DE_HASURA = { ...GUARDADO, creado_en: '2026-11-20T23:00:00+00:00', gastos: [] };
     const cambios = (datos: Partial<Record<keyof ActualizarIngresoDto, unknown>>) => datos as ActualizarIngresoDto;
     // Hasura devuelve lo que se le pidió guardar.
     const conGuardado = () => request.mockImplementation((query: string, v: { cambios?: object }) => query === INGRESO_DE_LA_CUENTA

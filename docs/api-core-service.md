@@ -125,7 +125,7 @@ Desde la sesión 12, core-service registra y consulta los ingresos de un vehícu
 
 - Al registrar un ingreso de taxi de $5.000 o más, core-service crea en la misma operación un gasto de $5.000, con esa fecha, en la categoría del ahorro de la cuenta. El ingreso conserva su valor completo. Si algo falla, no se guarda ninguno de los dos.
 - No se crea si la cuenta no tiene esa categoría activa o si el vehículo ya tiene ese día un gasto en ella. La categoría se reconoce por `es_ahorro_prima`, no por su nombre.
-- Al editar el ingreso, el ahorro sigue su fecha. Se elimina si el valor baja de $5.000 o si pasa a un día con el ahorro ya registrado a mano, y se crea si el valor pasa de menos de $5.000 a $5.000 o más, salvo en un vehículo desactivado.
+- Al editar el ingreso, el ahorro sigue su fecha. Se elimina si el valor baja de $5.000 o si pasa a un día con el ahorro ya registrado a mano, y se crea si el valor pasa de menos de $5.000 a $5.000 o más, o si un ingreso que no lo tiene cambia a un día sin ahorro, salvo en un vehículo desactivado.
 - Al eliminar el ingreso se elimina su ahorro. Los ingresos anteriores a esta función no reciben uno al corregir su fecha, su motivo o su nota.
 
 | Estado y código | Cuándo |

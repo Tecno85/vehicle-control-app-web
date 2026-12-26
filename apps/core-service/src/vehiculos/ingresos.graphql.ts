@@ -24,7 +24,7 @@ export const INGRESOS_DEL_VEHICULO = `query IngresosDelVehiculo($id: Int!, $usua
 // vehículo: un ingreso de otra cuenta no aparece, no cambia ni se elimina.
 export const INGRESO_DE_LA_CUENTA = `query IngresoDeLaCuenta($id: Int!, $usuarioId: Int!) {
   ingresos(where: { id: { _eq: $id }, vehiculo: { usuario_id: { _eq: $usuarioId } } }) {
-    id vehiculo_id tipo fecha valor cuota_referencia motivo nota gastos { valor }
+    id vehiculo_id tipo fecha valor cuota_referencia motivo nota creado_en gastos { valor }
     vehiculo { id placa tipo activo }
   }
 }`;

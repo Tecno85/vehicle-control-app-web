@@ -27,6 +27,15 @@ export function hayBorradorPorSesion() {
   return borrador?.motivo === 'sesion'
 }
 
+// Los formularios que esperan la respuesta de un guardado.
+let enviosEnCurso = 0
+
+// Para useDatosRemotos: mientras se guarda, la página no se puede quitar, porque se perdería lo escrito
+// y no se sabría si quedó guardado (revisión de código del 26/12/2026).
+export function hayEnvioEnCurso() {
+  return enviosEnCurso > 0
+}
+
 // Los valores de un formulario y los campos que la persona ya cambió. Empieza con lo que se conservó,
 // si es de esta misma página y de la misma cuenta. `elegidos` son los campos que ya vienen escogidos,
 // como el tipo al renovar un documento o el día atrasado que se propone: se conservan con lo escrito.
@@ -90,11 +99,14 @@ export function useBorrador<V extends object>(
   const guardando = useRef(false)
   const guardar = useCallback(async <T>(enviar: () => Promise<T>) => {
     guardando.current = true
+    enviosEnCurso += 1
     try {
       return await enviar()
     } catch (e) {
       guardando.current = false
       throw e
+    } finally {
+      enviosEnCurso -= 1
     }
   }, [])
 

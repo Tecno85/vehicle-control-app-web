@@ -50,6 +50,8 @@ export interface IngresoSimulado {
   cuota_referencia: number | null;
   motivo: string | null;
   nota: string | null;
+  // Sin él, cuenta como registrado cuando ya existía el ahorro automático.
+  creado_en?: string;
 }
 
 export interface CategoriaSimulada {
@@ -271,7 +273,7 @@ export class HasuraSimulado {
       case 'IngresoDeLaCuenta':
         return { ingresos: this.ingresosDeLaCuenta(v.id as number, v.usuarioId as number).map((x) => {
           const vehiculo = this.vehiculos.find((y) => y.id === x.vehiculo_id)!;
-          return { ...this.conAhorro(x), vehiculo: { id: vehiculo.id, placa: vehiculo.placa, tipo: vehiculo.tipo, activo: vehiculo.activo } };
+          return { ...this.conAhorro(x), creado_en: x.creado_en ?? '2026-12-28T12:00:00+00:00', vehiculo: { id: vehiculo.id, placa: vehiculo.placa, tipo: vehiculo.tipo, activo: vehiculo.activo } };
         }) };
       case 'AhorroDelDia': {
         const esAhorro = (x: CategoriaSimulada) => x.usuario_id === v.usuarioId && x.es_ahorro_prima === true;

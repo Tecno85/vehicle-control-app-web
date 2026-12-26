@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { comoApiError, esSinRespuesta, type ApiError } from '../api/api-client.ts'
 import { useAcceso } from '../features/auth/acceso-context.ts'
 import { esperarServidor } from './esperar-servidor.ts'
+import { hayEnvioEnCurso } from './useBorrador.ts'
 
 export type EstadoDatos = 'cargando' | 'listo' | 'error'
 
@@ -50,7 +51,8 @@ export function useDatosRemotos<T>(cargar: (token: string) => Promise<T>): Datos
         setRespuesta({ cargar, version, datos: null, error: comoApiError(error) })
         // Si el servidor no responde después de insistir, la app pasa a la página de ingreso. Solo al
         // cargar: si falla al guardar, el formulario se queda con lo escrito.
-        if (esSinRespuesta(error)) perderConexion()
+        // Si hay un guardado en curso, la página sigue, y la lista ofrece «Reintentar».
+        if (esSinRespuesta(error) && !hayEnvioEnCurso()) perderConexion()
       },
     )
     return () => {
