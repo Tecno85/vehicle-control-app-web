@@ -2,7 +2,7 @@
 
 Lo que la primera versión no hace todavía, lo que conviene mejorar en el código y los límites que hay que conocer antes de usarla. Ninguna de estas cosas está terminada. Las decisiones con su fecha están en el [contexto del proyecto](contexto-proyecto.md). Las evidencias que se nombran aquí se guardan fuera del repositorio.
 
-Estado al 23 de diciembre de 2026: la primera versión está publicada en Vercel y Railway, con una base y un Hasura de producción, aparte de los de desarrollo, que usan datos ficticios.
+Estado al 26 de diciembre de 2026: la primera versión está publicada en Vercel y Railway, con una base y un Hasura de producción, aparte de los de desarrollo, que usan datos ficticios.
 
 ## 1. Defectos conocidos
 
