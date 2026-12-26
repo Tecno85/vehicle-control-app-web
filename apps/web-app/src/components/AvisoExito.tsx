@@ -47,6 +47,8 @@ export function AvisoExito({ enLista = false }: { enLista?: boolean }) {
       return
     }
     const espera = setTimeout(() => {
+      // Si justo antes se tocó «Volver», la dirección ya es otra: limpiar aquí regresaría a esta página.
+      if (window.location.pathname !== pathname) return
       setAviso(avisoNuevo)
       setVez((anterior) => anterior + 1)
       // Se borra de la navegación para que no se repita al recargar la página.

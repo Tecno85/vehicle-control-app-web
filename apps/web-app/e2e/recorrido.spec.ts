@@ -505,6 +505,33 @@ test('al salir y regresar, el día atrasado propuesto sigue con lo escrito', asy
   await expect(fecha).toHaveValue(haceDias(16))
 })
 
+// Sesión 32 (26/12/2026): el aviso se quita de la navegación 100 ms después de guardar. Si justo antes se
+// tocaba «Volver», esa limpieza regresaba a la página. La prueba retiene esa espera para forzar el orden.
+test('al tocar «Volver» apenas se guarda, el aviso no regresa a la página', async ({ page }) => {
+  await page.addInitScript(`
+    const esperar = window.setTimeout
+    window.retenidas = []
+    window.setTimeout = (accion, ms, ...datos) => (ms === 100 ? window.retenidas.push(accion) : esperar(accion, ms, ...datos))
+  `)
+  await ingresarEn(page, CORREO_BORRADOR, '/vehiculos/6/ingresos')
+  const fecha = page.getByLabel('Fecha')
+  await fecha.fill(haceDias(40))
+  await page.getByRole('button', { name: 'Guardar ingreso' }).click()
+  await expect(fecha).toHaveValue(haceDias(39))
+
+  // La dirección cambia antes de que React quite la página: ahí ocurría el error.
+  const soltadas = await page.evaluate(`(async () => {
+    [...document.querySelectorAll('button')].find((boton) => boton.textContent === 'Volver').click()
+    for (let i = 0; i < 50 && location.pathname.endsWith('/ingresos'); i += 1) await Promise.resolve()
+    const pendientes = window.retenidas.splice(0)
+    pendientes.forEach((accion) => accion())
+    return pendientes.length
+  })()`)
+  expect(soltadas).toBe(1)
+  await expect(page.getByRole('heading', { level: 1, name: /^Ingresos de/ })).toHaveCount(0)
+  await expect(page).toHaveURL(/\/vehiculos\/6$/)
+})
+
 test('si se pierde la respuesta de un gasto, salir y regresar no lo repite', async ({ page }) => {
   await ingresarEn(page, CORREO_RENOVAR, '/vehiculos/7/gastos')
   const escribir = async () => {
