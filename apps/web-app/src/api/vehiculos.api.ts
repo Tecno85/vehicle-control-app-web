@@ -8,6 +8,7 @@ import type {
   VehiculoConRegistros,
   DatosIngreso,
   Ingreso,
+  IngresoCreado,
   IngresoConVehiculo,
 } from '../types/vehiculo.ts'
 import { esObjeto, formatoInesperado, requestJson } from './api-client.ts'
@@ -57,6 +58,15 @@ function esTotales(data: unknown): data is TotalesMes {
   )
 }
 
+function esAhorroDelSemestre(data: unknown): data is Record<string, unknown> {
+  return esObjeto(data) && typeof data.semestre === 'string' && /^\d{4}-[12]$/.test(data.semestre) &&
+    Number.isInteger(data.valor) && Number.isInteger(data.dias)
+}
+
+function esAhorroPrima(data: unknown): boolean {
+  return (data ?? null) === null || (esAhorroDelSemestre(data) && esAhorroDelSemestre(data.anterior))
+}
+
 // El SOAT y la tecnomecánica actuales del detalle: un documento o null cada uno.
 function esDocumentosActuales(data: unknown): boolean {
   return (
@@ -104,6 +114,7 @@ export async function obtenerVehiculo(id: string, token: string, mes?: string): 
     !esVehiculo(data) ||
     !esRegistros(detalle.registros) ||
     !esTotales(detalle.totales) ||
+    !esAhorroPrima(detalle.ahorro_prima) ||
     !esDocumentosActuales(detalle.documentos)
   ) {
     throw formatoInesperado()
@@ -142,24 +153,34 @@ export async function eliminarVehiculo(id: number, token: string): Promise<void>
   await requestJson(`/vehiculos/${id}`, { method: 'DELETE', token })
 }
 
-function esIngreso(data: unknown): data is Ingreso {
+// Un core-service anterior no manda los campos del ahorro: Vercel y Railway no publican al mismo tiempo, y
+// también faltan si se vuelve a una versión anterior. Sin ellos, las listas siguen y no se nombra el ahorro.
+function comoIngreso(data: unknown): Ingreso {
+  if (!esIngreso(data)) throw formatoInesperado()
+  return { ...data, ahorro_prima: data.ahorro_prima ?? null }
+}
+
+function esIngreso(data: unknown): data is Omit<Ingreso, 'ahorro_prima'> & Partial<Pick<Ingreso, 'ahorro_prima'>> {
   return esObjeto(data) && Number.isInteger(data.id) && Number.isInteger(data.vehiculo_id) &&
     (data.tipo === 'TAXI' || data.tipo === 'INDRIVE') && typeof data.fecha === 'string' &&
     Number.isInteger(data.valor) && (Number.isInteger(data.cuota_referencia) || data.cuota_referencia === null) &&
     (typeof data.motivo === 'string' || data.motivo === null) && (typeof data.nota === 'string' || data.nota === null) &&
-    (Number.isInteger(data.ahorro_prima) || data.ahorro_prima === null)
+    (Number.isInteger(data.ahorro_prima) || (data.ahorro_prima ?? null) === null)
 }
 
 export async function listarIngresos(id: number, token: string): Promise<Ingreso[]> {
   const data = await requestJson(`/vehiculos/${id}/ingresos`, { token })
-  if (!Array.isArray(data) || !data.every(esIngreso)) throw formatoInesperado()
-  return data
+  if (!Array.isArray(data)) throw formatoInesperado()
+  return data.map(comoIngreso)
 }
 
-export async function crearIngreso(id: number, datos: DatosIngreso, token: string): Promise<Ingreso> {
+export async function crearIngreso(id: number, datos: DatosIngreso, token: string): Promise<IngresoCreado> {
   const data = await requestJson(`/vehiculos/${id}/ingresos`, { method: 'POST', body: datos, token })
-  if (!esIngreso(data)) throw formatoInesperado()
-  return data
+  const omitido = esObjeto(data) ? data.ahorro_omitido : null
+  return {
+    ...comoIngreso(data),
+    ahorro_omitido: omitido === 'CATEGORIA_DESACTIVADA' || omitido === 'YA_REGISTRADO' ? omitido : null,
+  }
 }
 
 export async function obtenerIngreso(id: string, token: string): Promise<IngresoConVehiculo> {
@@ -172,13 +193,11 @@ export async function obtenerIngreso(id: string, token: string): Promise<Ingreso
     (vehiculo.tipo === 'TAXI' || vehiculo.tipo === 'PARTICULAR') &&
     typeof vehiculo.activo === 'boolean'
   if (!esIngreso(data) || !conVehiculo) throw formatoInesperado()
-  return data as IngresoConVehiculo
+  return { ...comoIngreso(data), vehiculo } as IngresoConVehiculo
 }
 
 export async function actualizarIngreso(id: number, datos: DatosIngreso, token: string): Promise<Ingreso> {
-  const data = await requestJson(`/ingresos/${id}`, { method: 'PATCH', body: datos, token })
-  if (!esIngreso(data)) throw formatoInesperado()
-  return data
+  return comoIngreso(await requestJson(`/ingresos/${id}`, { method: 'PATCH', body: datos, token }))
 }
 
 // La eliminación es definitiva; core-service responde 204, sin cuerpo.

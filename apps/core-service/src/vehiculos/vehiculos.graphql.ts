@@ -48,3 +48,16 @@ export const TOTALES_DEL_MES = `query TotalesDelMes($id: Int!, $usuarioId: Int!,
     gastos_aggregate(where: { fecha: { _gte: $desde, _lt: $hasta } }) { aggregate { count sum { valor } } }
   }
 }`;
+
+// Lo ahorrado para la prima en dos semestres seguidos, automático o a mano. Se cuentan los días y no
+// los gastos, porque un día puede tener dos. Solo los taxis tienen este ahorro.
+export const AHORRO_POR_SEMESTRE = `query AhorroPorSemestre($id: Int!, $usuarioId: Int!, $desdeAnterior: date!, $desde: date!, $hasta: date!) {
+  vehiculos(where: { id: { _eq: $id }, usuario_id: { _eq: $usuarioId }, tipo: { _eq: "TAXI" } }) {
+    actual: gastos_aggregate(where: { fecha: { _gte: $desde, _lt: $hasta }, categoria: { es_ahorro_prima: { _eq: true } } }) {
+      aggregate { count(columns: fecha, distinct: true) sum { valor } }
+    }
+    anterior: gastos_aggregate(where: { fecha: { _gte: $desdeAnterior, _lt: $desde }, categoria: { es_ahorro_prima: { _eq: true } } }) {
+      aggregate { count(columns: fecha, distinct: true) sum { valor } }
+    }
+  }
+}`;

@@ -8,6 +8,7 @@ import {
   CREAR_VEHICULO,
   ELIMINAR_VEHICULO,
   FLOTA_DE_LA_CUENTA,
+  AHORRO_POR_SEMESTRE,
   TOTALES_DEL_MES,
   VEHICULO_DE_LA_CUENTA,
 } from './vehiculos.graphql.js';
@@ -98,10 +99,11 @@ describe('vehículos', () => {
     request.mockReset();
   });
 
-  // El detalle hace tres consultas: el vehículo, los totales y los documentos.
+  // El detalle hace cuatro consultas: el vehículo, los totales, el ahorro para la prima (aquí, como un
+  // particular) y los documentos.
   const responderDetalle = (totales: unknown, vehiculo: unknown) =>
     request.mockImplementation((query: string) =>
-      Promise.resolve(query === TOTALES_DEL_MES ? totales : query === DOCUMENTOS_DEL_VEHICULO ? SIN_DOCUMENTOS : vehiculo));
+      Promise.resolve(query === TOTALES_DEL_MES ? totales : query === AHORRO_POR_SEMESTRE ? { vehiculos: [] } : query === DOCUMENTOS_DEL_VEHICULO ? SIN_DOCUMENTOS : vehiculo));
 
   // El DTO ya llega validado y limpio: aquí se arma como lo entrega el ValidationPipe.
   const nuevo = (datos: Partial<CrearVehiculoDto>) => datos as CrearVehiculoDto;
@@ -137,6 +139,7 @@ describe('vehículos', () => {
         ...TAXI,
         registros: { ingresos: 3, gastos: 2, documentos: 1 },
         totales: { mes: mesActual(), ingresos: 0, gastos: 0, neto: 0, registros: { ingresos: 0, gastos: 0 } },
+        ahorro_prima: null,
         documentos: { SOAT: null, TECNOMECANICA: null },
       });
       expect(request).toHaveBeenCalledWith(DOCUMENTOS_DEL_VEHICULO, { id: 1, usuarioId: 7 });

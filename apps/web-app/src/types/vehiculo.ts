@@ -36,10 +36,23 @@ export interface TotalesMes {
   registros?: { ingresos: number; gastos: number }
 }
 
+// Lo ahorrado para la prima del conductor en un semestre: «2026-2» es de julio a diciembre.
+export interface AhorroDelSemestre {
+  semestre: string
+  valor: number
+  dias: number
+}
+
+export interface AhorroPrima extends AhorroDelSemestre {
+  anterior: AhorroDelSemestre
+}
+
 export interface VehiculoConRegistros extends Vehiculo {
   registros: Registros
   // Los del mes actual en Colombia.
   totales: TotalesMes
+  // null si no es un taxi. No llega desde un core-service anterior: entonces la ficha no lo muestra.
+  ahorro_prima?: AhorroPrima | null
   // Desde la sesión 16: el SOAT y la tecnomecánica más recientes.
   documentos: DocumentosActuales
 }
@@ -76,6 +89,11 @@ export interface Ingreso {
   nota: string | null
   // El ahorro para la prima que core-service guardó con el ingreso, o null si no tiene.
   ahorro_prima: number | null
+}
+
+// La respuesta al registrar: si el valor alcanzaba para el ahorro y no se creó, dice por qué.
+export interface IngresoCreado extends Ingreso {
+  ahorro_omitido: 'CATEGORIA_DESACTIVADA' | 'YA_REGISTRADO' | null
 }
 
 // Un ingreso con la placa y el estado de su vehículo, para la página de edición.

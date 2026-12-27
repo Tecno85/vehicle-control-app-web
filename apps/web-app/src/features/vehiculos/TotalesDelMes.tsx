@@ -34,20 +34,20 @@ export function TotalesDelMes({ totales, mesVacio, soloGastos = false }: Totales
       </Typography>
       <Box component="dl" sx={{ m: 0 }}>
         {soloGastos ? (
-          <Fila nombre="Total de gastos" destacado>
+          <FilaTotal nombre="Total de gastos" destacado>
             <Cifra valor={totales.gastos} />
-          </Fila>
+          </FilaTotal>
         ) : (
           <>
-            <Fila nombre="Ingresos">
+            <FilaTotal nombre="Ingresos">
               <Cifra valor={totales.ingresos} />
-            </Fila>
-            <Fila nombre="Gastos">
+            </FilaTotal>
+            <FilaTotal nombre="Gastos">
               <Cifra valor={totales.gastos} />
-            </Fila>
-            <Fila nombre="Neto" destacado>
+            </FilaTotal>
+            <FilaTotal nombre="Neto" destacado>
               <Cifra valor={totales.neto} />
-            </Fila>
+            </FilaTotal>
           </>
         )}
       </Box>
@@ -62,7 +62,7 @@ export function TotalesDelMes({ totales, mesVacio, soloGastos = false }: Totales
 
 // Cada fila agrupa el nombre y el monto (un <div> dentro de <dl> es válido), para
 // que la línea del neto cruce la fila completa.
-function Fila({ nombre, destacado = false, children }: { nombre: string; destacado?: boolean; children: ReactNode }) {
+export function FilaTotal({ nombre, destacado = false, children }: { nombre: string; destacado?: boolean; children: ReactNode }) {
   // El neto va separado por una línea (si es la única fila, no la lleva) y en letra más grande, como el total de una cuenta. Ingresos y
   // gastos van en el tamaño del texto normal (16 px), con 4 px arriba y abajo (18/12/2026).
   const separador = destacado ? { '&:not(:first-of-type)': { borderTop: 1, borderColor: 'divider', pt: 1, mt: 0.5 } } : { py: 0.5 }

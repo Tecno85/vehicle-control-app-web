@@ -203,7 +203,7 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
 
           {/* Con los datos cargados, el contenido nunca está vacío: un mes sin gastos no debe volver a
               mostrar «Cargando los gastos…». El resumen ya dice que no hay gastos. */}
-          <EstadoDeCarga carga={carga} textoCargando="Cargando los gastos…">
+          <EstadoDeCarga carga={carga} textoCargando="Cargando los gastos…" lista>
             {carga.datos && (
               <>
                 {visibles.length > 0 && (

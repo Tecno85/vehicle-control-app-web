@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fechaEnLista, mesAnterior, nombreMes, saludoSegunHora } from './fechas.ts'
+import { fechaEnLista, mesAnterior, nombreMes, nombreSemestre, saludoSegunHora } from './fechas.ts'
 
 // Bogotá está en UTC-5 todo el año: las 5:00 a. m. allá son las 10:00 en UTC.
 const enBogota = (hora: string) => new Date(`2026-12-11T${hora}:00-05:00`)
@@ -33,6 +33,13 @@ describe('nombreMes', () => {
   it('da el mes con el año, o solo el mes', () => {
     expect(nombreMes('2026-12')).toBe('diciembre de 2026')
     expect(nombreMes('2026-12', false, false)).toBe('diciembre')
+  })
+})
+
+describe('nombreSemestre', () => {
+  it('da los meses y el año', () => {
+    expect(nombreSemestre('2026-2')).toBe('Julio a diciembre de 2026')
+    expect(nombreSemestre('2027-1')).toBe('Enero a junio de 2027')
   })
 })
 

@@ -75,8 +75,10 @@ export function DialogoDesactivarCategoria({ categoria, onCerrar, onHecho, onCer
       </DialogTitle>
       <DialogContent>
         <DialogContentText id={idTexto}>
-          Dejará de aparecer al registrar gastos nuevos. Los gastos que ya la usan la conservan, y puedes volver a
-          activarla cuando quieras.
+          {/* P3 de la maqueta del 26/12/2026, sesión 32. */}
+          {mostrada?.es_ahorro_prima
+            ? 'Los ingresos del taxi dejarán de guardar los $\u00a05.000 para la prima. Los ahorros ya guardados se conservan, y puedes volver a activarla cuando quieras.'
+            : 'Dejará de aparecer al registrar gastos nuevos. Los gastos que ya la usan la conservan, y puedes volver a activarla cuando quieras.'}
         </DialogContentText>
         {error && (
           <Alert severity="error" sx={{ mt: 2 }}>

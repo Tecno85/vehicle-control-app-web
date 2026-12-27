@@ -21,9 +21,13 @@ export interface Ingreso {
 export interface IngresoConVehiculo extends Ingreso {
   vehiculo: { id: number; placa: string; tipo: 'TAXI' | 'PARTICULAR'; activo: boolean };
 }
+// Por qué un ingreso que alcanza para el ahorro se guardó sin crearlo.
+export type AhorroOmitido = 'CATEGORIA_DESACTIVADA' | 'YA_REGISTRADO';
+export interface IngresoCreado extends Ingreso { ahorro_omitido: AhorroOmitido | null }
 type IngresoGuardado = Omit<Ingreso, 'ahorro_prima'>;
 // Solo para decidir sobre el ahorro: `creado_en` no sale en la API.
 interface IngresoLeido extends IngresoConVehiculo { creado_en: string }
+interface AhorroNuevo { vehiculo_id: number; categoria_id: number; fecha: string; valor: number; descripcion: string }
 interface ConGastos { gastos: Array<{ valor: number }> }
 interface VehiculoIngreso { id: number; activo: boolean; tipo: 'TAXI' | 'PARTICULAR'; habilitado_indrive: boolean; cuota_diaria: number | null }
 
@@ -52,7 +56,7 @@ export class IngresosService {
     return vehiculos[0].ingresos.map(conAhorro);
   }
 
-  async crear(vehiculoId: number, dto: CrearIngresoDto, cuentaId: number): Promise<Ingreso> {
+  async crear(vehiculoId: number, dto: CrearIngresoDto, cuentaId: number): Promise<IngresoCreado> {
     const { vehiculos } = await this.hasura.request<{ vehiculos?: VehiculoIngreso[] }>(VEHICULO_PARA_INGRESO, { id: vehiculoId, usuarioId: cuentaId });
     if (!Array.isArray(vehiculos)) throw formatoInesperado();
     const vehiculo = vehiculos[0];
@@ -63,7 +67,7 @@ export class IngresosService {
     const cuotaReferencia = taxi ? vehiculo.cuota_diaria : null;
     const datos = { fecha: dto.fecha, valor: dto.valor, motivo: dto.motivo || null, nota: dto.nota || null };
     revisarReglas(datos, cuotaReferencia);
-    const ahorro = taxi && datos.valor >= AHORRO_PRIMA ? await this.prepararAhorro(vehiculoId, datos.fecha, cuentaId) : null;
+    const { ahorro, omitido } = taxi && datos.valor >= AHORRO_PRIMA ? await this.prepararAhorro(vehiculoId, datos.fecha, cuentaId) : { ahorro: null, omitido: null };
     try {
       // El ahorro va dentro del ingreso: Hasura guarda los dos o ninguno.
       const { insert_ingresos_one: ingreso } = await this.hasura.request<{ insert_ingresos_one?: IngresoGuardado | null }>(CREAR_INGRESO, { ingreso: {
@@ -71,7 +75,7 @@ export class IngresosService {
         ...(ahorro && { gastos: { data: [ahorro] } }),
       } });
       if (!ingreso) throw formatoInesperado();
-      return { ...ingreso, ahorro_prima: ahorro && AHORRO_PRIMA };
+      return { ...ingreso, ahorro_prima: ahorro && AHORRO_PRIMA, ahorro_omitido: omitido };
     } catch (error) {
       throw fechaRepetidaOError(error);
     }
@@ -123,12 +127,13 @@ export class IngresosService {
     if (resultado.affected_rows === 0) throw ingresoNoEncontrado();
   }
 
-  // El gasto del ahorro para ese día, o null si no corresponde crearlo: la cuenta
-  // no tiene su categoría activa, o Katerin ya registró ese ahorro a mano.
-  private async prepararAhorro(vehiculoId: number, fecha: string, cuentaId: number) {
+  // El gasto del ahorro para ese día, o por qué no corresponde crearlo: Katerin ya
+  // registró ese ahorro a mano, o la cuenta no tiene su categoría activa.
+  private async prepararAhorro(vehiculoId: number, fecha: string, cuentaId: number): Promise<{ ahorro: AhorroNuevo; omitido: null } | { ahorro: null; omitido: AhorroOmitido }> {
     const { categoriaId, yaRegistrado } = await this.ahorroDelDia(vehiculoId, fecha, cuentaId);
-    if (categoriaId === undefined || yaRegistrado) return null;
-    return { vehiculo_id: vehiculoId, categoria_id: categoriaId, fecha, valor: AHORRO_PRIMA, descripcion: 'Ahorro para la prima del conductor' };
+    if (yaRegistrado) return { ahorro: null, omitido: 'YA_REGISTRADO' };
+    if (categoriaId === undefined) return { ahorro: null, omitido: 'CATEGORIA_DESACTIVADA' };
+    return { ahorro: { vehiculo_id: vehiculoId, categoria_id: categoriaId, fecha, valor: AHORRO_PRIMA, descripcion: 'Ahorro para la prima del conductor' }, omitido: null };
   }
 
   // El ahorro sigue a su ingreso. Uno guardado sin ahorro lo recibe cuando su valor
@@ -145,7 +150,7 @@ export class IngresosService {
     const empiezaAAlcanzar = actual.valor < AHORRO_PRIMA;
     const cambiaDeDia = datos.fecha !== actual.fecha && Date.parse(actual.creado_en) >= AHORRO_AUTOMATICO_DESDE;
     const leCorresponde = alcanza && actual.vehiculo.activo && (empiezaAAlcanzar || cambiaDeDia);
-    return { quitarAhorro: false, ahorro: leCorresponde ? await this.prepararAhorro(actual.vehiculo_id, datos.fecha, cuentaId) : null };
+    return { quitarAhorro: false, ahorro: leCorresponde ? (await this.prepararAhorro(actual.vehiculo_id, datos.fecha, cuentaId)).ahorro : null };
   }
 
   private async ahorroDelDia(vehiculoId: number, fecha: string, cuentaId: number) {

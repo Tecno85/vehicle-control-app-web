@@ -66,7 +66,7 @@ Desde la sesión 10, core-service guarda en la base, a través de Hasura, los ve
 | Método y ruta | Body | Respuesta |
 |---|---|---|
 | `GET /api/vehiculos` | — | 200 `{ "vehiculos": [...], "conteos": { "vehiculos", "taxis", "particulares" }, "vencimientos": [...] }`. Primero los activos, por placa. Los conteos solo cuentan los activos. Los vencimientos, desde la sesión 16, se explican en «Documentos» |
-| `GET /api/vehiculos/:id` | — | 200 con el vehículo, `"registros": { "ingresos", "gastos", "documentos" }` y, desde la sesión 15, `"totales": { "mes", "ingresos", "gastos", "neto" }`; desde la sesión 27, los totales suman `"registros": { "ingresos", "gastos" }`, cuántos tiene el mes (uno de $0 cuenta). Los totales son los del mes que pide `?mes=AAAA-MM`; sin él, los del mes actual en Bogotá. Desde la sesión 16 suma `"documentos": { "SOAT", "TECNOMECANICA" }`, con el más reciente de cada tipo o `null` |
+| `GET /api/vehiculos/:id` | — | 200 con el vehículo, `"registros": { "ingresos", "gastos", "documentos" }` y, desde la sesión 15, `"totales": { "mes", "ingresos", "gastos", "neto" }`; desde la sesión 27, los totales suman `"registros": { "ingresos", "gastos" }`, cuántos tiene el mes (uno de $0 cuenta). Los totales son los del mes que pide `?mes=AAAA-MM`; sin él, los del mes actual en Bogotá. Desde la sesión 16 suma `"documentos": { "SOAT", "TECNOMECANICA" }`, con el más reciente de cada tipo o `null`. Desde la sesión 32 suma `"ahorro_prima"`, explicado abajo |
 | `POST /api/vehiculos` | `placa`, `marca`, `modelo`, `tipo` (`TAXI` o `PARTICULAR`), `habilitado_indrive`, `conductor` y `cuota_diaria` | 201 con el vehículo |
 | `PATCH /api/vehiculos/:id` | Los mismos campos, todos opcionales, o `"activo": false` para desactivarlo y `"activo": true` para volver a activarlo. Solo cambian los campos que llegan; los demás se quedan como estén guardados | 200 con el vehículo |
 | `DELETE /api/vehiculos/:id` | — | 204, sin cuerpo |
@@ -87,6 +87,12 @@ Un vehículo, como lo devuelve core-service:
 - **Campos reservados:** `usuario_id`, `id` o cualquier campo que no sea del vehículo responden 400, y el vehículo no cambia.
 
 **Totales del mes:** suman el `valor` de los ingresos y de los gastos del vehículo con fecha en ese mes, al momento de consultar: no se guardan. El neto es ingresos menos gastos y puede ser negativo. Un mes sin registros suma 0.
+
+**Ahorro para la prima en el detalle:** en un taxi, `ahorro_prima` trae lo ahorrado en el semestre de hoy en Bogotá y en el anterior; en un particular es `null`. `2026-1` es de enero a junio y `2026-2`, de julio a diciembre. Suma los gastos de la categoría del ahorro, automáticos y a mano, aunque esté desactivada; `dias` cuenta las fechas distintas. No cambia con `?mes=`.
+
+```json
+{ "semestre": "2026-2", "valor": 15000, "dias": 3, "anterior": { "semestre": "2026-1", "valor": 0, "dias": 0 } }
+```
 
 **Errores de vehículos:**
 
@@ -125,6 +131,7 @@ Desde la sesión 12, core-service registra y consulta los ingresos de un vehícu
 
 - Al registrar un ingreso de taxi de $5.000 o más, core-service crea en la misma operación un gasto de $5.000, con esa fecha, en la categoría del ahorro de la cuenta. El ingreso conserva su valor completo. Si algo falla, no se guarda ninguno de los dos.
 - No se crea si la cuenta no tiene esa categoría activa o si el vehículo ya tiene ese día un gasto en ella. La categoría se reconoce por `es_ahorro_prima`, no por su nombre.
+- La respuesta al registrar trae además `ahorro_omitido`: `CATEGORIA_DESACTIVADA` o `YA_REGISTRADO` si el valor alcanzaba y no se creó el ahorro, o `null`.
 - Al editar el ingreso, el ahorro sigue su fecha. Se elimina si el valor baja de $5.000 o si pasa a un día con el ahorro ya registrado a mano, y se crea si el valor pasa de menos de $5.000 a $5.000 o más, o si un ingreso que no lo tiene cambia a un día sin ahorro, salvo en un vehículo desactivado.
 - Al eliminar el ingreso se elimina su ahorro. Los ingresos anteriores a esta función no reciben uno al corregir su fecha, su motivo o su nota.
 
@@ -196,8 +203,10 @@ Desde la sesión 15, core-service administra las categorías de gasto de la cuen
 Una categoría, como la devuelve core-service:
 
 ```json
-{ "id": 1, "nombre": "Combustible", "activo": true }
+{ "id": 1, "nombre": "Combustible", "activo": true, "es_ahorro_prima": false }
 ```
+
+`es_ahorro_prima` marca la categoría del ahorro para la prima. No se cambia desde la API, y la categoría dentro de un gasto no la trae.
 
 **Reglas:**
 

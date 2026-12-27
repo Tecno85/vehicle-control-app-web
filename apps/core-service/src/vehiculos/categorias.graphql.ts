@@ -1,7 +1,7 @@
 // Operaciones fijas de las categorías de gasto (S09). Todas filtran por el
 // usuario_id de la sesión: una categoría de otra cuenta no aparece ni cambia.
 
-const CAMPOS = 'id nombre activo';
+const CAMPOS = 'id nombre activo es_ahorro_prima';
 
 export const CATEGORIAS_DE_LA_CUENTA = `query CategoriasDeLaCuenta($usuarioId: Int!) {
   categorias_gasto(where: { usuario_id: { _eq: $usuarioId } }, order_by: [{ nombre: asc }, { id: asc }]) {

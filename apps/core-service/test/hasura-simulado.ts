@@ -416,6 +416,17 @@ export class HasuraSimulado {
           gastos_aggregate: sumar(this.gastos.filter((x) => x.vehiculo_id === vehiculo.id && delMes(x))),
         })) };
       }
+      case 'AhorroPorSemestre': {
+        const ahorrado = (vehiculoId: number, desde: string, hasta: string) => {
+          const filas = this.gastos.filter((x) => x.vehiculo_id === vehiculoId && x.fecha >= desde && x.fecha < hasta
+            && this.categorias.some((y) => y.id === x.categoria_id && y.es_ahorro_prima === true));
+          return { aggregate: { count: new Set(filas.map((x) => x.fecha)).size, sum: { valor: filas.length ? filas.reduce((t, x) => t + x.valor, 0) : null } } };
+        };
+        return { vehiculos: this.deLaCuenta(v.id as number, v.usuarioId as number).filter((x) => x.tipo === 'TAXI').map((x) => ({
+          actual: ahorrado(x.id, v.desde as string, v.hasta as string),
+          anterior: ahorrado(x.id, v.desdeAnterior as string, v.desde as string),
+        })) };
+      }
       default:
         throw new Error(`Consulta no simulada: ${operacion}`);
     }
@@ -473,7 +484,7 @@ export class HasuraSimulado {
 
   // El gasto con su categoría, como la relación gastos.categoria de la metadata.
   private conCategoria(x: GastoSimulado) {
-    return { ...x, ingreso_id: x.ingreso_id ?? null, categoria: categoriaSinCuenta(this.categorias.find((y) => y.id === x.categoria_id)!) };
+    return { ...x, ingreso_id: x.ingreso_id ?? null, categoria: categoriaDelGasto(this.categorias.find((y) => y.id === x.categoria_id)!) };
   }
 
   // El índice único categorias_gasto_usuario_nombre_key: (usuario_id, lower(nombre)).
@@ -540,6 +551,11 @@ function revisarDocumento(x: DocumentoSimulado): DocumentoSimulado {
   return x;
 }
 
-function categoriaSinCuenta({ usuario_id: _cuenta, es_ahorro_prima: _ahorro, ...categoria }: CategoriaSimulada) {
-  return categoria;
+function categoriaSinCuenta({ usuario_id: _cuenta, es_ahorro_prima = false, ...categoria }: CategoriaSimulada) {
+  return { ...categoria, es_ahorro_prima };
+}
+
+// Como la piden los gastos: sin la marca del ahorro.
+function categoriaDelGasto({ id, nombre, activo }: CategoriaSimulada) {
+  return { id, nombre, activo };
 }

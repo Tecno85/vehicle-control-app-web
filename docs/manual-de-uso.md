@@ -33,7 +33,7 @@ En «Mis vehículos» ves todos tus carros y, arriba, los **documentos por renov
 En el vehículo, pulsa «Registrar ingreso». Escoge la fecha (sale la de hoy), escribe el valor y pulsa «Guardar ingreso». Cada vehículo tiene un solo ingreso por día: si la fecha que escogiste ya tiene uno, un aviso debajo de ella te lo dice antes de guardar, con su valor y el enlace «Editar ese ingreso».
 
 - **Días atrasados:** después de guardar un día anterior, la fecha pasa al siguiente día sin ingreso, para que pongas al día varios seguidos. Si el vehículo no trabajó ese día, cambia la fecha.
-- **Taxi:** el valor ya viene escrito con la cuota del taxi. Si recibiste otra cantidad, aunque sea $0, aparece la casilla **Motivo** y tienes que contar por qué. Guardar un valor distinto no cambia la cuota del taxi. Al guardar, la app registra también los $5.000 del ahorro para la prima (lo explica el apartado 4).
+- **Taxi:** el valor ya viene escrito con la cuota del taxi. Si recibiste otra cantidad, aunque sea $0, aparece la casilla **Motivo** y tienes que contar por qué. Guardar un valor distinto no cambia la cuota del taxi. Al guardar, la app registra también los $5.000 del ahorro para la prima (lo explica el apartado 4); si no los registra, el aviso dice por qué.
 - **Particular con inDrive:** escribe el total que hiciste ese día.
 - La **nota** es opcional, para lo que quieras recordar: pulsa «Agregar una nota» para escribirla.
 
@@ -43,7 +43,7 @@ En el vehículo, pulsa «Registrar ingreso». Escoge la fecha (sale la de hoy), 
 
 En el vehículo, pulsa «Registrar gasto». Escoge la fecha (sale la de hoy) y escribe el valor, la categoría y una descripción corta, y pulsa «Guardar gasto».
 
-- **Ahorro para la prima del conductor:** al guardar el ingreso del taxi, la app registra sola los $5.000 en los gastos, en la categoría «Ahorro prima conductor». Escribe el valor completo que recibiste, sin restarlos: la app los descuenta del neto. Con un ingreso de menos de $5.000 no los registra. Para cambiar o quitar ese gasto, edita o elimina el ingreso. En los días anteriores a este cambio, regístralo a mano como hasta ahora. Si lo registras a mano en un día que ya lo tiene, un aviso te lo dice.
+- **Ahorro para la prima del conductor:** al guardar el ingreso del taxi, la app registra sola los $5.000 en los gastos, en la categoría «Ahorro prima conductor». Escribe el valor completo que recibiste, sin restarlos: la app los descuenta del neto. Con un ingreso de menos de $5.000 no los registra. Para cambiar o quitar ese gasto, edita o elimina el ingreso. En los días anteriores a este cambio, regístralo a mano como hasta ahora. Si lo registras a mano en un día que ya lo tiene, un aviso te lo dice. En la ficha del taxi, **Ahorro para la prima** muestra cuánto va guardado en el semestre, de enero a junio o de julio a diciembre. El total empieza en cero en cada semestre, y el del anterior sigue a la vista. Solo cuenta lo registrado en la app.
 - **Una categoría nueva:** pulsa «Nueva categoría», escribe el nombre y pulsa «Agregar categoría». Queda escogida en el gasto.
 - **Cambiar las categorías:** pulsa «Administrar», al lado de «Nueva categoría». Ahí puedes cambiarles el nombre, desactivar las que ya no uses y volver a activarlas. No se eliminan, para que tus gastos anteriores no pierdan su categoría.
 

@@ -5,7 +5,8 @@ import { esObjeto, formatoInesperado, requestJson } from './api-client.ts'
 // cada función recibe el token de acceso y revisa la forma de la respuesta.
 
 function esCategoria(data: unknown): data is Categoria {
-  return esObjeto(data) && Number.isInteger(data.id) && typeof data.nombre === 'string' && typeof data.activo === 'boolean'
+  return esObjeto(data) && Number.isInteger(data.id) && typeof data.nombre === 'string' && typeof data.activo === 'boolean' &&
+    (typeof data.es_ahorro_prima === 'boolean' || data.es_ahorro_prima === undefined)
 }
 
 function comoCategoria(data: unknown): Categoria {
@@ -13,21 +14,22 @@ function comoCategoria(data: unknown): Categoria {
   return data
 }
 
-function esGasto(data: unknown): data is Gasto {
+// Sin `ingreso_id`, viene de un core-service anterior (ver comoIngreso en vehiculos.api.ts).
+function esGasto(data: unknown): data is Omit<Gasto, 'ingreso_id'> & Partial<Pick<Gasto, 'ingreso_id'>> {
   return esObjeto(data) && Number.isInteger(data.id) && Number.isInteger(data.vehiculo_id) &&
     Number.isInteger(data.categoria_id) && typeof data.fecha === 'string' && Number.isInteger(data.valor) &&
-    typeof data.descripcion === 'string' && (Number.isInteger(data.ingreso_id) || data.ingreso_id === null) && esCategoria(data.categoria)
+    typeof data.descripcion === 'string' && (Number.isInteger(data.ingreso_id) || (data.ingreso_id ?? null) === null) && esCategoria(data.categoria)
 }
 
 function comoGasto(data: unknown): Gasto {
   if (!esGasto(data)) throw formatoInesperado()
-  return data
+  return { ...data, ingreso_id: data.ingreso_id ?? null }
 }
 
 export async function listarGastos(vehiculoId: number, token: string): Promise<Gasto[]> {
   const data = await requestJson(`/vehiculos/${vehiculoId}/gastos`, { token })
-  if (!Array.isArray(data) || !data.every(esGasto)) throw formatoInesperado()
-  return data
+  if (!Array.isArray(data)) throw formatoInesperado()
+  return data.map(comoGasto)
 }
 
 export async function crearGasto(vehiculoId: number, datos: DatosGasto, token: string): Promise<Gasto> {
@@ -44,7 +46,7 @@ export async function obtenerGasto(id: string, token: string): Promise<GastoConV
     (vehiculo.tipo === 'TAXI' || vehiculo.tipo === 'PARTICULAR') &&
     typeof vehiculo.activo === 'boolean'
   if (!esGasto(data) || !conVehiculo) throw formatoInesperado()
-  return data as GastoConVehiculo
+  return { ...comoGasto(data), vehiculo } as GastoConVehiculo
 }
 
 export async function actualizarGasto(id: number, datos: DatosGasto, token: string): Promise<Gasto> {

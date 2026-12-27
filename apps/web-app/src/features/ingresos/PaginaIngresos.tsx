@@ -17,7 +17,7 @@ import { TituloConPlaca } from '../../components/TituloConPlaca.tsx'
 import { AppShell } from '../../components/layout/AppShell.tsx'
 import { crearIngreso, listarIngresos } from '../../api/vehiculos.api.ts'
 import { comoApiError } from '../../api/api-client.ts'
-import type { DatosIngreso, Ingreso, VehiculoConRegistros } from '../../types/vehiculo.ts'
+import type { DatosIngreso, Ingreso, IngresoCreado, VehiculoConRegistros } from '../../types/vehiculo.ts'
 import { useAcceso } from '../auth/acceso-context.ts'
 import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { AvisoExito, type EstadoConAviso } from '../../components/AvisoExito.tsx'
@@ -103,7 +103,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
   }
 
   async function registrar(datos: DatosIngreso) {
-    let guardado: Ingreso
+    let guardado: IngresoCreado
     try {
       guardado = await conSesion((token) => crearIngreso(vehiculo.id, datos, token))
     } catch (e) {
@@ -117,7 +117,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
     setFormulario((anterior) => anterior + 1)
     // La lista pasa al mes del ingreso guardado, para que se vea.
     mostrarMes(mesDe(guardado.fecha), {
-      aviso: guardado.ahorro_prima === null ? 'Ingreso guardado.' : `Ingreso guardado, con ${formatearPesos(guardado.ahorro_prima)} de ahorro para la prima.`,
+      aviso: avisoDelGuardado(guardado),
     })
     carga.recargar()
   }
@@ -240,7 +240,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
 
             {/* Con los datos cargados, el contenido nunca está vacío: un mes sin ingresos no debe volver a
                 mostrar «Cargando los ingresos…». El resumen ya dice que no hay ingresos. */}
-            <EstadoDeCarga carga={carga} textoCargando="Cargando los ingresos…">
+            <EstadoDeCarga carga={carga} textoCargando="Cargando los ingresos…" lista>
               {carga.datos && (
                 <>
                   {visibles.length > 0 && (
@@ -266,6 +266,14 @@ interface FilaIngresoProps {
   ingreso: Ingreso
   todosLosMeses: boolean
   onEliminar: () => void
+}
+
+// Si no se creó el ahorro, dice por qué (P2 de la maqueta del 26/12/2026, sesión 32).
+function avisoDelGuardado({ ahorro_prima, ahorro_omitido }: IngresoCreado): string {
+  if (ahorro_prima !== null) return `Ingreso guardado, con ${formatearPesos(ahorro_prima)} de ahorro para la prima.`
+  if (ahorro_omitido === 'CATEGORIA_DESACTIVADA') return 'Ingreso guardado, sin ahorro para la prima: su categoría está desactivada.'
+  if (ahorro_omitido === 'YA_REGISTRADO') return 'Ingreso guardado. Ese día ya tenía el ahorro para la prima, así que no se creó otro.'
+  return 'Ingreso guardado.'
 }
 
 function detalleTaxi(valor: number, cuota: number | null): string {

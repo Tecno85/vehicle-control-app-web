@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { errorApi, vehiculoNoEncontrado } from '../common/errores.js';
-import type { RangoDelMes } from '../common/fechas.js';
+import { fechaHoy, semestresDe, type RangoDelMes } from '../common/fechas.js';
 import { esRechazoPor, formatoInesperado } from '../hasura/hasura.errors.js';
 import { HasuraService } from '../hasura/hasura.service.js';
 import type { ActualizarVehiculoDto } from './dto/actualizar-vehiculo.dto.js';
@@ -9,6 +9,7 @@ import { DocumentosService, type DocumentosActuales, type Vencimiento } from './
 import { TIPO_CON_INGRESOS } from './reglas-de-la-base.js';
 import {
   ACTUALIZAR_VEHICULO,
+  AHORRO_POR_SEMESTRE,
   CREAR_VEHICULO,
   ELIMINAR_VEHICULO,
   FLOTA_DE_LA_CUENTA,
@@ -48,8 +49,17 @@ export interface TotalesDelMes {
   registros: { ingresos: number; gastos: number };
 }
 
+// Lo ahorrado para la prima del conductor en un semestre («2026-2», de julio a diciembre).
+export interface AhorroDelSemestre {
+  semestre: string;
+  valor: number;
+  dias: number;
+}
+
 export interface DetalleDelVehiculo extends VehiculoConRegistros {
   totales: TotalesDelMes;
+  // El semestre actual y el anterior; null si no es un taxi.
+  ahorro_prima: (AhorroDelSemestre & { anterior: AhorroDelSemestre }) | null;
   documentos: DocumentosActuales;
 }
 
@@ -132,14 +142,28 @@ export class VehiculosService {
   }
 
   // El detalle de la pantalla del vehículo: sus datos, sus registros, los
-  // totales del mes pedido y su documento más reciente de cada tipo.
+  // totales del mes pedido, el ahorro para la prima y su documento más reciente
+  // de cada tipo. El ahorro es siempre el de hoy, aunque se pida otro mes.
   async detalle(id: number, cuentaId: number, rango: RangoDelMes): Promise<DetalleDelVehiculo> {
-    const [vehiculo, totales, documentos] = await Promise.all([
+    const [vehiculo, totales, ahorro_prima, documentos] = await Promise.all([
       this.obtener(id, cuentaId),
       this.totalesDelMes(id, cuentaId, rango),
+      this.ahorroPrima(id, cuentaId),
       this.documentos.actuales(id, cuentaId),
     ]);
-    return { ...vehiculo, totales, documentos };
+    return { ...vehiculo, totales, ahorro_prima, documentos };
+  }
+
+  private async ahorroPrima(id: number, cuentaId: number): Promise<DetalleDelVehiculo['ahorro_prima']> {
+    const { actual, anterior } = semestresDe(fechaHoy());
+    const { vehiculos } = await this.hasura.request<{ vehiculos?: Array<{ actual?: Suma & Conteo; anterior?: Suma & Conteo }> }>(
+      AHORRO_POR_SEMESTRE, { id, usuarioId: cuentaId, desdeAnterior: anterior.desde, desde: actual.desde, hasta: actual.hasta },
+    );
+    if (!Array.isArray(vehiculos)) throw formatoInesperado();
+    const fila = vehiculos[0];
+    if (!fila) return null;
+    const ahorrado = ({ semestre }: { semestre: string }, suma?: Suma & Conteo) => ({ semestre, valor: sumar(suma), dias: contar(suma) });
+    return { ...ahorrado(actual, fila.actual), anterior: ahorrado(anterior, fila.anterior) };
   }
 
   private async totalesDelMes(id: number, cuentaId: number, rango: RangoDelMes): Promise<TotalesDelMes> {

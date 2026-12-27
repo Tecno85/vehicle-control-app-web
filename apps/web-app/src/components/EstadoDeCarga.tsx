@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import Alert from '@mui/material/Alert'
+import AlertTitle from '@mui/material/AlertTitle'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
@@ -16,6 +17,8 @@ interface EstadoDeCargaProps {
   children: ReactNode
   // El aviso de «no encontrado» es lo único de la página, que no tiene otro título: va como h1.
   principal?: boolean
+  // El contenido es una lista: si su recarga se demora, avisa que puede no estar al día.
+  lista?: boolean
 }
 
 // El vehículo o el registro no existe. Las páginas sin otro título lo usan para quitar «Volver»,
@@ -25,7 +28,7 @@ export function noEncontrado(carga: Pick<DatosRemotos<unknown>, 'estado' | 'erro
 }
 
 // Muestra el indicador de carga, el error o el contenido de una página.
-export function EstadoDeCarga({ carga, textoCargando, children, principal = false }: EstadoDeCargaProps) {
+export function EstadoDeCarga({ carga, textoCargando, children, principal = false, lista = false }: EstadoDeCargaProps) {
   const { estado, error, recargar } = carga
   const botonReintentar = useRef<HTMLButtonElement>(null)
   const reintento = useRef(false)
@@ -75,7 +78,21 @@ export function EstadoDeCarga({ carga, textoCargando, children, principal = fals
     )
   }
 
-  if (children) return children
+  // Los datos anteriores siguen a la vista mientras se recargan: después de eliminar, la fila y el total
+  // no cambian hasta que el servidor responde (P4 de la maqueta del 26/12/2026, sesión 32).
+  if (children) {
+    return (
+      <>
+        {lista && carga.tardando && (
+          <Alert severity="info" role="status" sx={{ mt: 2 }}>
+            <AlertTitle>Actualizando la lista…</AlertTitle>
+            El servidor está tardando: lo que ves puede no estar al día.
+          </Alert>
+        )}
+        {children}
+      </>
+    )
+  }
 
   return <Cargando texto={textoCargando} tardando={carga.tardando} />
 }

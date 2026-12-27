@@ -12,6 +12,8 @@ export interface Categoria {
   id: number;
   nombre: string;
   activo: boolean;
+  // La categoría del ahorro para la prima: se reconoce por esta marca, porque se puede renombrar.
+  es_ahorro_prima: boolean;
 }
 
 // Índice único de la migración inicial: el nombre no se repite en la cuenta,

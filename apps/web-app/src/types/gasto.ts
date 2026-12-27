@@ -8,6 +8,8 @@ export interface Categoria {
   nombre: string
   // Una categoría desactivada no se elige en gastos nuevos, pero se conserva en los anteriores.
   activo: boolean
+  // La del ahorro para la prima. No llega con los gastos ni desde un core-service anterior.
+  es_ahorro_prima?: boolean
 }
 
 export interface Gasto {

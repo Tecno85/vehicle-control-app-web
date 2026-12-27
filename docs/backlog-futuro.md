@@ -17,7 +17,6 @@ Por recomendación del instructor, quedaron fuera de la primera versión. Cada u
 | Adjuntar el archivo de cada documento, para verlo o descargarlo | Katerin pidió adjuntos el 2 de octubre de 2026 | El almacenamiento, los formatos (PDF, Word, JPG y PNG son candidatos, no una lista cerrada), el tamaño máximo y cuánto tiempo se conservan |
 | Registro propio y recuperación de la contraseña | Diseñados en la evidencia de sesión 3; hoy la cuenta la crea Ivan con un script SQL | Las reglas de la contraseña, la verificación del correo y cómo se recupera |
 | Resumen mensual | Pantalla propuesta en el prototipo de la sesión 3; hoy el detalle de cada vehículo muestra los totales del mes | Qué muestra y si reúne todos los vehículos |
-| Mostrar cuánto va acumulado del ahorro para la prima del conductor | El registro automático de los $5.000 se hizo en la sesión 32, sin acumulado | Si Katerin lo necesita y qué pasa al pagar la prima |
 
 ## 3. Decisiones por definir
 

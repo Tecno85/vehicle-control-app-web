@@ -40,6 +40,25 @@ export function leerMes(texto: unknown): RangoDelMes | null {
   return { mes: texto, desde: `${texto}-01`, hasta: `${siguiente}-01` };
 }
 
+export interface Semestre {
+  // «2026-2» es de julio a diciembre de 2026.
+  semestre: string;
+  // Como en RangoDelMes: hasta es el primer día del semestre siguiente.
+  desde: string;
+  hasta: string;
+}
+
+// El semestre de una fecha y el anterior. La prima del conductor se cuenta de enero a junio y de
+// julio a diciembre (Katerin, 26/12/2026).
+export function semestresDe(fecha: string): { actual: Semestre; anterior: Semestre } {
+  const ano = Number(fecha.slice(0, 4));
+  const primero = (a: number): Semestre => ({ semestre: `${a}-1`, desde: `${a}-01-01`, hasta: `${a}-07-01` });
+  const segundo = (a: number): Semestre => ({ semestre: `${a}-2`, desde: `${a}-07-01`, hasta: `${a + 1}-01-01` });
+  return fecha.slice(5, 7) < '07'
+    ? { actual: primero(ano), anterior: segundo(ano - 1) }
+    : { actual: segundo(ano), anterior: primero(ano) };
+}
+
 // Días de una fecha AAAA-MM-DD a otra: negativo si la segunda es anterior. Se
 // cuenta en UTC para que ningún cambio de hora mueva el resultado.
 export function diasEntre(desde: string, hasta: string): number {

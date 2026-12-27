@@ -119,6 +119,7 @@ describe('vehículos (e2e)', () => {
       ...creado.body,
       registros: { ingresos: 0, gastos: 0, documentos: 0 },
       totales: { mes: mesActual(), ingresos: 0, gastos: 0, neto: 0, registros: { ingresos: 0, gastos: 0 } },
+      ahorro_prima: expect.objectContaining({ valor: 0, dias: 0 }),
       documentos: { SOAT: null, TECNOMECANICA: null },
     });
 
@@ -279,7 +280,7 @@ describe('vehículos (e2e)', () => {
     it('con $50.000 quedan $5.000 de ahorro y $45.000 de neto; el ingreso conserva su valor', async () => {
       const creado = await registrarIngreso(1, { fecha: '2026-11-24', valor: 50000, motivo: 'No completó' });
       expect(creado.status).toBe(201);
-      expect(creado.body).toMatchObject({ valor: 50000, ahorro_prima: 5000 });
+      expect(creado.body).toMatchObject({ valor: 50000, ahorro_prima: 5000, ahorro_omitido: null });
       expect(await ahorros()).toEqual([ahorro('2026-11-24')]);
       expect(await totales(1, '2026-11')).toMatchObject({ ingresos: 50000, gastos: 5000, neto: 45000 });
       expect((await verIngreso(1)).body.ahorro_prima).toBe(5000);
@@ -288,7 +289,7 @@ describe('vehículos (e2e)', () => {
 
     it.each([[0, null], [4999, null], [5000, 5000]])('con un ingreso de %i, el ahorro es %s', async (valor, esperado) => {
       const creado = await registrarIngreso(1, { fecha: '2026-11-24', valor, motivo: 'Taller' });
-      expect(creado.body.ahorro_prima).toBe(esperado);
+      expect(creado.body).toMatchObject({ ahorro_prima: esperado, ahorro_omitido: null });
       expect(await ahorros()).toHaveLength(esperado ? 1 : 0);
     });
 
@@ -296,7 +297,7 @@ describe('vehículos (e2e)', () => {
       expect((await editarCategoria(CATEGORIA_AHORRO, { nombre: 'Prima' })).status).toBe(200);
       expect((await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 })).body.ahorro_prima).toBe(5000);
       expect((await editarCategoria(CATEGORIA_AHORRO, { activo: false })).status).toBe(204);
-      expect((await registrarIngreso(1, { fecha: '2026-11-25', valor: 60000 })).body.ahorro_prima).toBeNull();
+      expect((await registrarIngreso(1, { fecha: '2026-11-25', valor: 60000 })).body).toMatchObject({ ahorro_prima: null, ahorro_omitido: 'CATEGORIA_DESACTIVADA' });
     });
 
     it('un ingreso de inDrive no crea ahorro', async () => {
@@ -309,7 +310,7 @@ describe('vehículos (e2e)', () => {
 
     it('si ese día ya se registró a mano, no crea otro; al mover un ingreso a ese día, queda solo el registrado', async () => {
       expect((await aMano('2026-11-24')).status).toBe(201);
-      expect((await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 })).body.ahorro_prima).toBeNull();
+      expect((await registrarIngreso(1, { fecha: '2026-11-24', valor: 60000 })).body).toMatchObject({ ahorro_prima: null, ahorro_omitido: 'YA_REGISTRADO' });
       expect(await ahorros()).toEqual([ahorro('2026-11-24', null)]);
 
       expect((await aMano('2026-11-20')).status).toBe(201);
@@ -358,6 +359,38 @@ describe('vehículos (e2e)', () => {
       expect(editado.status).toBe(200);
       expect(editado.body.ahorro_prima).toBeNull();
       expect(await ahorros()).toEqual([]);
+    });
+
+    describe('el total del semestre', () => {
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2027-01-01T04:59:00Z')); // En Bogotá todavía es 31 de diciembre.
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      const total = async (id = 1, cuenta: 1 | 2 = 1) => (await ver(id, cuenta)).body.ahorro_prima;
+
+      it('suma los automáticos y los registrados a mano, cuenta los días y no los gastos, y empieza en cero el 1 de enero', async () => {
+        await aMano('2026-06-30');
+        await registrarIngreso(1, { fecha: '2026-07-01', valor: 60000 });
+        await registrarIngreso(1, { fecha: '2026-12-31', valor: 60000 });
+        await aMano('2026-12-31');
+        await registrarGasto(1, { fecha: '2026-12-31', valor: 20000, descripcion: 'Tanqueada', categoria_id: 1 });
+        expect(await total()).toEqual({ semestre: '2026-2', valor: 15000, dias: 2, anterior: { semestre: '2026-1', valor: 5000, dias: 1 } });
+
+        vi.setSystemTime(new Date('2027-01-01T05:00:00Z'));
+        expect(await total()).toEqual({ semestre: '2027-1', valor: 0, dias: 0, anterior: { semestre: '2026-2', valor: 15000, dias: 2 } });
+      });
+
+      it('se conserva si la categoría se desactiva, y un particular no lo tiene', async () => {
+        await registrarIngreso(1, { fecha: '2026-12-30', valor: 60000 });
+        await editarCategoria(CATEGORIA_AHORRO, { activo: false });
+        expect(await total()).toMatchObject({ valor: 5000, dias: 1 });
+        expect(await total(3, 2)).toBeNull();
+      });
     });
 
     it('el ahorro automático no se edita ni se elimina desde los gastos', async () => {
@@ -513,23 +546,24 @@ describe('vehículos (e2e)', () => {
 
   describe('categorías de gasto (S09)', () => {
     it('lista las de la cuenta por nombre, activas e inactivas; la otra cuenta ve solo las suyas', async () => {
+      hasura.categorias.find((x) => x.id === 5)!.es_ahorro_prima = true;
       expect((await editarCategoria(2, { activo: false })).status).toBe(204);
       const lista = await verCategorias();
       expect(lista.status).toBe(200);
       expect(lista.body).toEqual([
-        { id: 5, nombre: 'Ahorro prima conductor', activo: true },
-        { id: 1, nombre: 'Combustible', activo: true },
-        { id: 2, nombre: 'Lavado', activo: false },
-        { id: 3, nombre: 'Mantenimiento', activo: true },
-        { id: 4, nombre: 'Repuestos', activo: true },
+        { id: 5, nombre: 'Ahorro prima conductor', activo: true, es_ahorro_prima: true },
+        { id: 1, nombre: 'Combustible', activo: true, es_ahorro_prima: false },
+        { id: 2, nombre: 'Lavado', activo: false, es_ahorro_prima: false },
+        { id: 3, nombre: 'Mantenimiento', activo: true, es_ahorro_prima: false },
+        { id: 4, nombre: 'Repuestos', activo: true, es_ahorro_prima: false },
       ]);
-      expect((await verCategorias(2)).body).toEqual([{ id: 6, nombre: 'Combustible', activo: true }]);
+      expect((await verCategorias(2)).body).toEqual([{ id: 6, nombre: 'Combustible', activo: true, es_ahorro_prima: false }]);
     });
 
     it('crea una categoría activa y sin espacios sobrantes; un nombre repetido con otras mayúsculas responde 409', async () => {
       const creada = await crearCategoria({ nombre: '  Seguros  ' });
       expect(creada.status).toBe(201);
-      expect(creada.body).toEqual({ id: 7, nombre: 'Seguros', activo: true });
+      expect(creada.body).toEqual({ id: 7, nombre: 'Seguros', activo: true, es_ahorro_prima: false });
 
       const repetida = await crearCategoria({ nombre: 'COMBUSTIBLE' });
       expect(repetida.status).toBe(409);
@@ -563,25 +597,25 @@ describe('vehículos (e2e)', () => {
       expect((await registrarGasto(1, { fecha: '2026-11-20', valor: 20000, descripcion: 'Lavado completo', categoria_id: 2 })).status).toBe(201);
       const renombrada = await editarCategoria(2, { nombre: ' Lavado y aspirado ' });
       expect(renombrada.status).toBe(200);
-      expect(renombrada.body).toEqual({ id: 2, nombre: 'Lavado y aspirado', activo: true });
+      expect(renombrada.body).toEqual({ id: 2, nombre: 'Lavado y aspirado', activo: true, es_ahorro_prima: false });
       expect((await gastos(1)).body[0].categoria).toEqual({ id: 2, nombre: 'Lavado y aspirado', activo: true });
 
       const repetida = await editarCategoria(2, { nombre: 'repuestos' });
       expect(repetida.status).toBe(409);
       expect(repetida.body.codigo).toBe('CATEGORIA_REPETIDA');
       // Cambiar solo las mayúsculas de su propio nombre sí se puede.
-      expect((await editarCategoria(4, { nombre: 'REPUESTOS' })).body).toEqual({ id: 4, nombre: 'REPUESTOS', activo: true });
+      expect((await editarCategoria(4, { nombre: 'REPUESTOS' })).body).toEqual({ id: 4, nombre: 'REPUESTOS', activo: true, es_ahorro_prima: false });
     });
 
     it('desactivar responde 204 sin cuerpo y activar responde 200; no se reciben las dos cosas a la vez', async () => {
       const desactivada = await editarCategoria(3, { activo: false });
       expect(desactivada.status).toBe(204);
       expect(desactivada.text).toBe('');
-      expect((await verCategorias()).body).toContainEqual({ id: 3, nombre: 'Mantenimiento', activo: false });
+      expect((await verCategorias()).body).toContainEqual({ id: 3, nombre: 'Mantenimiento', activo: false, es_ahorro_prima: false });
 
       const activada = await editarCategoria(3, { activo: true });
       expect(activada.status).toBe(200);
-      expect(activada.body).toEqual({ id: 3, nombre: 'Mantenimiento', activo: true });
+      expect(activada.body).toEqual({ id: 3, nombre: 'Mantenimiento', activo: true, es_ahorro_prima: false });
 
       for (const body of [{}, { nombre: 'Otra', activo: false }]) {
         const respuesta = await editarCategoria(3, body);
@@ -599,7 +633,7 @@ describe('vehículos (e2e)', () => {
         expect(respuesta.status).toBe(404);
         expect(respuesta.body).toEqual({ codigo: 'CATEGORIA_NO_ENCONTRADA', mensaje: 'No encontramos esa categoría en tu cuenta.' });
       }
-      expect((await verCategorias()).body).toContainEqual({ id: 1, nombre: 'Combustible', activo: true });
+      expect((await verCategorias()).body).toContainEqual({ id: 1, nombre: 'Combustible', activo: true, es_ahorro_prima: false });
 
       const antes = hasura.consultas.length;
       for (const id of ['abc', '0', '1.5', '99999999999']) {

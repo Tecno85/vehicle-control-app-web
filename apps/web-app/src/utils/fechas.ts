@@ -78,6 +78,12 @@ export function nombreMes(mes: string, mayuscula = false, conAno = true): string
   return mayuscula ? conMayuscula(nombre) : nombre
 }
 
+// «Julio a diciembre de 2026» de «2026-2».
+export function nombreSemestre(semestre: string): string {
+  const [ano, numero] = semestre.split('-')
+  return `${numero === '1' ? 'Enero a junio' : 'Julio a diciembre'} de ${ano}`
+}
+
 // «2026-12» de «2027-01».
 export function mesAnterior(mes: string): string {
   const fecha = comoFecha(mes)

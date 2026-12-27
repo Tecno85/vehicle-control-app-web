@@ -195,7 +195,7 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
 
           <AvisoExito enLista />
 
-          <EstadoDeCarga carga={carga} textoCargando="Cargando los documentos…">
+          <EstadoDeCarga carga={carga} textoCargando="Cargando los documentos…" lista>
             {/* Con la lista vacía también va un fragmento: si no, EstadoDeCarga seguiría mostrando «Cargando». */}
             {carga.datos && (
               <>

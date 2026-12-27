@@ -24,7 +24,7 @@ test('ingresa, sigue dentro al recargar y registra el ingreso del día', async (
   await page.getByLabel('Valor recibido').fill('60000')
   await page.getByRole('button', { name: 'Guardar ingreso' }).click()
 
-  await expect(page.getByText('Ingreso guardado.')).toBeVisible()
+  await expect(page.getByText(/^Ingreso guardado/)).toBeVisible()
   await expect(page.locator('main ul li').filter({ hasText: '60.000' })).toHaveCount(1)
   // El formulario vuelve a proponer hoy, que ya tiene ingreso: lo dice antes de enviar (R1 de la sesión 29).
   await expect(page.getByText(/^Ya registraste el .* \(\$\s60\.000\)\. Editar ese ingreso o elige otra fecha\.$/)).toBeVisible()
@@ -470,7 +470,7 @@ test('si la sesión vence con un día atrasado propuesto, el ingreso se guarda e
   const fecha = page.getByLabel('Fecha')
   await fecha.fill(haceDias(5))
   await page.getByRole('button', { name: 'Guardar ingreso' }).click()
-  await expect(page.getByText('Ingreso guardado.')).toBeVisible()
+  await expect(page.getByText(/^Ingreso guardado/)).toBeVisible()
   await expect(fecha).toHaveValue(haceDias(4))
 
   await vencerLaSesionAlGuardar(page, 'POST', '**/api/vehiculos/6/ingresos')
@@ -646,7 +646,7 @@ test('si el día se registró en otra pestaña, el aviso muestra ese ingreso y l
   await otra.goto('/vehiculos/6/ingresos')
   await otra.getByLabel('Fecha').fill(haceDias(30))
   await otra.getByRole('button', { name: 'Guardar ingreso' }).click()
-  await expect(otra.getByText('Ingreso guardado.')).toBeVisible()
+  await expect(otra.getByText(/^Ingreso guardado/)).toBeVisible()
 
   await page.getByRole('button', { name: 'Guardar ingreso' }).click()
   await expect(page.getByText(/^Ya hay un ingreso/)).toBeVisible()
@@ -919,15 +919,52 @@ test('si la lista no carga mientras se guarda un ingreso, el formulario sigue co
   await expect(page.getByLabel('Motivo')).toHaveValue('Sin respuesta')
 })
 
+// Con la categoría desactivada, el ingreso se guarda sin ahorro: se avisa al desactivarla y al guardar. Y
+// si la lista se demora después de eliminar, dice que no está al día (sesión 32).
+test('sin la categoría del ahorro, lo avisa; y una lista que tarda dice que no está al día', async ({ page }) => {
+  await ingresarEn(page, CORREO_AHORRO, '/gastos/categorias')
+  await page.getByRole('button', { name: /^Desactivar .*Ahorro prima conductor/ }).click()
+  const confirmar = page.getByRole('dialog')
+  await expect(confirmar.getByText(/Los ingresos del taxi dejarán de guardar los \$\s5\.000 para la prima/)).toBeVisible()
+  await confirmar.getByRole('button', { name: 'Desactivar', exact: true }).click()
+  await expect(page.getByRole('button', { name: /^Activar .*Ahorro prima conductor/ })).toBeVisible()
+
+  await page.goto('/vehiculos/9/ingresos')
+  await page.getByRole('button', { name: 'Guardar ingreso' }).click()
+  await expect(page.getByText('Ingreso guardado, sin ahorro para la prima: su categoría está desactivada.')).toBeVisible()
+
+  const fila = page.locator('main ul li').filter({ hasText: '60.000' })
+  await fila.getByRole('button').first().click()
+  await fila.getByRole('button', { name: /^Eliminar/ }).click()
+  await page.route('**/api/vehiculos/9/ingresos', despiertaDespues(2))
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar', exact: true }).click()
+  await expect(page.getByText('El servidor está tardando: lo que ves puede no estar al día.')).toBeVisible()
+  await expect(fila).toHaveCount(1)
+  await expect(fila).toHaveCount(0, { timeout: 10_000 })
+  await expect(page.getByText('Actualizando la lista…')).toHaveCount(0)
+
+  await page.goto('/gastos/categorias')
+  await page.getByRole('button', { name: /^Activar .*Ahorro prima conductor/ }).click()
+  await expect(page.getByRole('button', { name: /^Desactivar .*Ahorro prima conductor/ })).toBeVisible()
+  // Cada recarga renovó la cookie: la prueba que sigue usa esta misma cuenta.
+  sesiones.set(CORREO_AHORRO, await page.context().cookies('http://localhost:3000/api/sesion/renovar'))
+})
+
 // La regla de Katerin (25/12/2026): de cada ingreso del taxi deja $5.000 para la prima, aunque no se
 // complete la cuota. Como registraba ese gasto a mano, la app avisa si ya está.
 test('el ingreso del taxi guarda el ahorro de la prima, que se ve en los gastos y se cambia desde el ingreso', async ({ page }) => {
   await ingresarEn(page, CORREO_AHORRO, '/vehiculos/9/ingresos')
-  await expect(page.getByText(/Es la cuota diaria completa: de ahí se guardan \$\s5\.000 para la prima/)).toBeVisible()
+  await expect(page.getByText(/Es la cuota diaria completa: no le restes el ahorro de la prima/)).toBeVisible()
   await page.getByLabel('Valor recibido').fill('50000')
   await page.getByLabel('Motivo').fill('No completó la cuota')
   await page.getByRole('button', { name: 'Guardar ingreso' }).click()
   await expect(page.getByText(/^Ingreso guardado, con \$\s5\.000 de ahorro para la prima\.$/)).toBeVisible()
+
+  // La ficha suma lo del semestre.
+  await page.getByRole('button', { name: 'Volver' }).click()
+  const total = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Ahorro para la prima' }) })
+  await expect(total.getByText(/^\$\s5\.000$/)).toBeVisible()
+  await expect(total.getByText(/^1 día con ahorro\. El total empieza en cero cada enero y cada julio\.$/)).toBeVisible()
 
   await page.goto('/vehiculos/9/gastos')
   const fila = page.locator('main ul li').filter({ hasText: 'Ahorro para la prima del conductor' })

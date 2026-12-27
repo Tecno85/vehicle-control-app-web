@@ -27,6 +27,7 @@ import { AvisoExito, type EstadoConAviso } from '../../components/AvisoExito.tsx
 import { Dato } from './Dato.tsx'
 import { DialogoQuitarVehiculo, type AccionQuitar } from './DialogoQuitarVehiculo.tsx'
 import { EstadoDeCarga, noEncontrado } from '../../components/EstadoDeCarga.tsx'
+import { TarjetaAhorroPrima } from './TarjetaAhorroPrima.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
 import { ROTULO_REGISTROS, TotalesDelMes } from './TotalesDelMes.tsx'
 import { comoApiError } from '../../api/api-client.ts'
@@ -215,7 +216,7 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
         {/* En el celular, «Registros» va primero, después de los botones: el neto del mes es lo que más se
             consulta (U4 de la maqueta de las tareas diarias, 18/12/2026). El orden de la página es el mismo
             que se ve, para el teclado y el lector de pantalla; desde la tableta, la cuadrícula lo pasa a la derecha. */}
-        <Box sx={{ gridColumn: { sm: 2 }, gridRow: { sm: 1 } }}>
+        <Stack spacing={2} sx={{ gridColumn: { sm: 2 }, gridRow: { sm: 1 } }}>
           <SectionCard title="Registros">
             {/* Los conteos son de toda la historia; los totales de abajo, de un solo mes (sesión 27). */}
             <Typography component="h3" variant="overline" sx={{ ...ROTULO_REGISTROS, mb: 1.5 }}>
@@ -259,7 +260,8 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
               )}
             </Box>
           </SectionCard>
-        </Box>
+          {vehiculo.ahorro_prima && <TarjetaAhorroPrima ahorro={vehiculo.ahorro_prima} />}
+        </Stack>
         <Stack spacing={2} sx={{ gridColumn: { sm: 1 }, gridRow: { sm: 1 } }}>
           {/* Sin tipo, marca ni modelo: ya están arriba, en la ficha (revisión visual de la sesión 27). */}
           <SectionCard title="Datos del vehículo">
