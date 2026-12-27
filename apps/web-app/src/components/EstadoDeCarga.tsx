@@ -85,7 +85,7 @@ export function EstadoDeCarga({ carga, textoCargando, children, principal = fals
       <>
         {lista && carga.tardando && (
           <Alert severity="info" role="status" sx={{ mt: 2 }}>
-            <AlertTitle>Actualizando la lista…</AlertTitle>
+            <AlertTitle sx={{ m: 0, fontSize: 'inherit', lineHeight: 'inherit', fontWeight: 600 }}>Actualizando la lista…</AlertTitle>
             El servidor está tardando: lo que ves puede no estar al día.
           </Alert>
         )}
