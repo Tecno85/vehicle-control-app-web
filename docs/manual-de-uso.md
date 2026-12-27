@@ -4,7 +4,7 @@ Control Vehicular te ayuda a llevar las cuentas de tus vehículos: lo que recibe
 
 **Dirección de la app:** https://vehicle-control-flax.vercel.app. Funciona en el computador y en el celular.
 
-Este manual corresponde a la app publicada el 26 de diciembre de 2026. Las fotos usan datos de ejemplo.
+Este manual corresponde a la app publicada el 27 de diciembre de 2026. Las fotos usan datos de ejemplo.
 
 ## 1. Entrar y salir
 
@@ -46,6 +46,8 @@ En el vehículo, pulsa «Registrar gasto». Escoge la fecha (sale la de hoy) y e
 - **Ahorro para la prima del conductor:** al guardar el ingreso del taxi, la app registra sola los $5.000 en los gastos, en la categoría «Ahorro prima conductor». Escribe el valor completo que recibiste, sin restarlos: la app los descuenta del neto. Con un ingreso de menos de $5.000 no los registra. Para cambiar o quitar ese gasto, edita o elimina el ingreso. En los días anteriores a este cambio, regístralo a mano como hasta ahora. Si lo registras a mano en un día que ya lo tiene, un aviso te lo dice. En la ficha del taxi, **Ahorro para la prima** muestra cuánto va guardado en el semestre, de enero a junio o de julio a diciembre. El total empieza en cero en cada semestre, y el del anterior sigue a la vista. Solo cuenta lo registrado en la app.
 - **Una categoría nueva:** pulsa «Nueva categoría», escribe el nombre y pulsa «Agregar categoría». Queda escogida en el gasto.
 - **Cambiar las categorías:** pulsa «Administrar», al lado de «Nueva categoría». Ahí puedes cambiarles el nombre, desactivar las que ya no uses y volver a activarlas. No se eliminan, para que tus gastos anteriores no pierdan su categoría.
+
+![La ficha de un taxi, con el total del «Ahorro para la prima» abajo a la derecha.](imagenes/manual/ficha-taxi.webp)
 
 ![Los gastos de un taxi: a la izquierda, «Nueva categoría» abierta; a la derecha, el ahorro que se creó con el ingreso.](imagenes/manual/gasto-nueva-categoria.webp)
 
