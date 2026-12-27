@@ -32,7 +32,7 @@ export function ProximosVencimientos({ vencimientos, tipos }: ProximosVencimient
         Documentos por renovar
       </Typography>
       {vencimientos.length === 0 ? (
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
+        <Typography color="textSecondary" sx={{ mt: 1 }}>
           Ninguno de los documentos que registraste vence en los próximos 15 días.
         </Typography>
       ) : (

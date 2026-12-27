@@ -52,7 +52,7 @@ export function TotalesDelMes({ totales, mesVacio, soloGastos = false }: Totales
         )}
       </Box>
       {!soloGastos && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
           El neto son los ingresos menos los gastos.
         </Typography>
       )}

@@ -155,7 +155,7 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
           </Alert>
         )}
         {recuperado && <AvisoBorrador boton={textoGuardar} motivo={recuperado} />}
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           Los campos con * son obligatorios.
         </Typography>
         {/* El tipo va primero porque decide qué campos siguen (conductor y cuota, o inDrive), con la imagen
@@ -206,7 +206,7 @@ export function FormularioVehiculo({ vehiculo }: { vehiculo?: VehiculoConRegistr
         {/* Cómo se verá la placa en la flota mientras se escribe. Es decorativa: la casilla ya dice la placa. */}
         {valores.placa && (
           <Stack direction="row" aria-hidden sx={{ alignItems: 'center', gap: 1.5, mt: '8px !important' }}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               Así se verá:
             </Typography>
             <Placa placa={valores.placa} tipo={valores.tipo || 'PARTICULAR'} grande />

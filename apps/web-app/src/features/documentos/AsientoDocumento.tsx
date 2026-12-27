@@ -30,7 +30,7 @@ export function AsientoDocumento({ documento, children }: AsientoDocumentoProps)
         {documento.nombre}
       </Typography>
       {renovado ? (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
           {textoEstadoEnLista(documento)}
         </Typography>
       ) : (

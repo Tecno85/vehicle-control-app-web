@@ -323,7 +323,7 @@ function FilaIngreso({ ingreso, todosLosMeses, onEliminar }: FilaIngresoProps) {
         </>
       }
     >
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         {detalle}
       </Typography>
       {ingreso.motivo && (

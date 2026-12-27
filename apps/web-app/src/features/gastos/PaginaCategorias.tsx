@@ -56,7 +56,7 @@ export function PaginaCategorias() {
       <Typography variant="h1" sx={{ mb: 1 }}>
         Categorías de gasto
       </Typography>
-      <Typography color="text.secondary" sx={{ mb: 3, maxWidth: 640 }}>
+      <Typography color="textSecondary" sx={{ mb: 3, maxWidth: 640 }}>
         Una categoría desactivada deja de aparecer al registrar gastos nuevos, pero se conserva en los gastos que ya la
         usan. Las categorías no se eliminan.
       </Typography>

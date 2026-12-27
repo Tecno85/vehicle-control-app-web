@@ -43,7 +43,7 @@ export function PaginaFlota() {
         sx={{ justifyContent: 'space-between', alignItems: { sm: 'flex-end' }, mb: 3 }}
       >
         <Box sx={{ minWidth: 0 }}>
-          <Typography color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+          <Typography color="textSecondary" sx={{ overflowWrap: 'anywhere' }}>
             {saludoSegunHora()}, {titular?.nombre}
           </Typography>
           <Typography variant="h1">Mis vehículos</Typography>
@@ -121,7 +121,7 @@ function GrupoDesactivados({ vehiculos }: { vehiculos: Vehiculo[] }) {
       <Typography component="h2" variant="h3" id={idTitulo}>
         Desactivados
       </Typography>
-      <Typography color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
+      <Typography color="textSecondary" sx={{ mt: 0.5, mb: 2 }}>
         No reciben registros nuevos. Ábrelos para ver su historial o volver a activarlos.
       </Typography>
       <ListaVehiculos vehiculos={vehiculos} />
@@ -139,7 +139,7 @@ function LineaConteos({ conteos }: { conteos: Flota['conteos'] }) {
   ]
   // Cada parte se queda entera: en 320 px, «2 particulares» no se parte en dos líneas.
   return (
-    <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+    <Typography color="textSecondary" sx={{ mt: 0.5 }}>
       {partes.map((parte, i) => (
         <Fragment key={parte}>
           {i > 0 && ' · '}
@@ -209,7 +209,7 @@ function TarjetaVehiculo({ vehiculo }: { vehiculo: Vehiculo }) {
           </Box>
           {/* En la columna angosta del celular se parte en dos líneas en lugar de cortarse. */}
           <Typography
-            color="text.secondary"
+            color="textSecondary"
             sx={{ overflowWrap: 'anywhere', whiteSpace: { sm: 'nowrap' }, overflow: { sm: 'hidden' }, textOverflow: { sm: 'ellipsis' } }}
           >
             {vehiculo.marca} · {vehiculo.modelo}

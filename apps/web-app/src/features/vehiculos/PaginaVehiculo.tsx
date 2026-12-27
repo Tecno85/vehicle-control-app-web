@@ -164,7 +164,7 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
           <Typography variant="h1" ref={titulo} tabIndex={-1} sx={{ m: 0 }}>
             <Placa placa={vehiculo.placa} tipo={vehiculo.tipo} grande />
           </Typography>
-          <Typography color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+          <Typography color="textSecondary" sx={{ overflowWrap: 'anywhere' }}>
             {vehiculo.marca} · {vehiculo.modelo}
           </Typography>
           <EtiquetasVehiculo vehiculo={vehiculo} />
@@ -298,7 +298,7 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
           Opciones del vehículo
         </Typography>
         <OpcionesDelVehiculo vehiculoId={vehiculo.id} accion={accion} variante="outlined" onQuitar={() => setDialogoAbierto(true)} />
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {!tieneRegistros
             ? `Aún no tiene ${verIngresos ? 'ingresos, gastos' : 'gastos'} ni documentos: se puede eliminar.`
             : vehiculo.activo

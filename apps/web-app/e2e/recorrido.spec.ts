@@ -43,6 +43,13 @@ test('con un destino de otro sitio en «volver», al ingresar va a Mis vehículo
   await expect(page).toHaveURL('http://localhost:5173/vehiculos')
 })
 
+// Material UI 9 ignora `color="text.secondary"` en Typography y no avisa: el texto salía en tinta, como lo
+// principal. El nombre que reconoce es `textSecondary` (sesión 32).
+test('los textos secundarios salen en gris y no en tinta', async ({ page }) => {
+  await abrirIngreso(page, '/ingresar')
+  await expect(page.getByText('Organiza la información de tus vehículos en un solo lugar.')).toHaveCSS('color', 'rgb(90, 95, 106)')
+})
+
 // Sin sesión, la página de ingreso pregunta a core-service, que responde 401. Aquí se responde sin
 // llegar a él, porque acepta 60 renovaciones por minuto entre todas las cuentas y el recorrido completo
 // ya las pasaba (sesión 32). La primera prueba sí hace la pregunta real.

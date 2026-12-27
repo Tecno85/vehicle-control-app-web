@@ -73,7 +73,7 @@ export function PantallaBienvenida({ children }: { children: ReactNode }) {
         {/* Desde 600 px, 6 px más separada del nombre que en el celular; esos 6 px se quitan entre la
             frase y los carros (decisión de Ivan del 30/11/2026). */}
         <Typography
-          color="text.secondary"
+          color="textSecondary"
           sx={{ mt: { xs: '4px', sm: '10px' }, mx: 'auto', maxWidth: '28em', typography: { xs: 'body2', sm: 'body1' } }}
         >
           Organiza la información de tus vehículos en un solo lugar.

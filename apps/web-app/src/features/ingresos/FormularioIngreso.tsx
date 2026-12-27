@@ -204,7 +204,7 @@ export function FormularioIngreso({ reglas, ingreso, idTitulo, textoGuardar, onG
         </Alert>
       )}
       {recuperado && <AvisoBorrador boton={textoGuardar} motivo={recuperado} />}
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         Los campos con * son obligatorios.
       </Typography>
 

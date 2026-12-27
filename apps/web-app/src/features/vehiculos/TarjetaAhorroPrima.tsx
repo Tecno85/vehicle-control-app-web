@@ -25,7 +25,7 @@ export function TarjetaAhorroPrima({ ahorro }: { ahorro: AhorroPrima }) {
           <Cifra valor={valor} />
         </FilaTotal>
       </Box>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
         {dias === 0 ? 'Aún no hay ahorros en este semestre.' : `${contar(dias, 'día', 'días')} con ahorro.`} El total empieza
         en cero cada enero y cada julio.
       </Typography>

@@ -17,7 +17,7 @@ interface AsientoGastoProps {
 export function AsientoGasto({ gasto, todosLosMeses, acciones }: AsientoGastoProps) {
   return (
     <AsientoPlegable fecha={fechaEnLista(gasto.fecha, todosLosMeses)} valor={formatearPesos(gasto.valor)} acciones={acciones}>
-      <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+      <Typography variant="body2" color="textSecondary" sx={{ overflowWrap: 'anywhere' }}>
         {gasto.categoria.nombre}
         {!gasto.categoria.activo && ' (desactivada)'}
       </Typography>

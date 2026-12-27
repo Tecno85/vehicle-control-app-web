@@ -42,7 +42,7 @@ export function GuiaVisual() {
       <Typography variant="h1" sx={{ mb: 1 }}>
         Guía visual
       </Typography>
-      <Typography color="text.secondary" sx={{ mb: 3 }}>
+      <Typography color="textSecondary" sx={{ mb: 3 }}>
         Los colores y las piezas de la web-app con el estilo «Bitácora de ruta»: tinta, papel y
         amarillo de ruta. Usa el botón del encabezado para verlos en el otro modo.
       </Typography>
@@ -87,7 +87,7 @@ export function GuiaVisual() {
         <GuideSection title="Tarjeta con título">
           <SectionCard title="Documentos y vencimientos">
             <Typography sx={{ fontWeight: 600 }}>SOAT de ejemplo</Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               Vence el 15 de enero de 2027
             </Typography>
           </SectionCard>
@@ -158,7 +158,7 @@ function GuideSection({ title, children }: { title: string; children: ReactNode 
 function BrandSection() {
   return (
     <GuideSection title="Marca">
-      <Typography color="text.secondary" sx={{ mb: 2 }}>
+      <Typography color="textSecondary" sx={{ mb: 2 }}>
         Imágenes generadas con IA (el sedán con ChatGPT y el taxi con Gemini), sin el logo ni el nombre
         de ningún fabricante. El ícono es un dibujo plano en tinta y amarillo, hecho para tamaños
         pequeños; es también el de la pestaña.
@@ -214,7 +214,7 @@ function BrandSection() {
                   </Box>
                 ))}
               </Stack>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" color="textSecondary">
                 {nombre as string}
               </Typography>
             </Box>
@@ -264,7 +264,7 @@ const filasPaleta: { color: NombreColor; uso: string; fondo: NombreColor; minimo
 function ColorsSection() {
   return (
     <GuideSection title="Colores">
-      <Typography color="text.secondary" sx={{ mb: 2 }}>
+      <Typography color="textSecondary" sx={{ mb: 2 }}>
         Los dos modos, con el contraste de cada color sobre su fondo. El texto necesita al menos
         4,5:1, y el borde de los campos, 3:1. El amarillo no se usa como texto ni como borde.
       </Typography>
@@ -379,7 +379,7 @@ function TypographySection() {
               <Typography variant={variant} component="p">
                 {text}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" color="textSecondary">
                 {variant} · {px} px · {weightNames[String(fontWeight)] ?? fontWeight}
               </Typography>
             </Box>
@@ -423,13 +423,13 @@ function PiecesSection() {
             <Bitacora>
               <Asiento>
                 <Typography sx={{ fontWeight: 700 }}>Jueves, 26 de noviembre</Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                   Cuota diaria · <Cifra valor={60000} />
                 </Typography>
               </Asiento>
               <Asiento>
                 <Typography sx={{ fontWeight: 700 }}>Miércoles, 25 de noviembre</Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                   Cuota diaria · <Cifra valor={40000} />
                 </Typography>
               </Asiento>
@@ -553,7 +553,7 @@ function VehicleCardExample() {
         <Typography variant="h4" component="h3" sx={{ m: 0 }}>
           <Placa placa={taxiDeEjemplo.placa} tipo={taxiDeEjemplo.tipo} />
         </Typography>
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
+        <Typography color="textSecondary" sx={{ mt: 1 }}>
           Vehículo de ejemplo · Taxi
         </Typography>
         <Stack direction="row" useFlexGap sx={{ gap: 1, mt: 1, flexWrap: 'wrap' }}>
