@@ -84,11 +84,25 @@ export function nombreSemestre(semestre: string): string {
   return `${numero === '1' ? 'Enero a junio' : 'Julio a diciembre'} de ${ano}`
 }
 
+function sumarMeses(mes: string, cantidad: number): string {
+  const fecha = comoFecha(mes)
+  fecha.setUTCMonth(fecha.getUTCMonth() + cantidad)
+  return fecha.toISOString().slice(0, 7)
+}
+
 // «2026-12» de «2027-01».
 export function mesAnterior(mes: string): string {
-  const fecha = comoFecha(mes)
-  fecha.setUTCMonth(fecha.getUTCMonth() - 1)
-  return fecha.toISOString().slice(0, 7)
+  return sumarMeses(mes, -1)
+}
+
+// «2027-01» de «2026-12».
+export function mesSiguiente(mes: string): string {
+  return sumarMeses(mes, 1)
+}
+
+// «enero 2027», para un rótulo que debe caber en una línea.
+export function nombreMesCorto(mes: string, mayuscula = false): string {
+  return `${nombreMes(mes, mayuscula, false)} ${mes.slice(0, 4)}`
 }
 
 // El mes que muestra una lista: el de la dirección (?mes=) si está bien escrito,

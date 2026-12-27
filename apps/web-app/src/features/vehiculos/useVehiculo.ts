@@ -1,7 +1,9 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
+import { comoApiError } from '../../api/api-client.ts'
 import { obtenerVehiculo } from '../../api/vehiculos.api.ts'
 import type { FichaVehiculo, TotalesMes, VehiculoConRegistros } from '../../types/vehiculo.ts'
 import { mesAnterior } from '../../utils/fechas.ts'
+import { useAcceso } from '../auth/acceso-context.ts'
 import { useDatosRemotos, type DatosRemotos } from '../../utils/useDatosRemotos.ts'
 
 // Un vehículo de la cuenta con sus conteos de registros, para el detalle y la edición.
@@ -34,4 +36,41 @@ export function useFichaVehiculo(id: string): DatosRemotos<FichaVehiculo> {
     [id],
   )
   return useDatosRemotos(cargar)
+}
+
+export interface TotalesPorMes {
+  mes: string
+  // null mientras llegan los de ese mes, o si no se pudieron consultar.
+  totales: TotalesMes | null
+  error: string | null
+  // Si la persona ya cambió de mes, para que el lector de pantalla diga los totales nuevos.
+  cambiado: boolean
+  irA: (mes: string) => void
+}
+
+// El mes que se ve en los totales de la ficha. Empieza en el actual, o en el anterior si el actual está
+// vacío; los demás se piden al llegar a ellos (M1-B de la maqueta del 27/12/2026, sesión 33).
+export function useTotalesPorMes(vehiculo: FichaVehiculo): TotalesPorMes {
+  const { conSesion } = useAcceso()
+  const [elegido, setElegido] = useState<string | null>(null)
+  const [traidos, setTraidos] = useState<Record<string, TotalesMes>>({})
+  const [errores, setErrores] = useState<Record<string, string | null>>({})
+
+  const inicial = vehiculo.totalesAnteriores ?? vehiculo.totales
+  const totalesDe = (mes: string) => [vehiculo.totales, inicial].find((x) => x.mes === mes) ?? traidos[mes] ?? null
+  const mes = elegido ?? inicial.mes
+
+  async function irA(nuevo: string) {
+    setElegido(nuevo)
+    if (totalesDe(nuevo)) return
+    setErrores((anteriores) => ({ ...anteriores, [nuevo]: null }))
+    try {
+      const { totales } = await conSesion((token) => obtenerVehiculo(String(vehiculo.id), token, nuevo))
+      setTraidos((anteriores) => ({ ...anteriores, [nuevo]: totales }))
+    } catch (e) {
+      setErrores((anteriores) => ({ ...anteriores, [nuevo]: comoApiError(e).message }))
+    }
+  }
+
+  return { mes, totales: totalesDe(mes), error: errores[mes] ?? null, cambiado: elegido !== null, irA: (nuevo) => void irA(nuevo) }
 }

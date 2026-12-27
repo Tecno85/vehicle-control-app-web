@@ -31,8 +31,9 @@ import { TarjetaAhorroPrima } from './TarjetaAhorroPrima.tsx'
 import { EtiquetasVehiculo } from './EtiquetasVehiculo.tsx'
 import { ROTULO_REGISTROS, TotalesDelMes } from './TotalesDelMes.tsx'
 import { comoApiError } from '../../api/api-client.ts'
-import { useFichaVehiculo } from './useVehiculo.ts'
+import { useFichaVehiculo, useTotalesPorMes } from './useVehiculo.ts'
 import { contar } from '../../utils/formato.ts'
+import type { EstadoVerLista } from '../../utils/useIrALaLista.ts'
 import { muestraIngresos, recibeIngresos } from './vehiculo-formato.ts'
 
 // Pantallas 11 y 12 de la evidencia de sesión 3: los datos del vehículo, cuántos
@@ -74,6 +75,7 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
   const [errorActivar, setErrorActivar] = useState<string | null>(null)
   const titulo = useRef<HTMLHeadingElement>(null)
   const idOpciones = useId()
+  const totalesPorMes = useTotalesPorMes(vehiculo)
   // El estado que debe tener el vehículo para pasar el foco al título, o null.
   const enfocarCuando = useRef<boolean | null>(null)
 
@@ -230,10 +232,10 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
                 {/* Ingresos y gastos abren «Todos los meses», que es lo que cuentan: con el mes actual, «3
                     ingresos» llevaba a una lista de 2 (UX7 de la auditoría de UX/UI de la sesión 28). */}
                 {verIngresos && (
-                  <Registro nombre="Ingresos" cantidad={ingresos} ruta={`/vehiculos/${vehiculo.id}/ingresos?mes=${TODOS_LOS_MESES}`} />
+                  <Registro nombre="Ingresos" cantidad={ingresos} ruta={`/vehiculos/${vehiculo.id}/ingresos?mes=${TODOS_LOS_MESES}`} conFormulario={activo && conIngresos} />
                 )}
-                <Registro nombre="Gastos" cantidad={gastos} ruta={`/vehiculos/${vehiculo.id}/gastos?mes=${TODOS_LOS_MESES}`} />
-                <Registro nombre="Documentos" cantidad={documentos} ruta={`/vehiculos/${vehiculo.id}/documentos`} />
+                <Registro nombre="Gastos" cantidad={gastos} ruta={`/vehiculos/${vehiculo.id}/gastos?mes=${TODOS_LOS_MESES}`} conFormulario={activo} />
+                <Registro nombre="Documentos" cantidad={documentos} ruta={`/vehiculos/${vehiculo.id}/documentos`} conFormulario={activo} />
               </Box>
             </Box>
             <Box sx={{ mt: 2.5, pt: 2, borderTop: 1, borderColor: 'divider' }}>
@@ -253,7 +255,8 @@ function DetalleVehiculo({ vehiculo, recargar }: DetalleVehiculoProps) {
                 </>
               ) : (
                 <TotalesDelMes
-                  totales={vehiculo.totalesAnteriores ?? vehiculo.totales}
+                  {...totalesPorMes}
+                  mesActual={vehiculo.totales.mes}
                   mesVacio={vehiculo.totalesAnteriores ? vehiculo.totales.mes : undefined}
                   soloGastos={!verIngresos}
                 />
@@ -356,7 +359,10 @@ const ENTRAN_TRES = '@container (min-width: 290px)'
 // Cuántos registros de un tipo tiene el vehículo, con una línea entre cada uno. El nombre es el
 // enlace a su lista: antes, para consultar un gasto viejo había que entrar por «Registrar gasto»
 // (revisión de las skills de la sesión 27). Toda la columna responde al toque, no solo la palabra.
-function Registro({ nombre, cantidad, ruta }: { nombre: string; cantidad: number; ruta: string }) {
+function Registro({ nombre, cantidad, ruta, conFormulario }: { nombre: string; cantidad: number; ruta: string; conFormulario: boolean }) {
+  // Con registros, la página baja hasta la lista. Sin ellos no hay qué consultar, y sin formulario la
+  // lista ya está arriba.
+  const estado = conFormulario && cantidad > 0 ? ({ verLista: true } satisfies EstadoVerLista) : undefined
   return (
     <Box
       sx={{
@@ -400,6 +406,7 @@ function Registro({ nombre, cantidad, ruta }: { nombre: string; cantidad: number
         <ButtonBase
           component={Link}
           to={ruta}
+          state={estado}
           sx={{
             font: 'inherit',
             letterSpacing: 'inherit',

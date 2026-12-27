@@ -24,6 +24,7 @@ import { EstadoDeCarga, noEncontrado } from '../../components/EstadoDeCarga.tsx'
 import { comoApiError } from '../../api/api-client.ts'
 import { registrarSinRepetir, YA_GUARDADO, type EnvioDudoso } from '../../utils/registrar-sin-repetir.ts'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
+import { useIrALaLista } from '../../utils/useIrALaLista.ts'
 import { useVehiculo } from '../vehiculos/useVehiculo.ts'
 import { contar } from '../../utils/formato.ts'
 import { AsientoDocumento } from './AsientoDocumento.tsx'
@@ -76,6 +77,7 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
   const seccionRegistrar = useRef<HTMLElement>(null)
   const tituloLista = useRef<HTMLHeadingElement>(null)
   const enfocarLista = useRef(false)
+  useIrALaLista(tituloLista, carga.estado === 'cargando')
   const ids = { registrar: useId(), lista: useId() }
 
   // Al eliminar desaparece el botón que tenía el foco: el foco pasa al título
@@ -170,7 +172,7 @@ function DocumentosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros })
           </Alert>
         )}
 
-        <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 } }}>
+        <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 }, scrollMarginTop: 16 }}>
           {/* La línea separa la cabecera de los documentos: sin documentos quedaba suelta (sesión 27). */}
           <Box sx={documentos.length > 0 ? { pb: 2, borderBottom: 1, borderColor: 'divider' } : undefined}>
             <Typography

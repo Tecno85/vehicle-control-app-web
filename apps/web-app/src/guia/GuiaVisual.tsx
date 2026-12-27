@@ -453,7 +453,7 @@ function PiecesSection() {
             Totales del mes, con el neto negativo
           </Typography>
           <Card sx={{ p: 2.5 }}>
-            <TotalesDelMes totales={{ mes: '2026-11', ingresos: 60000, gastos: 155000, neto: -95000, registros: { ingresos: 1, gastos: 3 } }} />
+            <TotalesDelMes mes="2026-11" mesActual="2026-11" irA={() => {}} totales={{ mes: '2026-11', ingresos: 60000, gastos: 155000, neto: -95000, registros: { ingresos: 1, gastos: 3 } }} />
           </Card>
         </Box>
         <Box sx={{ maxWidth: 420 }}>
@@ -461,7 +461,7 @@ function PiecesSection() {
             Total del mes de un particular sin inDrive
           </Typography>
           <Card sx={{ p: 2.5 }}>
-            <TotalesDelMes soloGastos totales={{ mes: '2026-11', ingresos: 0, gastos: 155000, neto: -155000, registros: { ingresos: 0, gastos: 3 } }} />
+            <TotalesDelMes soloGastos mes="2026-11" totales={{ mes: '2026-11', ingresos: 0, gastos: 155000, neto: -155000, registros: { ingresos: 0, gastos: 3 } }} />
           </Card>
         </Box>
       </Stack>

@@ -26,6 +26,7 @@ import { EstadoDeCarga, noEncontrado } from '../../components/EstadoDeCarga.tsx'
 import { comoApiError } from '../../api/api-client.ts'
 import { registrarSinRepetir, YA_GUARDADO, type EnvioDudoso } from '../../utils/registrar-sin-repetir.ts'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
+import { useIrALaLista } from '../../utils/useIrALaLista.ts'
 import { useVehiculo } from '../vehiculos/useVehiculo.ts'
 import { AsientoGasto } from './AsientoGasto.tsx'
 import { DialogoEliminarGasto } from './DialogoEliminarGasto.tsx'
@@ -67,6 +68,7 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
   const [aEliminar, setAEliminar] = useState<Gasto | null>(null)
   const tituloLista = useRef<HTMLHeadingElement>(null)
   const enfocarLista = useRef(false)
+  useIrALaLista(tituloLista, carga.estado === 'cargando')
   const ids = { registrar: useId(), lista: useId() }
 
   // El mes va en la dirección: se conserva al recargar y al volver de editar.
@@ -155,7 +157,7 @@ function GastosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
           </Alert>
         )}
 
-        <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 } }}>
+        <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 }, scrollMarginTop: 16 }}>
           {/* El medidor: el título, el resumen del mes con el total en grande y el filtro. */}
           <Stack
             direction={{ xs: 'column', sm: 'row' }}

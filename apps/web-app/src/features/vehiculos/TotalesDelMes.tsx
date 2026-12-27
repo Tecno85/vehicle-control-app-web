@@ -1,62 +1,161 @@
 import type { ReactNode } from 'react'
+import ChevronLeft from '@mui/icons-material/ChevronLeft'
+import ChevronRight from '@mui/icons-material/ChevronRight'
+import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import { Cifra } from '../../components/Cifra.tsx'
+import { visualmenteOculto } from '../../components/visualmente-oculto.ts'
 import type { TotalesMes } from '../../types/vehiculo.ts'
-import { nombreMes } from '../../utils/fechas.ts'
+import { mesAnterior, mesSiguiente, nombreMes, nombreMesCorto } from '../../utils/fechas.ts'
+import { formatearPesos } from '../../utils/formato.ts'
 
-// Lo que el vehículo recibió y gastó en el mes, y la diferencia (el neto), con
-// los montos alineados a la derecha. Lo calcula core-service al consultar.
-// Con mesVacio, avisa que ese mes aún no tiene ingresos ni gastos y los totales
-// son los del mes anterior. Con soloGastos, muestra únicamente lo gastado, del
-// tamaño del neto: es el dato principal de un vehículo que no recibe ingresos.
-// Los rótulos de la tarjeta «Registros» («Todos los meses» y «Totales de…»): en mayúscula, como los
-// demás rótulos, pero de 13 px y no de 11, para que no se vean más pequeños que las filas que presentan.
-// A 320 y a 600 px, «Totales de septiembre de 2026» ocupa dos líneas (maqueta de los espacios, 18/12/2026).
+// Los rótulos de las tarjetas «Registros» («Todos los meses») y «Ahorro para la prima»: en mayúscula, como los
+// demás rótulos, pero de 13 px y no de 11, para que no se vean más pequeños que las filas que presentan
+// (maqueta de los espacios, 18/12/2026).
 export const ROTULO_REGISTROS = { display: 'block', color: 'text.secondary', fontSize: '0.8125rem', lineHeight: '1.25rem' } as const
 
 interface TotalesDelMesProps {
-  totales: TotalesMes
+  mes: string
+  // null mientras llegan los de ese mes.
+  totales: TotalesMes | null
+  error?: string | null
   mesVacio?: string
   soloGastos?: boolean
+  // Con mesActual e irA salen las flechas para cambiar de mes, sin pasar del actual.
+  mesActual?: string
+  irA?: (mes: string) => void
+  // Si la persona ya cambió de mes: el lector de pantalla dice los totales al llegar.
+  cambiado?: boolean
 }
 
-export function TotalesDelMes({ totales, mesVacio, soloGastos = false }: TotalesDelMesProps) {
+// Lo que el vehículo recibió y gastó en el mes, y la diferencia (el neto), con
+// los montos alineados a la derecha. Lo calcula core-service al consultar.
+// Con mesVacio, avisa que el mes actual aún no tiene ingresos ni gastos: al abrir la ficha, los totales
+// son los del anterior. Con soloGastos, muestra únicamente lo gastado, del
+// tamaño del neto: es el dato principal de un vehículo que no recibe ingresos.
+export function TotalesDelMes({ mes, totales, error, mesVacio, soloGastos = false, mesActual, irA, cambiado = false }: TotalesDelMesProps) {
+  // Mientras llegan, las cifras del mes que se deja no deben verse bajo el nombre del nuevo.
+  const cifra = (valor: number | undefined) => (
+    <Box component="span" sx={totales ? undefined : { visibility: 'hidden' }}>
+      <Cifra valor={valor ?? 0} />
+    </Box>
+  )
   return (
-    <Box>
+    <Box sx={{ position: 'relative', containerType: 'inline-size' }}>
       {mesVacio && (
         <Typography sx={{ mb: 2 }}>
           Aún no hay {soloGastos ? 'gastos' : 'ingresos ni gastos'} en {nombreMes(mesVacio, false, false)}.
         </Typography>
       )}
-      <Typography component="h3" variant="overline" sx={{ ...ROTULO_REGISTROS, mb: 1 }}>
-        {soloGastos ? nombreMes(totales.mes) : `Totales de ${nombreMes(totales.mes)}`}
-      </Typography>
-      <Box component="dl" sx={{ m: 0 }}>
-        {soloGastos ? (
-          <FilaTotal nombre="Total de gastos" destacado>
-            <Cifra valor={totales.gastos} />
-          </FilaTotal>
-        ) : (
-          <>
-            <FilaTotal nombre="Ingresos">
-              <Cifra valor={totales.ingresos} />
-            </FilaTotal>
-            <FilaTotal nombre="Gastos">
-              <Cifra valor={totales.gastos} />
-            </FilaTotal>
-            <FilaTotal nombre="Neto" destacado>
-              <Cifra valor={totales.neto} />
-            </FilaTotal>
-          </>
+      <Box sx={{ display: 'flex', alignItems: 'center', ...(irA ? { mt: -1.25, mb: 0.25 } : { mb: 1 }) }}>
+        {irA && (
+          <FlechaMes nombre="Mes anterior" lado="izquierda" onClick={() => irA(mesAnterior(mes))}>
+            <ChevronLeft />
+          </FlechaMes>
+        )}
+        {/* Del tamaño de «Ingresos» y «Gastos», en una sola línea y sin «de» para que quepa entre las
+            flechas (decisión de Ivan del 27/12/2026). Solo baja a 14 px en la tarjeta más angosta, la de
+            dos columnas a 600 px. */}
+        <Typography
+          component="h3"
+          color="textSecondary"
+          sx={{ fontWeight: 600, whiteSpace: 'nowrap', [MUY_ANGOSTA]: { fontSize: '0.875rem' } }}
+        >
+          {soloGastos ? nombreMesCorto(mes, true) : `Totales ${nombreMesCorto(mes)}`}
+        </Typography>
+        {irA && (
+          <FlechaMes nombre="Mes siguiente" lado="derecha" apagada={mes === mesActual} onClick={() => irA(mesSiguiente(mes))}>
+            <ChevronRight />
+          </FlechaMes>
         )}
       </Box>
-      {!soloGastos && (
-        <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
-          El neto son los ingresos menos los gastos.
-        </Typography>
+      {error ? (
+        <Alert
+          severity="error"
+          action={
+            <Button color="inherit" size="small" onClick={() => irA?.(mes)}>
+              Reintentar
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      ) : (
+        <>
+          <Box component="dl" aria-busy={!totales} sx={{ m: 0 }}>
+            {soloGastos ? (
+              <FilaTotal nombre="Total de gastos" destacado>
+                {cifra(totales?.gastos)}
+              </FilaTotal>
+            ) : (
+              <>
+                <FilaTotal nombre="Ingresos">{cifra(totales?.ingresos)}</FilaTotal>
+                <FilaTotal nombre="Gastos">{cifra(totales?.gastos)}</FilaTotal>
+                <FilaTotal nombre="Neto" destacado>
+                  {cifra(totales?.neto)}
+                </FilaTotal>
+              </>
+            )}
+          </Box>
+          {!soloGastos && (
+            <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
+              El neto son los ingresos menos los gastos.
+            </Typography>
+          )}
+        </>
+      )}
+      {irA && (
+        <Box role="status" sx={visualmenteOculto}>
+          {cambiado && totales && resumen(totales, soloGastos)}
+        </Box>
       )}
     </Box>
+  )
+}
+
+function resumen({ mes, ingresos, gastos, neto }: TotalesMes, soloGastos: boolean): string {
+  const nombre = nombreMes(mes, true)
+  return soloGastos
+    ? `${nombre}: total de gastos, ${formatearPesos(gastos)}.`
+    : `${nombre}: ingresos, ${formatearPesos(ingresos)}; gastos, ${formatearPesos(gastos)}; neto, ${formatearPesos(neto)}.`
+}
+
+// Con las flechas de 44 px, «Totales septiembre 2026», el más largo, no cabe a 320 px.
+const ANGOSTA = '@container (max-width: 285px)'
+const MUY_ANGOSTA = '@container (max-width: 247px)'
+
+interface FlechaMesProps {
+  nombre: string
+  lado: 'izquierda' | 'derecha'
+  apagada?: boolean
+  onClick: () => void
+  children: ReactNode
+}
+
+// Apagada con aria-disabled y no con disabled, que le quitaría el foco al llegar al mes actual. El
+// margen negativo alinea el dibujo de la flecha con «Ingresos» y «Gastos».
+function FlechaMes({ nombre, lado, apagada = false, onClick, children }: FlechaMesProps) {
+  return (
+    <IconButton
+      aria-label={nombre}
+      aria-disabled={apagada || undefined}
+      disableRipple={apagada}
+      onClick={apagada ? undefined : onClick}
+      sx={{
+        width: 44,
+        height: 44,
+        flexShrink: 0,
+        color: 'text.primary',
+        ...(lado === 'izquierda' ? { ml: '-18px' } : { mr: '-10px' }),
+        [ANGOSTA]: { width: 36, ...(lado === 'izquierda' ? { ml: '-14px' } : { mr: '-6px' }) },
+        ...(apagada && { opacity: 0.35, cursor: 'default', '&:hover': { bgcolor: 'transparent' } }),
+      }}
+    >
+      {children}
+    </IconButton>
   )
 }
 

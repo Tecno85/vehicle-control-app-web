@@ -23,6 +23,7 @@ import { BotonCerrarSesion } from '../auth/BotonCerrarSesion.tsx'
 import { AvisoExito, type EstadoConAviso } from '../../components/AvisoExito.tsx'
 import { EstadoDeCarga, noEncontrado } from '../../components/EstadoDeCarga.tsx'
 import { useDatosRemotos } from '../../utils/useDatosRemotos.ts'
+import { useIrALaLista } from '../../utils/useIrALaLista.ts'
 import { useVehiculo } from '../vehiculos/useVehiculo.ts'
 import { recibeIngresos } from '../vehiculos/vehiculo-formato.ts'
 import { formatearPesos } from '../../utils/formato.ts'
@@ -68,6 +69,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
   const [aEliminar, setAEliminar] = useState<Ingreso | null>(null)
   const tituloLista = useRef<HTMLHeadingElement>(null)
   const enfocarLista = useRef(false)
+  useIrALaLista(tituloLista, carga.estado === 'cargando')
   const ids = { registrar: useId(), lista: useId() }
 
   // El mes va en la dirección: se conserva al recargar y al volver de editar.
@@ -192,7 +194,7 @@ function IngresosDelVehiculo({ vehiculo }: { vehiculo: VehiculoConRegistros }) {
         )}
 
         {!sinLista && (
-          <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 } }}>
+          <Card component="section" aria-labelledby={ids.lista} sx={{ p: { xs: 2, sm: 2.5 }, scrollMarginTop: 16 }}>
             {/* El medidor: el título, el resumen del mes con el total en grande y el filtro. */}
             <Stack
               direction={{ xs: 'column', sm: 'row' }}

@@ -1006,4 +1006,78 @@ test('el ingreso del taxi guarda el ahorro de la prima, que se ve en los gastos 
   await expect(page.getByText(/^Eliminaste el ingreso/)).toBeVisible()
   await page.goto('/vehiculos/9/gastos')
   await expect(page.getByText(/^Aún no hay gastos|^No hay gastos en/)).toBeVisible()
+  // Las dos pruebas que siguen usan esta sesión: otro ingreso pasaría los 30 por minuto.
+  sesiones.set(CORREO_AHORRO, await page.context().cookies('http://localhost:3000/api/sesion/renovar'))
+})
+
+// Los contadores de la ficha son para consultar: en el celular abrían la página en el formulario y la
+// lista quedaba fuera de la pantalla (M2 de la sesión 33).
+test('en el celular, los contadores de la ficha llevan a la lista y «Registrar» al formulario', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await ingresarEn(page, CORREO_AHORRO, '/vehiculos/9/ingresos')
+  await page.getByLabel('Valor recibido').fill('60000')
+  await page.getByRole('button', { name: 'Guardar ingreso' }).click()
+  await expect(page.getByText(/^Ingreso guardado/)).toBeVisible()
+  await page.getByRole('button', { name: 'Volver' }).click()
+
+  const principal = page.getByRole('main')
+  const formulario = page.getByRole('heading', { name: 'Registrar ingreso' })
+  const lista = page.getByRole('heading', { name: 'Ingresos registrados' })
+  await principal.getByRole('link', { name: 'Ingresos', exact: true }).click()
+  await expect(lista).toBeFocused()
+  await expect(principal.getByRole('listitem').first()).toBeInViewport({ ratio: 1 })
+  await expect(formulario).not.toBeInViewport()
+
+  // Al regresar de editar con el «atrás» del celular no vuelve a llevar el foco a la lista.
+  await principal.getByRole('listitem').first().getByRole('button').first().click()
+  await principal.getByRole('link', { name: /^Editar el ingreso/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /Editar ingreso/ })).toBeVisible()
+  await page.goBack()
+  await expect(principal.getByRole('listitem').first()).toBeVisible()
+  await expect(lista).not.toBeFocused()
+
+  await page.getByRole('button', { name: 'Volver' }).click()
+  await principal.getByRole('link', { name: 'Registrar ingreso' }).click()
+  await expect(principal.getByRole('listitem').first()).toBeVisible()
+  await expect(formulario).toBeInViewport()
+  await expect(lista).not.toBeInViewport()
+  sesiones.set(CORREO_AHORRO, await page.context().cookies('http://localhost:3000/api/sesion/renovar'))
+})
+
+// Con el primer registro del mes nuevo, el neto del mes que terminó dejaba de verse (M1 de la sesión 33).
+test('las flechas de la ficha muestran los totales de otros meses, sin pasar del actual', async ({ page }) => {
+  await ingresarEn(page, CORREO_AHORRO, '/vehiculos')
+  // Las respuestas de los meses pasados se cambian aquí; la del mes actual es la de core-service.
+  let falla = true
+  await page.route(/\/api\/vehiculos\/9\?mes=/, async (ruta) => {
+    const respuesta = await ruta.fetch()
+    const datos = await respuesta.json()
+    if (falla) return ruta.fulfill({ response: respuesta, status: 503, json: { codigo: 'DATOS_NO_DISPONIBLES', mensaje: 'No pudimos consultar tus datos.' } })
+    return ruta.fulfill({ response: respuesta, json: { ...datos, totales: { ...datos.totales, ingresos: 1500000, gastos: 585000, neto: 915000, registros: { ingresos: 25, gastos: 27 } } } })
+  })
+  await page.route(/\/api\/vehiculos\/9$/, async (ruta) => {
+    const respuesta = await ruta.fetch()
+    const datos = await respuesta.json()
+    return ruta.fulfill({ response: respuesta, json: { ...datos, registros: { ingresos: 2, gastos: 1, documentos: 0 }, totales: { ...datos.totales, ingresos: 120000, gastos: 10000, neto: 110000, registros: { ingresos: 2, gastos: 1 } } } })
+  })
+  const principal = page.getByRole('main')
+  await principal.locator('a[href="/vehiculos/9"]').click()
+  const neto = principal.locator('dl > div').filter({ hasText: 'Neto' })
+  await expect(neto).toContainText('110.000')
+  const siguiente = page.getByRole('button', { name: 'Mes siguiente' })
+  await expect(siguiente).toHaveAttribute('aria-disabled', 'true')
+
+  // Si falla la consulta, lo dice y no deja a la vista las cifras del otro mes.
+  await page.getByRole('button', { name: 'Mes anterior' }).click()
+  await expect(principal.getByRole('alert')).toContainText('No pudimos consultar tus datos.')
+  await expect(neto).toHaveCount(0)
+  falla = false
+  await principal.getByRole('button', { name: 'Reintentar' }).click()
+  await expect(neto).toContainText('915.000')
+  await expect(principal.getByRole('status').filter({ hasText: /neto, \$\s915\.000/ })).toHaveCount(1)
+
+  await siguiente.click()
+  await expect(neto).toContainText('110.000')
+  await expect(siguiente).toHaveAttribute('aria-disabled', 'true')
+  await expect(siguiente).toBeFocused()
 })

@@ -72,7 +72,7 @@ Cada documento muestra su estado:
 
 - **Ver los registros:** en el vehículo, en «Registros», toca «Ingresos», «Gastos» o «Documentos».
 - **Por mes:** en las listas de ingresos y de gastos, escoge en la casilla **Mes** el que quieras ver, o «Todos los meses».
-- **Totales:** en el vehículo ves lo que recibió y gastó en el mes, y el **neto**, que son los ingresos menos los gastos. Si el mes apenas empieza y no tiene registros, ves los totales del mes anterior. Un particular que no está en inDrive muestra solo el total de gastos.
+- **Totales:** en el vehículo ves lo que recibió y gastó en el mes, y el **neto**, que son los ingresos menos los gastos. Si el mes apenas empieza y no tiene registros, ves los totales del mes anterior. Con las flechas al lado de «Totales» pasas de un mes a otro. Un particular que no está en inDrive muestra solo el total de gastos.
 - **Abrir un registro:** en los ingresos y los gastos, toca la fila para ver «Editar» y «Eliminar». En los documentos ya están a la vista.
 - **Corregir:** pulsa «Editar» en el registro, cambia lo que necesites y pulsa «Guardar cambios».
 - **Borrar:** pulsa «Eliminar» y confirma. Se borra para siempre y no se puede deshacer.
@@ -82,7 +82,7 @@ Cada documento muestra su estado:
 La app hace lo mismo que en el computador, con las partes una debajo de la otra:
 
 - «Cerrar sesión» es el ícono de la puerta con la flecha, arriba.
-- En los ingresos, los gastos y los documentos, primero está el formulario y más abajo, la lista de lo registrado.
+- En los ingresos, los gastos y los documentos, primero está el formulario y más abajo, la lista de lo registrado. Para ir directo a la lista, toca «Ingresos», «Gastos» o «Documentos» en la tarjeta «Registros» del vehículo.
 - «Editar» y «Desactivar» (o «Eliminar») están al final de la página del vehículo, en «Opciones del vehículo».
 
 ![En el celular: «Mis vehículos», un taxi y el registro de su ingreso.](imagenes/manual/celular.webp)
