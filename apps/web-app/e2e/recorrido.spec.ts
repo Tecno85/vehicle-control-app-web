@@ -444,12 +444,14 @@ async function ingresarEn(page: Page, correo: string, direccion: string) {
 }
 
 // Guarda y devuelve la lista que core-service entrega después: el mensaje de éxito no demuestra qué quedó.
+// Espera la petición y no la respuesta: la de la lista que se pidió al abrir puede llegar justo al tocar el botón.
 async function guardarYLeer(page: Page, boton: string, direccion: string) {
-  const [respuesta] = await Promise.all([
-    page.waitForResponse((r) => r.url().endsWith(`/api${direccion}`) && r.request().method() === 'GET'),
+  const [peticion] = await Promise.all([
+    page.waitForRequest((p) => p.url().endsWith(`/api${direccion}`) && p.method() === 'GET'),
     page.getByRole('button', { name: boton }).click(),
   ])
-  return (await respuesta.json()) as Record<string, unknown>[]
+  const respuesta = await peticion.response()
+  return (await respuesta!.json()) as Record<string, unknown>[]
 }
 
 // Sale con «Volver» y espera a que la página anterior se quite, como `saleDeGastos`.
