@@ -27,7 +27,7 @@ Aquí van solo las reglas vigentes. La historia de las decisiones y las fechas e
 
 - El estilo es «Bitácora de ruta»: tinta, papel y amarillo de ruta, con modo claro y oscuro y contraste según WCAG. Saira es la única letra.
 - El amarillo de ruta solo rellena el botón principal, la línea de ruta y los marcadores; nunca es texto ni borde, y sobre él va siempre la tinta oscura.
-- El ícono es un dibujo: el carro de lado sobre la línea de ruta, en un cuadro de tinta, con borde gris en modo oscuro. Las imágenes de vehículos van sin logos ni nombres de fabricantes.
+- El ícono es un dibujo: el carro de lado sobre la línea de ruta, en un cuadro de tinta, con borde gris en modo oscuro. La app instalada y la vista previa del enlace llevan la placa «CVH 001». Las imágenes de vehículos van sin logos ni nombres de fabricantes.
 - Las etiquetas van fijas encima de su casilla. En el celular, «Cerrar sesión» va solo con ícono.
 - Las aprobaciones de Katerin están en `docs/contexto-proyecto.md`. No presentar como visto o aprobado por Katerin lo que no conste ahí o en una evidencia.
 - **Cambios visuales.** Seguir `.claude/skills/cambio-visual/SKILL.md`: qué skill usar, la maqueta y las comprobaciones.

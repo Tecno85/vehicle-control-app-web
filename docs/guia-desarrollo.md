@@ -269,6 +269,7 @@ Están en `apps/web-app/src/assets/marca/`:
 
 En `apps/web-app/public/` están los archivos que se piden por su nombre desde fuera del código, desde la sesión 34:
 - **`manifest.webmanifest`**, con `icono-192.png`, `icono-512.png` e `icono-mascara-512.png` (el que Android recorta): permiten instalar la app en Android y en el computador. El ícono es la placa «CVH 001», que generé con IA; el original y `componer.py` están en `Asesor_Técnico/Sesión_27/icono-inicio/`. El aviso de la página de ingreso está en `src/features/auth/` (`AvisoInstalar.tsx` e `instalar.ts`).
+- **`vista-previa.png`** (1200 × 630): la imagen que muestra WhatsApp al mandar el enlace. La hace `imagen-enlace.mjs`, en `Asesor_Técnico/Sesión_34/maqueta-acceso-directo/`. Sus datos están en `index.html`, con el dominio completo: si cambia el dominio, se cambian ahí.
 
 Desde la sesión 17, la pantalla de bienvenida (el ingreso y «Comprobando tu sesión…») tiene además dos piezas que no son archivos de imagen, sino dibujos dentro del código, en `apps/web-app/src/components/layout/`:
 - **`MapaDeRuta.tsx`:** las curvas de nivel del fondo, en el color del texto y casi transparentes. Se dibujan una vez al abrir la página y quedan quietas si el equipo pide reducir el movimiento.
