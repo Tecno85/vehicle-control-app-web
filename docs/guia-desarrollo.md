@@ -267,6 +267,9 @@ Están en `apps/web-app/src/assets/marca/`:
 - **`taxi-` y `particular-` de 276, 340 y 510 px:** un carro por tipo, para la bahía. Se ve a 155 px en las tarjetas de «Mis vehículos» y a 170 px en la ficha del detalle. El navegador elige la versión según el tamaño y la densidad de la pantalla: en un celular de 3×, la de 510 px.
 - **`icono.svg`:** el ícono de la pestaña y del encabezado desde la sesión 14 (la opción B de la maqueta): el carro de lado sobre la línea de ruta, en un cuadro de tinta. A 16 px pierde las ventanas. En modo oscuro lleva un borde fino gris para no perderse en el fondo (sesión 17): el borde está dentro del mismo archivo y sigue el modo de la página que lo muestra, así que el encabezado sigue el botón de modo y la pestaña, el tema del navegador. En la guía visual, cada muestra de papel tiene su propio modo para enseñarlo bien.
 
+En `apps/web-app/public/` están los archivos que se piden por su nombre desde fuera del código, desde la sesión 34:
+- **`manifest.webmanifest`**, con `icono-192.png`, `icono-512.png` e `icono-mascara-512.png` (el que Android recorta): permiten instalar la app en Android y en el computador. El ícono es la placa «CVH 001», que generé con IA; el original y `componer.py` están en `Asesor_Técnico/Sesión_27/icono-inicio/`. El aviso de la página de ingreso está en `src/features/auth/` (`AvisoInstalar.tsx` e `instalar.ts`).
+
 Desde la sesión 17, la pantalla de bienvenida (el ingreso y «Comprobando tu sesión…») tiene además dos piezas que no son archivos de imagen, sino dibujos dentro del código, en `apps/web-app/src/components/layout/`:
 - **`MapaDeRuta.tsx`:** las curvas de nivel del fondo, en el color del texto y casi transparentes. Se dibujan una vez al abrir la página y quedan quietas si el equipo pide reducir el movimiento.
 - **`FirmaAlPie.tsx`:** mi firma al pie, adaptada de mi proyecto Artify, con sus íconos del corazón y de derechos de autor.

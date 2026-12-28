@@ -14,6 +14,13 @@ Este manual corresponde a la app publicada el 27 de diciembre de 2026. Las fotos
 
 Tu cuenta la creo yo, Ivan. Si olvidas la contraseña, escríbeme: la app todavía no la recupera.
 
+**Ten la app a la mano.** En un celular Android o en el computador puedes dejar su ícono, la placa, para abrirla con un toque:
+
+1. Abre la dirección de la app en **Chrome**. En la página de ingreso sale el aviso «Ten Control Vehicular a la mano».
+2. Pulsa «Instalar» y confirma en la ventana que abre el navegador.
+
+Si pulsas «Ahora no», el aviso no vuelve a salir en ese navegador, pero puedes hacerlo desde su menú, en la opción de instalar o de agregar a la pantalla principal. Si abriste el enlace desde un mensaje y el aviso no sale, ábrelo en Chrome. Con Edge también funciona, pero en el celular pone su propio ícono, pequeño, encima de la placa. En el iPhone el aviso no sale.
+
 ## 2. Tus vehículos
 
 En «Mis vehículos» ves todos tus carros y, arriba, los **documentos por renovar**: los vencidos y los que vencen en los próximos 15 días. Al tocar uno, se abre el formulario para renovarlo. Los vehículos desactivados aparecen al final, en su propio grupo.

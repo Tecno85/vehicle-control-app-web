@@ -62,6 +62,38 @@ async function abrirIngreso(page: Page, direccion: string) {
   await page.goto(direccion)
 }
 
+// El aviso para instalar la app (sesión 34). El navegador lo permite con `beforeinstallprompt`; aquí se
+// simula, y sin el manifiesto Chromium no manda el suyo.
+test('el aviso para instalar sale solo si el navegador lo permite, y «Ahora no» lo quita para siempre', async ({ page }) => {
+  await page.route('**/manifest.webmanifest', (ruta) => ruta.abort())
+  const aviso = page.getByRole('region', { name: 'Instalar la app' })
+  const permitirInstalar = () => page.evaluate(`{
+    const evento = new Event('beforeinstallprompt', { cancelable: true })
+    evento.prompt = async () => { document.documentElement.dataset.ventana = 'abierta' }
+    window.dispatchEvent(evento)
+  }`)
+
+  await abrirIngreso(page, '/ingresar')
+  await expect(page.getByLabel('Correo')).toBeVisible()
+  await expect(aviso).toHaveCount(0)
+
+  await permitirInstalar()
+  await aviso.getByRole('button', { name: 'Instalar' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-ventana', 'abierta')
+  await expect(aviso).toHaveCount(0)
+
+  // Con el teclado, el foco pasa a la casilla del correo.
+  await permitirInstalar()
+  await aviso.getByRole('button', { name: 'Ahora no' }).press('Enter')
+  await expect(aviso).toHaveCount(0)
+  await expect(page.getByLabel('Correo')).toBeFocused()
+
+  await abrirIngreso(page, '/ingresar')
+  await expect(page.getByLabel('Correo')).toBeVisible()
+  await permitirInstalar()
+  await expect(aviso).toHaveCount(0)
+})
+
 async function ingresar(page: Page, correo: string) {
   await abrirIngreso(page, '/ingresar')
   await llenarIngreso(page, correo)
