@@ -4,6 +4,8 @@
 // Los contrastes de cada color están en la sección 3 de la evidencia de sesión 14. En la sesión 23,
 // el papel claro dejó el crema por un gris que sale de la tinta (decisión de Ivan del 8/12/2026);
 // los contrastes nuevos están en esa evidencia.
+// En la sesión 35, el papel oscuro pasó de casi negro a un gris que sale de la tinta: sobre el negro, el
+// reflejo del vidrio del celular se notaba mucho en la calle (decisión de Ivan del 28/12/2026).
 
 export interface ColorSet {
   paper: string
@@ -57,24 +59,24 @@ export const lightColors: ColorSet = {
 }
 
 export const darkColors: ColorSet = {
-  paper: '#0E1116',
-  surface: '#171B22',
+  paper: '#23272F',
+  surface: '#2D323B',
   ink: '#ECEBE6',
-  inkSecondary: '#A8ADB8',
-  border: '#2A2F38',
-  inputBorder: '#6B7080',
+  inkSecondary: '#B4B9C4',
+  border: '#434955',
+  inputBorder: '#8E94A2',
   route: '#FFC94D',
   onRoute: '#14181F',
   success: '#3DDC97',
-  error: '#FF8A80',
-  info: '#8AA7FF',
+  error: '#FF9A91',
+  info: '#9DB5FF',
   warning: '#FFB547',
-  successSoft: '#132A21',
-  errorSoft: '#2E1A1A',
-  infoSoft: '#23272D',
-  warningSoft: '#2B2113',
-  bay: '#12161C',
-  chip: '#222731',
+  successSoft: '#1F3D33',
+  errorSoft: '#4A2C2D',
+  infoSoft: '#3A3F49',
+  warningSoft: '#443722',
+  bay: '#282C35',
+  chip: '#3A404B',
   // Más clara que el fondo para que se distinga; con más luz, la línea amarilla perdería fuerza.
-  road: '#636B78',
+  road: '#767E8C',
 }
