@@ -14,13 +14,13 @@ Este manual corresponde a la app publicada el 27 de diciembre de 2026. Las fotos
 
 Tu cuenta la creo yo, Ivan. Si olvidas la contraseña, escríbeme: la app todavía no la recupera.
 
-**Ten la app a la mano.** En un celular Android o en el computador puedes dejar su ícono, la placa, para abrirla con un toque:
+**Ten la app a la mano.** En un celular Android o en el computador puedes dejar su ícono para abrirla con un toque. En el celular es el carrito, y en el computador, la placa:
 
 1. Abre la dirección de la app en **Chrome**. En la página de ingreso sale el aviso «Ten Control Vehicular a la mano».
 2. Pulsa «Crear» y confirma en la ventana que abre el navegador.
 3. Cuando el aviso diga «Listo», ingresa ahí mismo. La próxima vez, abre la app desde su ícono.
 
-Si pulsas «Ahora no», el aviso no vuelve a salir en ese navegador, pero puedes hacerlo desde su menú, en la opción de instalar. Si abriste el enlace desde un mensaje y el aviso no sale, ábrelo en Chrome. Con Edge también funciona, pero en el celular pone su propio ícono, pequeño, encima de la placa. Al abrir la app desde el ícono, el celular muestra la placa un momento. En el iPhone el aviso no sale.
+Si pulsas «Ahora no», el aviso no vuelve a salir en ese navegador, pero puedes hacerlo desde su menú, en la opción de instalar. Si abriste el enlace desde un mensaje y el aviso no sale, ábrelo en Chrome. Con Edge también funciona, pero en el celular pone su propio ícono, pequeño, encima del carrito. Al abrir la app desde el ícono, el celular muestra el carrito un momento, mientras carga. En el iPhone el aviso no sale.
 
 ## 2. Tus vehículos
 

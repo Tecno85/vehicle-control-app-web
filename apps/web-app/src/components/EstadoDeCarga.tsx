@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography'
 import { keyframes } from '@mui/material/styles'
 import { Link } from 'react-router'
 import { FORMATO_INESPERADO } from '../api/api-client.ts'
+import { lightColors } from '../theme/colors.ts'
 import type { DatosRemotos } from '../utils/useDatosRemotos.ts'
 import { Placa } from './Placa.tsx'
 
@@ -125,6 +126,9 @@ export function AvisoNoEncontrado({
   )
 }
 
+// El color claro del carro en assets/marca/icono.svg.
+const CREMA_DEL_ICONO = '#FFFDF8'
+
 // Las marcas de la vía corren hacia la derecha: el carro mira a la izquierda, como el del ícono y
 // los de la bienvenida, y así parece que avanza (si corrieran a la izquierda, iría en reversa).
 const correr = keyframes`
@@ -154,46 +158,7 @@ export function Cargando({ texto, tardando = false, centrado = false }: { texto:
         ...(centrado && { justifyContent: 'center', flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 1, sm: 2 } }),
       }}
     >
-      <Box aria-hidden sx={{ position: 'relative', width: 88, height: 34, flexShrink: 0 }}>
-        <Box
-          sx={(theme) => ({
-            position: 'absolute',
-            insetInline: 0,
-            bottom: 3,
-            height: 3,
-            borderRadius: '2px',
-            backgroundImage: `repeating-linear-gradient(90deg, ${(theme.vars || theme).palette.primary.main} 0 12px, transparent 12px 20px)`,
-            '@media (prefers-reduced-motion: no-preference)': { animation: `${correr} 0.45s linear infinite` },
-          })}
-        />
-        <Box
-          component="svg"
-          viewBox="5 19 54 28"
-          sx={(theme) => ({
-            position: 'absolute',
-            left: 22,
-            bottom: 7,
-            width: 44,
-            height: 24,
-            display: 'block',
-            '& .carroceria, & .llanta': { fill: (theme.vars || theme).palette.text.primary },
-            '& .vidrio, & .rin': { fill: (theme.vars || theme).palette.background.paper },
-            '@media (prefers-reduced-motion: no-preference)': { animation: `${rodar} 0.36s ease-in-out infinite` },
-          })}
-        >
-          {/* El carro de assets/marca/icono.svg, sin el cuadro ni las marcas de ruta. */}
-          <path
-            className="carroceria"
-            d="M7 37Q7 33.5 11 32.6L19 30.8L25.5 22.6Q27.2 20.5 30 20.5H42Q44.6 20.5 46.2 22.6L51 29.6L54 30.4Q57 31.3 57 34.4V38.5Q57 41 54.5 41H9.5Q7 41 7 38.5Z"
-          />
-          <path className="vidrio" d="M28.6 24H35V30H23.8Z" />
-          <path className="vidrio" d="M37.4 24H42Q43.2 24 44 25.2L47.2 30H37.4Z" />
-          <circle className="rin" cx="18.5" cy="41" r="6.5" />
-          <circle className="llanta" cx="18.5" cy="41" r="4" />
-          <circle className="rin" cx="45.5" cy="41" r="6.5" />
-          <circle className="llanta" cx="45.5" cy="41" r="4" />
-        </Box>
-      </Box>
+      <CarroEnRuta />
       {tardando ? (
         <Box sx={{ ...(centrado && { textAlign: { xs: 'center', sm: 'left' } }) }}>
           <Typography sx={{ fontWeight: 600 }}>El servidor está despertando</Typography>
@@ -202,6 +167,55 @@ export function Cargando({ texto, tardando = false, centrado = false }: { texto:
       ) : (
         <Typography>{texto}</Typography>
       )}
+    </Box>
+  )
+}
+
+// El dibujo del carro sobre la línea de ruta. `apertura`: el de la pantalla que se ve al abrir la app
+// desde el ícono de Android, más grande y con los colores fijos de ese ícono, que no cambian con el modo.
+export function CarroEnRuta({ apertura = false }: { apertura?: boolean }) {
+  return (
+    <Box
+      aria-hidden
+      sx={{ position: 'relative', width: apertura ? 92 : 88, height: 34, flexShrink: 0, ...(apertura && { transform: 'scale(2.4)' }) }}
+    >
+      <Box
+        sx={(theme) => ({
+          position: 'absolute',
+          insetInline: 0,
+          bottom: apertura ? 0 : 3,
+          height: 3,
+          borderRadius: apertura ? 0 : '2px',
+          backgroundImage: `linear-gradient(90deg, ${apertura ? lightColors.route : (theme.vars || theme).palette.primary.main} 12px, transparent 12px)`,
+          // Una raya por pieza: con el ancho completo, al andar se juntaban dos en el borde.
+          backgroundSize: '20px 100%',
+          '@media (prefers-reduced-motion: no-preference)': { animation: `${correr} 0.45s linear infinite` },
+        })}
+      />
+      <Box
+        component="svg"
+        viewBox="5 19 54 28"
+        sx={(theme) => ({
+          position: 'absolute',
+          ...(apertura ? { left: 17, top: 0, width: 58, height: 'auto' } : { left: 22, bottom: 7, width: 44, height: 24 }),
+          display: 'block',
+          '& .carroceria, & .llanta': { fill: apertura ? CREMA_DEL_ICONO : (theme.vars || theme).palette.text.primary },
+          '& .vidrio, & .rin': { fill: apertura ? lightColors.ink : (theme.vars || theme).palette.background.paper },
+          '@media (prefers-reduced-motion: no-preference)': { animation: `${rodar} 0.36s ease-in-out infinite` },
+        })}
+      >
+        {/* El carro de assets/marca/icono.svg, sin el cuadro ni las marcas de ruta. */}
+        <path
+          className="carroceria"
+          d="M7 37Q7 33.5 11 32.6L19 30.8L25.5 22.6Q27.2 20.5 30 20.5H42Q44.6 20.5 46.2 22.6L51 29.6L54 30.4Q57 31.3 57 34.4V38.5Q57 41 54.5 41H9.5Q7 41 7 38.5Z"
+        />
+        <path className="vidrio" d="M28.6 24H35V30H23.8Z" />
+        <path className="vidrio" d="M37.4 24H42Q43.2 24 44 25.2L47.2 30H37.4Z" />
+        <circle className="rin" cx="18.5" cy="41" r="6.5" />
+        <circle className="llanta" cx="18.5" cy="41" r="4" />
+        <circle className="rin" cx="45.5" cy="41" r="6.5" />
+        <circle className="llanta" cx="45.5" cy="41" r="4" />
+      </Box>
     </Box>
   )
 }

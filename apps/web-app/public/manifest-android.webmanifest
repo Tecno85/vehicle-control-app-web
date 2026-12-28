@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "\u200B",
+  "short_name": "Control Vehicular",
+  "description": "Organiza la información de tus vehículos en un solo lugar.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#14181F",
+  "theme_color": "#14181F",
+  "icons": [
+    { "src": "/icono-android-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-android-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-android-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

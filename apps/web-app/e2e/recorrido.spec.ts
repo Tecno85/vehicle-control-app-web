@@ -107,6 +107,40 @@ test('el aviso para instalar sale solo si el navegador lo permite, y «Ahora no�
   await expect(aviso).toHaveCount(0)
 })
 
+// Al abrir desde el ícono de Android, el carrito va sobre la tinta; en el navegador sigue la bienvenida (sesión 34).
+test('abierta desde el ícono en Android, la app comprueba la sesión con el carrito sobre la tinta', async ({ browser }) => {
+  const contexto = await browser.newContext({ userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36' })
+  const pagina = await contexto.newPage()
+  let responder = () => {}
+  await pagina.route('**/api/sesion/renovar', async (ruta) => {
+    await new Promise<void>((listo) => { responder = listo })
+    await responderTokenVencido(ruta)
+  })
+  const barra = pagina.locator('meta[name="theme-color"]').first()
+  const bienvenida = pagina.getByText('Organiza la información de tus vehículos en un solo lugar.')
+
+  await pagina.goto('/')
+  await expect(pagina.getByText('Comprobando tu sesión…')).toBeVisible()
+  await expect(bienvenida).toBeVisible()
+  await expect(pagina.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest-android.webmanifest')
+
+  await pagina.addInitScript(`{
+    const original = window.matchMedia.bind(window)
+    window.matchMedia = (consulta) => consulta === '(display-mode: standalone)' ? { matches: true } : original(consulta)
+  }`)
+  await pagina.goto('/')
+  await expect(pagina.getByText('Comprobando tu sesión…')).toBeVisible()
+  await expect(bienvenida).toHaveCount(0)
+  await expect(pagina.getByRole('main')).toHaveCSS('background-color', 'rgb(20, 24, 31)')
+  await expect(barra).toHaveAttribute('content', '#14181F')
+
+  // Al terminar, la barra vuelve al papel.
+  responder()
+  await expect(pagina.getByRole('heading', { name: 'Ingresa a tu cuenta' })).toBeVisible()
+  await expect(barra).toHaveAttribute('content', '#F1F2F4')
+  await contexto.close()
+})
+
 async function ingresar(page: Page, correo: string) {
   await abrirIngreso(page, '/ingresar')
   await llenarIngreso(page, correo)

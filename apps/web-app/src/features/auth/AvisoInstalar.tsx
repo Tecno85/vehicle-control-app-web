@@ -2,6 +2,7 @@ import { useSyncExternalStore, type MouseEvent, type ReactNode } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
+import { ES_ANDROID } from '../../utils/es-android.ts'
 import { ahoraNo, estadoInstalar, instalar, suscribirInstalar } from './instalar.ts'
 
 // Aviso para dejar la app en el celular o en el computador, encima de la tarjeta de ingreso (sesiones
@@ -68,7 +69,7 @@ function Caja({ titulo, texto, children }: { titulo: string; texto: string; chil
         bgcolor: 'Alert.infoStandardBg',
       }}
     >
-      <Box component="img" src="/icono-192.png" alt="" sx={{ width: 40, height: 40, borderRadius: '9px', flexShrink: 0 }} />
+      <Box component="img" src={ES_ANDROID ? '/icono-android-192.png' : '/icono-192.png'} alt="" sx={{ width: 40, height: 40, borderRadius: '9px', flexShrink: 0 }} />
       <Box sx={{ flex: '1 1 160px', minWidth: 0 }}>
         <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }}>{titulo}</Typography>
         <Typography variant="body2" sx={{ lineHeight: 1.3 }}>
