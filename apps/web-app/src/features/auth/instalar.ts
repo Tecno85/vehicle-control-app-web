@@ -24,6 +24,8 @@ function leerDescartado() {
 
 let pendiente: EventoInstalar | null = null
 let creando = false
+// Si la instalación falla, el navegador no siempre lo dice: pasado este tiempo, el aviso se quita.
+const ESPERA_MAXIMA = 30_000
 let instalada = false
 const oyentes = new Set<() => void>()
 const avisar = () => oyentes.forEach((oyente) => oyente())
@@ -37,8 +39,9 @@ if (typeof window !== 'undefined') {
     avisar()
   })
   window.addEventListener('appinstalled', () => {
+    // «Listo» solo reemplaza al aviso; si ya se cerró, no vuelve a salir para no mover el formulario.
+    instalada = estadoInstalar() !== 'no'
     pendiente = null
-    instalada = true
     avisar()
   })
 }
@@ -65,14 +68,27 @@ export async function instalar() {
   avisar()
   try {
     const { outcome } = await evento.prompt()
-    creando = outcome === 'accepted'
+    // Si se cerró con «Ahora no» mientras tanto, sigue cerrado.
+    if (outcome === 'accepted' && creando) {
+      setTimeout(dejarDeEsperar, ESPERA_MAXIMA)
+      return
+    }
   } catch {
-    creando = false
+    // El navegador no pudo abrir su ventana: el aviso se quita igual que si se cancela.
   }
+  dejarDeEsperar()
+}
+
+// El navegador puede volver a permitir instalar enseguida; el aviso no sale otra vez hasta recargar.
+function dejarDeEsperar() {
+  if (instalada) return
+  creando = false
+  descartado = true
   avisar()
 }
 
 export function ahoraNo() {
+  creando = false
   descartado = true
   try {
     localStorage.setItem(CLAVE_AHORA_NO, '1')

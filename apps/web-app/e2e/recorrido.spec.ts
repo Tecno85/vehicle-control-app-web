@@ -63,48 +63,81 @@ async function abrirIngreso(page: Page, direccion: string) {
 }
 
 // El aviso para instalar la app (sesión 34). El navegador lo permite con `beforeinstallprompt`; aquí se
-// simula, y sin el manifiesto Chromium no manda el suyo.
-test('el aviso para instalar sale solo si el navegador lo permite, y «Ahora no» lo quita para siempre', async ({ page }) => {
+// simula, y sin el manifiesto Chromium no manda el suyo. Llega antes que el formulario, como en Chrome.
+const PERMITIR_INSTALAR = (respuesta: 'accepted' | 'dismissed') => `{
+  const evento = new Event('beforeinstallprompt', { cancelable: true })
+  evento.prompt = async () => ({ outcome: '${respuesta}' })
+  window.dispatchEvent(evento)
+}`
+
+async function abrirConAviso(page: Page, respuesta: 'accepted' | 'dismissed') {
   await page.route('**/manifest.webmanifest', (ruta) => ruta.abort())
-  const aviso = page.getByRole('region', { name: 'Instalar la app' })
-  const permitirInstalar = (respuesta: 'accepted' | 'dismissed') => page.evaluate(`{
-    const evento = new Event('beforeinstallprompt', { cancelable: true })
-    evento.prompt = async () => ({ outcome: '${respuesta}' })
-    window.dispatchEvent(evento)
-  }`)
-  const crear = aviso.getByRole('button', { name: 'Crear' })
-  const listo = page.getByRole('status').filter({ hasText: 'Listo, ya tienes el acceso directo' })
-
+  await page.addInitScript(`document.addEventListener('DOMContentLoaded', () => ${PERMITIR_INSTALAR(respuesta)})`)
   await abrirIngreso(page, '/ingresar')
-  await expect(page.getByLabel('Correo')).toBeVisible()
-  await expect(aviso).toHaveCount(0)
+  const aviso = page.getByRole('region', { name: 'Instalar la app' })
+  await expect(aviso).toBeVisible()
+  return {
+    aviso,
+    crear: aviso.getByRole('button', { name: 'Crear' }),
+    ahoraNo: aviso.getByRole('button', { name: 'Ahora no' }),
+    listo: page.getByRole('status').filter({ hasText: 'Listo, ya tienes el acceso directo' }),
+  }
+}
 
-  // Si la persona cancela en la ventana del navegador, el aviso se va y no dice «Listo».
-  await permitirInstalar('dismissed')
-  await crear.click()
-  await expect(aviso).toHaveCount(0)
-  await expect(listo).toHaveCount(0)
-
-  // Si acepta, el aviso espera en su sitio hasta que el navegador dice que la app quedó instalada.
-  await permitirInstalar('accepted')
+test('«Crear» espera en su sitio y dice «Listo» cuando la app queda instalada', async ({ page }) => {
+  const { aviso, crear, listo } = await abrirConAviso(page, 'accepted')
   await crear.click()
   await expect(aviso.getByRole('button', { name: 'Creando…' })).toBeDisabled()
   await expect(listo).toHaveCount(0)
   await page.evaluate(`window.dispatchEvent(new Event('appinstalled'))`)
   await expect(listo).toBeVisible()
   await expect(aviso).toHaveCount(0)
+})
 
-  // «Ahora no» con el teclado: el foco pasa a la casilla del correo, y al volver a abrir ya no sale.
-  await abrirIngreso(page, '/ingresar')
-  await expect(page.getByLabel('Correo')).toBeVisible()
-  await permitirInstalar('accepted')
-  await aviso.getByRole('button', { name: 'Ahora no' }).press('Enter')
+test('si se cancela en la ventana del navegador, el aviso se va y no vuelve hasta recargar', async ({ page }) => {
+  const { aviso, crear, listo } = await abrirConAviso(page, 'dismissed')
+  await crear.click()
+  await expect(aviso).toHaveCount(0)
+  await page.evaluate(PERMITIR_INSTALAR('dismissed'))
+  await expect(aviso).toHaveCount(0)
+  await expect(listo).toHaveCount(0)
+})
+
+test('«Ahora no» quita el aviso para siempre y, con el teclado, lleva al correo', async ({ page }) => {
+  const { aviso, ahoraNo } = await abrirConAviso(page, 'accepted')
+  await ahoraNo.press('Enter')
   await expect(aviso).toHaveCount(0)
   await expect(page.getByLabel('Correo')).toBeFocused()
   await abrirIngreso(page, '/ingresar')
   await expect(page.getByLabel('Correo')).toBeVisible()
-  await permitirInstalar('accepted')
   await expect(aviso).toHaveCount(0)
+})
+
+// Hallazgos de la revisión de código de la sesión 34: si la instalación fallaba, «Creando…» no tenía salida.
+test('si la app no termina de instalarse, el aviso se puede cerrar y se quita solo a los 30 segundos', async ({ page }) => {
+  await page.clock.install()
+  const { aviso, crear, ahoraNo, listo } = await abrirConAviso(page, 'accepted')
+  await crear.click()
+  await expect(aviso.getByRole('button', { name: 'Creando…' })).toBeVisible()
+  await expect(ahoraNo).toBeEnabled()
+  await page.clock.fastForward(30_000)
+  await expect(aviso).toHaveCount(0)
+  // Si termina después, «Listo» ya no sale: movería el formulario.
+  await page.evaluate(`window.dispatchEvent(new Event('appinstalled'))`)
+  await expect(listo).toHaveCount(0)
+})
+
+// Y si el permiso del navegador llegaba tarde, el aviso bajaba las casillas mientras se escribía.
+test('si el permiso para instalar llega con el formulario a la vista, el aviso no sale', async ({ page }) => {
+  await page.route('**/manifest.webmanifest', (ruta) => ruta.abort())
+  await abrirIngreso(page, '/ingresar')
+  const correo = page.getByLabel('Correo')
+  await expect(correo).toBeVisible()
+  const antes = await correo.boundingBox()
+  await page.evaluate(PERMITIR_INSTALAR('accepted'))
+  await page.waitForTimeout(300)
+  await expect(page.getByRole('region', { name: 'Instalar la app' })).toHaveCount(0)
+  expect(await correo.boundingBox()).toEqual(antes)
 })
 
 // Al abrir desde el ícono de Android, el carrito va sobre la tinta; en el navegador sigue la bienvenida (sesión 34).
