@@ -25,9 +25,16 @@
       } catch (e) {}
     </script>
     <link rel="icon" type="image/svg+xml" href="/src/assets/marca/icono.svg" />
-    <!-- Para instalar la app en Android y en el computador: nombre, íconos de la placa y apertura en su
-         propia ventana. Los íconos están en public/ porque el manifiesto los pide por su nombre. -->
+    <!-- El nombre y los íconos de la placa. En el computador, la app se instala y abre en su propia
+         ventana. En Android es un acceso directo que abre en el navegador: a una app instalada, Android
+         le pone una pantalla con el ícono cada vez que se abre, y no se puede quitar (decisión de Ivan,
+         sesión 34). -->
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      if (/Android/.test(navigator.userAgent)) {
+        document.querySelector('link[rel="manifest"]').href = '/manifest-android.webmanifest'
+      }
+    </script>
     <!-- La tarjeta que muestra WhatsApp al mandar el enlace. Las direcciones van completas porque
          WhatsApp no completa las cortas; si cambia el dominio, se cambian aquí. -->
     <meta name="description" content="Organiza la información de tus vehículos en un solo lugar." />

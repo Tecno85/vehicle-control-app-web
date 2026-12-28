@@ -94,6 +94,23 @@ test('el aviso para instalar sale solo si el navegador lo permite, y «Ahora no�
   await expect(aviso).toHaveCount(0)
 })
 
+// Una app instalada muestra en Android una pantalla con el ícono cada vez que se abre; por eso allí es un
+// acceso directo que abre en el navegador (sesión 34).
+test('en Android, la app se ofrece como acceso directo y no como app instalada', async ({ browser }) => {
+  const modoCon = async (userAgent?: string) => {
+    const contexto = await browser.newContext({ userAgent })
+    const pagina = await contexto.newPage()
+    await abrirIngreso(pagina, '/ingresar')
+    const direccion = await pagina.locator('link[rel="manifest"]').getAttribute('href')
+    const respuesta = await pagina.request.get(direccion ?? '')
+    const { display } = await respuesta.json()
+    await contexto.close()
+    return display
+  }
+  expect(await modoCon()).toBe('standalone')
+  expect(await modoCon('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36')).toBe('browser')
+})
+
 async function ingresar(page: Page, correo: string) {
   await abrirIngreso(page, '/ingresar')
   await llenarIngreso(page, correo)
