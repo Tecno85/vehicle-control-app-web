@@ -4,7 +4,7 @@ Control Vehicular te ayuda a llevar las cuentas de tus vehículos: lo que recibe
 
 **Dirección de la app:** https://vehicle-control-flax.vercel.app. Funciona en el computador y en el celular.
 
-Este manual corresponde a la app publicada el 27 de diciembre de 2026. Las fotos usan datos de ejemplo.
+Este manual corresponde a la app publicada el 28 de diciembre de 2026. Las fotos usan datos de ejemplo.
 
 ## 1. Entrar y salir
 
@@ -19,6 +19,8 @@ Tu cuenta la creo yo, Ivan. Si olvidas la contraseña, escríbeme: la app todav�
 1. Abre la dirección de la app en **Chrome**. En la página de ingreso sale el aviso «Ten Control Vehicular a la mano».
 2. Pulsa «Crear» y confirma en la ventana que abre el navegador.
 3. Cuando el aviso diga «Listo», ingresa ahí mismo. La próxima vez, abre la app desde su ícono.
+
+![En el celular: el aviso con el botón «Crear» y, después de confirmar, el mensaje «Listo».](imagenes/manual/aviso-crear.webp)
 
 Si pulsas «Ahora no», el aviso no vuelve a salir en ese navegador, pero puedes hacerlo desde su menú, en la opción de instalar. Si abriste el enlace desde un mensaje y el aviso no sale, ábrelo en Chrome. Con Edge también funciona, pero en el celular pone su propio ícono, pequeño, encima del carrito. Al abrir la app desde el ícono, el celular muestra el carrito un momento, mientras carga. En el iPhone el aviso no sale.
 
@@ -55,7 +57,7 @@ En el vehículo, pulsa «Registrar gasto». Escoge la fecha (sale la de hoy) y e
 - **Una categoría nueva:** pulsa «Nueva categoría», escribe el nombre y pulsa «Agregar categoría». Queda escogida en el gasto.
 - **Cambiar las categorías:** pulsa «Administrar», al lado de «Nueva categoría». Ahí puedes cambiarles el nombre, desactivar las que ya no uses y volver a activarlas. No se eliminan, para que tus gastos anteriores no pierdan su categoría.
 
-![La ficha de un taxi, con el total del «Ahorro para la prima» abajo a la derecha.](imagenes/manual/ficha-taxi.webp)
+![La ficha de un taxi, con las flechas para cambiar de mes en «Totales» y el «Ahorro para la prima» abajo a la derecha.](imagenes/manual/ficha-taxi.webp)
 
 ![Los gastos de un taxi: a la izquierda, «Nueva categoría» abierta; a la derecha, el ahorro que se creó con el ingreso.](imagenes/manual/gasto-nueva-categoria.webp)
 
