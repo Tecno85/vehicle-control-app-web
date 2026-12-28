@@ -1,16 +1,18 @@
-import { useSyncExternalStore, type MouseEvent } from 'react'
+import { useSyncExternalStore, type MouseEvent, type ReactNode } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import { ahoraNo, instalar, sePuedeInstalar, suscribirInstalar } from './instalar.ts'
+import { ahoraNo, estadoInstalar, instalar, suscribirInstalar } from './instalar.ts'
 
-// Aviso para dejar la app en el computador, encima de la tarjeta de ingreso (sesiones 27 y 34):
-// el ícono de la placa, para qué sirve, «Instalar» y «Ahora no». El botón dice «Instalar» porque así lo
-// llama la ventana del navegador que se abre después. Solo aparece donde el navegador permite instalar y la app aún no está instalada. `alCerrar` recibe si se cerró con el
-// teclado, para que la página le pase el foco a la casilla del correo sin abrir el teclado del celular.
+// Aviso para dejar la app en el celular o en el computador, encima de la tarjeta de ingreso (sesiones
+// 27 y 34). Solo aparece donde el navegador permite instalar y la app aún no está instalada. «Crear»
+// abre la ventana del navegador, que siempre pide confirmar. Cuando la app queda instalada, el aviso
+// cambia por «Listo»: la página no puede abrirla sola en Android, y sin él no se sabía si funcionó.
+// `alCerrar` recibe si se cerró con el teclado, para que la página le pase el foco a la casilla del
+// correo sin abrir el teclado del celular.
 export function AvisoInstalar({ alCerrar }: { alCerrar: (conTeclado: boolean) => void }) {
-  const visible = useSyncExternalStore(suscribirInstalar, sePuedeInstalar, () => false)
-  if (!visible) return null
+  const estado = useSyncExternalStore(suscribirInstalar, estadoInstalar)
+  const creando = estado === 'creando'
 
   // Un clic con el teclado (Enter o espacio) llega con detail 0.
   const cerrarCon = (accion: () => unknown) => (evento: MouseEvent) => {
@@ -19,9 +21,38 @@ export function AvisoInstalar({ alCerrar }: { alCerrar: (conTeclado: boolean) =>
   }
 
   return (
+    <>
+      {(estado === 'disponible' || creando) && (
+        <Box component="section" aria-label="Instalar la app">
+          <Caja titulo="Ten Control Vehicular a la mano" texto="Crea un acceso directo y ábrela con un toque.">
+            {/* En el celular, los botones bajan debajo del texto y se alinean a la derecha. */}
+            <Box sx={{ display: 'flex', gap: 0.5, ml: 'auto' }}>
+              <Button size="small" disabled={creando} onClick={cerrarCon(ahoraNo)}>
+                Ahora no
+              </Button>
+              <Button size="small" variant="contained" disabled={creando} onClick={cerrarCon(instalar)}>
+                {creando ? 'Creando…' : 'Crear'}
+              </Button>
+            </Box>
+          </Caja>
+        </Box>
+      )}
+      {/* Siempre presente, para que el lector de pantalla anuncie el mensaje cuando aparece. */}
+      <div role="status">
+        {estado === 'instalada' && (
+          <Caja
+            titulo="Listo, ya tienes el acceso directo"
+            texto="La próxima vez, abre Control Vehicular desde su ícono. Ahora puedes ingresar aquí mismo."
+          />
+        )}
+      </div>
+    </>
+  )
+}
+
+function Caja({ titulo, texto, children }: { titulo: string; texto: string; children?: ReactNode }) {
+  return (
     <Box
-      component="section"
-      aria-label="Instalar la app"
       sx={{
         maxWidth: 440,
         mx: 'auto',
@@ -39,20 +70,12 @@ export function AvisoInstalar({ alCerrar }: { alCerrar: (conTeclado: boolean) =>
     >
       <Box component="img" src="/icono-192.png" alt="" sx={{ width: 40, height: 40, borderRadius: '9px', flexShrink: 0 }} />
       <Box sx={{ flex: '1 1 160px', minWidth: 0 }}>
-        <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }}>Ten Control Vehicular a la mano</Typography>
+        <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }}>{titulo}</Typography>
         <Typography variant="body2" sx={{ lineHeight: 1.3 }}>
-          Crea un acceso directo y ábrela con un toque.
+          {texto}
         </Typography>
       </Box>
-      {/* En el celular, los botones bajan debajo del texto y se alinean a la derecha. */}
-      <Box sx={{ display: 'flex', gap: 0.5, ml: 'auto' }}>
-        <Button size="small" onClick={cerrarCon(ahoraNo)}>
-          Ahora no
-        </Button>
-        <Button size="small" variant="contained" onClick={cerrarCon(instalar)}>
-          Instalar
-        </Button>
-      </Box>
+      {children}
     </Box>
   )
 }

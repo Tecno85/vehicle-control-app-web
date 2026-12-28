@@ -67,48 +67,44 @@ async function abrirIngreso(page: Page, direccion: string) {
 test('el aviso para instalar sale solo si el navegador lo permite, y «Ahora no» lo quita para siempre', async ({ page }) => {
   await page.route('**/manifest.webmanifest', (ruta) => ruta.abort())
   const aviso = page.getByRole('region', { name: 'Instalar la app' })
-  const permitirInstalar = () => page.evaluate(`{
+  const permitirInstalar = (respuesta: 'accepted' | 'dismissed') => page.evaluate(`{
     const evento = new Event('beforeinstallprompt', { cancelable: true })
-    evento.prompt = async () => { document.documentElement.dataset.ventana = 'abierta' }
+    evento.prompt = async () => ({ outcome: '${respuesta}' })
     window.dispatchEvent(evento)
   }`)
+  const crear = aviso.getByRole('button', { name: 'Crear' })
+  const listo = page.getByRole('status').filter({ hasText: 'Listo, ya tienes el acceso directo' })
 
   await abrirIngreso(page, '/ingresar')
   await expect(page.getByLabel('Correo')).toBeVisible()
   await expect(aviso).toHaveCount(0)
 
-  await permitirInstalar()
-  await aviso.getByRole('button', { name: 'Instalar' }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-ventana', 'abierta')
+  // Si la persona cancela en la ventana del navegador, el aviso se va y no dice «Listo».
+  await permitirInstalar('dismissed')
+  await crear.click()
+  await expect(aviso).toHaveCount(0)
+  await expect(listo).toHaveCount(0)
+
+  // Si acepta, el aviso espera en su sitio hasta que el navegador dice que la app quedó instalada.
+  await permitirInstalar('accepted')
+  await crear.click()
+  await expect(aviso.getByRole('button', { name: 'Creando…' })).toBeDisabled()
+  await expect(listo).toHaveCount(0)
+  await page.evaluate(`window.dispatchEvent(new Event('appinstalled'))`)
+  await expect(listo).toBeVisible()
   await expect(aviso).toHaveCount(0)
 
-  // Con el teclado, el foco pasa a la casilla del correo.
-  await permitirInstalar()
+  // «Ahora no» con el teclado: el foco pasa a la casilla del correo, y al volver a abrir ya no sale.
+  await abrirIngreso(page, '/ingresar')
+  await expect(page.getByLabel('Correo')).toBeVisible()
+  await permitirInstalar('accepted')
   await aviso.getByRole('button', { name: 'Ahora no' }).press('Enter')
   await expect(aviso).toHaveCount(0)
   await expect(page.getByLabel('Correo')).toBeFocused()
-
   await abrirIngreso(page, '/ingresar')
   await expect(page.getByLabel('Correo')).toBeVisible()
-  await permitirInstalar()
+  await permitirInstalar('accepted')
   await expect(aviso).toHaveCount(0)
-})
-
-// Una app instalada muestra en Android una pantalla con el ícono cada vez que se abre; por eso allí es un
-// acceso directo que abre en el navegador (sesión 34).
-test('en Android, la app se ofrece como acceso directo y no como app instalada', async ({ browser }) => {
-  const modoCon = async (userAgent?: string) => {
-    const contexto = await browser.newContext({ userAgent })
-    const pagina = await contexto.newPage()
-    await abrirIngreso(pagina, '/ingresar')
-    const direccion = await pagina.locator('link[rel="manifest"]').getAttribute('href')
-    const respuesta = await pagina.request.get(direccion ?? '')
-    const { display } = await respuesta.json()
-    await contexto.close()
-    return display
-  }
-  expect(await modoCon()).toBe('standalone')
-  expect(await modoCon('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36')).toBe('browser')
 })
 
 async function ingresar(page: Page, correo: string) {
