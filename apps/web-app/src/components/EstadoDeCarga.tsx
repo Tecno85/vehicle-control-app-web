@@ -139,6 +139,11 @@ const rodar = keyframes`
   50% { transform: translateY(-1px); }
 `
 
+// Desde el tamaño del carro quieto de Android hasta el de la app.
+const crecer = keyframes`
+  to { transform: scale(2.4); }
+`
+
 // El aviso de carga de las páginas y de «Comprobando tu sesión…»: el carro del ícono de la app
 // sobre la línea de ruta, como si fuera manejando (opción B de la maqueta de la sesión 27). El
 // dibujo es decorativo; el texto es lo que anuncian los lectores de pantalla. Con «reducir
@@ -172,12 +177,22 @@ export function Cargando({ texto, tardando = false, centrado = false }: { texto:
 }
 
 // El dibujo del carro sobre la línea de ruta. `apertura`: el de la pantalla que se ve al abrir la app
-// desde el ícono de Android, más grande y con los colores fijos de ese ícono, que no cambian con el modo.
-export function CarroEnRuta({ apertura = false }: { apertura?: boolean }) {
+// desde el ícono de Android, con los colores fijos de ese ícono, que no cambian con el modo. Es el tamaño
+// con el que empieza, y de ahí crece; con «reducir movimiento» se queda en él.
+export function CarroEnRuta({ apertura }: { apertura?: number }) {
   return (
     <Box
       aria-hidden
-      sx={{ position: 'relative', width: apertura ? 92 : 88, height: 34, flexShrink: 0, ...(apertura && { transform: 'scale(2.4)' }) }}
+      sx={{
+        position: 'relative',
+        width: apertura ? 92 : 88,
+        height: 34,
+        flexShrink: 0,
+        ...(apertura && {
+          transform: `scale(${apertura})`,
+          '@media (prefers-reduced-motion: no-preference)': { animation: `${crecer} 0.6s cubic-bezier(.3, 0, .2, 1) forwards` },
+        }),
+      }}
     >
       <Box
         sx={(theme) => ({

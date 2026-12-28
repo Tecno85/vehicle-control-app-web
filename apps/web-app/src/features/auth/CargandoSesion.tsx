@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import { useColorScheme } from '@mui/material/styles'
+import { keyframes, useColorScheme } from '@mui/material/styles'
 import { CarroEnRuta, Cargando } from '../../components/EstadoDeCarga.tsx'
 import { PantallaBienvenida } from '../../components/layout/PantallaBienvenida.tsx'
 import { darkColors, lightColors } from '../../theme/colors.ts'
@@ -9,6 +9,14 @@ import { ES_ANDROID } from '../../utils/es-android.ts'
 import { useAcceso } from './acceso-context.ts'
 
 const COMPROBANDO = 'Comprobando tu sesión…'
+
+// El tamaño del carro quieto que dibuja cada navegador antes de que cargue la app: en Edge es bastante
+// más pequeño. Son aproximados, por lo que vio Ivan en su celular (sesión 34).
+const TAMANO_INICIAL = /EdgA/.test(navigator.userAgent) ? 1 : 2.05
+
+const aparecer = keyframes`
+  from { opacity: 0; }
+`
 
 // Se ve un instante al abrir la página, mientras se comprueba si hay sesión. Si el servidor no
 // responde, se insiste unos segundos y después la página de ingreso ofrece «Reintentar».
@@ -24,7 +32,7 @@ export function CargandoSesion() {
 }
 
 // Al abrir la app desde el ícono, Android muestra primero el carrito quieto sobre la tinta. Esta
-// pantalla lo repite en el mismo lugar y lo pone a andar, para que las dos se sientan como una sola
+// pantalla lo repite en el mismo lugar, lo pone a andar y lo hace crecer, para que las dos se sientan como una sola
 // (opción B de la maqueta del 28/12/2026, sesión 34).
 function Apertura({ tardando }: { tardando: boolean }) {
   const { mode, systemMode } = useColorScheme()
@@ -45,8 +53,17 @@ function Apertura({ tardando }: { tardando: boolean }) {
       sx={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', bgcolor: lightColors.ink, color: darkColors.ink }}
     >
       <title>Control Vehicular</title>
-      <CarroEnRuta apertura />
-      <Box role="status" sx={{ position: 'absolute', insetInline: 24, top: 'calc(50% + 88px)', textAlign: 'center' }}>
+      <CarroEnRuta apertura={TAMANO_INICIAL} />
+      <Box
+        role="status"
+        sx={{
+          position: 'absolute',
+          insetInline: 24,
+          top: 'calc(50% + 88px)',
+          textAlign: 'center',
+          '@media (prefers-reduced-motion: no-preference)': { animation: `${aparecer} 0.4s 0.2s ease-out backwards` },
+        }}
+      >
         {tardando ? (
           <>
             <Typography sx={{ fontWeight: 600 }}>El servidor está despertando</Typography>
