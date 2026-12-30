@@ -46,7 +46,9 @@ export function PaginaFlota() {
           <Typography color="textSecondary" sx={{ overflowWrap: 'anywhere' }}>
             {saludoSegunHora()}, {titular?.nombre}
           </Typography>
-          <Typography variant="h1">Mis vehículos</Typography>
+          <Typography variant="h1" sx={{ mt: 0.5 }}>
+            Mis vehículos
+          </Typography>
           {carga.datos && carga.datos.conteos.vehiculos > 0 && <LineaConteos conteos={carga.datos.conteos} />}
         </Box>
         {/* Con borde: se usa pocas veces y no compite con el registro de cada día (auditoría de UX/UI de
@@ -139,7 +141,7 @@ function LineaConteos({ conteos }: { conteos: Flota['conteos'] }) {
   ]
   // Cada parte se queda entera: en 320 px, «2 particulares» no se parte en dos líneas.
   return (
-    <Typography color="textSecondary" sx={{ mt: 0.5 }}>
+    <Typography color="textSecondary" sx={{ mt: 1 }}>
       {partes.map((parte, i) => (
         <Fragment key={parte}>
           {i > 0 && ' · '}
