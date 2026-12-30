@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import { keyframes, useColorScheme } from '@mui/material/styles'
+import { areaDeToque, tamanoIcono } from './encabezado-medidas.ts'
 
 // Dibujos propios del sol y la luna, «Sello de tinta» (variante 4 de la maqueta de la sesión 27):
 // formas llenas en coordenadas de 24 × 24. Van en piezas para que cada una tenga su movimiento.
@@ -84,13 +85,13 @@ export function ColorModeToggle({ flotante = false }: { flotante?: boolean }) {
       title={label}
       onClick={cambiar}
       sx={(theme) => ({
-        width: 44,
-        height: 44,
         padding: 0,
         color: 'text.primary',
         bgcolor: 'background.paper',
         ...(flotante
           ? {
+              width: 44,
+              height: 44,
               // La sombra toma el color de la tinta: oscura en modo claro y clara en modo oscuro.
               boxShadow: `0 2px 8px ${theme.alpha((theme.vars || theme).palette.text.primary, 0.14)}, 0 1px 2px ${theme.alpha((theme.vars || theme).palette.text.primary, 0.08)}`,
               // Invisible en el modo normal. El modo de alto contraste de Windows quita la sombra y
@@ -105,7 +106,7 @@ export function ColorModeToggle({ flotante = false }: { flotante?: boolean }) {
                 },
               },
             }
-          : { border: 1, borderColor: 'divider' }),
+          : { ...tamanoIcono, ...areaDeToque, border: 1, borderColor: 'divider' }),
       })}
     >
       {/* En pantallas grandes, 26 px, más que los íconos de 20 px de Material UI, para que el dibujo

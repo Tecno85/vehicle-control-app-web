@@ -4,6 +4,7 @@ import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import Snackbar, { type SnackbarCloseReason } from '@mui/material/Snackbar'
+import { areaDeToque, tamanoIcono } from '../../components/layout/encabezado-medidas.ts'
 import { useAcceso } from './acceso-context.ts'
 
 // En pantallas angostas solo se ve el ícono, con su etiqueta para el lector de pantalla. Va separado del
@@ -59,9 +60,9 @@ export function BotonCerrarSesion() {
         onClick={cerrar}
         disabled={cerrando}
         sx={{
+          ...tamanoIcono,
+          ...areaDeToque,
           display: { xs: 'inline-flex', sm: 'none' },
-          width: 44,
-          height: 44,
           mr: 2.5,
           color: 'text.primary',
           borderRadius: '10px',
