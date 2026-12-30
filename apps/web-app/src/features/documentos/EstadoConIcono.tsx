@@ -13,7 +13,8 @@ interface EstadoConIconoProps {
 
 // El estado de un documento en una frase, con un ícono que cambia de forma
 // según el estado: el color no es lo único que distingue lo vencido. Lo vencido
-// va en rojo y en negrita; «Sin registrar» va en gris, sin ícono ni tono de alarma.
+// va en rojo y un poco más grueso, sin negrita, que en modo oscuro resaltaba demasiado
+// (sesión 36); «Sin registrar» va en gris, sin ícono ni tono de alarma.
 // El amarillo de ruta no se usa: nunca es texto.
 export function EstadoConIcono({ estado, children }: EstadoConIconoProps) {
   const Icono = estado === 'VENCIDO' ? ErrorOutline : estado === 'POR_VENCER' ? Schedule : estado ? CheckCircleOutline : null
@@ -21,7 +22,7 @@ export function EstadoConIcono({ estado, children }: EstadoConIconoProps) {
   return (
     <Box
       component="span"
-      sx={{ display: 'inline-flex', alignItems: 'flex-start', gap: 0.75, color, fontWeight: estado === 'VENCIDO' ? 700 : 500 }}
+      sx={{ display: 'inline-flex', alignItems: 'flex-start', gap: 0.75, color, fontWeight: estado === 'VENCIDO' ? 500 : 400 }}
     >
       {Icono && <Icono aria-hidden sx={{ fontSize: '1.25rem', mt: '1px', flexShrink: 0 }} />}
       <span>{children}</span>

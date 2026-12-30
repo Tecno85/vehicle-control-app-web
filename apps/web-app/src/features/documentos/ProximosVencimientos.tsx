@@ -95,7 +95,8 @@ export function ProximosVencimientos({ vencimientos, tipos }: ProximosVencimient
                 }}
               >
                 <Placa placa={vencimiento.vehiculo.placa} tipo={tipos[vencimiento.vehiculo.id] ?? 'PARTICULAR'} />
-                <Typography component="span" sx={{ fontWeight: 700 }}>
+                {/* Sin negrita: en cada fila solo resalta la placa (opción A de la maqueta, sesión 36). */}
+                <Typography component="span" sx={{ fontWeight: 500 }}>
                   {NOMBRE_TIPO[vencimiento.tipo]}
                 </Typography>
                 <EstadoConIcono estado={vencimiento.estado}>{textoPlazo(vencimiento.dias)}</EstadoConIcono>

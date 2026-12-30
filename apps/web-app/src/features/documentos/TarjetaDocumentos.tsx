@@ -47,7 +47,7 @@ export function TarjetaDocumentos({ documentos, vehiculoId, activo }: TarjetaDoc
               key={tipo}
               sx={{ py: 1.5, borderTop: 1, borderColor: 'divider', '&:first-of-type': { pt: 0, borderTop: 0 }, '&:last-of-type': { pb: 0 } }}
             >
-              <Typography component="dt" sx={{ fontWeight: 700 }}>
+              <Typography component="dt" sx={{ fontWeight: 500 }}>
                 {NOMBRE_TIPO[tipo]}
               </Typography>
               <Box component="dd" sx={{ m: 0, mt: 0.25 }}>
