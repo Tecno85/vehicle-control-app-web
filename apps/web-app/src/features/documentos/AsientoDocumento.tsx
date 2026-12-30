@@ -35,7 +35,7 @@ export function AsientoDocumento({ documento, children }: AsientoDocumentoProps)
         </Typography>
       ) : (
         <Typography component="div" sx={{ mt: 0.5 }}>
-          <EstadoConIcono estado={documento.estado}>{textoEstadoEnLista(documento)}</EstadoConIcono>
+          <EstadoConIcono documento={documento}>{textoEstadoEnLista(documento)}</EstadoConIcono>
         </Typography>
       )}
       {children}

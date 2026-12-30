@@ -250,10 +250,10 @@ const filasPaleta: { color: NombreColor; uso: string; fondo: NombreColor; minimo
   { color: 'inputBorder', uso: 'Borde de los campos', fondo: 'paper', minimo: '3' },
   { color: 'route', uso: 'Solo relleno: botón principal, línea de ruta y marcadores', fondo: 'paper' },
   { color: 'onRoute', uso: 'Texto sobre el amarillo', fondo: 'route', minimo: '4,5' },
-  { color: 'success', uso: 'Éxito', fondo: 'successSoft', minimo: '4,5' },
-  { color: 'error', uso: 'Error y botones para eliminar', fondo: 'errorSoft', minimo: '4,5' },
+  { color: 'success', uso: 'Éxito y documentos vigentes', fondo: 'successSoft', minimo: '4,5' },
+  { color: 'error', uso: 'Error, documentos vencidos y botones para eliminar', fondo: 'errorSoft', minimo: '4,5' },
   { color: 'info', uso: 'Enlaces e información', fondo: 'infoSoft', minimo: '4,5' },
-  { color: 'warning', uso: 'Advertencia', fondo: 'warningSoft', minimo: '4,5' },
+  { color: 'warning', uso: 'Advertencia y documentos que vencen en 7 días o menos', fondo: 'warningSoft', minimo: '4,5' },
   { color: 'surface', uso: 'Tarjetas', fondo: 'paper' },
   { color: 'border', uso: 'Borde de las tarjetas y separadores', fondo: 'paper' },
   { color: 'bay', uso: 'Bahía de cada carro', fondo: 'paper' },
@@ -481,11 +481,11 @@ function DocumentsSection() {
             Estado en una frase
           </Typography>
           <Stack spacing={1}>
-            <EstadoConIcono estado="VIGENTE">Vigente hasta el 15 de enero de 2027</EstadoConIcono>
-            <EstadoConIcono estado="POR_VENCER">Vence en 9 días</EstadoConIcono>
-            <EstadoConIcono estado="POR_VENCER">Vence hoy</EstadoConIcono>
-            <EstadoConIcono estado="VENCIDO">Venció hace 3 días</EstadoConIcono>
-            <EstadoConIcono estado={null}>Sin registrar</EstadoConIcono>
+            <EstadoConIcono documento={{ estado: 'VIGENTE', dias: 48 }}>Vigente hasta el 15 de enero de 2027</EstadoConIcono>
+            <EstadoConIcono documento={{ estado: 'POR_VENCER', dias: 9 }}>Vence en 9 días</EstadoConIcono>
+            <EstadoConIcono documento={{ estado: 'POR_VENCER', dias: 0 }}>Vence hoy</EstadoConIcono>
+            <EstadoConIcono documento={{ estado: 'VENCIDO', dias: -3 }}>Venció hace 3 días</EstadoConIcono>
+            <EstadoConIcono documento={null}>Sin registrar</EstadoConIcono>
           </Stack>
         </Box>
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, maxWidth: 840 }}>

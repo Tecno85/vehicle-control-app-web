@@ -58,7 +58,7 @@ export function TarjetaDocumentos({ documentos, vehiculoId, activo }: TarjetaDoc
                 )}
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1, mt: 0.25 }}>
                   <Typography component="p">
-                    <EstadoConIcono estado={documento?.estado ?? null}>{textoEstadoActual(documento)}</EstadoConIcono>
+                    <EstadoConIcono documento={documento}>{textoEstadoActual(documento)}</EstadoConIcono>
                   </Typography>
                   {accion && (
                     <Button

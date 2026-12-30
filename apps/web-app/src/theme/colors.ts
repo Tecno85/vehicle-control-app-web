@@ -21,6 +21,8 @@ export interface ColorSet {
   success: string
   error: string
   info: string
+  // En el modo claro es ámbar, para que no se confunda con el rojo de lo vencido (sesión 38,
+  // cambio de identidad aprobado por Ivan).
   warning: string
   // Fondos suaves de los avisos. Cada color de aviso llega a 4,5:1 sobre el suyo. El informativo
   // es un gris que sale de la tinta, con el texto en tinta y el ícono gris: el azul quedaba fuera de
@@ -48,7 +50,7 @@ export const lightColors: ColorSet = {
   success: '#0E7A4A',
   error: '#B42318',
   info: '#1D4ED8',
-  warning: '#B54708',
+  warning: '#9A5B00',
   successSoft: '#E3F1E8',
   errorSoft: '#FBE9E6',
   infoSoft: '#E6E7EA',

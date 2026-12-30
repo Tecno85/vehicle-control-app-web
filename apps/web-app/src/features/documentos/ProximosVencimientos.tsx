@@ -99,7 +99,7 @@ export function ProximosVencimientos({ vencimientos, tipos }: ProximosVencimient
                 <Typography component="span" sx={{ fontWeight: 500 }}>
                   {NOMBRE_TIPO[vencimiento.tipo]}
                 </Typography>
-                <EstadoConIcono estado={vencimiento.estado}>{textoPlazo(vencimiento.dias)}</EstadoConIcono>
+                <EstadoConIcono documento={vencimiento}>{textoPlazo(vencimiento.dias)}</EstadoConIcono>
                 <IndicadorEnlace />
               </ButtonBase>
             </Box>

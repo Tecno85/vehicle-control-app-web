@@ -15,6 +15,20 @@ export const NOMBRE_ESTADO: Record<EstadoDocumento, string> = {
   RENOVADO: 'Renovado',
 }
 
+// Los últimos días antes del vencimiento en que el plazo va en ámbar (sesión 38). Es solo visual:
+// cuándo un documento está por vencer lo decide core-service.
+const DIAS_EN_AMBAR = 7
+
+// El color del estado, de la paleta del tema: rojo solo lo vencido, ámbar en la última semana,
+// verde lo vigente y gris si no se ha registrado. Entre 8 y 15 días va en el color del texto.
+export function colorEstado(documento: Pick<Documento, 'estado' | 'dias'> | null): string {
+  if (!documento) return 'text.secondary'
+  if (documento.estado === 'VENCIDO') return 'error.main'
+  if (documento.estado === 'VIGENTE') return 'success.main'
+  if (documento.estado === 'POR_VENCER' && documento.dias <= DIAS_EN_AMBAR) return 'warning.main'
+  return 'text.primary'
+}
+
 // Cómo se nombra un documento en los botones y en el diálogo: «el SOAT «SOAT
 // 2027»», «la tecnomecánica «Revisión 2026»».
 export function nombreDelDocumento(documento: Pick<Documento, 'tipo' | 'nombre'>): string {
