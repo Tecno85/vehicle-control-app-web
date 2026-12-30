@@ -97,7 +97,10 @@ export function AppShell({ children, acciones }: AppShellProps) {
           maxWidth={false}
           sx={{
             ...columna,
-            py: { xs: 1.5, sm: 1.75 },
+            pt: { xs: 1.5, sm: 1.75 },
+            // Más aire encima de la línea de ruta, para que no quede pegada a los botones (decisión de Ivan,
+            // sesión 36).
+            pb: { xs: 2, sm: 2.5 },
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -140,7 +143,8 @@ export function AppShell({ children, acciones }: AppShellProps) {
         maxWidth={false}
         sx={{
           ...columna,
-          py: { xs: 2, sm: 3 },
+          pt: { xs: 3, sm: 4 },
+          pb: { xs: 2, sm: 3 },
           // El título recibe el foco para que la lectura empiece ahí, pero no es un control: con el
           // ratón, sin el borde azul del navegador. Con el teclado lleva el contorno de tinta del tema
           // (F16); esta regla no puede taparlo (revisión de código de la sesión 28).
