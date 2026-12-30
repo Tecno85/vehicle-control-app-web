@@ -1,6 +1,6 @@
 import { HttpException, type ValidationError } from '@nestjs/common';
 import { IsString } from 'class-validator';
-import { crearValidationPipe, erroresDeValidacion, LargoMaximo } from './validacion.js';
+import { crearValidationPipe, erroresDeValidacion, LargoMaximo, RevisarCuerpoPipe } from './validacion.js';
 
 class PlacaDePrueba {
   @IsString({ message: 'Escribe la placa.' })
@@ -86,5 +86,31 @@ describe('validación de los DTO', () => {
     const cuerpo = { correo: 'titular@ejemplo.test', otro: 1 };
 
     await expect(pipe.transform(cuerpo, comoCuerpo(Object))).resolves.toBe(cuerpo);
+  });
+});
+
+describe('revisión del cuerpo antes de validar', () => {
+  const revisar = new RevisarCuerpoPipe();
+  const anidado = (niveles: number): unknown => JSON.parse('['.repeat(niveles) + ']'.repeat(niveles));
+  const revisarCuerpo = (valor: unknown) => () => revisar.transform(valor, { type: 'body' });
+
+  it('deja pasar igual un cuerpo normal, también vacío', () => {
+    const cuerpo = { placa: 'ABC123', cuota_diaria: 70000, activo: true, nota: null };
+
+    expect(revisarCuerpo(cuerpo)()).toBe(cuerpo);
+    expect(revisarCuerpo(undefined)()).toBeUndefined();
+    expect(revisarCuerpo(anidado(10))).not.toThrow();
+  });
+
+  it('rechaza con 400 un cuerpo con demasiados niveles', () => {
+    for (const niveles of [11, 40_000]) {
+      expect(revisarCuerpo(anidado(niveles))).toThrow(HttpException);
+    }
+  });
+
+  it('rechaza el carácter nulo en cualquier texto del cuerpo', () => {
+    for (const cuerpo of [{ nombre: 'a\u0000b' }, { lista: ['\u0000'] }, 'a\u0000']) {
+      expect(revisarCuerpo(cuerpo)).toThrow(HttpException);
+    }
   });
 });

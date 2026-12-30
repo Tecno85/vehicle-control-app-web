@@ -93,6 +93,40 @@ describe('core-service (e2e)', () => {
     }
   });
 
+  it('ninguna respuesta se puede guardar en caché ni dice con qué está hecha la API', async () => {
+    const servidor = (await crearApp(SECRETO)).getHttpServer();
+    for (const [peticion, estado] of [
+      [request(servidor).get('/api/health'), 200],
+      [request(servidor).get('/api/vehiculos'), 401],
+      [request(servidor).get('/api/no-existe'), 404],
+      [request(servidor).delete('/api/sesion').set('Sec-Fetch-Site', 'cross-site'), 403],
+    ] as const) {
+      const respuesta = await peticion;
+      expect(respuesta.status).toBe(estado);
+      expect(respuesta.headers['cache-control']).toBe('no-store');
+      expect(respuesta.headers).not.toHaveProperty('x-powered-by');
+    }
+  });
+
+  // El ingreso recibe el cuerpo sin DTO: comprueba que la revisión también lo cubre.
+  it('un cuerpo con el carácter nulo o demasiados niveles responde 400', async () => {
+    const servidor = (await crearApp(SECRETO)).getHttpServer();
+    for (const cuerpo of [
+      JSON.stringify({ correo: 'titular@ejemplo.test', contrasena: 'a\u0000b' }),
+      '['.repeat(40_000) + ']'.repeat(40_000),
+    ]) {
+      await request(servidor)
+        .post('/api/sesion')
+        .type('json')
+        .send(cuerpo)
+        .expect(400)
+        .expect({
+          codigo: 'DATOS_INVALIDOS',
+          mensaje: 'Los datos enviados no tienen el formato esperado.',
+        });
+    }
+  });
+
   it('POST /api/sesion responde 503 ACCESO_NO_CONFIGURADO si falta JWT_SECRET', async () => {
     return request((await crearApp('')).getHttpServer())
       .post('/api/sesion')

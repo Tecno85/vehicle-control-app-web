@@ -40,7 +40,7 @@ Las rutas que exigen sesión también exigen que la cuenta siga activa. Los `POS
 
 ## Errores
 
-Desde la sesión 10, toda respuesta de error de `/api` trae `{ "codigo", "mensaje" }`, con un mensaje listo para mostrar. Los errores de validación (400 `DATOS_INVALIDOS`) suman `campos`, con un mensaje por campo. Una ruta de `/api` que no existe responde 404 `RUTA_NO_ENCONTRADA`; fuera de `/api` responde Express, con su página en HTML.
+Desde la sesión 10, toda respuesta de error de `/api` trae `{ "codigo", "mensaje" }`, con un mensaje listo para mostrar. Los errores de validación (400 `DATOS_INVALIDOS`) suman `campos`, con un mensaje por campo; no los trae un cuerpo que no se puede leer, con más de 10 niveles o con el carácter nulo, que responde «Los datos enviados no tienen el formato esperado.». Todas las respuestas llevan `Cache-Control: no-store`, para que nadie guarde datos privados en caché. Una ruta de `/api` que no existe responde 404 `RUTA_NO_ENCONTRADA`; fuera de `/api` responde Express, con su página en HTML.
 
 Los de cada recurso están en su apartado. Estos son los del acceso y los generales:
 

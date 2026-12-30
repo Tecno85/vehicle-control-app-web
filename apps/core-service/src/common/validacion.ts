@@ -1,13 +1,19 @@
 import {
   HttpStatus,
   ValidationPipe,
+  type ArgumentMetadata,
   type HttpException,
+  type PipeTransform,
   type ValidationError,
 } from '@nestjs/common';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
 import { errorApi } from './errores.js';
 
 const CAMPO_NO_PERMITIDO = 'Este campo no está permitido.';
+
+// Los cuerpos de la API tienen un solo nivel; el margen deja que un objeto mal puesto
+// reciba el mensaje de su campo.
+const NIVELES_MAXIMOS = 10;
 
 // Para @Transform de los DTO: un texto llega sin espacios al principio ni al final.
 export const recortado = ({ value }: { value: unknown }) =>
@@ -24,6 +30,35 @@ export function LargoMaximo(maximo: number, opciones: ValidationOptions): Proper
       validator: { validate: (valor) => typeof valor === 'string' && Array.from(valor).length <= maximo },
     },
     opciones,
+  );
+}
+
+// Rechaza lo que ninguna ruta puede recibir, también en los cuerpos sin DTO, como el del
+// ingreso: demasiados niveles, que hacen fallar a quien los recorre, y el carácter
+// nulo, que PostgreSQL no guarda en un texto.
+export class RevisarCuerpoPipe implements PipeTransform {
+  transform(valor: unknown, { type }: ArgumentMetadata): unknown {
+    if (type === 'body' && !esAceptable(valor, NIVELES_MAXIMOS)) {
+      throw errorApi(
+        HttpStatus.BAD_REQUEST,
+        'DATOS_INVALIDOS',
+        'Los datos enviados no tienen el formato esperado.',
+      );
+    }
+    return valor;
+  }
+}
+
+function esAceptable(valor: unknown, nivelesRestantes: number): boolean {
+  if (typeof valor === 'string') {
+    return !valor.includes('\u0000');
+  }
+  if (typeof valor !== 'object' || valor === null) {
+    return true;
+  }
+  return (
+    nivelesRestantes > 0 &&
+    Object.values(valor).every((interno) => esAceptable(interno, nivelesRestantes - 1))
   );
 }
 

@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
-import { crearValidationPipe } from './common/validacion.js';
+import type { NextFunction, Request, Response } from 'express';
+import { crearValidationPipe, RevisarCuerpoPipe } from './common/validacion.js';
 
 // Origen de la web-app en desarrollo. Publicada, el suyo va en WEB_APP_ORIGIN.
 export const WEB_APP_ORIGIN = 'http://localhost:5173';
@@ -58,6 +59,8 @@ export function configureApp(
   config: ServidorConfig = readServidorConfig(process.env),
 ): void {
   app.setGlobalPrefix('api');
+  // Va de primero para que también la lleven los errores y los rechazos por origen.
+  app.use(cabecerasDeRespuesta);
   // Con credenciales, el navegador puede enviar la cookie de renovación.
   app.enableCors({ origin: config.webAppOrigin, credentials: true });
   // CORS no impide que otro sitio envíe un POST o un DELETE: solo le impide leer
@@ -68,5 +71,14 @@ export function configureApp(
   // Vercel reenvía /api a core-service y el navegador las ve en el mismo origen.
   app.enableCsrfProtection({ trustedOrigins: [config.webAppOrigin] });
   app.use(cookieParser());
-  app.useGlobalPipes(crearValidationPipe());
+  // El cuerpo se revisa antes: el ValidationPipe falla con uno de demasiados niveles.
+  app.useGlobalPipes(new RevisarCuerpoPipe(), crearValidationPipe());
+}
+
+// Las respuestas llevan datos privados y tokens: ni el navegador ni un servidor
+// intermedio deben guardarlas. Tampoco hace falta contar con qué está hecha la API.
+function cabecerasDeRespuesta(_req: Request, res: Response, next: NextFunction): void {
+  res.setHeader('Cache-Control', 'no-store');
+  res.removeHeader('X-Powered-By');
+  next();
 }

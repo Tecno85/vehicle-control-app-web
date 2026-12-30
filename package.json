@@ -20,5 +20,10 @@
   },
   "allowScripts": {
     "fsevents": false
+  },
+  "overrides": {
+    "@nestjs/cli": {
+      "minimatch": "11.0.31"
+    }
   }
 }

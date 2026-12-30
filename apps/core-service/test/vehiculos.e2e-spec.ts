@@ -450,6 +450,18 @@ describe('vehículos (e2e)', () => {
     }
   });
 
+  it('con sesión, un cuerpo con demasiados niveles o el carácter nulo no llega a Hasura', async () => {
+    for (const cuerpo of [{ ...TAXI_NUEVO, marca: 'a\u0000b' }, JSON.parse('['.repeat(5000) + ']'.repeat(5000))]) {
+      const respuesta = await crear(cuerpo);
+      expect(respuesta.status).toBe(400);
+      expect(respuesta.body).toEqual({
+        codigo: 'DATOS_INVALIDOS',
+        mensaje: 'Los datos enviados no tienen el formato esperado.',
+      });
+    }
+    expect(hasura.consultas).not.toContain('CrearVehiculo');
+  });
+
   it('valida cada campo con un mensaje claro', async () => {
     const respuesta = await crear({ placa: 'ABC-123', marca: '   ', tipo: 'MOTO', cuota_diaria: -1, habilitado_indrive: 'sí' });
     expect(respuesta.status).toBe(400);
