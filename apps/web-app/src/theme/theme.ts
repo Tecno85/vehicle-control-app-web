@@ -200,7 +200,18 @@ export const theme = createTheme({
             // El borde del contorno lleva el mismo color del texto, también al pasar el mouse.
             {
               props: { variant: 'outlined' },
-              style: { borderWidth: 1.5, borderColor: 'currentColor', '&:hover': { borderColor: 'currentColor' } },
+              style: { borderWidth: 1, borderColor: 'currentColor', '&:hover': { borderColor: 'currentColor' } },
+            },
+            // El de tinta lleva el borde en gris, para que no resalte más que la placa ni que el botón
+            // amarillo (opción B de la maqueta de los bordes, decisión de Ivan, sesión 36). Desactivado,
+            // sigue el color apagado de su texto.
+            {
+              props: { color: 'primary', variant: 'outlined' },
+              style: {
+                '&:not(.Mui-disabled), &:not(.Mui-disabled):hover': {
+                  borderColor: (theme.vars || theme).palette.text.secondary,
+                },
+              },
             },
           ],
         }),
